@@ -25,7 +25,7 @@ export function Banner() {
     <div role="region" aria-label="Release status" className="border-b text-sm" style={{ background: "var(--teal-bg)", borderColor: "var(--line)" }}>
       <div className="wrap flex items-start justify-between gap-3 py-2">
         <p className="m-0">
-          <strong>Preview release {siteConfig.version}.</strong> It works, with rough edges. The Windows installer is not code-signed yet, so Windows will warn you. Check the SHA-256 before you run it.
+          <strong>Preview release {siteConfig.version}.</strong> It works, with rough edges. The Windows installer is not code-signed yet, so Windows will show an "unknown publisher" warning.
         </p>
         <button type="button" onClick={close} aria-label="Dismiss this notice" className="shrink-0 rounded p-1 hover:bg-s3">
           <X size={16} aria-hidden />

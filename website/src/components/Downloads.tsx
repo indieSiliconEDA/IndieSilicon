@@ -113,7 +113,7 @@ export function Downloads() {
   return (
     <section id="download" className="section" aria-labelledby="download-title">
       <div className="wrap">
-        <SectionHead id="download-title" eyebrow="Download" title={`IndieSilicon ${siteConfig.version}, preview.`} lead="Downloads come from GitHub Releases. Each release carries a SHA256SUMS file. The Windows installer is not signed yet." />
+        <SectionHead id="download-title" eyebrow="Download" title={`IndieSilicon ${siteConfig.version}, preview.`} lead="Downloads come from GitHub Releases. The Windows installer is not signed yet." />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {list.map((c) => (
             <Card key={c.target.id} c={c} here={highlight(c.target)} />

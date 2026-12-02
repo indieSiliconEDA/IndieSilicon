@@ -57,7 +57,7 @@ export const siteConfig: SiteConfig = {
       enabled: true,
       file: "IndieSilicon-{version}-windows-x64-setup.exe",
       requirements: ["Windows 10 or 11, 64-bit (needs WebView2, already part of Windows 11)", "Simulation and synthesis need only the tools that indie setup installs", "Place and route needs Docker Desktop or a WSL2 distro with the tools"],
-      install: ["Run the installer.", "SmartScreen says \"unknown publisher\": the build is not signed yet. Check the SHA-256 below first, then choose More info, then Run anyway."],
+      install: ["Run the installer.", "SmartScreen says \"unknown publisher\" because the build is not signed yet. Choose More info, then Run anyway."],
     },
     {
       id: "fedora-x86_64",
