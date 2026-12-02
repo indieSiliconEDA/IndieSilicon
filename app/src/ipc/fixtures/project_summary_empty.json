@@ -1,0 +1,13 @@
+{
+  "constraints": null,
+  "language": "SystemVerilog",
+  "last_run": null,
+  "learning_note": null,
+  "modified": "2026-11-26T10:00:01+00:00",
+  "name": "blink",
+  "pdk": null,
+  "pdk_class": null,
+  "sta": null,
+  "synth": null,
+  "top": "blink"
+}

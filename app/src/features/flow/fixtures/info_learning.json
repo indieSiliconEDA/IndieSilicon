@@ -1,0 +1,28 @@
+{
+  "banner": "Predictive PDK, not manufacturable",
+  "flow": "orfs",
+  "manufacturable": false,
+  "note": "asap7 runs with `indie flow`; the app cannot start the OpenROAD-flow-scripts flow yet",
+  "pdk": "asap7",
+  "pdk_class": "Learning",
+  "steps": [
+    {
+      "description": "Yosys synthesis to the platform's cells",
+      "id": "synth",
+      "name": "Synthesis",
+      "optional": false
+    },
+    {
+      "description": "Die and core size, tap cells, power grid",
+      "id": "floorplan",
+      "name": "Floorplan",
+      "optional": false
+    },
+    {
+      "description": "Global placement, I/O placement, resizing, detailed placement",
+      "id": "place",
+      "name": "Placement",
+      "optional": false
+    }
+  ]
+}

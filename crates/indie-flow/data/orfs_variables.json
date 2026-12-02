@@ -1,0 +1,492 @@
+{
+ "flow": "orfs",
+ "librelane": null,
+ "verified": false,
+ "note": "curated, not verified against a run: written from the OpenROAD-flow-scripts variable docs while task 6B was not merged. Defaults marked null are set by the platform. Boolean switches are 0/1 integers, as ORFS reads them.",
+ "steps": [
+  "synth",
+  "floorplan",
+  "place",
+  "cts",
+  "route",
+  "finish"
+ ],
+ "variables": [
+  {
+   "name": "ABC_AREA",
+   "type": "int",
+   "default": 0,
+   "description": "Use the area-oriented ABC script instead of the speed-oriented one during synthesis. 0 = off, 1 = on.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "synth"
+   ],
+   "stage": "Synthesis",
+   "global": false
+  },
+  {
+   "name": "SYNTH_HIERARCHICAL",
+   "type": "int",
+   "default": 0,
+   "description": "Keep the module hierarchy during synthesis (modules above MAX_UNGROUP_SIZE are kept) instead of flattening everything. 0 = off, 1 = on.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "synth"
+   ],
+   "stage": "Synthesis",
+   "global": false
+  },
+  {
+   "name": "MAX_UNGROUP_SIZE",
+   "type": "int",
+   "default": 0,
+   "description": "With SYNTH_HIERARCHICAL: modules with at least this many cells stay separate; smaller ones are flattened.",
+   "units": "cells",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "synth"
+   ],
+   "stage": "Synthesis",
+   "global": false
+  },
+  {
+   "name": "ABC_CLOCK_PERIOD_IN_PS",
+   "type": "int",
+   "default": null,
+   "description": "Clock period ABC optimises for. Taken from the SDC clock period when unset.",
+   "units": "ps",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "synth"
+   ],
+   "stage": "Synthesis",
+   "global": false
+  },
+  {
+   "name": "CORE_UTILIZATION",
+   "type": "number",
+   "default": null,
+   "description": "Percentage of the core area that standard cells fill. Sets the die size together with CORE_ASPECT_RATIO. Ignored when DIE_AREA and CORE_AREA are set.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "floorplan"
+   ],
+   "stage": "Floorplan",
+   "global": false
+  },
+  {
+   "name": "CORE_ASPECT_RATIO",
+   "type": "number",
+   "default": 1,
+   "description": "Core height divided by width. Used with CORE_UTILIZATION.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "floorplan"
+   ],
+   "stage": "Floorplan",
+   "global": false
+  },
+  {
+   "name": "CORE_MARGIN",
+   "type": "number",
+   "default": 1,
+   "description": "Space between the core area and the die edge. Used with CORE_UTILIZATION.",
+   "units": "um",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "floorplan"
+   ],
+   "stage": "Floorplan",
+   "global": false
+  },
+  {
+   "name": "DIE_AREA",
+   "type": "string",
+   "default": null,
+   "description": "Die rectangle as \"x0 y0 x1 y1\" (with CORE_AREA, replaces CORE_UTILIZATION).",
+   "units": "um",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "floorplan"
+   ],
+   "stage": "Floorplan",
+   "global": false
+  },
+  {
+   "name": "CORE_AREA",
+   "type": "string",
+   "default": null,
+   "description": "Core rectangle as \"x0 y0 x1 y1\". Used with DIE_AREA.",
+   "units": "um",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "floorplan"
+   ],
+   "stage": "Floorplan",
+   "global": false
+  },
+  {
+   "name": "MACRO_PLACE_HALO",
+   "type": "string",
+   "default": null,
+   "description": "Keep-out space around macros, as \"x y\".",
+   "units": "um",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "floorplan"
+   ],
+   "stage": "Floorplan",
+   "global": false
+  },
+  {
+   "name": "MACRO_PLACE_CHANNEL",
+   "type": "string",
+   "default": null,
+   "description": "Minimum space between macros, as \"x y\".",
+   "units": "um",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "floorplan"
+   ],
+   "stage": "Floorplan",
+   "global": false
+  },
+  {
+   "name": "FLOORPLAN_DEF",
+   "type": "path",
+   "default": null,
+   "description": "Use this DEF as the floorplan instead of generating one.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "floorplan"
+   ],
+   "stage": "Floorplan",
+   "global": false
+  },
+  {
+   "name": "PDN_TCL",
+   "type": "path",
+   "default": null,
+   "description": "Tcl script that builds the power distribution network. The platform default is used when unset.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "floorplan"
+   ],
+   "stage": "PDN",
+   "global": false
+  },
+  {
+   "name": "PLACE_DENSITY",
+   "type": "number",
+   "default": null,
+   "description": "Target cell density of global placement, 0 to 1. Defaults to the platform value plus PLACE_DENSITY_LB_ADDON.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "place"
+   ],
+   "stage": "Placement",
+   "global": false
+  },
+  {
+   "name": "PLACE_DENSITY_LB_ADDON",
+   "type": "number",
+   "default": null,
+   "description": "Added to the lower-bound density that global placement computes from the utilization.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "place"
+   ],
+   "stage": "Placement",
+   "global": false
+  },
+  {
+   "name": "GPL_TIMING_DRIVEN",
+   "type": "int",
+   "default": 1,
+   "description": "Make global placement timing-driven. 0 = off, 1 = on.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "place"
+   ],
+   "stage": "Placement",
+   "global": false
+  },
+  {
+   "name": "GPL_ROUTABILITY_DRIVEN",
+   "type": "int",
+   "default": 1,
+   "description": "Make global placement routability-driven. 0 = off, 1 = on.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "place"
+   ],
+   "stage": "Placement",
+   "global": false
+  },
+  {
+   "name": "CELL_PAD_IN_SITES_GLOBAL_PLACEMENT",
+   "type": "int",
+   "default": null,
+   "description": "Padding in sites added around each cell during global placement.",
+   "units": "sites",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "place"
+   ],
+   "stage": "Placement",
+   "global": false
+  },
+  {
+   "name": "CELL_PAD_IN_SITES_DETAIL_PLACEMENT",
+   "type": "int",
+   "default": null,
+   "description": "Padding in sites added around each cell during detailed placement.",
+   "units": "sites",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "place"
+   ],
+   "stage": "Placement",
+   "global": false
+  },
+  {
+   "name": "PLACE_PINS_ARGS",
+   "type": "string",
+   "default": null,
+   "description": "Extra arguments for the I/O pin placer.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "place"
+   ],
+   "stage": "Placement",
+   "global": false
+  },
+  {
+   "name": "IO_CONSTRAINTS",
+   "type": "path",
+   "default": null,
+   "description": "Tcl file with pin placement constraints.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "place"
+   ],
+   "stage": "Placement",
+   "global": false
+  },
+  {
+   "name": "TNS_END_PERCENT",
+   "type": "number",
+   "default": 100,
+   "description": "Percentage of violating endpoints that timing repair works on (total negative slack). 100 repairs all of them.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "cts"
+   ],
+   "stage": "CTS",
+   "global": false
+  },
+  {
+   "name": "SETUP_SLACK_MARGIN",
+   "type": "number",
+   "default": 0,
+   "description": "Extra setup slack that timing repair tries to reach.",
+   "units": "ns",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "cts"
+   ],
+   "stage": "CTS",
+   "global": false
+  },
+  {
+   "name": "HOLD_SLACK_MARGIN",
+   "type": "number",
+   "default": 0,
+   "description": "Extra hold slack that timing repair tries to reach.",
+   "units": "ns",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "cts"
+   ],
+   "stage": "CTS",
+   "global": false
+  },
+  {
+   "name": "CTS_CLUSTER_SIZE",
+   "type": "int",
+   "default": null,
+   "description": "Maximum number of sinks per clock tree cluster.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "cts"
+   ],
+   "stage": "CTS",
+   "global": false
+  },
+  {
+   "name": "CTS_CLUSTER_DIAMETER",
+   "type": "number",
+   "default": null,
+   "description": "Maximum diameter of a clock tree cluster.",
+   "units": "um",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "cts"
+   ],
+   "stage": "CTS",
+   "global": false
+  },
+  {
+   "name": "CTS_BUF_DISTANCE",
+   "type": "number",
+   "default": null,
+   "description": "Distance between clock buffers.",
+   "units": "um",
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "cts"
+   ],
+   "stage": "CTS",
+   "global": false
+  },
+  {
+   "name": "SKIP_CTS_REPAIR_TIMING",
+   "type": "int",
+   "default": 0,
+   "description": "Skip timing repair after clock tree synthesis. 0 = off, 1 = on.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "cts"
+   ],
+   "stage": "CTS",
+   "global": false
+  },
+  {
+   "name": "MIN_ROUTING_LAYER",
+   "type": "string",
+   "default": null,
+   "description": "Lowest metal layer the router may use. The platform default is used when unset.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "route"
+   ],
+   "stage": "Routing",
+   "global": false
+  },
+  {
+   "name": "MAX_ROUTING_LAYER",
+   "type": "string",
+   "default": null,
+   "description": "Highest metal layer the router may use. The platform default is used when unset.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "route"
+   ],
+   "stage": "Routing",
+   "global": false
+  },
+  {
+   "name": "ROUTING_LAYER_ADJUSTMENT",
+   "type": "number",
+   "default": 0.5,
+   "description": "Fraction of routing capacity to reserve on every layer (global routing congestion margin).",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "route"
+   ],
+   "stage": "Routing",
+   "global": false
+  },
+  {
+   "name": "SKIP_INCREMENTAL_REPAIR",
+   "type": "int",
+   "default": 0,
+   "description": "Skip the incremental timing repair after global routing. 0 = off, 1 = on.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "route"
+   ],
+   "stage": "Routing",
+   "global": false
+  },
+  {
+   "name": "GLOBAL_ROUTE_ARGS",
+   "type": "string",
+   "default": null,
+   "description": "Extra arguments for global routing.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "route"
+   ],
+   "stage": "Routing",
+   "global": false
+  },
+  {
+   "name": "DETAILED_ROUTE_ARGS",
+   "type": "string",
+   "default": null,
+   "description": "Extra arguments for detailed routing.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "steps": [
+    "route"
+   ],
+   "stage": "Routing",
+   "global": false
+  }
+ ]
+}

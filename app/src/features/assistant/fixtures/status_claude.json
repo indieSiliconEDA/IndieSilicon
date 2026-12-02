@@ -1,0 +1,27 @@
+{
+  "allow_remote": false,
+  "claude_configured": true,
+  "claude_model": "claude-sonnet-5-5",
+  "local": {
+    "base_url": "http://127.0.0.1:11434",
+    "configured_model": "qwen2.5-coder:7b",
+    "models": [
+      "qwen2.5-coder:7b"
+    ],
+    "next_step": {
+      "message": "Ready."
+    },
+    "ollama_installed": true,
+    "ollama_path": "C:\\Users\\me\\AppData\\Local\\Programs\\Ollama\\ollama.exe",
+    "running": true,
+    "state": "ready",
+    "store": {
+      "free_bytes": 54100000000,
+      "path": "F:\\Qwen2.5\\Models",
+      "source": "OLLAMA_MODELS",
+      "total_bytes": 785000000000
+    }
+  },
+  "model": "claude-sonnet-5-5",
+  "provider": "claude"
+}

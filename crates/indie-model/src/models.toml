@@ -1,0 +1,107 @@
+# Pinned catalog of local models the app can offer (hard rule 8: no "latest"; every tag is explicit).
+# Sizes are the Ollama download sizes of the default (Q4_K_M) build. RAM/VRAM are rough rules of thumb for the
+# weights plus a 16k-token context; they are a hint, not a measurement.
+#
+# Licence facts were read on 2026-12-01 from the official pages, not guessed:
+#   Ollama model page   https://ollama.com/library/qwen2.5-coder   (sizes and the `tools` capability)
+#   Hugging Face cards  https://huggingface.co/Qwen/Qwen2.5-Coder-<size>-Instruct
+#                       0.5B, 1.5B, 7B, 14B, 32B: "License: apache-2.0"; 3B: "License: qwen-research"
+#   Qwen3 4B            https://ollama.com/library/qwen3 (2.5 GB, tools); its licence blob on Ollama is Apache-2.0
+# Re-check these when adding or updating an entry.
+
+[meta]
+checked = "2026-12-01"
+default_family = "qwen2.5-coder"
+
+[[model]]
+id = "qwen2.5-coder-0.5b"
+name = "Qwen2.5-Coder 0.5B"
+tag = "qwen2.5-coder:0.5b"
+size_bytes = 398_000_000
+ram_gb = 2
+vram_gb = 1
+licence_id = "Apache-2.0"
+licence_class = "permissive"
+licence_url = "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct/blob/main/LICENSE"
+tested = false
+notes = "Too small to write RTL reliably. Useful only to check that the setup works."
+
+[[model]]
+id = "qwen2.5-coder-1.5b"
+name = "Qwen2.5-Coder 1.5B"
+tag = "qwen2.5-coder:1.5b"
+size_bytes = 986_000_000
+ram_gb = 4
+vram_gb = 2
+licence_id = "Apache-2.0"
+licence_class = "permissive"
+licence_url = "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/blob/main/LICENSE"
+tested = true
+notes = "Runs on any laptop. Answers questions and small edits; expect to repair its tool calls."
+
+[[model]]
+id = "qwen2.5-coder-3b"
+name = "Qwen2.5-Coder 3B"
+tag = "qwen2.5-coder:3b"
+size_bytes = 1_900_000_000
+ram_gb = 6
+vram_gb = 3
+licence_id = "Qwen-Research"
+licence_class = "non-commercial"
+licence_url = "https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE"
+tested = true
+notes = "Qwen Research licence: research and personal use only, not commercial use. Never suggested by default."
+
+[[model]]
+id = "qwen2.5-coder-7b"
+name = "Qwen2.5-Coder 7B"
+tag = "qwen2.5-coder:7b"
+size_bytes = 4_700_000_000
+ram_gb = 12
+vram_gb = 6
+licence_id = "Apache-2.0"
+licence_class = "permissive"
+licence_url = "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/LICENSE"
+tested = true
+notes = "Best default for a laptop with 16 GB RAM or a GPU with 8 GB. Slow without a GPU."
+
+[[model]]
+id = "qwen2.5-coder-14b"
+name = "Qwen2.5-Coder 14B"
+tag = "qwen2.5-coder:14b"
+size_bytes = 9_000_000_000
+ram_gb = 20
+vram_gb = 12
+licence_id = "Apache-2.0"
+licence_class = "permissive"
+licence_url = "https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct/blob/main/LICENSE"
+tested = false
+notes = "For workstations with 24 GB RAM or a 12 GB GPU."
+
+[[model]]
+id = "qwen2.5-coder-32b"
+name = "Qwen2.5-Coder 32B"
+tag = "qwen2.5-coder:32b"
+size_bytes = 20_000_000_000
+ram_gb = 40
+vram_gb = 24
+licence_id = "Apache-2.0"
+licence_class = "permissive"
+licence_url = "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct/blob/main/LICENSE"
+tested = false
+notes = "For a 24 GB GPU or 48 GB of RAM."
+
+# Newer small open model with an Apache-2.0 licence and tool support. Not a coder fine-tune and not tested with our
+# agent yet, so it is an option, never the default.
+[[model]]
+id = "qwen3-4b"
+name = "Qwen3 4B"
+tag = "qwen3:4b"
+size_bytes = 2_500_000_000
+ram_gb = 8
+vram_gb = 4
+licence_id = "Apache-2.0"
+licence_class = "permissive"
+licence_url = "https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE"
+tested = false
+notes = "General model with tool support and optional thinking mode. Untested with the agent."

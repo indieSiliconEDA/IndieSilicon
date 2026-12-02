@@ -1,0 +1,70 @@
+{
+  "a": {
+    "id": "flow/20261130-100000",
+    "started": null,
+    "status": "ok",
+    "summary": "flow finished"
+  },
+  "b": {
+    "id": "flow/20261130-110000",
+    "started": null,
+    "status": "failed",
+    "summary": "step OpenROAD.CTS failed"
+  },
+  "configs": [],
+  "metrics": [
+    {
+      "a": 4200.0,
+      "b": 4310.0,
+      "better": "lower",
+      "delta": 110.0,
+      "judgement": "regressed",
+      "key": "area_um2",
+      "pct": 2.619047619047619,
+      "unit": "um2"
+    },
+    {
+      "a": 0.35,
+      "b": -0.12,
+      "better": "higher",
+      "delta": -0.47,
+      "judgement": "regressed",
+      "key": "wns_ns",
+      "pct": -134.2857142857143,
+      "unit": "ns"
+    },
+    {
+      "a": 61000,
+      "b": 61000,
+      "better": "lower",
+      "delta": 0.0,
+      "judgement": "unchanged",
+      "key": "duration_ms",
+      "pct": 0.0,
+      "unit": "ms"
+    },
+    {
+      "a": 0,
+      "b": 0,
+      "better": "lower",
+      "delta": 0.0,
+      "judgement": "unchanged",
+      "key": "diagnostics.errors",
+      "pct": null,
+      "unit": ""
+    },
+    {
+      "a": 0,
+      "b": 0,
+      "better": "lower",
+      "delta": 0.0,
+      "judgement": "unchanged",
+      "key": "diagnostics.warnings",
+      "pct": null,
+      "unit": ""
+    }
+  ],
+  "same_op": true,
+  "status_changed": true,
+  "tool_versions": []
+}

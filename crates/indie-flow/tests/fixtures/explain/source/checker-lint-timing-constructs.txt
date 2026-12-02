@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: librelane/steps/checker.py, class LintTimingConstructs (line 408).
+# Example values were filled in for the placeholders.
+Timing constructs found in the RTL. Please remove them or wrap them around an ifdef. It heavily unrecommended to rely on timing constructs for synthesis.

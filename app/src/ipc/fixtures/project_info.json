@@ -1,0 +1,15 @@
+{
+  "backends": [
+    {
+      "available": true,
+      "label": "native"
+    },
+    {
+      "available": false,
+      "label": "wsl:Ubuntu"
+    }
+  ],
+  "name": "counter",
+  "root": "C:/proj",
+  "top": "counter"
+}

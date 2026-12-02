@@ -1,0 +1,28 @@
+{
+  "banner": null,
+  "flow": "librelane",
+  "manufacturable": true,
+  "note": null,
+  "pdk": "sky130A",
+  "pdk_class": "Fab",
+  "steps": [
+    {
+      "description": "Lints inputs RTL Verilog files.",
+      "id": "Verilator.Lint",
+      "name": "Verilator Lint",
+      "optional": true
+    },
+    {
+      "description": "Raises an immediate error if Lint Timing Errors (metric: ``design__lint_timing_construct__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined.",
+      "id": "Checker.LintTimingConstructs",
+      "name": "Lint Timing Error Checker",
+      "optional": true
+    },
+    {
+      "description": "Raises an immediate error if Lint errors (metric: ``design__lint_error__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined.",
+      "id": "Checker.LintErrors",
+      "name": "Lint Errors Checker",
+      "optional": true
+    }
+  ]
+}

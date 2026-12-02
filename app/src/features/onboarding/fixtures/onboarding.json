@@ -1,0 +1,111 @@
+{
+  "change": {
+    "dropped": null,
+    "engine": {
+      "dir": "C:/Users/me/AppData/Local/indie/wsl/indie-engine-2026.12.01-1",
+      "kind": "wsl",
+      "name": "indie-engine-2026.12.01-1",
+      "version": "2026.12.01-1"
+    }
+  },
+  "detect": {
+    "arch": "x86_64",
+    "docker": null,
+    "doctor": {
+      "backends": [
+        {
+          "available": true,
+          "label": "native"
+        }
+      ],
+      "tools": [
+        {
+          "backend": "native",
+          "found": true,
+          "name": "iverilog",
+          "phase": 0,
+          "program": "C:/iverilog/bin/iverilog.exe",
+          "purpose": "simulation",
+          "stage": "simulation",
+          "version": "12.0"
+        }
+      ]
+    },
+    "engine": {
+      "current": {
+        "dir": "C:/Users/me/AppData/Local/indie/wsl/indie-engine-2026.12.01-1",
+        "kind": "wsl",
+        "name": "indie-engine-2026.12.01-1",
+        "version": "2026.12.01-1"
+      },
+      "previous": null
+    },
+    "os": "windows",
+    "tools": {
+      "bundle": "oss-cad-suite",
+      "current": null,
+      "pinned_version": "2026-11-26",
+      "previous": null,
+      "tools_dir": "C:/Users/me/AppData/Local/indie",
+      "up_to_date": false
+    },
+    "tools_dir": "C:/Users/me/AppData/Local/indie",
+    "wsl": "not_installed",
+    "wsl_distros": []
+  },
+  "diagnostics": {
+    "bytes": 2048,
+    "entries": [
+      "README.txt"
+    ],
+    "path": "C:/Users/me/AppData/Roaming/dev.indiesilicon.studio/diagnostics/d.zip",
+    "sources_included": false
+  },
+  "enable": {
+    "needs_admin": false,
+    "needs_reboot": true,
+    "ok": true,
+    "output": "Restart"
+  },
+  "pdks": [
+    {
+      "banner": null,
+      "class": "Fab",
+      "class_label": "Fab",
+      "flow": "librelane",
+      "installed": false,
+      "manufacturable": true,
+      "name": "sky130A",
+      "node": "130 nm",
+      "size_gb": 2.5,
+      "title": "SkyWater 130 nm"
+    }
+  ],
+  "progress": {
+    "done": 5,
+    "step": "tools",
+    "text": "Downloading",
+    "total": 10
+  },
+  "state": {
+    "completed": false,
+    "steps": {
+      "check": {
+        "message": null,
+        "status": "done"
+      },
+      "wsl": {
+        "message": "needs a restart",
+        "status": "failed"
+      }
+    },
+    "version": 1,
+    "wsl_reboot_pending": true
+  },
+  "update": {
+    "available": true,
+    "configured": true,
+    "notes": null,
+    "version": "0.2.0"
+  }
+}

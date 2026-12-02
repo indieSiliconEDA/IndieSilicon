@@ -1,0 +1,63 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "IndieSilicon Studio",
+  "version": "0.1.0",
+  "identifier": "dev.indiesilicon.studio",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "IndieSilicon Studio",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 800,
+        "minHeight": 500,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost indiewave: http://indiewave.localhost; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "publisher": "IndieSilicon",
+    "category": "DeveloperTool",
+    "shortDescription": "Open-source chip design studio",
+    "longDescription": "IndieSilicon Studio drives open-source EDA tools (Yosys, Icarus Verilog, Verilator, SymbiYosys, OpenROAD, KLayout) from one desktop app and one command-line tool.",
+    "copyright": "Copyright IndieSilicon contributors. Apache-2.0.",
+    "license": "Apache-2.0",
+    "licenseFile": "../../LICENSE",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp",
+        "installerHooks": "installer/hooks.nsh",
+        "displayLanguageSelector": false,
+        "languages": ["English"]
+      }
+    },
+    "linux": {
+      "deb": { "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0"] },
+      "rpm": { "depends": ["webkit2gtk4.1", "gtk3"] }
+    },
+    "macOS": { "minimumSystemVersion": "11.0" }
+  }
+}

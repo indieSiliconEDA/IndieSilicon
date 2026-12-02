@@ -1,0 +1,18 @@
+[project]
+name = "{{name}}"
+top = "counter"
+
+[sources]
+rtl = ["rtl/**/*.v", "rtl/**/*.sv"]
+
+[sim]
+simulator = "icarus"
+testbench = ["tb/**/*.v"]
+top = "tb_counter"
+
+[lint]
+tool = "auto"   # verilator if available (native or WSL), else icarus
+
+[backends]
+# Per-tool backend: "auto" (native, then WSL, then Docker), "native", "wsl" or "docker".
+# verilator = "wsl"

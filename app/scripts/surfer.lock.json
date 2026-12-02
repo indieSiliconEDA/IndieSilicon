@@ -1,0 +1,13 @@
+{
+  "name": "Surfer waveform viewer (WebAssembly build, from the Surfer VS Code extension)",
+  "version": "0.7.1001495",
+  "licence": "EUPL-1.2",
+  "source": "https://gitlab.com/surfer-project/surfer",
+  "url": "https://openvsx.eclipsecontent.org/surfer-project/surfer/0.7.1001495/surfer-project.surfer-0.7.1001495.vsix",
+  "sha256": "a80c2f5f698ca89be0040ed49ad98d3aadc069a7c35ec703a60317094c6ccec8",
+  "files": {
+    "surfer.js": "05c6fd15b9067ede8c67fb559f9a0b28c2c9934a1ec0ce4f473c188a2faa4af1",
+    "surfer_bg.wasm": "fb7a017b33f54a5387430bcc1e8427e8f184d3fc3d4e6e4e11cff3d6d724d9f7",
+    "LICENSE.txt": "6fc9e709ccbfe0d77fbffa2427a983282be2eb88e47b1cdb49f21a83b4d1e665"
+  }
+}

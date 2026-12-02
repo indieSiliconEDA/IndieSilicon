@@ -1,0 +1,13 @@
+SBY 18:47:10 [sva_bmc] Removing directory 'C:\proj\runs\formal\r1\sva_bmc'.
+SBY 18:47:10 [sva_bmc] Copy 'C:\proj\runs\formal\r1\..\..\..\rtl2\sva.sv' to 'C:\proj\runs\formal\r1\sva_bmc\src\rtl\sva.sv'.
+SBY 18:47:10 [sva_bmc] engine_0: smtbmc z3
+SBY 18:47:10 [sva_bmc] base: starting process "cd sva_bmc/src& yosys -ql ../model/design.log ../model/design.ys"
+SBY 18:47:11 [sva_bmc] base: rtl/sva.sv:3: ERROR: syntax error, unexpected '@'
+SBY 18:47:12 [sva_bmc] base: finished (returncode=1)
+SBY 18:47:12 [sva_bmc] base: task failed. ERROR.
+SBY 18:47:12 [sva_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 18:47:12 [sva_bmc] summary: Elapsed process time unvailable on Windows
+SBY 18:47:12 [sva_bmc] summary: engine_0 (smtbmc z3) did not return a status
+SBY 18:47:12 [sva_bmc] summary: engine_0 did not produce any traces
+SBY 18:47:12 [sva_bmc] DONE (ERROR, rc=16)
+SBY 18:47:12 The following tasks failed: ['bmc']

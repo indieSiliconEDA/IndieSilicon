@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="cocotb tests"><testsuite name="test_alu" errors="0" failures="1" skipped="0" tests="2" time="0.004" timestamp="2026-11-26T13:10:43.134304+00:00" hostname="ci"><testcase classname="test_alu" name="add_ok" time="0.002"><properties><property name="cocotb" value="True" /><property name="random_seed" value="42" /><property name="file" value="/work/proj/tests/test_alu.py" /><property name="line" value="10" /></properties></testcase><testcase classname="test_alu" name="add_overflow" time="0.002"><failure message="expected 0x00 got 0xff" type="AssertionError">Traceback (most recent call last):
+  File "/usr/lib/python3.12/site-packages/cocotb/_decorators.py", line 300, in _run
+    await self._func(dut)
+  File "/work/proj/tests/test_alu.py", line 31, in add_overflow
+    await check(dut, 0xff, 0x00)
+  File "/work/proj/tests/test_alu.py", line 21, in check
+    assert dut.y.value == want, f"expected {want:#04x} got {int(dut.y.value):#04x}"
+AssertionError: expected 0x00 got 0xff
+</failure><properties><property name="cocotb" value="True" /><property name="random_seed" value="42" /><property name="file" value="/work/proj/tests/test_alu.py" /><property name="line" value="25" /></properties></testcase></testsuite></testsuites>

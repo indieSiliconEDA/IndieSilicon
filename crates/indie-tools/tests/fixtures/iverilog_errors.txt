@@ -1,0 +1,8 @@
+F:\proj\rtl\counter.v:12: syntax error
+F:\proj\rtl\counter.v:12: syntax error
+F:\proj\tb\tb.v:9: error: Unknown module type: countr
+F:\proj\tb\tb.v:9:      : The instance was declared here.
+/home/me/proj/rtl/a.v:3: warning: Port 2 (en) of counter expects 1 bits, got 8.
+/home/me/proj/rtl/a.v:20: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
+I give up.
+1 error(s) during elaboration.

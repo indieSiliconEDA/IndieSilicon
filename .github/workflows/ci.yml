@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  rust:
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+  real-tools:
+    name: Integration (real tools, Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+      - run: pip install yowasp-yosys
+      - run: cargo test --workspace -- --ignored
+      - name: CLI smoke test
+        run: |
+          cargo build -p indie-cli
+          ./target/debug/indie new /tmp/demo
+          ./target/debug/indie -C /tmp/demo doctor
+          ./target/debug/indie -C /tmp/demo lint
+          ./target/debug/indie -C /tmp/demo sim
+          ./target/debug/indie -C /tmp/demo synth

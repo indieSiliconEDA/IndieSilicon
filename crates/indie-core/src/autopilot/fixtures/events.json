@@ -1,0 +1,94 @@
+[
+  {
+    "approve_all": false,
+    "budget": {
+      "max_model_secs": 1200,
+      "max_repairs": 3,
+      "max_steps": 30,
+      "max_tokens": 400000
+    },
+    "model": "qwen2.5-coder:3b",
+    "pdk": "sky130A",
+    "pdk_kind": "fab",
+    "prompt": "build me a UART transmitter",
+    "provider": "local",
+    "run_id": "20261201-120000",
+    "steps": [
+      "lint",
+      "sim"
+    ],
+    "type": "started"
+  },
+  {
+    "attempt": 1,
+    "step": "lint",
+    "type": "step_started"
+  },
+  {
+    "duration_ms": 120,
+    "ok": true,
+    "run_dir": "runs/lint/20261201-120001",
+    "skipped": false,
+    "step": "lint",
+    "summary": "0 errors",
+    "type": "step_finished"
+  },
+  {
+    "attempt": 1,
+    "purpose": "repair",
+    "step": "sim",
+    "type": "model_request"
+  },
+  {
+    "duration_ms": 4000,
+    "files": 1,
+    "input_tokens": 900,
+    "note": "called propose_edit x2",
+    "output_tokens": 300,
+    "rejected": [
+      "../x.v: path escapes the project root"
+    ],
+    "type": "model_response"
+  },
+  {
+    "batch": 1,
+    "files": [
+      {
+        "diff": "--- /dev/null\n+++ b/rtl/uart_tx.v\n+module uart_tx;\n",
+        "new_file": true,
+        "path": "rtl/uart_tx.v",
+        "rationale": "the design"
+      }
+    ],
+    "purpose": "write",
+    "step": null,
+    "type": "proposal_batch"
+  },
+  {
+    "automatic": false,
+    "batch": 1,
+    "decision": "approve",
+    "type": "approval"
+  },
+  {
+    "n": 1,
+    "of": 3,
+    "step": "sim",
+    "type": "repair_attempt"
+  },
+  {
+    "message": "sim still fails",
+    "reason": "repair_limit",
+    "step": "sim",
+    "type": "stopped"
+  },
+  {
+    "next_step": null,
+    "outcome": "failed",
+    "report": "Autopilot stopped",
+    "report_paths": [
+      "runs/autopilot/20261201-120000/autopilot.json"
+    ],
+    "type": "finished"
+  }
+]

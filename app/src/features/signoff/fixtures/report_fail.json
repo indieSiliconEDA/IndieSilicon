@@ -1,0 +1,1243 @@
+{
+  "run_dir": "/fixtures/librelane-fail",
+  "pdk": "sky130A",
+  "pdk_class": "Fab",
+  "manufacturable": true,
+  "ready": false,
+  "blockers": [
+    "timing (STA) (nom_ss_100C_1v60) failed: setup violated: worst slack -1.897 ns, TNS -112.294 ns, 64 endpoints; hold violated: worst slack -1.003 ns, TNS -67.766 ns, 126 endpoints",
+    "timing (STA) (nom_tt_025C_1v80) failed: setup violated: worst slack -1.034 ns, TNS -56.455 ns, 78 endpoints; hold violated: worst slack -0.617 ns, TNS -50.387 ns, 126 endpoints",
+    "DRC (magic) failed: magic DRC: 4 errors in 2 rules (Metal1 spacing < 0.140um (met1.2) x3, Via1 enclosure by Metal2 < 0.055um (via.5a) x1)",
+    "DRC (klayout) failed: klayout DRC: 3 errors in 2 rules (nwell.2a x2, nwell.1 x1)",
+    "LVS failed: Circuits do not match; devices 426 vs 425, nets 455 vs 453",
+    "antenna failed: 2 nets and 2 pins violate the antenna rules",
+    "IR drop failed: worst drop 120.000 mV (6.67%) on VPWR, over the 5% limit"
+  ],
+  "notes": [
+    "the shuttle precheck has not run: this is not yet a verified shuttle submission"
+  ],
+  "checks": [
+    {
+      "kind": "sta",
+      "scope": "nom_ss_100C_1v60",
+      "status": "fail",
+      "summary": "setup violated: worst slack -1.897 ns, TNS -112.294 ns, 64 endpoints; hold violated: worst slack -1.003 ns, TNS -67.766 ns, 126 endpoints",
+      "details": {
+        "corner": "nom_ss_100C_1v60",
+        "hold": {
+          "tns_ns": -67.76621766655761,
+          "violating_endpoints": 126,
+          "worst_paths": [
+            {
+              "endpoint": "_323_",
+              "group": "asynchronous",
+              "kind": "min",
+              "met": false,
+              "slack_ns": -1.002824,
+              "stages": [
+                {
+                  "arrival_ns": 0.093332,
+                  "cap_pf": 0.010742,
+                  "cell": "in",
+                  "delay_ns": 0.053332,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "rst",
+                  "slew_ns": 0.086216
+                },
+                {
+                  "arrival_ns": 0.093332,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_12",
+                  "delay_ns": 0.0,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "input33/A",
+                  "slew_ns": 0.086218
+                },
+                {
+                  "arrival_ns": 0.269676,
+                  "cap_pf": 0.023128,
+                  "cell": "sky130_fd_sc_hd__buf_12",
+                  "delay_ns": 0.176344,
+                  "edge": "rise",
+                  "fanout": 3,
+                  "pin": "input33/X",
+                  "slew_ns": 0.066278
+                },
+                {
+                  "arrival_ns": 0.27022,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.000544,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "rebuffer145/A",
+                  "slew_ns": 0.066283
+                },
+                {
+                  "arrival_ns": 0.41345,
+                  "cap_pf": 0.005144,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.14323,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "rebuffer145/X",
+                  "slew_ns": 0.041861
+                },
+                {
+                  "arrival_ns": 0.413547,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.000097,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "fanout44/A",
+                  "slew_ns": 0.041861
+                },
+                {
+                  "arrival_ns": 0.598191,
+                  "cap_pf": 0.027273,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.184644,
+                  "edge": "rise",
+                  "fanout": 6,
+                  "pin": "fanout44/X",
+                  "slew_ns": 0.103907
+                },
+                {
+                  "arrival_ns": 0.598736,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.000545,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_323_/RESET_B",
+                  "slew_ns": 0.103909
+                }
+              ],
+              "startpoint": "rst"
+            },
+            {
+              "endpoint": "_325_",
+              "group": "asynchronous",
+              "kind": "min",
+              "met": false,
+              "slack_ns": -1.00261,
+              "stages": [
+                {
+                  "arrival_ns": 0.093332,
+                  "cap_pf": 0.010742,
+                  "cell": "in",
+                  "delay_ns": 0.053332,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "rst",
+                  "slew_ns": 0.086216
+                },
+                {
+                  "arrival_ns": 0.093332,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_12",
+                  "delay_ns": 0.0,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "input33/A",
+                  "slew_ns": 0.086218
+                },
+                {
+                  "arrival_ns": 0.269676,
+                  "cap_pf": 0.023128,
+                  "cell": "sky130_fd_sc_hd__buf_12",
+                  "delay_ns": 0.176344,
+                  "edge": "rise",
+                  "fanout": 3,
+                  "pin": "input33/X",
+                  "slew_ns": 0.066278
+                },
+                {
+                  "arrival_ns": 0.27022,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.000544,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "rebuffer145/A",
+                  "slew_ns": 0.066283
+                },
+                {
+                  "arrival_ns": 0.41345,
+                  "cap_pf": 0.005144,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.14323,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "rebuffer145/X",
+                  "slew_ns": 0.041861
+                },
+                {
+                  "arrival_ns": 0.413547,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.000097,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "fanout44/A",
+                  "slew_ns": 0.041861
+                },
+                {
+                  "arrival_ns": 0.598191,
+                  "cap_pf": 0.027273,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.184644,
+                  "edge": "rise",
+                  "fanout": 6,
+                  "pin": "fanout44/X",
+                  "slew_ns": 0.103907
+                },
+                {
+                  "arrival_ns": 0.598763,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.000573,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_325_/RESET_B",
+                  "slew_ns": 0.103909
+                }
+              ],
+              "startpoint": "rst"
+            }
+          ],
+          "worst_slack_ns": -1.002824185409915
+        },
+        "setup": {
+          "tns_ns": -112.2941700299949,
+          "violating_endpoints": 64,
+          "worst_paths": [
+            {
+              "endpoint": "_324_",
+              "group": "clk",
+              "kind": "max",
+              "met": false,
+              "slack_ns": -1.897341,
+              "stages": [
+                {
+                  "arrival_ns": 0.073835,
+                  "cap_pf": 0.018208,
+                  "cell": "in",
+                  "delay_ns": 0.073835,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "clk",
+                  "slew_ns": 0.107731
+                },
+                {
+                  "arrival_ns": 0.073835,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.0,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "clkbuf_0_clk/A",
+                  "slew_ns": 0.107738
+                },
+                {
+                  "arrival_ns": 0.400555,
+                  "cap_pf": 0.080353,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.32672,
+                  "edge": "rise",
+                  "fanout": 8,
+                  "pin": "clkbuf_0_clk/X",
+                  "slew_ns": 0.148624
+                },
+                {
+                  "arrival_ns": 0.402633,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.002078,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "clkbuf_3_5__f_clk/A",
+                  "slew_ns": 0.14865
+                },
+                {
+                  "arrival_ns": 0.681329,
+                  "cap_pf": 0.0256,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.278695,
+                  "edge": "rise",
+                  "fanout": 8,
+                  "pin": "clkbuf_3_5__f_clk/X",
+                  "slew_ns": 0.074513
+                },
+                {
+                  "arrival_ns": 0.682308,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.000979,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_322_/CLK",
+                  "slew_ns": 0.074527
+                },
+                {
+                  "arrival_ns": 1.590607,
+                  "cap_pf": 0.017376,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.908299,
+                  "edge": "fall",
+                  "fanout": 2,
+                  "pin": "_322_/Q",
+                  "slew_ns": 0.196133
+                },
+                {
+                  "arrival_ns": 1.591193,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__xor2_2",
+                  "delay_ns": 0.000587,
+                  "edge": "fall",
+                  "fanout": null,
+                  "pin": "_261_/A",
+                  "slew_ns": 0.196133
+                },
+                {
+                  "arrival_ns": 1.991367,
+                  "cap_pf": 0.00882,
+                  "cell": "sky130_fd_sc_hd__xor2_2",
+                  "delay_ns": 0.400174,
+                  "edge": "fall",
+                  "fanout": 1,
+                  "pin": "_261_/X",
+                  "slew_ns": 0.133321
+                },
+                {
+                  "arrival_ns": 1.99166,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__xnor2_2",
+                  "delay_ns": 0.000292,
+                  "edge": "fall",
+                  "fanout": null,
+                  "pin": "_262_/B",
+                  "slew_ns": 0.133322
+                },
+                {
+                  "arrival_ns": 2.249507,
+                  "cap_pf": 0.002371,
+                  "cell": "sky130_fd_sc_hd__xnor2_2",
+                  "delay_ns": 0.257847,
+                  "edge": "fall",
+                  "fanout": 1,
+                  "pin": "_262_/Y",
+                  "slew_ns": 0.080216
+                },
+                {
+                  "arrival_ns": 2.249577,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.00007,
+                  "edge": "fall",
+                  "fanout": null,
+                  "pin": "_324_/D",
+                  "slew_ns": 0.080216
+                }
+              ],
+              "startpoint": "_322_"
+            },
+            {
+              "endpoint": "_364_",
+              "group": "clk",
+              "kind": "max",
+              "met": false,
+              "slack_ns": -1.894606,
+              "stages": [
+                {
+                  "arrival_ns": 0.073835,
+                  "cap_pf": 0.018208,
+                  "cell": "in",
+                  "delay_ns": 0.073835,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "clk",
+                  "slew_ns": 0.107731
+                },
+                {
+                  "arrival_ns": 0.073835,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.0,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "clkbuf_0_clk/A",
+                  "slew_ns": 0.107738
+                },
+                {
+                  "arrival_ns": 0.400555,
+                  "cap_pf": 0.080353,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.32672,
+                  "edge": "rise",
+                  "fanout": 8,
+                  "pin": "clkbuf_0_clk/X",
+                  "slew_ns": 0.148624
+                },
+                {
+                  "arrival_ns": 0.402001,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.001446,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "clkbuf_3_3__f_clk/A",
+                  "slew_ns": 0.148633
+                },
+                {
+                  "arrival_ns": 0.676752,
+                  "cap_pf": 0.022853,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.274751,
+                  "edge": "rise",
+                  "fanout": 8,
+                  "pin": "clkbuf_3_3__f_clk/X",
+                  "slew_ns": 0.071006
+                },
+                {
+                  "arrival_ns": 0.677362,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.00061,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_362_/CLK",
+                  "slew_ns": 0.071007
+                },
+                {
+                  "arrival_ns": 1.545825,
+                  "cap_pf": 0.012565,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.868463,
+                  "edge": "fall",
+                  "fanout": 3,
+                  "pin": "_362_/Q",
+                  "slew_ns": 0.162019
+                },
+                {
+                  "arrival_ns": 1.546142,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__xor2_1",
+                  "delay_ns": 0.000318,
+                  "edge": "fall",
+                  "fanout": null,
+                  "pin": "_205_/B",
+                  "slew_ns": 0.162019
+                },
+                {
+                  "arrival_ns": 1.924443,
+                  "cap_pf": 0.010723,
+                  "cell": "sky130_fd_sc_hd__xor2_1",
+                  "delay_ns": 0.378301,
+                  "edge": "fall",
+                  "fanout": 1,
+                  "pin": "_205_/X",
+                  "slew_ns": 0.198636
+                },
+                {
+                  "arrival_ns": 1.924869,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__xnor2_2",
+                  "delay_ns": 0.000426,
+                  "edge": "fall",
+                  "fanout": null,
+                  "pin": "_206_/B",
+                  "slew_ns": 0.198636
+                },
+                {
+                  "arrival_ns": 2.214324,
+                  "cap_pf": 0.002503,
+                  "cell": "sky130_fd_sc_hd__xnor2_2",
+                  "delay_ns": 0.289454,
+                  "edge": "fall",
+                  "fanout": 1,
+                  "pin": "_206_/Y",
+                  "slew_ns": 0.082665
+                },
+                {
+                  "arrival_ns": 2.214401,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.000077,
+                  "edge": "fall",
+                  "fanout": null,
+                  "pin": "_364_/D",
+                  "slew_ns": 0.082665
+                }
+              ],
+              "startpoint": "_362_"
+            }
+          ],
+          "worst_slack_ns": -1.897341004678591
+        }
+      },
+      "source_reports": [
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_ss_100C_1v60/ws.max.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_ss_100C_1v60/tns.max.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_ss_100C_1v60/ws.min.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_ss_100C_1v60/tns.min.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_ss_100C_1v60/max.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_ss_100C_1v60/min.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_ss_100C_1v60/violator_list.rpt"
+      ]
+    },
+    {
+      "kind": "sta",
+      "scope": "nom_tt_025C_1v80",
+      "status": "fail",
+      "summary": "setup violated: worst slack -1.034 ns, TNS -56.455 ns, 78 endpoints; hold violated: worst slack -0.617 ns, TNS -50.387 ns, 126 endpoints",
+      "details": {
+        "corner": "nom_tt_025C_1v80",
+        "hold": {
+          "tns_ns": -50.386661602569234,
+          "violating_endpoints": 126,
+          "worst_paths": [
+            {
+              "endpoint": "_323_",
+              "group": "asynchronous",
+              "kind": "min",
+              "met": false,
+              "slack_ns": -0.617344,
+              "stages": [
+                {
+                  "arrival_ns": 0.075368,
+                  "cap_pf": 0.010975,
+                  "cell": "in",
+                  "delay_ns": 0.035368,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "rst",
+                  "slew_ns": 0.055791
+                },
+                {
+                  "arrival_ns": 0.075368,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_12",
+                  "delay_ns": 0.0,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "input33/A",
+                  "slew_ns": 0.055793
+                },
+                {
+                  "arrival_ns": 0.174147,
+                  "cap_pf": 0.023435,
+                  "cell": "sky130_fd_sc_hd__buf_12",
+                  "delay_ns": 0.098779,
+                  "edge": "rise",
+                  "fanout": 3,
+                  "pin": "input33/X",
+                  "slew_ns": 0.041664
+                },
+                {
+                  "arrival_ns": 0.174699,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.000552,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "rebuffer145/A",
+                  "slew_ns": 0.041674
+                },
+                {
+                  "arrival_ns": 0.252051,
+                  "cap_pf": 0.005181,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.077351,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "rebuffer145/X",
+                  "slew_ns": 0.024903
+                },
+                {
+                  "arrival_ns": 0.252148,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.000098,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "fanout44/A",
+                  "slew_ns": 0.024903
+                },
+                {
+                  "arrival_ns": 0.357564,
+                  "cap_pf": 0.029475,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.105416,
+                  "edge": "rise",
+                  "fanout": 6,
+                  "pin": "fanout44/X",
+                  "slew_ns": 0.067814
+                },
+                {
+                  "arrival_ns": 0.358153,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.000589,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_323_/RESET_B",
+                  "slew_ns": 0.067818
+                }
+              ],
+              "startpoint": "rst"
+            },
+            {
+              "endpoint": "_325_",
+              "group": "asynchronous",
+              "kind": "min",
+              "met": false,
+              "slack_ns": -0.617119,
+              "stages": [
+                {
+                  "arrival_ns": 0.075368,
+                  "cap_pf": 0.010975,
+                  "cell": "in",
+                  "delay_ns": 0.035368,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "rst",
+                  "slew_ns": 0.055791
+                },
+                {
+                  "arrival_ns": 0.075368,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_12",
+                  "delay_ns": 0.0,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "input33/A",
+                  "slew_ns": 0.055793
+                },
+                {
+                  "arrival_ns": 0.174147,
+                  "cap_pf": 0.023435,
+                  "cell": "sky130_fd_sc_hd__buf_12",
+                  "delay_ns": 0.098779,
+                  "edge": "rise",
+                  "fanout": 3,
+                  "pin": "input33/X",
+                  "slew_ns": 0.041664
+                },
+                {
+                  "arrival_ns": 0.174699,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.000552,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "rebuffer145/A",
+                  "slew_ns": 0.041674
+                },
+                {
+                  "arrival_ns": 0.252051,
+                  "cap_pf": 0.005181,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.077351,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "rebuffer145/X",
+                  "slew_ns": 0.024903
+                },
+                {
+                  "arrival_ns": 0.252148,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.000098,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "fanout44/A",
+                  "slew_ns": 0.024903
+                },
+                {
+                  "arrival_ns": 0.357564,
+                  "cap_pf": 0.029475,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.105416,
+                  "edge": "rise",
+                  "fanout": 6,
+                  "pin": "fanout44/X",
+                  "slew_ns": 0.067814
+                },
+                {
+                  "arrival_ns": 0.358184,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.000619,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_325_/RESET_B",
+                  "slew_ns": 0.067818
+                }
+              ],
+              "startpoint": "rst"
+            }
+          ],
+          "worst_slack_ns": -0.6173442487503606
+        },
+        "setup": {
+          "tns_ns": -56.45456883988019,
+          "violating_endpoints": 78,
+          "worst_paths": [
+            {
+              "endpoint": "y",
+              "group": "clk",
+              "kind": "max",
+              "met": false,
+              "slack_ns": -1.034083,
+              "stages": [
+                {
+                  "arrival_ns": 0.048101,
+                  "cap_pf": 0.018208,
+                  "cell": "in",
+                  "delay_ns": 0.048101,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "clk",
+                  "slew_ns": 0.069007
+                },
+                {
+                  "arrival_ns": 0.048101,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.0,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "clkbuf_0_clk/A",
+                  "slew_ns": 0.069018
+                },
+                {
+                  "arrival_ns": 0.237206,
+                  "cap_pf": 0.080353,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.189105,
+                  "edge": "rise",
+                  "fanout": 8,
+                  "pin": "clkbuf_0_clk/X",
+                  "slew_ns": 0.097033
+                },
+                {
+                  "arrival_ns": 0.238683,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.001477,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "clkbuf_3_7__f_clk/A",
+                  "slew_ns": 0.097054
+                },
+                {
+                  "arrival_ns": 0.39545,
+                  "cap_pf": 0.025057,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.156767,
+                  "edge": "rise",
+                  "fanout": 8,
+                  "pin": "clkbuf_3_7__f_clk/X",
+                  "slew_ns": 0.046359
+                },
+                {
+                  "arrival_ns": 0.395902,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.000452,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_380_/CLK",
+                  "slew_ns": 0.046362
+                },
+                {
+                  "arrival_ns": 0.79207,
+                  "cap_pf": 0.007085,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.396169,
+                  "edge": "fall",
+                  "fanout": 1,
+                  "pin": "_380_/Q",
+                  "slew_ns": 0.05897
+                },
+                {
+                  "arrival_ns": 0.792365,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.000295,
+                  "edge": "fall",
+                  "fanout": null,
+                  "pin": "output35/A",
+                  "slew_ns": 0.059051
+                },
+                {
+                  "arrival_ns": 0.943051,
+                  "cap_pf": 0.035441,
+                  "cell": "sky130_fd_sc_hd__buf_6",
+                  "delay_ns": 0.150686,
+                  "edge": "fall",
+                  "fanout": 1,
+                  "pin": "output35/X",
+                  "slew_ns": 0.044566
+                },
+                {
+                  "arrival_ns": 0.944083,
+                  "cap_pf": null,
+                  "cell": "out",
+                  "delay_ns": 0.001032,
+                  "edge": "fall",
+                  "fanout": null,
+                  "pin": "y",
+                  "slew_ns": 0.044592
+                }
+              ],
+              "startpoint": "_380_"
+            },
+            {
+              "endpoint": "_364_",
+              "group": "clk",
+              "kind": "max",
+              "met": false,
+              "slack_ns": -0.962529,
+              "stages": [
+                {
+                  "arrival_ns": 0.048101,
+                  "cap_pf": 0.018208,
+                  "cell": "in",
+                  "delay_ns": 0.048101,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "clk",
+                  "slew_ns": 0.069007
+                },
+                {
+                  "arrival_ns": 0.048101,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.0,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "clkbuf_0_clk/A",
+                  "slew_ns": 0.069018
+                },
+                {
+                  "arrival_ns": 0.237206,
+                  "cap_pf": 0.080353,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.189105,
+                  "edge": "rise",
+                  "fanout": 8,
+                  "pin": "clkbuf_0_clk/X",
+                  "slew_ns": 0.097033
+                },
+                {
+                  "arrival_ns": 0.238651,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.001445,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "clkbuf_3_3__f_clk/A",
+                  "slew_ns": 0.097053
+                },
+                {
+                  "arrival_ns": 0.394017,
+                  "cap_pf": 0.023693,
+                  "cell": "sky130_fd_sc_hd__clkbuf_16",
+                  "delay_ns": 0.155366,
+                  "edge": "rise",
+                  "fanout": 8,
+                  "pin": "clkbuf_3_3__f_clk/X",
+                  "slew_ns": 0.045126
+                },
+                {
+                  "arrival_ns": 0.394648,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.000632,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_362_/CLK",
+                  "slew_ns": 0.045136
+                },
+                {
+                  "arrival_ns": 0.816272,
+                  "cap_pf": 0.012435,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.421623,
+                  "edge": "fall",
+                  "fanout": 3,
+                  "pin": "_362_/Q",
+                  "slew_ns": 0.081019
+                },
+                {
+                  "arrival_ns": 0.816586,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__xor2_1",
+                  "delay_ns": 0.000314,
+                  "edge": "fall",
+                  "fanout": null,
+                  "pin": "_205_/B",
+                  "slew_ns": 0.081019
+                },
+                {
+                  "arrival_ns": 1.077166,
+                  "cap_pf": 0.010946,
+                  "cell": "sky130_fd_sc_hd__xor2_1",
+                  "delay_ns": 0.260581,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "_205_/X",
+                  "slew_ns": 0.256247
+                },
+                {
+                  "arrival_ns": 1.077603,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__xnor2_2",
+                  "delay_ns": 0.000436,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_206_/B",
+                  "slew_ns": 0.256248
+                },
+                {
+                  "arrival_ns": 1.220385,
+                  "cap_pf": 0.002671,
+                  "cell": "sky130_fd_sc_hd__xnor2_2",
+                  "delay_ns": 0.142783,
+                  "edge": "rise",
+                  "fanout": 1,
+                  "pin": "_206_/Y",
+                  "slew_ns": 0.09823
+                },
+                {
+                  "arrival_ns": 1.220468,
+                  "cap_pf": null,
+                  "cell": "sky130_fd_sc_hd__dfrtp_1",
+                  "delay_ns": 0.000083,
+                  "edge": "rise",
+                  "fanout": null,
+                  "pin": "_364_/D",
+                  "slew_ns": 0.09823
+                }
+              ],
+              "startpoint": "_362_"
+            }
+          ],
+          "worst_slack_ns": -1.0340832927084214
+        }
+      },
+      "source_reports": [
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_tt_025C_1v80/ws.max.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_tt_025C_1v80/tns.max.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_tt_025C_1v80/ws.min.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_tt_025C_1v80/tns.min.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_tt_025C_1v80/max.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_tt_025C_1v80/min.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_tt_025C_1v80/violator_list.rpt"
+      ]
+    },
+    {
+      "kind": "max_slew_cap_fanout",
+      "status": "pass",
+      "summary": "no max slew, cap or fanout violations in 2 corners",
+      "details": {
+        "corners": [
+          {
+            "cap": [],
+            "corner": "nom_ss_100C_1v60",
+            "fanout": [],
+            "max_cap": 0,
+            "max_fanout": 0,
+            "max_slew": 0,
+            "slew": []
+          },
+          {
+            "cap": [],
+            "corner": "nom_tt_025C_1v80",
+            "fanout": [],
+            "max_cap": 0,
+            "max_fanout": 0,
+            "max_slew": 0,
+            "slew": []
+          }
+        ],
+        "corners_without_report": [],
+        "max_cap": 0,
+        "max_fanout": 0,
+        "max_slew": 0
+      },
+      "source_reports": [
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_ss_100C_1v60/checks.rpt",
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_tt_025C_1v80/checks.rpt"
+      ]
+    },
+    {
+      "kind": "drc",
+      "scope": "magic",
+      "status": "fail",
+      "summary": "magic DRC: 4 errors in 2 rules (Metal1 spacing < 0.140um (met1.2) x3, Via1 enclosure by Metal2 < 0.055um (via.5a) x1)",
+      "details": {
+        "cell": "spm",
+        "deck": "magic",
+        "rules": [
+          {
+            "count": 3,
+            "description": null,
+            "locations": [
+              [
+                12.34,
+                45.1,
+                12.48,
+                45.23
+              ],
+              [
+                12.34,
+                47.9,
+                12.47,
+                48.02
+              ],
+              [
+                80.01,
+                3.0,
+                80.15,
+                3.1
+              ]
+            ],
+            "rule": "Metal1 spacing < 0.140um (met1.2)"
+          },
+          {
+            "count": 1,
+            "description": null,
+            "locations": [
+              [
+                33.22,
+                61.5,
+                33.275,
+                61.7
+              ]
+            ],
+            "rule": "Via1 enclosure by Metal2 < 0.055um (via.5a)"
+          }
+        ],
+        "rules_checked": null,
+        "total": 4,
+        "units": "um"
+      },
+      "source_reports": [
+        "/fixtures/librelane-fail/64-magic-drc/reports/drc.magic.rpt"
+      ]
+    },
+    {
+      "kind": "drc",
+      "scope": "klayout",
+      "status": "fail",
+      "summary": "klayout DRC: 3 errors in 2 rules (nwell.2a x2, nwell.1 x1)",
+      "details": {
+        "cell": "spm",
+        "deck": "klayout",
+        "rules": [
+          {
+            "count": 2,
+            "description": "nwell.2a : min. nwell spacing (merged if less) : 1.27um",
+            "locations": [
+              [
+                30.0,
+                5.0,
+                31.5,
+                5.8
+              ],
+              [
+                60.0,
+                9.0,
+                61.5,
+                9.7
+              ]
+            ],
+            "rule": "nwell.2a"
+          },
+          {
+            "count": 1,
+            "description": "nwell.1 : min. nwell width : 0.84um",
+            "locations": [
+              [
+                10.5,
+                20.25,
+                12.0,
+                20.5
+              ]
+            ],
+            "rule": "nwell.1"
+          }
+        ],
+        "rules_checked": 12,
+        "total": 3,
+        "units": "um"
+      },
+      "source_reports": [
+        "/fixtures/librelane-fail/65-klayout-drc/reports/drc.klayout.lyrdb"
+      ]
+    },
+    {
+      "kind": "lvs",
+      "status": "fail",
+      "summary": "Circuits do not match; devices 426 vs 425, nets 455 vs 453",
+      "details": {
+        "devices": {
+          "layout": 426,
+          "schematic": 425
+        },
+        "nets": {
+          "layout": 455,
+          "schematic": 453
+        },
+        "result": "mismatch",
+        "top_mismatches": [
+          "Number of devices: 426 **Mismatch** |Number of devices: 425",
+          "Number of nets: 455 **Mismatch** |Number of nets: 453"
+        ],
+        "unique": false
+      },
+      "source_reports": [
+        "/fixtures/librelane-fail/70-netgen-lvs/reports/lvs.netgen.rpt"
+      ]
+    },
+    {
+      "kind": "antenna",
+      "status": "fail",
+      "summary": "2 nets and 2 pins violate the antenna rules",
+      "details": {
+        "net_violations": 2,
+        "pin_violations": 2,
+        "worst": [
+          {
+            "layer": "met5",
+            "net": "net384",
+            "partial_ratio": 7298.29,
+            "pin": "_2235_/A",
+            "required_ratio": 3091.96
+          },
+          {
+            "layer": "met2",
+            "net": "net17",
+            "partial_ratio": 612.4,
+            "pin": "_0412_/B",
+            "required_ratio": 400.0
+          }
+        ]
+      },
+      "source_reports": [
+        "/fixtures/librelane-fail/46-openroad-checkantennas-1/reports/antenna.rpt"
+      ]
+    },
+    {
+      "kind": "ir_drop",
+      "status": "fail",
+      "summary": "worst drop 120.000 mV (6.67%) on VPWR, over the 5% limit",
+      "details": {
+        "limit_percent": 5.0,
+        "nets": [
+          {
+            "average_drop_v": 0.00031,
+            "average_voltage_v": 1.8,
+            "corner": "nom_tt_025C_1v80",
+            "net": "VPWR",
+            "percent": 6.67,
+            "supply_v": 1.8,
+            "total_power_w": 0.00144,
+            "worst_drop_v": 0.12,
+            "worst_voltage_v": 1.8
+          },
+          {
+            "average_drop_v": 0.000266,
+            "average_voltage_v": 0.000266,
+            "corner": "nom_tt_025C_1v80",
+            "net": "VGND",
+            "percent": 0.04,
+            "supply_v": 0.0,
+            "total_power_w": 0.00144,
+            "worst_drop_v": 0.000668,
+            "worst_voltage_v": 0.000668
+          }
+        ]
+      },
+      "source_reports": [
+        "/fixtures/librelane-fail/56-openroad-irdropreport/irdrop.rpt"
+      ]
+    },
+    {
+      "kind": "power",
+      "scope": "nom_tt_025C_1v80",
+      "status": "pass",
+      "summary": "67.429 mW at nom_tt_025C_1v80 (internal 67%, switching 33%, leakage 0.0%)",
+      "details": {
+        "corner": "nom_tt_025C_1v80",
+        "corners": [
+          {
+            "corner": "nom_ss_100C_1v60",
+            "total_w": 0.04963028
+          },
+          {
+            "corner": "nom_tt_025C_1v80",
+            "total_w": 0.06742942
+          }
+        ],
+        "groups": [
+          {
+            "group": "Sequential",
+            "internal_w": 0.01898131,
+            "leakage_w": 7.719572e-10,
+            "switching_w": 0.005766003,
+            "total_w": 0.02474731
+          },
+          {
+            "group": "Combinational",
+            "internal_w": 0.01823806,
+            "leakage_w": 1.200379e-9,
+            "switching_w": 0.0120473,
+            "total_w": 0.03028536
+          },
+          {
+            "group": "Clock",
+            "internal_w": 0.007897644,
+            "leakage_w": 9.966235e-10,
+            "switching_w": 0.004499111,
+            "total_w": 0.01239676
+          },
+          {
+            "group": "Macro",
+            "internal_w": 0.0,
+            "leakage_w": 0.0,
+            "switching_w": 0.0,
+            "total_w": 0.0
+          },
+          {
+            "group": "Pad",
+            "internal_w": 0.0,
+            "leakage_w": 0.0,
+            "switching_w": 0.0,
+            "total_w": 0.0
+          }
+        ],
+        "internal_w": 0.045117,
+        "leakage_w": 2.968957e-9,
+        "switching_w": 0.02231241,
+        "total_w": 0.06742942
+      },
+      "source_reports": [
+        "/fixtures/librelane-fail/55-openroad-stapostpnr/nom_tt_025C_1v80/power.rpt"
+      ]
+    },
+    {
+      "kind": "precheck",
+      "status": "not_run",
+      "summary": "the shuttle precheck is not run here: `indie tapeout` runs it (Fab PDKs only; Learning PDKs never get one)",
+      "details": null,
+      "source_reports": []
+    }
+  ]
+}

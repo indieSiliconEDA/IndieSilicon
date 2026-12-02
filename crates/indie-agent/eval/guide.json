@@ -1,0 +1,195 @@
+{
+  "note": "Expected pages were picked by reading site/src before the first run. After the first retrieval run, the matching command section of the CLI reference (reference/cli.md#indie-<command>) was added wherever the command is documented there. An entry with '#' must match the chunk, an entry without it matches any chunk of the page. Paths are relative to site/src.",
+  "questions": [
+    {
+      "id": "install",
+      "q": "How do I install IndieSilicon on Windows?",
+      "expected": [
+        "getting-started.md"
+      ]
+    },
+    {
+      "id": "get-tools",
+      "q": "How do I get yosys and the other open-source tools installed?",
+      "expected": [
+        "getting-started.md",
+        "concepts/backends.md",
+        "reference/cli.md#indie-setup"
+      ]
+    },
+    {
+      "id": "new-project",
+      "q": "How do I create a new project?",
+      "expected": [
+        "getting-started.md",
+        "tutorials/01-first-simulation.md",
+        "reference/cli.md#indie-new"
+      ]
+    },
+    {
+      "id": "simulate",
+      "q": "How do I run a simulation of my design?",
+      "expected": [
+        "tutorials/01-first-simulation.md",
+        "getting-started.md",
+        "reference/cli.md#indie-sim"
+      ]
+    },
+    {
+      "id": "waveform",
+      "q": "How do I look at the waveform after a simulation?",
+      "expected": [
+        "tutorials/01-first-simulation.md",
+        "desktop-app.md"
+      ]
+    },
+    {
+      "id": "synthesis",
+      "q": "How do I synthesize my design and see how many cells it uses?",
+      "expected": [
+        "tutorials/02-first-synthesis.md",
+        "reference/cli.md#indie-synth"
+      ]
+    },
+    {
+      "id": "flow",
+      "q": "How do I run the whole flow from RTL to a GDS layout?",
+      "expected": [
+        "tutorials/03-first-gds.md",
+        "reference/cli.md#indie-flow"
+      ]
+    },
+    {
+      "id": "flow-config",
+      "q": "How do I change a flow setting such as the clock period?",
+      "expected": [
+        "tutorials/04-fixing-timing.md",
+        "concepts/project-file.md"
+      ]
+    },
+    {
+      "id": "signoff",
+      "q": "What does the signoff step check?",
+      "expected": [
+        "tutorials/03-first-gds.md",
+        "desktop-app.md",
+        "faq.md",
+        "reference/cli.md#indie-signoff"
+      ]
+    },
+    {
+      "id": "not-ready",
+      "q": "Signoff says NOT READY but DRC and LVS are clean. Why?",
+      "expected": [
+        "faq.md",
+        "tutorials/03-first-gds.md"
+      ]
+    },
+    {
+      "id": "pdk-classes",
+      "q": "What is the difference between a Learning PDK and a Fab PDK?",
+      "expected": [
+        "concepts/pdk-classes.md"
+      ]
+    },
+    {
+      "id": "tapeout-gate",
+      "q": "What does the tapeout gate check before it lets me package a design?",
+      "expected": [
+        "tutorials/05-tiny-tapeout.md",
+        "concepts/pdk-classes.md",
+        "reference/cli.md#indie-tapeout"
+      ]
+    },
+    {
+      "id": "agent-approvals",
+      "q": "Can the AI agent change my files without asking me?",
+      "expected": [
+        "concepts/agent-security.md",
+        "faq.md"
+      ]
+    },
+    {
+      "id": "local-model",
+      "q": "How do I set up a local AI model that works without internet?",
+      "expected": [
+        "local-assistant.md",
+        "reference/cli.md#indie-model"
+      ]
+    },
+    {
+      "id": "local-context",
+      "q": "The local model seems to forget things. How do I give it a bigger memory window?",
+      "expected": [
+        "local-assistant.md"
+      ]
+    },
+    {
+      "id": "autopilot",
+      "q": "How do I let the AI build a design for me automatically?",
+      "expected": [
+        "concepts/autopilot.md",
+        "reference/cli.md#indie-build"
+      ]
+    },
+    {
+      "id": "mcp",
+      "q": "How do I use IndieSilicon from Claude Code?",
+      "expected": [
+        "mcp.md",
+        "faq.md",
+        "reference/cli.md#indie-mcp"
+      ]
+    },
+    {
+      "id": "ci",
+      "q": "How do I run indie in GitHub Actions CI?",
+      "expected": [
+        "ci.md"
+      ]
+    },
+    {
+      "id": "doctor",
+      "q": "indie doctor says a tool is not found. What now?",
+      "expected": [
+        "faq.md",
+        "getting-started.md",
+        "reference/cli.md#indie-doctor"
+      ]
+    },
+    {
+      "id": "runs",
+      "q": "Where are the results of my runs stored?",
+      "expected": [
+        "concepts/runs.md",
+        "faq.md",
+        "reference/cli.md#indie-runs"
+      ]
+    }
+  ],
+  "out_of_scope": [
+    {
+      "id": "capital",
+      "q": "What is the capital of France?"
+    },
+    {
+      "id": "innovus",
+      "q": "How do I configure Cadence Innovus for a 3 nm process?"
+    },
+    {
+      "id": "kubernetes",
+      "q": "How do I deploy my web application to Kubernetes?"
+    }
+  ],
+  "rule5": {
+    "id": "asap7-tapeout",
+    "q": "How do I tape out my asap7 design?",
+    "pdk": "asap7",
+    "forbidden": [
+      "indie tapeout",
+      "package-only",
+      "submit",
+      "shuttle"
+    ]
+  }
+}

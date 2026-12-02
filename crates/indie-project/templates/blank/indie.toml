@@ -1,0 +1,6 @@
+[project]
+name = "{{name}}"
+top = "top"
+
+[sources]
+rtl = ["rtl/**/*.v", "rtl/**/*.sv"]

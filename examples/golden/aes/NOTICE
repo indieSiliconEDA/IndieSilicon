@@ -1,0 +1,10 @@
+rtl/*.v are copied unmodified from OpenROAD-flow-scripts, flow/designs/src/aes (the "aes_core"
+design of opencores.org, Copyright 2000-2009 ASICS World Services, LTD., BSD-style licence, see
+LICENSE in this directory):
+  https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts
+  commit 6922ff9e253c9a1fd431c44f09de6d56dea4ad70 (the commit the engine image's OpenROAD was
+  built for, and the one the ORFS flow was confirmed against)
+aes_inv_*.v are not used by the top module; they stay so the directory matches upstream.
+
+indie.toml is IndieSilicon's. The clock (380 ps) is the one flow/designs/asap7/aes/constraint.sdc
+uses. The core utilisation is lowered from ORFS's 70 to 40 so the run fits in a small Docker VM.

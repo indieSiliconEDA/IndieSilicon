@@ -1,0 +1,38 @@
+{
+  "cocotb": {
+    "modules": [
+      "/proj/tests/test_counter.py"
+    ],
+    "tests": [
+      {
+        "expect_fail": false,
+        "file": "/proj/tests/test_counter.py",
+        "line": 18,
+        "module": "test_counter",
+        "name": "reset_clears_count",
+        "parametrized": false,
+        "skip": false
+      },
+      {
+        "expect_fail": false,
+        "file": "/proj/tests/test_counter.py",
+        "line": 24,
+        "module": "test_counter",
+        "name": "counts_up_when_enabled",
+        "parametrized": false,
+        "skip": false
+      },
+      {
+        "expect_fail": false,
+        "file": "/proj/tests/test_counter.py",
+        "line": 35,
+        "module": "test_counter",
+        "name": "holds_when_disabled",
+        "parametrized": false,
+        "skip": false
+      }
+    ]
+  },
+  "cocotb_note": null,
+  "sim": null
+}

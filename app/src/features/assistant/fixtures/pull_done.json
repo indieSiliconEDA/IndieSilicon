@@ -1,0 +1,9 @@
+{
+  "result": {
+    "bytes": 4700000000,
+    "result": "done",
+    "tag": "qwen2.5-coder:7b"
+  },
+  "tag": "qwen2.5-coder:7b",
+  "type": "result"
+}

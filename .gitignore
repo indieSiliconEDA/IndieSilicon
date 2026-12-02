@@ -1,0 +1,44 @@
+# Rust
+/target/
+**/target/
+
+# Node / frontend (Phase 2)
+node_modules/
+app/dist/
+
+# indie run outputs (project run directories), but not source folders named runs
+runs/
+!app/src/**/runs/
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+*.log
+__pycache__/
+*.pyc
+
+# graphify code graph (local index, rebuilt with `graphify update .`)
+graphify-out/
+
+# Internal planning and agent working notes: kept locally, not published
+/CLAUDE.md
+/ROADMAP.md
+/docs/agents/
+/docs/status/
+/docs/BACKLOG.md
+/docs/STATUS.md
+/docs/GROWTH.md
+/docs/YOUTUBE.md
+/docs/qwen-roadmap.md
+/docs/ui-roadmap.md
+/my_counter/
+/.claude/

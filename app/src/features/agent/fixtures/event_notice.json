@@ -1,0 +1,8 @@
+{
+  "event": {
+    "message": "cut off",
+    "type": "notice"
+  },
+  "ts_ms": 1500,
+  "turn": 1
+}

@@ -1,0 +1,13 @@
+SBY 18:47:13 [syn_bmc] Removing directory 'C:\proj\runs\formal\r1\syn_bmc'.
+SBY 18:47:14 [syn_bmc] Copy 'C:\proj\runs\formal\r1\..\..\..\rtl2\syn.v' to 'C:\proj\runs\formal\r1\syn_bmc\src\rtl\syn.v'.
+SBY 18:47:14 [syn_bmc] engine_0: smtbmc z3
+SBY 18:47:14 [syn_bmc] base: starting process "cd syn_bmc/src& yosys -ql ../model/design.log ../model/design.ys"
+SBY 18:47:15 [syn_bmc] base: rtl/syn.v:3: ERROR: syntax error, unexpected TOK_ENDMODULE
+SBY 18:47:15 [syn_bmc] base: finished (returncode=1)
+SBY 18:47:15 [syn_bmc] base: task failed. ERROR.
+SBY 18:47:15 [syn_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 18:47:15 [syn_bmc] summary: Elapsed process time unvailable on Windows
+SBY 18:47:15 [syn_bmc] summary: engine_0 (smtbmc z3) did not return a status
+SBY 18:47:15 [syn_bmc] summary: engine_0 did not produce any traces
+SBY 18:47:15 [syn_bmc] DONE (ERROR, rc=16)
+SBY 18:47:15 The following tasks failed: ['bmc']

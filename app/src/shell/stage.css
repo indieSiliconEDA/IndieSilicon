@@ -1,0 +1,323 @@
+/* Shell chrome (menu bar, stage bar, action strip, rails, dock tab strip, status bar). New tokens only
+   (styles/theme.css). Feature content keeps its own styles; this file never targets it. It loads after
+   app.css, so equal-specificity rules here win. Global `button:hover:not(:disabled)` has specificity
+   (0,2,1), so hover rules below spell out `:hover:not(:disabled)` too. */
+
+.shell {
+  background: var(--surface-0);
+  color: var(--fg);
+}
+
+/* ---------- top: menu row, stage bar, action strip, Learning-PDK strip ---------- */
+.topbar {
+  flex-shrink: 0;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+}
+.topbar__menu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.topbar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  font-size: var(--text-md);
+  color: var(--fg);
+}
+.menubar {
+  display: flex;
+  gap: var(--space-1);
+}
+.menubar .ui-btn {
+  height: 24px;
+  padding: 0 var(--space-2);
+  color: var(--fg-muted);
+}
+.menubar .ui-btn:hover:not(:disabled),
+.menubar .ui-btn[aria-expanded="true"] {
+  color: var(--fg);
+}
+
+.stagebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+}
+.stagebar__stages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.stagebar__arrow {
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+}
+.stage-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 128px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--fg-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--motion), border-color var(--motion), color var(--motion);
+}
+.stage-btn:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--fg);
+}
+.stage-btn[aria-current="step"],
+.stage-btn[aria-current="step"]:hover:not(:disabled) {
+  background: var(--teal-bg);
+  border-color: var(--teal);
+  color: var(--teal-strong);
+}
+.stage-btn:focus-visible,
+.activity-btn:focus-visible,
+.bottom__tab:focus-visible,
+.actionstrip .ui-btn:focus-visible,
+.palette__input:focus-visible,
+.palette__item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.stage-btn__head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.actionstrip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.actionstrip__item {
+  display: inline-flex;
+}
+.actionstrip__item--sep {
+  margin-left: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--line);
+}
+.action-btn[data-active="true"] {
+  border-color: var(--teal);
+  color: var(--teal-strong);
+}
+.actionstrip__summary {
+  margin-left: auto;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.learningstrip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  background: var(--state-learning-bg);
+  border-top: 1px solid var(--state-learning);
+  color: var(--state-learning);
+  font-size: var(--text-sm);
+}
+
+/* ---------- rails, side bars, inspector ---------- */
+.shell__side {
+  background: var(--surface-1);
+}
+/* Narrow windows: the editor keeps 360 px and the side bars give way (down to 160 px, the inspector to 180 px). */
+.shell__main {
+  min-width: 360px;
+}
+.shell__side {
+  min-width: 160px;
+}
+.shell__inspector {
+  flex-shrink: 1;
+  min-width: 180px;
+  width: 280px;
+  overflow: auto;
+  background: var(--surface-1);
+  border-left: 1px solid var(--line);
+}
+.activity-bar {
+  background: var(--surface-1);
+  border-right: 1px solid var(--line);
+}
+.activity-bar--right {
+  border-right: none;
+  border-left: 1px solid var(--line);
+}
+.activity-btn {
+  color: var(--fg-muted);
+}
+.activity-btn:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--surface-3);
+}
+.activity-btn.active {
+  color: var(--teal-strong);
+  background: var(--teal-bg);
+  border-left-color: var(--teal);
+}
+.splitter {
+  background: var(--line);
+}
+.splitter:hover,
+.splitter:focus-visible {
+  background: var(--teal);
+}
+
+/* ---------- bottom dock: tab strip chrome only ---------- */
+.bottom {
+  background: var(--surface-1);
+  border-top: 1px solid var(--line);
+}
+.bottom__tabs {
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+.bottom__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  color: var(--fg-muted);
+  border-bottom: 2px solid transparent;
+}
+.bottom__tab:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--fg);
+}
+.bottom__tab.active,
+.bottom__tab.active:hover:not(:disabled) {
+  color: var(--fg);
+  border-bottom-color: var(--teal);
+}
+
+.bottom__tab .badge {
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  font-weight: 600;
+}
+.bottom__tab .badge--error {
+  background: var(--state-error-bg);
+  color: var(--state-error);
+}
+.bottom__tab .badge--warning {
+  background: var(--state-warn-bg);
+  color: var(--state-warn);
+}
+
+/* ---------- status bar ---------- */
+.statusbar {
+  background: var(--surface-1);
+  border-top: 1px solid var(--line);
+  color: var(--fg-muted);
+}
+/* When the window is narrow the left items give way; the right ones (theme, format, runs) stay visible. */
+.statusbar__side:first-child {
+  flex: 1 1 0;
+  overflow: hidden;
+}
+.statusbar__side--right {
+  flex-shrink: 0;
+}
+/* Short windows: the dock may not take more than a third of the height. */
+@media (max-height: 600px) {
+  .shell__bottom {
+    max-height: 34vh;
+  }
+}
+
+/* ---------- command palette ---------- */
+.palette__input {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--fg);
+  font: inherit;
+}
+.palette__list {
+  max-height: 320px;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.palette__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.palette__item[aria-selected="true"] {
+  background: var(--teal-bg);
+  color: var(--teal-strong);
+}
+.palette__id {
+  color: var(--fg-subtle);
+  font-size: var(--text-xs);
+}
+.palette__empty {
+  padding: var(--space-2) var(--space-3);
+  color: var(--fg-muted);
+}
+
+.menubar .ui-menu__list {
+  min-width: 240px;
+  white-space: nowrap;
+}
+.menubar .ui-menu__item {
+  justify-content: flex-start;
+}
+
+/* Hit targets: dock and status bar controls are at least 24 px tall (WCAG 2.5.8). The status bar is 24 px high, so
+   its buttons fill it. */
+.statusbar button {
+  min-height: 24px;
+  align-self: stretch;
+}
+.bottom .icon-btn {
+  min-width: 24px;
+  min-height: 24px;
+}
+.bottom .link-btn {
+  min-height: 24px;
+}
+
+.about-logo {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 var(--space-3);
+}

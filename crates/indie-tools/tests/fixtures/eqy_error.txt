@@ -1,0 +1,7 @@
+EQY 23:36:30 [we] read_gold: starting process "yosys -ql we/gold.log we/gold.ys"
+EQY 23:36:31 [we] read_gate: starting process "yosys -ql we/gate.log we/gate.ys"
+EQY 23:36:31 [we] read_gold: finished (returncode=0)
+EQY 23:36:31 [we] read_gate: ERROR: File `missing.v' not found or is a directory
+EQY 23:36:31 [we] read_gate: finished (returncode=1)
+EQY 23:36:31 [we] read_gate: job failed. ERROR.
+ERROR: Reading sources failed.

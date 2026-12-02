@@ -1,0 +1,103 @@
+/* Theme tokens. `data-theme` on <html> selects the palette (public/theme-init.js sets it before
+   first paint, core/theme.ts keeps it in step); with no attribute the dark palette applies. Features use these variables, never raw colours. */
+
+/* Bundled variable fonts (OFL). @import must come first; the files are served from 'self'. */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* ---------------------------------------------------------------------------------------------
+   Design language (Track U, task U0). Tokens for both themes; the legacy names (--bg-*, --text*,
+   --accent, --danger, ...) were removed in U5c, and a test (ui/css-hygiene.test.ts) keeps them out.
+   Contrast is proven by src/ui/tokens.test.ts, which reads this file: text >= 4.5:1 on every
+   surface, UI boundaries and the focus ring >= 3:1. `--line` is a decorative separator only.
+   --------------------------------------------------------------------------------------------- */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #0b0f12; /* window background, viewers */
+  --surface-1: #11161a; /* panels */
+  --surface-2: #171d22; /* cards */
+  --surface-3: #1f262c; /* hover, selected rows, menus */
+  --line: #262e35;
+  --line-strong: #6a7884; /* boundary of a control */
+  --fg: #e6edf1;
+  --fg-muted: #a9b5bd;
+  --fg-subtle: #8996a0;
+  --teal: #2dd4bf;
+  --teal-strong: #5eead4;
+  --teal-fg: #04201c; /* text on a --teal fill */
+  --teal-bg: #0f3330; /* selected / active tint */
+  --state-ok: #4ade80;
+  --state-ok-bg: #11291b;
+  --state-warn: #facc15;
+  --state-warn-bg: #2b2508;
+  --state-error: #f87171;
+  --state-error-bg: #301517;
+  --state-info: #60a5fa;
+  --state-info-bg: #14233a;
+  --state-learning: #ff9f1c; /* Learning-PDK banner (rule 5): not the warning yellow */
+  --state-learning-bg: #2d1c05;
+  --focus: #5eead4;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface-0: #eef2f4;
+  --surface-1: #f7f9fa;
+  --surface-2: #ffffff;
+  --surface-3: #e3e9ec;
+  --line: #d3dbe0;
+  --line-strong: #64727d;
+  --fg: #11181c;
+  --fg-muted: #43515a;
+  --fg-subtle: #566470;
+  --teal: #0d6d65;
+  --teal-strong: #115e59;
+  --teal-fg: #ffffff;
+  --teal-bg: #d5f1ed;
+  --state-ok: #137236;
+  --state-ok-bg: #dcfce7;
+  --state-warn: #8a5a00;
+  --state-warn-bg: #fdf3c4;
+  --state-error: #b91c1c;
+  --state-error-bg: #fde4e4;
+  --state-info: #1d4ed8;
+  --state-info-bg: #dce8fd;
+  --state-learning: #9a4a00;
+  --state-learning-bg: #ffe9cc;
+  --focus: #0d6d65;
+}
+
+:root {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-code: "JetBrains Mono Variable", "Cascadia Code", Consolas, monospace;
+  /* Type scale and line heights. */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 15px;
+  --text-xl: 18px;
+  --text-2xl: 24px;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  /* Spacing on a 4 px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  /* Radii. Elevation is by border (--line), not by shadow. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --motion: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}

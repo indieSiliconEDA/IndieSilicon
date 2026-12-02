@@ -1,0 +1,67 @@
+/* Outline view and status items of the language-server feature (prefix: lsp-). */
+.lsp-outline {
+  padding-bottom: 12px;
+}
+
+.lsp-outline__row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.lsp-outline__chev {
+  width: 14px;
+  flex: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--fg-muted);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.lsp-outline__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  justify-content: flex-start;
+  border: none;
+  background: transparent;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  border-radius: 0;
+  text-align: left;
+}
+
+.lsp-outline__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lsp-outline__detail,
+.lsp-outline__kind {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lsp-outline__kind {
+  margin-left: auto;
+  flex: none;
+}
+
+.lsp-status--bad {
+  color: var(--state-error);
+}
+
+.lsp-status--warn {
+  color: var(--state-warn);
+}
+
+.lsp-status--ok {
+  color: var(--state-ok);
+}

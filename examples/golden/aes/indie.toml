@@ -1,0 +1,21 @@
+# Golden design: aes (OpenROAD-flow-scripts' aes_cipher_top) on the ASAP7 learning PDK.
+# Copied from ORFS, see NOTICE. ASAP7 is a predictive PDK: results are never manufacturable.
+[project]
+name = "aes"
+top = "aes_cipher_top"
+
+[sources]
+rtl = ["rtl/*.v"]
+
+[pdk]
+name = "asap7"
+
+[constraints]
+clock_port = "clk"
+clock_period_ns = 0.38
+
+[flow]
+engine = "orfs"
+
+[flow.config]
+CORE_UTILIZATION = 40

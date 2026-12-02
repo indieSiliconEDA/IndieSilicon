@@ -1,0 +1,96 @@
+/* Coverage marks and views. Tokens only (styles/theme.css). */
+
+.cov-gutter {
+  width: 3px !important;
+  margin-left: 3px;
+}
+.cov-gutter--hit {
+  background: var(--state-ok);
+}
+.cov-gutter--miss {
+  background: var(--state-error);
+}
+.cov-line--miss {
+  background: color-mix(in srgb, var(--state-error) 12%, transparent);
+}
+
+/* percentage next to a file in the project tree */
+.pt-row__cov {
+  margin-left: auto;
+  padding-left: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pt-row__cov--good {
+  color: var(--state-ok);
+}
+.pt-row__cov--low {
+  color: var(--state-error);
+}
+
+.cov-view__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
+}
+.cov-view__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cov-view__total {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+.cov-view__from {
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+.cov-view__files {
+  display: flex;
+  flex-direction: column;
+}
+.cov-view__body .cov-file {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+}
+.cov-view__body .cov-file:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.cov-view__body .cov-file:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.cov-file__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cov-file__pct {
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cov-file__bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--state-error-bg);
+}
+.cov-file__fill {
+  display: block;
+  height: 100%;
+  background: var(--state-ok);
+}

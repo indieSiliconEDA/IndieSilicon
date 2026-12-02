@@ -1,0 +1,264 @@
++ define_corners nom_tt_025C_1v80
+Reading timing models for corner nom_tt_025C_1v80…
+Reading timing library for the 'nom_tt_025C_1v80' corner at '/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz'…
++ read_liberty -corner nom_tt_025C_1v80 /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
+Reading timing library for the 'nom_tt_025C_1v80' corner at '/foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz'…
++ read_liberty -corner nom_tt_025C_1v80 /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz
+[WARNING STA-1171] /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz line 42, default_fanout_load is 0.0.
+Reading timing library for the 'nom_tt_025C_1v80' corner at '/foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz'…
++ read_liberty -corner nom_tt_025C_1v80 /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz
+[WARNING STA-1171] /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz line 43, default_fanout_load is 0.0.
+Reading timing library for the 'nom_tt_025C_1v80' corner at '/foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz'…
++ read_liberty -corner nom_tt_025C_1v80 /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz
+[WARNING STA-1171] /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz line 42, default_fanout_load is 0.0.
+Reading timing library for the 'nom_tt_025C_1v80' corner at '/foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz'…
++ read_liberty -corner nom_tt_025C_1v80 /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz
+[WARNING STA-1171] /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz line 42, default_fanout_load is 0.0.
+Reading timing library for the 'nom_tt_025C_1v80' corner at '/foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz'…
++ read_liberty -corner nom_tt_025C_1v80 /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz
+[WARNING STA-1171] /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz line 33, default_fanout_load is 0.0.
+Reading timing library for the 'nom_tt_025C_1v80' corner at '/foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz'…
++ read_liberty -corner nom_tt_025C_1v80 /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz
+[WARNING STA-1171] /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz line 33, default_fanout_load is 0.0.
+Reading timing library for the 'nom_tt_025C_1v80' corner at '/foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz'…
++ read_liberty -corner nom_tt_025C_1v80 /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz
+[WARNING STA-1171] /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz line 43, default_fanout_load is 0.0.
+Reading OpenROAD database at '/work/runs/flow/20261130-111347/25-openroad-ioplacement/spm.odb'…
++ read_db /work/runs/flow/20261130-111347/25-openroad-ioplacement/spm.odb
+[WARNING ORD-2056] The following 2 liberty cell(s) do not have LEF masters and will be marked as dont-use:
+  sky130_ef_io__analog_minesd_pad
+  sky130_ef_io__analog_minesd_pad_short
++ read_current_sdc 
+Reading design constraints file at '/usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc'…
++ read_sdc /usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 2.0
+[INFO] Setting input delay to: 2.0
+[INFO] Setting load to: 0.033442
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.1499999999999999944488848768742172978818416595458984375
+[INFO] Setting timing derate to: 5.0%
+%OL_CREATE_REPORT resolved.sdc
+###############################################################################
+# Created by write_sdc
+# Mon Nov 30 06:44:10 2026
+###############################################################################
+current_design spm
+###############################################################################
+# Timing Constraints
+###############################################################################
+create_clock -name clk -period 10.0000 [get_ports {clk}]
+set_clock_transition 0.1500 [get_clocks {clk}]
+set_clock_uncertainty 0.2500 clk
+set_propagated_clock [get_clocks {clk}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[0]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[10]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[11]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[12]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[13]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[14]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[15]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[16]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[17]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[18]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[19]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[1]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[20]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[21]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[22]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[23]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[24]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[25]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[26]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[27]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[28]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[29]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[2]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[30]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[31]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[3]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[4]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[5]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[6]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[7]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[8]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {a[9]}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {rst}]
+set_input_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {x}]
+set_output_delay 2.0000 -clock [get_clocks {clk}] -add_delay [get_ports {y}]
+###############################################################################
+# Environment
+###############################################################################
+set_load -pin_load 0.0334 [get_ports {y}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__clkinv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {clk}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {rst}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {x}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[31]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[30]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[29]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[28]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[27]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[26]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[25]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[24]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[23]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[22]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[21]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[20]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[19]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[18]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[17]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[16]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[15]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[14]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[13]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[12]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[11]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[10]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[9]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[8]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[7]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[6]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[5]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[4]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[3]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[2]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[1]}]
+set_driving_cell -lib_cell sky130_fd_sc_hd__inv_2 -pin {Y} -input_transition_rise 0.0000 -input_transition_fall 0.0000 [get_ports {a[0]}]
+set_timing_derate -early 0.9500
+set_timing_derate -late 1.0500
+###############################################################################
+# Design Rules
+###############################################################################
+set_max_transition 0.7500 [current_design]
+set_max_capacitance 0.2000 [current_design]
+set_max_fanout 10.0000 [current_design]
+%OL_END_REPORT
++ set_routing_layers -signal met1-met5 -clock met1-met5
++ global_placement -density 0.56985 -routability_driven -pad_right 0 -pad_left 0 -init_wirelength_coef 0.25
+[INFO GPL-0190] Using 6 of 12 threads for placement: one per core, SMT siblings idle.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.460  2.720 ) um
+[INFO GPL-0004] CoreBBox: (  5.520 10.880 ) ( 87.400 92.480 ) um
+[INFO GPL-0016] Core area:                    6681.408 um^2
+[INFO GPL-0036] Movable instances area:       3019.146 um^2
+[INFO GPL-0037] Total instances area:         3364.477 um^2
+[INFO GPL-0035] Pin density area adjust:       130.429 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:               410
+[INFO GPL-0007] Movable instances:                 254
+[INFO GPL-0008] Fixed instances:                   156
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                    289
+[INFO GPL-0011] Number of pins:                    890
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 92.950 103.670 ) um
+[INFO GPL-0013] Placement BBox: (  5.520 10.880 ) ( 87.400 92.480 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                  6681.408 um^2
+[INFO GPL-0017] Fixed instances area:          345.331 um^2
+[INFO GPL-0018] Movable instances area:       3149.575 um^2
+[INFO GPL-0019] Utilization:                    49.709 %
+[INFO GPL-0020] Standard cells area:          3149.575 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 254	Core center = 0	Region center = 0
+[InitialPlace]  Iter: 1 conjugate gradient residual: 0.00000011 HPWL: 4854815
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00000009 HPWL: 4268825
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00000010 HPWL: 4164546
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00000010 HPWL: 4123200
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00000011 HPWL: 4094555
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.5699
+[INFO GPL-0024] Movable insts average area:     12.400 um^2
+[INFO GPL-0025] Ideal bin area:                 21.760 um^2
+[INFO GPL-0026] Ideal bin count:                   307
+[INFO GPL-0027] Total bin area:               6681.408 um^2
+[INFO GPL-0028] Bin count (X, Y):          16 ,     16
+[INFO GPL-0029] Bin size (W * H):       5.117 *  5.100 um
+[INFO GPL-0030] Number of bins:                    256
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.5218 |  2.207143e+03 |   +0.00% |  5.51e-13 |      
+[INFO GPL-0038] Routability snapshot saved at iter = 1
+        0 |   0.5218 |  2.207143e+03 |          |           |      
+       10 |   0.5051 |  2.276807e+03 |   +3.16% |  8.98e-13 |      
+       20 |   0.5312 |  2.336684e+03 |   +2.63% |  1.46e-12 |      
+       30 |   0.5414 |  2.351604e+03 |   +0.64% |  2.38e-12 |      
+       40 |   0.5415 |  2.348320e+03 |   -0.14% |  3.88e-12 |      
+       50 |   0.5389 |  2.342177e+03 |   -0.26% |  6.32e-12 |      
+       60 |   0.5367 |  2.338389e+03 |   -0.16% |  1.03e-11 |      
+       70 |   0.5368 |  2.338305e+03 |   -0.00% |  1.68e-11 |      
+       80 |   0.5369 |  2.340062e+03 |   +0.08% |  2.73e-11 |      
+       90 |   0.5356 |  2.339953e+03 |   -0.00% |  4.45e-11 |      
+      100 |   0.5332 |  2.338033e+03 |   -0.08% |  7.25e-11 |      
+      110 |   0.5304 |  2.335839e+03 |   -0.09% |  1.18e-10 |      
+      120 |   0.5256 |  2.333470e+03 |   -0.10% |  1.92e-10 |      
+      130 |   0.5193 |  2.328127e+03 |   -0.23% |  3.13e-10 |      
+      140 |   0.5141 |  2.322785e+03 |   -0.23% |  5.10e-10 |      
+      150 |   0.5077 |  2.319366e+03 |   -0.15% |  8.31e-10 |      
+      160 |   0.4967 |  2.317485e+03 |   -0.08% |  1.35e-09 |      
+      170 |   0.4756 |  2.318000e+03 |   +0.02% |  2.21e-09 |      
+      180 |   0.4477 |  2.317519e+03 |   -0.02% |  3.59e-09 |      
+      190 |   0.4240 |  2.333021e+03 |   +0.67% |  5.85e-09 |      
+      200 |   0.3954 |  2.347050e+03 |   +0.60% |  9.53e-09 |      
+      210 |   0.3707 |  2.371531e+03 |   +1.04% |  1.55e-08 |      
+      220 |   0.3431 |  2.391163e+03 |   +0.83% |  2.53e-08 |      
+      230 |   0.3115 |  2.394824e+03 |   +0.15% |  3.73e-08 |      
+      240 |   0.2982 |  2.404380e+03 |   +0.40% |  5.49e-08 |      
+[INFO GPL-0040] Routability iteration: 1
+[INFO GPL-0088] Tiles the placer can act on: 83 of 195 (42.56%)
+[INFO GPL-0041] Total routing overflow: 0.0000
+[INFO GPL-0042] Number of overflowed tiles: 0 (0.00%)
+[INFO GPL-0043] Average top 0.5% routing congestion: 0.3014
+[INFO GPL-0044] Average top 1.0% routing congestion: 0.3014
+[INFO GPL-0045] Average top 2.0% routing congestion: 0.3008
+[INFO GPL-0046] Average top 5.0% routing congestion: 0.2873
+[INFO GPL-0047] Routability iteration weighted routing congestion: 0.3014
+[INFO GPL-0050] Weighted routing congestion is lower than target routing congestion(1.0100), end routability optimization.
+[INFO GPL-0090] Routability finished. Target routing congestion achieved succesfully.
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      250 |   0.2722 |  2.426960e+03 |   +0.94% |  8.09e-08 |      
+      260 |   0.2527 |  2.448015e+03 |   +0.87% |  1.19e-07 |      
+      270 |   0.2306 |  2.468978e+03 |   +0.86% |  1.75e-07 |      
+      280 |   0.2096 |  2.496631e+03 |   +1.12% |  2.59e-07 |      
+      290 |   0.1852 |  2.520904e+03 |   +0.97% |  3.81e-07 |      
+      300 |   0.1616 |  2.553312e+03 |   +1.29% |  5.61e-07 |      
+      310 |   0.1349 |  2.587515e+03 |   +1.34% |  8.26e-07 |      
+      320 |   0.1098 |  2.616233e+03 |   +1.11% |  1.22e-06 |      
+      325 |   0.0974 |  2.626094e+03 |          |  1.54e-06 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 325
+[INFO GPL-1017] Routability mode iteration count: 239
+[INFO GPL-1005] Routability final weighted congestion: 0.3320
+[INFO GPL-1002] Placed Cell Area             3149.5750
+[INFO GPL-1003] Available Free Area          6336.0768
+[INFO GPL-1004] Minimum Feasible Density        0.5000 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.5523
+[INFO GPL-1008]     - For 80% usage of free space: 0.6214
+[INFO GPL-1009]     - For 50% usage of free space: 0.9942
+[INFO GPL-1011] Original area (um^2): 3149.58
+[INFO GPL-1012] Total routability artificial inflation: 0.00 (+0.00%)
+[INFO GPL-1014] Final placement area: 3149.58 (+0.00%)
+[INFO GPL-1018] Final HPWL (um): 2650.38
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+[INFO ODB-0403] 0 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count       Area
+  Fill cell                                60     225.22
+  Tap cell                                 96     120.12
+  Buffer                                    4      38.79
+  Sequential cell                          63    1576.51
+  Multi-Input combinational cell          187    1403.85
+  Total                                   410    3364.48
+Writing OpenROAD database to '/work/runs/flow/20261130-111347/28-openroad-globalplacement/spm.odb'…
+Writing netlist to '/work/runs/flow/20261130-111347/28-openroad-globalplacement/spm.nl.v'…
+Writing powered netlist to '/work/runs/flow/20261130-111347/28-openroad-globalplacement/spm.pnl.v'…
+Writing layout to '/work/runs/flow/20261130-111347/28-openroad-globalplacement/spm.def'…
+Writing timing constraints to '/work/runs/flow/20261130-111347/28-openroad-globalplacement/spm.sdc'…

@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: librelane/steps/checker.py, class PowerGridViolations (metric_description 'power grid violations (as reported by OpenROAD PSM- you may ignore these if LVS passes)').
+# Example values were filled in for the placeholders.
+7 power grid violations (as reported by OpenROAD PSM- you may ignore these if LVS passes) found.

@@ -1,0 +1,5 @@
+{"op": "sim", "ok": false, "summary": "testbench failed: 2 assertions", "started": "2026-11-26T10:00:00+00:00",
+ "diagnostics": [
+  {"severity": "error", "tool": "iverilog", "file": "tb/counter_tb.v", "line": 41, "message": "ASSERT overflow flag not raised at 120ns"}
+ ],
+ "metrics": {"verdict": "fail"}}

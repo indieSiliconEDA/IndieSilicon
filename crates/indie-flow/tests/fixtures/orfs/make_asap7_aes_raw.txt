@@ -1,0 +1,1975 @@
+make: Entering directory '/orfs/flow'
+/usr/bin/python3 /orfs/flow/scripts/run_command.py --log /work/logs/asap7/aes/base/write_binary_libs.tmp.log --tee -- /usr/local/bin/openroad -exit -no_init -threads 12  /orfs/flow/scripts/write_binary_libs.tcl
+OpenROAD 26Q4-2518-g7b26270095 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 12 thread(s).
+write_liberty_binary /orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib.tmp.0af09994e5c6.54
+write_liberty_binary /orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib.tmp.0af09994e5c6.54
+write_liberty_binary /orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib.tmp.0af09994e5c6.54
+write_liberty_binary /orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib.tmp.0af09994e5c6.54
+write_liberty_binary /orfs/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib.tmp.0af09994e5c6.54
+Binary liberty files: 5 written, 0 already cached
+Elapsed time: 0:04.19[h:]min:sec. CPU time: user 1.44 sys 0.35 (42%). Peak memory: 92048KB.
+mv /work/logs/asap7/aes/base/write_binary_libs.tmp.log /work/logs/asap7/aes/base/write_binary_libs.log
+OpenROAD 26Q4-2518-g7b26270095 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 12 thread(s).
+mkdir -p /work/objects/asap7/aes/base
+/orfs/flow/scripts/flow.sh 1_synth synth_syn
+Running synth_syn.tcl, stage 1_synth
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_lef /orfs/flow/platforms/asap7/lef/asap7_tech_1x_201209.lef
+[INFO ODB-0227] LEF file: /orfs/flow/platforms/asap7/lef/asap7_tech_1x_201209.lef, created 30 layers, 9 vias
+[WARNING ODB-1220] LEF file: /orfs/flow/platforms/asap7/lef/asap7_tech_1x_201209.lef, rounded 36 conversions that are not on the 1000 DBU/micron grid (first: 0.01825 um -> 18 DBU near line 126). 4000 DBU/micron would represent them exactly.
+read_lef /orfs/flow/platforms/asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef
+[INFO ODB-0227] LEF file: /orfs/flow/platforms/asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef, created 212 library cells
+set_dont_use "*x1p*_ASAP7* *xp*_ASAP7* SDF* ICG*"
+sv_elaborate -D SYNTHESIS --compat=vcs --ignore-assertions --no-implicit-memories --top aes_cipher_top /orfs/flow/designs/src/aes/aes_cipher_top.v /orfs/flow/designs/src/aes/aes_inv_cipher_top.v /orfs/flow/designs/src/aes/aes_inv_sbox.v /orfs/flow/designs/src/aes/aes_key_expand_128.v /orfs/flow/designs/src/aes/aes_rcon.v /orfs/flow/designs/src/aes/aes_sbox.v /orfs/flow/designs/src/aes/timescale.v /orfs/flow/platforms/asap7/yoSys/cells_clkgate_R.v --std=1364-2005
+Top level design units:
+    aes_cipher_top
+
+
+Build succeeded: 0 errors, 0 warnings
+syn::stats
+  adc: 2 cells, 10 bits
+  and: 2 cells, 2 bits
+  dff: 42 cells, 554 bits
+  input: 5 cells, 259 bits
+  mux: 256 cells, 256 bits
+  name (tentative): 159 cells, 0 bits
+  not: 3 cells, 3 bits
+  or: 5 cells, 5 bits
+  output: 2 cells, 0 bits
+  ushr: 27 cells, 41824 bits
+  xor: 1040 cells, 1440 bits
+  total: 1543 cells, 44353 bits
+synthesize
+[INFO SYN-0056] liveness: replaced 24 register bits, 0 combinational bits
+[INFO SYN-0020] abc_roundtrip: exported 21628 ANDs, 813 CIs, 529 COs
+[1;37msyn     [0m : i/o =    813/    529  [1;36mand =   21628[0m  [1;35mlev =   28[0m [1;35m(15.44)[0m  mem = 0.27 MB
+Simulating 4 words for 10 rounds. SAT solving with 1000000 conflicts.
+cst =   21628  cls =      0  lit =   21628  unused =     813  proof =     0
+cst =       3  cls =    849  lit =     852  unused =   20740  proof =     0
+cst =       3  cls =    849  lit =     852  unused =   20740  proof =     0
+cst =       3  cls =    849  lit =     852  unused =   20740  proof =     0
+cst =       3  cls =    849  lit =     852  unused =   20740  proof =     0
+cst =       3  cls =    849  lit =     852  unused =   20740  proof =     0
+cst =       3  cls =    849  lit =     852  unused =   20740  proof =     0
+cst =       3  cls =    849  lit =     852  unused =   20740  proof =     0
+[1;37msyn     [0m : i/o =    813/    769  [1;36mand =    4481[0m  [1;35mlev =   11[0m [1;35m(5.22)[0m  mem = 0.08 MB
+SAT solver statistics:
+CO =      769  AND =     4481  Conf = 1000000  MinVar =  2000  MinCalls =   200
+Unsat calls    769  (100.00 %)   Ave conf =      4.1   Time =     0.01 sec ( 78.92 %)
+Sat   calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Undef calls      0  (  0.00 %)   Ave conf =      0.0   Time =     0.00 sec (  0.00 %)
+Total time =     0.01 sec
+  1 : P =    769. D =      0. F =     0. M =       0. And =   20776. Time =     0.01 sec
+[1;37msyn     [0m : i/o =    813/      0  [1;36mand =       0[0m  [1;35mlev =    0[0m [1;35m(-nan)[0m  mem = 0.01 MB
+Considered all available candidate equivalences.
+Performed 769 SAT calls: P = 769  D = 0  F = 0
+NBeg = 21628. NEnd = 20776. (Gain =   3.94 %).  RBeg = 0. REnd = 0. (Gain =   0.00 %).
+Sim  =     0.01 sec (  0.00 %)
+Sat  =     0.01 sec (  0.00 %)
+Pat  =     0.00 sec (  0.00 %)
+Time =     0.02 sec
+[INFO SYN-0023] abc_roundtrip: after ABC: 20776 ANDs, 813 CIs, 529 COs
+[INFO SYN-0020] abc_roundtrip: exported 20776 ANDs, 789 CIs, 529 COs
+[1;37msyn     [0m : i/o =    789/    529  [1;36mand =   20776[0m  [1;35mlev =   28[0m [1;35m(15.50)[0m  mem = 0.26 MB
+Starting:  syn             : pi =   789  po =   529  and =   20776  lev =  28
+Rewrite:   syn             : pi =   789  po =   529  and =   19245  lev =  28
+Refactor:  syn             : pi =   789  po =   529  and =   19245  lev =  28
+Balance:   syn             : pi =   789  po =   529  and =   19245  lev =  28
+Rewrite:   syn             : pi =   789  po =   529  and =   19064  lev =  28
+RewriteZ:  syn             : pi =   789  po =   529  and =   18426  lev =  25
+Balance:   syn             : pi =   789  po =   529  and =   18310  lev =  25
+RefactorZ: syn             : pi =   789  po =   529  and =   18179  lev =  25
+RewriteZ:  syn             : pi =   789  po =   529  and =   17873  lev =  25
+Balance:   syn             : pi =   789  po =   529  and =   17826  lev =  25
+Starting:  syn             : pi =   789  po =   529  and =   17826  lev =  25
+Rewrite:   syn             : pi =   789  po =   529  and =   17724  lev =  25
+Refactor:  syn             : pi =   789  po =   529  and =   17724  lev =  25
+Balance:   syn             : pi =   789  po =   529  and =   17724  lev =  25
+Rewrite:   syn             : pi =   789  po =   529  and =   17723  lev =  25
+RewriteZ:  syn             : pi =   789  po =   529  and =   17625  lev =  25
+Balance:   syn             : pi =   789  po =   529  and =   17619  lev =  25
+RefactorZ: syn             : pi =   789  po =   529  and =   17607  lev =  25
+RewriteZ:  syn             : pi =   789  po =   529  and =   17491  lev =  25
+Balance:   syn             : pi =   789  po =   529  and =   17476  lev =  25
+Starting:  syn             : pi =   789  po =   529  and =   18872  lev =  20
+Rewrite:   syn             : pi =   789  po =   529  and =   17824  lev =  23
+Refactor:  syn             : pi =   789  po =   529  and =   17779  lev =  23
+Balance:   syn             : pi =   789  po =   529  and =   17777  lev =  23
+Rewrite:   syn             : pi =   789  po =   529  and =   17761  lev =  23
+RewriteZ:  syn             : pi =   789  po =   529  and =   17714  lev =  23
+Balance:   syn             : pi =   789  po =   529  and =   17702  lev =  23
+RefactorZ: syn             : pi =   789  po =   529  and =   17697  lev =  23
+RewriteZ:  syn             : pi =   789  po =   529  and =   17619  lev =  23
+Balance:   syn             : pi =   789  po =   529  and =   17586  lev =  23
+Starting:  syn             : pi =   789  po =   529  and =   17586  lev =  23
+Rewrite:   syn             : pi =   789  po =   529  and =   17552  lev =  23
+Refactor:  syn             : pi =   789  po =   529  and =   17546  lev =  23
+Balance:   syn             : pi =   789  po =   529  and =   17546  lev =  23
+Rewrite:   syn             : pi =   789  po =   529  and =   17546  lev =  23
+RewriteZ:  syn             : pi =   789  po =   529  and =   17519  lev =  23
+Balance:   syn             : pi =   789  po =   529  and =   17514  lev =  23
+RefactorZ: syn             : pi =   789  po =   529  and =   17510  lev =  23
+RewriteZ:  syn             : pi =   789  po =   529  and =   17485  lev =  23
+Balance:   syn             : pi =   789  po =   529  and =   17479  lev =  23
+Starting:  syn             : pi =   789  po =   529  and =   17479  lev =  23
+Rewrite:   syn             : pi =   789  po =   529  and =   17469  lev =  23
+Refactor:  syn             : pi =   789  po =   529  and =   17469  lev =  23
+Balance:   syn             : pi =   789  po =   529  and =   17468  lev =  23
+Rewrite:   syn             : pi =   789  po =   529  and =   17468  lev =  23
+RewriteZ:  syn             : pi =   789  po =   529  and =   17449  lev =  23
+Balance:   syn             : pi =   789  po =   529  and =   17446  lev =  23
+RefactorZ: syn             : pi =   789  po =   529  and =   17445  lev =  23
+RewriteZ:  syn             : pi =   789  po =   529  and =   17430  lev =  23
+Balance:   syn             : pi =   789  po =   529  and =   17423  lev =  23
+[1;37msyn     [0m : i/o =    789/    529  [1;36mand =   17423[0m  [1;35mlev =   23[0m [1;35m(13.51)[0m  mem = 0.22 MB
+[INFO SYN-0023] abc_roundtrip: after ABC: 17423 ANDs, 789 CIs, 529 COs
+[INFO SYN-0017] mapCombinationals: done
+[INFO SYN-0040] gatefusion: 191 fusions applied, area delta -10.7455
+[INFO SYN-0044]   -OR2x2_ASAP7_75t_R 144
+[INFO SYN-0044]   -OR3x1_ASAP7_75t_R 1
+[INFO SYN-0044]   -OA21x2_ASAP7_75t_R 3
+[INFO SYN-0044]   -OA331x1_ASAP7_75t_R 1
+[INFO SYN-0044]   -OAI21x1_ASAP7_75t_R 143
+[INFO SYN-0044]   -OA33x2_ASAP7_75t_R 4
+[INFO SYN-0044]   -AND3x1_ASAP7_75t_R 22
+[INFO SYN-0044]   -AND2x2_ASAP7_75t_R 3
+[INFO SYN-0044]   -AO22x1_ASAP7_75t_R 2
+[INFO SYN-0044]   -AO32x1_ASAP7_75t_R 2
+[INFO SYN-0044]   -AOI21x1_ASAP7_75t_R 3
+[INFO SYN-0044]   -AO33x2_ASAP7_75t_R 4
+[INFO SYN-0044]   -AO21x1_ASAP7_75t_R 48
+[INFO SYN-0044]   -AO221x1_ASAP7_75t_R 2
+[INFO SYN-0045]   +OA331x1_ASAP7_75t_R 1
+[INFO SYN-0045]   +OA332x1_ASAP7_75t_R 3
+[INFO SYN-0045]   +OA333x1_ASAP7_75t_R 1
+[INFO SYN-0045]   +OAI22x1_ASAP7_75t_R 143
+[INFO SYN-0045]   +AO322x2_ASAP7_75t_R 2
+[INFO SYN-0045]   +AO32x1_ASAP7_75t_R 20
+[INFO SYN-0045]   +AO331x1_ASAP7_75t_R 1
+[INFO SYN-0045]   +AO33x2_ASAP7_75t_R 2
+[INFO SYN-0045]   +AO332x1_ASAP7_75t_R 3
+[INFO SYN-0045]   +AOI221x1_ASAP7_75t_R 3
+[INFO SYN-0045]   +AO221x1_ASAP7_75t_R 10
+[INFO SYN-0045]   +AO222x2_ASAP7_75t_R 2
+  input: 5 cells, 259 bits
+  name (tentative): 74 cells, 0 bits
+  not: 1 cells, 1 bits
+  output: 2 cells, 0 bits
+  target: AND2x2_ASAP7_75t_R: 917 cells, 917 bits, area 80.2185
+  target: AND3x1_ASAP7_75t_R: 408 cells, 408 bits, area 35.6918
+  target: AND4x1_ASAP7_75t_R: 116 cells, 116 bits, area 11.839
+  target: AND5x1_ASAP7_75t_R: 4 cells, 4 bits, area 0.46656
+  target: AO21x1_ASAP7_75t_R: 1386 cells, 1386 bits, area 121.246
+  target: AO221x1_ASAP7_75t_R: 510 cells, 510 bits, area 74.3581
+  target: AO222x2_ASAP7_75t_R: 5 cells, 5 bits, area 0.8748
+  target: AO22x1_ASAP7_75t_R: 35 cells, 35 bits, area 4.5927
+  target: AO322x2_ASAP7_75t_R: 2 cells, 2 bits, area 0.4374
+  target: AO32x1_ASAP7_75t_R: 412 cells, 412 bits, area 48.0555
+  target: AO331x1_ASAP7_75t_R: 1 cells, 1 bits, area 0.1458
+  target: AO332x1_ASAP7_75t_R: 3 cells, 3 bits, area 0.48114
+  target: AO33x2_ASAP7_75t_R: 41 cells, 41 bits, area 5.9778
+  target: AOI211x1_ASAP7_75t_R: 13 cells, 13 bits, area 2.27448
+  target: AOI21x1_ASAP7_75t_R: 162 cells, 162 bits, area 18.8957
+  target: AOI221x1_ASAP7_75t_R: 13 cells, 13 bits, area 2.65356
+  target: AOI22x1_ASAP7_75t_R: 17 cells, 17 bits, area 2.4786
+  target: DFFHQNx1_ASAP7_75t_R: 530 cells, 530 bits, area 154.548
+  target: INVx1_ASAP7_75t_R: 170 cells, 170 bits, area 7.43579
+  target: NAND2x1_ASAP7_75t_R: 1498 cells, 1498 bits, area 131.044
+  target: NAND3x1_ASAP7_75t_R: 34 cells, 34 bits, area 5.45292
+  target: NOR2x1_ASAP7_75t_R: 379 cells, 379 bits, area 33.155
+  target: NOR3x1_ASAP7_75t_R: 7 cells, 7 bits, area 1.12266
+  target: OA211x2_ASAP7_75t_R: 556 cells, 556 bits, area 64.8514
+  target: OA21x2_ASAP7_75t_R: 579 cells, 579 bits, area 59.0924
+  target: OA222x2_ASAP7_75t_R: 3 cells, 3 bits, area 0.52488
+  target: OA22x2_ASAP7_75t_R: 17 cells, 17 bits, area 2.4786
+  target: OA332x1_ASAP7_75t_R: 3 cells, 3 bits, area 0.48114
+  target: OA333x1_ASAP7_75t_R: 1 cells, 1 bits, area 0.17496
+  target: OA33x2_ASAP7_75t_R: 31 cells, 31 bits, area 4.5198
+  target: OAI21x1_ASAP7_75t_R: 233 cells, 233 bits, area 27.1771
+  target: OAI22x1_ASAP7_75t_R: 156 cells, 156 bits, area 22.7448
+  target: OR2x2_ASAP7_75t_R: 287 cells, 287 bits, area 25.1068
+  target: OR3x1_ASAP7_75t_R: 516 cells, 516 bits, area 45.1395
+  target: OR4x1_ASAP7_75t_R: 129 cells, 129 bits, area 13.1658
+  target: OR5x1_ASAP7_75t_R: 8 cells, 8 bits, area 0.93312
+  target: XNOR2x2_ASAP7_75t_R: 419 cells, 419 bits, area 67.1994
+  target: XOR2x2_ASAP7_75t_R: 426 cells, 426 bits, area 68.322
+  total: 10109 cells, 10287 bits, area 1145.36
+[INFO SYN-0031] Export to ODB: created 10027 instances, 9497 nets, 388 ports
+read_sdc /orfs/flow/designs/asap7/aes/constraint.sdc
+repair_design -pre_placement
+[WARNING EST-0027] no estimated parasitics. Using wire load models.
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |    +22.2% |       0 |    1059 |          1453 |     11345
+    final |    +22.2% |       0 |    1059 |          1454 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0035] Found 1 fanout violations.
+[INFO RSZ-0038] Inserted 1059 buffers in 1454 nets.
+[INFO RSZ-0504] Runtime: 2.54s
+Report metrics stage 1, synth...
+
+==========================================================================
+synth report_design_area
+--------------------------------------------------------------------------
+Design area 1399 um^2 100% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/1_synth.sdc
+write_db /work/results/asap7/aes/base/1_synth.odb
+Elapsed time: 0:11.14[h:]min:sec. CPU time: user 11.90 sys 2.49 (129%). Peak memory: 235532KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+1_synth                .v           11       14     1.29      230 7b2cb83182
+1_synth                .odb                                       de24bcbb3e
+1_synth                .sdc                                       f1097b520e
+/orfs/flow/scripts/flow.sh 2_1_floorplan floorplan
+Running floorplan.tcl, stage 2_1_floorplan
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/1_synth.odb
+read_sdc /work/results/asap7/aes/base/1_synth.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+source /orfs/flow/platforms/asap7/openRoad/pdn/global_connect.tcl
+global_connect
+
+==========================================================================
+Floorplan check_setup
+--------------------------------------------------------------------------
+number instances in verilog is 11086
+initialize_floorplan -utilization 70 -aspect_ratio 1 -core_space 2 -site asap7sc7p5t
+[INFO IFP-0107] Defining die area using utilization: 70.00% and aspect ratio: 1.
+[WARNING IFP-0028] Core area lower left (2.000, 2.000) snapped to (2.052, 2.160).
+[INFO IFP-0001] Added 164 rows of 826 site asap7sc7p5t.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 48.709 48.709 ) um
+[INFO IFP-0101] Core BBox: (  2.052  2.160 ) ( 46.656 46.440 ) um
+[INFO IFP-0102] Core area:                         1975.065 um^2
+[INFO IFP-0103] Total instances area:              1399.286 um^2
+[INFO IFP-0104] Effective utilization:                0.708
+[INFO IFP-0105] Number of instances:                  11086
+source /orfs/flow/platforms/asap7/openRoad/make_tracks.tcl
+source /orfs/flow/platforms/asap7/fastroute.tcl
+set_dont_use "*x1p*_ASAP7* *xp*_ASAP7* SDF* ICG*"
+repair_tie_fanout -separation 0 asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407/TIELOx1_ASAP7_75t_R/L
+repair_tie_fanout -separation 0 asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407/TIEHIx1_ASAP7_75t_R/H
+repair_timing -setup_margin 0 -hold_margin 0 -phases PARALLEL_EVAL -repair_tns 100 -setup -skip_last_gasp -sequence unbuffer,sizeup,swap,vt_swap -verbose
+[WARNING EST-0027] no estimated parasitics. Using wire load models.
+[WARNING RSZ-2024] Experimental repair setup policy 'SetupParallelEvalPolicy' selected. Do not use this for production.
+   Iter   | Removed | Resized | Inserted | Cloned |  Pin  |   Area   |    WNS   |    TNS     |  Viol  |  Worst
+          | Buffers |  Gates  | Buffers  |  Gates | Swaps |          |          |            | Endpts | Endpoint
+------------------------------------------------------------------------------------------------------------------------------
+       0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |  -59.315 |    -3397.0 |    150 | u983/D
+       1* |       0 |      66 |        0 |      0 |    84 |    +0.2% |  -54.329 |    -2318.0 |    126 | u983/D
+       2* |       0 |     133 |        0 |      0 |   143 |    +0.4% |  -49.720 |    -1768.0 |    111 | u983/D
+       3* |       0 |     184 |        0 |      0 |   203 |    +0.6% |  -45.511 |    -1427.1 |     97 | u983/D
+       4* |       0 |     223 |        0 |      0 |   242 |    +0.7% |  -42.818 |    -1245.5 |     86 | u983/D
+       5* |       0 |     246 |        0 |      0 |   248 |    +0.8% |  -42.818 |    -1192.3 |     84 | u983/D
+       6* |       0 |     270 |        0 |      0 |   274 |    +0.9% |  -40.942 |    -1149.0 |     82 | u983/D
+       7* |       0 |     283 |        0 |      0 |   277 |    +1.0% |  -40.942 |    -1132.9 |     82 | u983/D
+       8* |       0 |     301 |        0 |      0 |   285 |    +1.0% |  -40.942 |    -1119.4 |     78 | u983/D
+       9* |       0 |     319 |        0 |      0 |   289 |    +1.1% |  -40.942 |    -1098.7 |     78 | u983/D
+      10* |       0 |     327 |        0 |      0 |   303 |    +1.2% |  -40.942 |    -1082.5 |     77 | u983/D
+      11* |       0 |     330 |        0 |      0 |   303 |    +1.2% |  -40.942 |    -1080.9 |     77 | u983/D
+      12* |       0 |     330 |        0 |      0 |   303 |    +1.2% |  -40.942 |    -1080.9 |     77 | u983/D
+      13* |       0 |     330 |        0 |      0 |   303 |    +1.2% |  -40.942 |    -1080.9 |     77 | u983/D
+      14* |       0 |     330 |        0 |      0 |   304 |    +1.2% |  -40.240 |    -1080.1 |     77 | u561/D
+      15* |       0 |     330 |        0 |      0 |   305 |    +1.2% |  -40.240 |    -1079.3 |     77 | u561/D
+      16* |       0 |     333 |        0 |      0 |   306 |    +1.2% |  -40.166 |    -1075.2 |     77 | u561/D
+      17* |       0 |     336 |        0 |      0 |   311 |    +1.2% |  -40.032 |    -1062.0 |     77 | u983/D
+      18* |       0 |     336 |        0 |      0 |   314 |    +1.2% |  -38.551 |    -1048.5 |     74 | u983/D
+      19* |       0 |     336 |        0 |      0 |   314 |    +1.2% |  -38.551 |    -1048.5 |     74 | u983/D
+      20* |       0 |     336 |        0 |      0 |   314 |    +1.2% |  -38.551 |    -1048.5 |     74 | u983/D
+      21* |       0 |     336 |        0 |      0 |   315 |    +1.2% |  -38.551 |    -1048.4 |     74 | u983/D
+      22* |       0 |     336 |        0 |      0 |   316 |    +1.2% |  -38.551 |    -1047.2 |     74 | u983/D
+      23* |       0 |     337 |        0 |      0 |   319 |    +1.2% |  -38.551 |    -1050.2 |     77 | u983/D
+      24* |       0 |     337 |        0 |      0 |   320 |    +1.2% |  -38.551 |    -1049.8 |     77 | u983/D
+      25* |       0 |     337 |        0 |      0 |   321 |    +1.2% |  -38.551 |    -1048.6 |     77 | u983/D
+      26* |       0 |     337 |        0 |      0 |   322 |    +1.2% |  -38.551 |    -1048.4 |     77 | u983/D
+      27* |       0 |     337 |        0 |      0 |   323 |    +1.2% |  -38.551 |    -1047.6 |     77 | u983/D
+      28* |       0 |     337 |        0 |      0 |   324 |    +1.2% |  -38.551 |    -1047.4 |     77 | u983/D
+      29* |       0 |     338 |        0 |      0 |   324 |    +1.2% |  -38.551 |    -1046.1 |     77 | u983/D
+      30* |       0 |     338 |        0 |      0 |   324 |    +1.2% |  -38.551 |    -1046.1 |     77 | u983/D
+      31* |       0 |     339 |        0 |      0 |   324 |    +1.2% |  -38.977 |    -1046.6 |     77 | u983/D
+      32* |       0 |     340 |        0 |      0 |   324 |    +1.2% |  -38.958 |    -1046.6 |     77 | u983/D
+      33* |       0 |     340 |        0 |      0 |   325 |    +1.2% |  -38.958 |    -1045.7 |     77 | u983/D
+      34* |       0 |     340 |        0 |      0 |   326 |    +1.2% |  -38.958 |    -1045.8 |     77 | u983/D
+      35* |       0 |     341 |        0 |      0 |   326 |    +1.2% |  -38.958 |    -1044.4 |     77 | u983/D
+      36* |       0 |     341 |        0 |      0 |   327 |    +1.2% |  -38.958 |    -1045.1 |     77 | u983/D
+      37* |       0 |     338 |        0 |      0 |   324 |    +1.2% |  -38.551 |    -1046.1 |     77 | u983/D
+      38* |       0 |     338 |        0 |      0 |   325 |    +1.2% |  -38.551 |    -1045.5 |     77 | u983/D
+      39* |       0 |     338 |        0 |      0 |   327 |    +1.2% |  -38.551 |    -1045.1 |     77 | u983/D
+      40* |       0 |     339 |        0 |      0 |   330 |    +1.2% |  -38.551 |    -1043.3 |     77 | u983/D
+      41* |       0 |     342 |        0 |      0 |   334 |    +1.2% |  -38.553 |    -1038.8 |     77 | u983/D
+      42* |       0 |     343 |        0 |      0 |   334 |    +1.2% |  -38.553 |    -1038.9 |     77 | u983/D
+      43* |       0 |     343 |        0 |      0 |   335 |    +1.2% |  -38.553 |    -1040.5 |     77 | u983/D
+      44* |       0 |     343 |        0 |      0 |   336 |    +1.2% |  -38.553 |    -1041.5 |     77 | u983/D
+      45* |       0 |     343 |        0 |      0 |   337 |    +1.2% |  -38.553 |    -1040.9 |     77 | u983/D
+      46* |       0 |     344 |        0 |      0 |   337 |    +1.2% |  -38.978 |    -1041.3 |     77 | u983/D
+      47* |       0 |     339 |        0 |      0 |   330 |    +1.2% |  -38.551 |    -1043.3 |     77 | u983/D
+      48* |       0 |     339 |        0 |      0 |   330 |    +1.2% |  -38.551 |    -1043.3 |     77 | u983/D
+      49* |       0 |     340 |        0 |      0 |   330 |    +1.2% |  -38.977 |    -1043.7 |     77 | u983/D
+      50* |       0 |     341 |        0 |      0 |   330 |    +1.2% |  -38.958 |    -1043.7 |     77 | u983/D
+      51* |       0 |     342 |        0 |      0 |   330 |    +1.2% |  -38.958 |    -1042.9 |     77 | u983/D
+      52* |       0 |     343 |        0 |      0 |   330 |    +1.2% |  -38.958 |    -1043.0 |     77 | u983/D
+      53* |       0 |     344 |        0 |      0 |   330 |    +1.2% |  -38.959 |    -1043.0 |     77 | u983/D
+      54* |       0 |     345 |        0 |      0 |   330 |    +1.2% |  -38.959 |    -1042.2 |     77 | u983/D
+      55* |       0 |     339 |        0 |      0 |   330 |    +1.2% |  -38.551 |    -1043.3 |     77 | u983/D
+      56* |       0 |     339 |        0 |      0 |   331 |    +1.2% |  -38.551 |    -1043.8 |     77 | u983/D
+      57* |       0 |     340 |        0 |      0 |   331 |    +1.2% |  -38.551 |    -1042.9 |     77 | u983/D
+      58* |       0 |     342 |        0 |      0 |   331 |    +1.2% |  -38.551 |    -1042.2 |     77 | u983/D
+      59* |       0 |     342 |        0 |      0 |   335 |    +1.2% |  -38.408 |    -1038.9 |     77 | u983/D
+      60* |       0 |     344 |        0 |      0 |   339 |    +1.2% |  -38.408 |    -1039.1 |     78 | u983/D
+      61* |       0 |     345 |        0 |      0 |   339 |    +1.2% |  -38.408 |    -1038.4 |     78 | u983/D
+    final |       0 |     346 |        0 |      0 |   340 |    +1.2% |  -38.408 |    -1037.6 |     78 | u983/D
+------------------------------------------------------------------------------------------------------------------------------
+[INFO RSZ-0051] Resized 346 instances: 346 up, 0 up match, 0 down, 0 VT
+[INFO RSZ-0043] Swapped pins on 340 instances.
+[WARNING RSZ-0062] Unable to repair all setup violations.
+[INFO RSZ-0505] Runtime: 7.66s
+Took 7 seconds: repair_timing -setup_margin 0 -hold_margin 0 -phases PARALLEL_EVAL -repair_tns 100 -setup -skip_last_gasp -sequence unbuffer,sizeup,swap,vt_swap -verbose
+Default units for flow
+ time 1ps
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1pW
+ distance 1um
+   Layer   | Unit Resistance | Unit Capacitance 
+           |       (kohm/um) |          (fF/um)
+------------------------------------------------
+        M1 |        7.04e-02 |         1.00e-10
+        M2 |        2.97e-02 |         1.75e-01
+        M3 |        3.13e-02 |         1.56e-01
+        M4 |        1.80e-02 |         1.78e-01
+        M5 |        1.90e-02 |         1.64e-01
+        M6 |        1.19e-02 |         1.87e-01
+        M7 |        1.25e-02 |         1.63e-01
+        M8 |        8.45e-03 |         1.04e-01
+        M9 |        8.90e-03 |         9.28e-02
+       Pad |        0.00e+00 |         0.00e+00
+------------------------------------------------
+
+   Layer   | Via Resistance 
+           |         (kohm) 
+----------------------------
+        V1 |       1.72e-02 
+        V2 |       1.72e-02 
+        V3 |       1.72e-02 
+        V4 |       1.18e-02 
+        V5 |       1.18e-02 
+        V6 |       8.20e-03 
+        V7 |       8.20e-03 
+        V8 |       6.30e-03 
+        V9 |       6.30e-03 
+----------------------------
+Report metrics stage 2, floorplan final...
+
+==========================================================================
+floorplan final report_design_area
+--------------------------------------------------------------------------
+Design area 1416 um^2 72% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/2_1_floorplan.sdc
+write_db /work/results/asap7/aes/base/2_1_floorplan.odb
+Elapsed time: 0:11.34[h:]min:sec. CPU time: user 17.29 sys 5.62 (202%). Peak memory: 223800KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+2_1_floorplan          .odb         11       23     2.02      218 9f1e40d966
+2_1_floorplan          .sdc                                       f1097b520e
+/orfs/flow/scripts/flow.sh 2_2_floorplan_macro macro_place
+Running macro_place.tcl, stage 2_2_floorplan_macro
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/2_1_floorplan.odb
+read_sdc /work/results/asap7/aes/base/2_1_floorplan.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+No macros found: Skipping macro_placement
+Design area 1416 um^2 72% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/2_2_floorplan_macro.sdc
+write_db /work/results/asap7/aes/base/2_2_floorplan_macro.odb
+Elapsed time: 0:01.25[h:]min:sec. CPU time: user 0.60 sys 0.20 (63%). Peak memory: 180880KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+2_2_floorplan_macro    .odb          1        1     0.64      176 9f1e40d966
+2_2_floorplan_macro    .sdc                                       f1097b520e
+/orfs/flow/scripts/flow.sh 2_3_floorplan_tapcell tapcell
+Running tapcell.tcl, stage 2_3_floorplan_tapcell
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/2_2_floorplan_macro.odb
+read_sdc /work/results/asap7/aes/base/2_2_floorplan_macro.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+Tap and End Cap cell insertion
+  TAP Cell          : TAPCELL_ASAP7_75t_R
+  ENDCAP Cell       : TAPCELL_ASAP7_75t_R
+  Halo Around Macro : 2 2
+  TAP Cell Distance : 25
+[INFO TAP-0004] Inserted 328 endcaps.
+[INFO TAP-0005] Inserted 83 tapcells.
+Design area 1428 um^2 72% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/2_3_floorplan_tapcell.sdc
+write_db /work/results/asap7/aes/base/2_3_floorplan_tapcell.odb
+Elapsed time: 0:01.32[h:]min:sec. CPU time: user 0.64 sys 0.21 (64%). Peak memory: 179760KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+2_3_floorplan_tapcell  .odb          1        1     0.64      175 1aca94b8c4
+2_3_floorplan_tapcell  .sdc                                       f1097b520e
+/orfs/flow/scripts/flow.sh 2_4_floorplan_pdn pdn
+Running pdn.tcl, stage 2_4_floorplan_pdn
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/2_3_floorplan_tapcell.odb
+read_sdc /work/results/asap7/aes/base/2_3_floorplan_tapcell.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+[WARNING PDN-1051] No instances found for grid (CORE_macro_grid_1).
+[WARNING PDN-1051] No instances found for grid (CORE_macro_grid_2).
+[INFO PDN-0001] Inserting grid: top
+[INFO PDN-0500] Runtime: 0.05s
+check_placement -fixed -verbose
+Design area 1428 um^2 72% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/2_4_floorplan_pdn.sdc
+write_db /work/results/asap7/aes/base/2_4_floorplan_pdn.odb
+Elapsed time: 0:01.36[h:]min:sec. CPU time: user 0.62 sys 0.25 (64%). Peak memory: 190572KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+2_4_floorplan_pdn      .odb          1        1     0.64      186 7fe58456a8
+2_4_floorplan_pdn      .sdc                                       f1097b520e
+cp /work/results/asap7/aes/base/2_4_floorplan_pdn.sdc /work/results/asap7/aes/base/2_floorplan.sdc
+cp /work/results/asap7/aes/base/2_4_floorplan_pdn.odb /work/results/asap7/aes/base/2_floorplan.odb
+/orfs/flow/scripts/flow.sh 3_1_place_gp_skip_io global_place_skip_io
+Running global_place_skip_io.tcl, stage 3_1_place_gp_skip_io
+exec cp /work/results/asap7/aes/base/2_floorplan.sdc /work/results/asap7/aes/base/3_1_place_gp_skip_io.sdc
+exec cp /work/results/asap7/aes/base/2_floorplan.odb /work/results/asap7/aes/base/3_1_place_gp_skip_io.odb
+Elapsed time: 0:00.44[h:]min:sec. CPU time: user 0.20 sys 0.08 (63%). Peak memory: 81152KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+3_1_place_gp_skip_io   .odb          0        0     0.64       79 7fe58456a8
+3_1_place_gp_skip_io   .sdc                                       f1097b520e
+/orfs/flow/scripts/flow.sh 3_2_place_iop io_placement
+Running io_placement.tcl, stage 3_2_place_iop
+exec cp /work/results/asap7/aes/base/3_1_place_gp_skip_io.sdc /work/results/asap7/aes/base/3_2_place_iop.sdc
+exec cp /work/results/asap7/aes/base/3_1_place_gp_skip_io.odb /work/results/asap7/aes/base/3_2_place_iop.odb
+Elapsed time: 0:00.39[h:]min:sec. CPU time: user 0.17 sys 0.07 (61%). Peak memory: 81372KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+3_2_place_iop          .odb          0        0     0.62       79 7fe58456a8
+3_2_place_iop          .sdc                                       f1097b520e
+/orfs/flow/scripts/flow.sh 3_3_place_gp global_place
+Running global_place.tcl, stage 3_3_place_gp
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/3_2_place_iop.odb
+read_sdc /work/results/asap7/aes/base/3_2_place_iop.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+[INFO RSZ-0026] Removed 1059 buffers.
+Perform port buffering...
+[INFO RSZ-0027] Inserted 258 BUFx3_ASAP7_75t_R input buffers.
+[INFO RSZ-0028] Inserted 129 BUFx3_ASAP7_75t_R output buffers.
+set_placer_config -io_pin_hor_layers M4 -io_pin_ver_layers M5
+global_placement -density 0.65 -pad_left 0 -pad_right 0 -routability_driven -timing_driven -force_center_initial_place -min_phi_coef 0.95 -max_phi_coef 1.05 -place_ios
+[INFO GPL-0190] Using 6 of 12 threads for placement: one per core, SMT siblings idle.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.054  0.270 ) um
+[INFO GPL-0004] CoreBBox: (  2.052  2.160 ) ( 46.656 46.440 ) um
+[INFO GPL-0016] Core area:                    1975.065 um^2
+[INFO GPL-0036] Movable instances area:       1225.988 um^2
+[INFO GPL-0037] Total instances area:         1237.973 um^2
+[INFO GPL-0035] Pin density area adjust:       154.922 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:             10825
+[INFO GPL-0007] Movable instances:               10414
+[INFO GPL-0008] Fixed instances:                   411
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                  10673
+[INFO GPL-0011] Number of pins:                  39695
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 48.709 48.709 ) um
+[INFO GPL-0013] Placement BBox: (  2.052  2.160 ) ( 46.656 46.440 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                  1975.065 um^2
+[INFO GPL-0017] Fixed instances area:           11.985 um^2
+[INFO GPL-0018] Movable instances area:       1380.910 um^2
+[INFO GPL-0019] Utilization:                    70.344 %
+[INFO GPL-0020] Standard cells area:          1380.910 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 10414	Region center = 0
+[InitialPlace]  Iter: 1 conjugate gradient residual: 0.00003517 HPWL: 8523198
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00002881 HPWL: 9456738
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00003007 HPWL: 9349430
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00002770 HPWL: 9417214
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00003427 HPWL: 9362981
+[InitialPlace]  Iter: 6 conjugate gradient residual: 0.00002955 HPWL: 9417252
+[InitialPlace]  Iter: 7 conjugate gradient residual: 0.00003218 HPWL: 9366091
+[InitialPlace]  Iter: 8 conjugate gradient residual: 0.00003093 HPWL: 9417315
+[InitialPlace]  Iter: 9 conjugate gradient residual: 0.00003363 HPWL: 9367847
+[InitialPlace]  Iter: 10 conjugate gradient residual: 0.00002970 HPWL: 9416152
+[InitialPlace]  Iter: 11 conjugate gradient residual: 0.00004677 HPWL: 9367361
+[InitialPlace]  Iter: 12 conjugate gradient residual: 0.00002978 HPWL: 9416302
+[InitialPlace]  Iter: 13 conjugate gradient residual: 0.00002950 HPWL: 9367590
+[InitialPlace]  Iter: 14 conjugate gradient residual: 0.00002909 HPWL: 9416005
+[InitialPlace]  Iter: 15 conjugate gradient residual: 0.00002979 HPWL: 9366980
+[InitialPlace]  Iter: 16 conjugate gradient residual: 0.00003039 HPWL: 9416213
+[InitialPlace]  Iter: 17 conjugate gradient residual: 0.00003589 HPWL: 9368156
+[InitialPlace]  Iter: 18 conjugate gradient residual: 0.00003064 HPWL: 9416116
+[InitialPlace]  Iter: 19 conjugate gradient residual: 0.00003143 HPWL: 9367097
+[InitialPlace]  Iter: 20 conjugate gradient residual: 0.00002911 HPWL: 9416472
+[INFO GPL-0168] Concurrent IO placement enabled.
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[WARNING GPL-0302] Target density 0.6500 is too low for the available free area.
+Automatically adjusting to uniform density 0.7100.
+[INFO GPL-0023] Placement target density:       0.7100
+[INFO GPL-0024] Movable insts average area:      0.133 um^2
+[INFO GPL-0025] Ideal bin area:                  0.187 um^2
+[INFO GPL-0026] Ideal bin count:                 10575
+[INFO GPL-0027] Total bin area:               1975.065 um^2
+[INFO GPL-0028] Bin count (X, Y):          64 ,     64
+[INFO GPL-0029] Bin size (W * H):       0.697 *  0.692 um
+[INFO GPL-0030] Number of bins:                   4096
+[INFO GPL-0171] Concurrent IO placement: 388 movable IO pins seeded (0 mirror pairs).
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9923 |  1.307588e+04 |   +0.00% |  1.50e-13 |      
+       10 |   0.8849 |  1.550141e+04 |  +18.55% |  2.45e-13 |      
+       20 |   0.8712 |  1.552946e+04 |   +0.18% |  3.99e-13 |      
+       30 |   0.8702 |  1.534773e+04 |   -1.17% |  6.49e-13 |      
+       40 |   0.8690 |  1.511967e+04 |   -1.49% |  1.06e-12 |      
+       50 |   0.8653 |  1.496794e+04 |   -1.00% |  1.72e-12 |      
+       60 |   0.8641 |  1.482255e+04 |   -0.97% |  2.81e-12 |      
+       70 |   0.8633 |  1.466132e+04 |   -1.09% |  4.57e-12 |      
+       80 |   0.8625 |  1.451555e+04 |   -0.99% |  7.44e-12 |      
+       90 |   0.8609 |  1.441109e+04 |   -0.72% |  1.21e-11 |      
+      100 |   0.8600 |  1.432714e+04 |   -0.58% |  1.98e-11 |      
+      110 |   0.8590 |  1.427611e+04 |   -0.36% |  3.22e-11 |      
+      120 |   0.8576 |  1.424929e+04 |   -0.19% |  5.24e-11 |      
+      130 |   0.8561 |  1.424482e+04 |   -0.03% |  8.54e-11 |      
+      140 |   0.8537 |  1.426989e+04 |   +0.18% |  1.39e-10 |      
+      150 |   0.8497 |  1.432274e+04 |   +0.37% |  2.27e-10 |      
+      160 |   0.8430 |  1.443325e+04 |   +0.77% |  3.69e-10 |      
+      170 |   0.8354 |  1.460684e+04 |   +1.20% |  6.01e-10 |      
+      180 |   0.8250 |  1.489444e+04 |   +1.97% |  9.79e-10 |      
+      190 |   0.8121 |  1.531930e+04 |   +2.85% |  1.59e-09 |      
+      200 |   0.7966 |  1.592790e+04 |   +3.97% |  2.60e-09 |      
+      210 |   0.7807 |  1.671637e+04 |   +4.95% |  4.23e-09 |      
+      220 |   0.7617 |  1.767448e+04 |   +5.73% |  6.89e-09 |      
+      230 |   0.7431 |  1.878178e+04 |   +6.26% |  1.12e-08 |      
+      240 |   0.7245 |  2.005331e+04 |   +6.77% |  1.83e-08 |      
+      250 |   0.7033 |  2.139308e+04 |   +6.68% |  2.98e-08 |      
+      260 |   0.6799 |  2.285724e+04 |   +6.84% |  4.85e-08 |      
+      270 |   0.6575 |  2.419367e+04 |   +5.85% |  7.89e-08 |      
+[INFO GPL-0100] Timing-driven iteration 1/2, virtual: false.
+[INFO GPL-0101]    Iter: 280, overflow: 0.633, keep resizer changes at: 1, HPWL: 25311506
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     10673
+    final |     +0.3% |       0 |      48 |            33 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 7 slew violations.
+[INFO RSZ-0035] Found 33 fanout violations.
+[INFO RSZ-0038] Inserted 48 buffers in 33 nets.
+   Iter   |    Area   | Removed | Inserted |   Pins
+          |           | Buffers | Buffers  | Remaining
+-------------------------------------------------------
+        0 |     +0.0% |       0 |        0 |     10414
+     1000 |     +0.5% |       0 |       76 |      9414
+     2000 |     +1.9% |       0 |      254 |      8414
+     3000 |     +1.9% |       0 |      255 |      7414
+     4000 |     +2.0% |       0 |      279 |      6414
+     5000 |     +2.3% |       0 |      324 |      5414
+     6000 |     +3.2% |       0 |      444 |      4414
+     7000 |     +4.6% |       0 |      632 |      3414
+     8000 |     +7.2% |       0 |      993 |      2414
+     9000 |    +11.7% |       0 |     1597 |      1414
+    10000 |    +18.8% |      34 |     2510 |       414
+    final |    +19.9% |      48 |     2658 |         0
+-------------------------------------------------------
+[INFO GPL-0106] Timing-driven: worst slack -2.1330625e-11
+[INFO GPL-0107] Timing-driven: repair_design delta area: 251.126 um^2 (+18.19%)
+[INFO GPL-0108] Timing-driven: repair_design, gpl delta gcells: 2658 (+25.52%)
+[INFO GPL-0109] Timing-driven: repair_design, gcells created: 2706, deleted: 48
+[INFO GPL-0110] Timing-driven: new target density: 0.8379244
+[INFO GPL-0111] Timing-driven: restarting Nesterov momentum.
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      280 |   0.6396 |  2.783559e+04 |   +0.00% |  1.29e-07 |      
+      290 |   0.5983 |  2.958868e+04 |   +6.30% |  2.09e-07 |      
+[INFO GPL-0038] Routability snapshot saved at iter = 291
+      290 |   0.5983 |  2.958868e+04 |          |           |      
+      300 |   0.5576 |  3.113015e+04 |   +5.21% |  3.41e-07 |      
+      310 |   0.5191 |  3.243143e+04 |   +4.18% |  5.55e-07 |      
+      320 |   0.4815 |  3.372400e+04 |   +3.99% |  9.05e-07 |      
+      330 |   0.4395 |  3.507050e+04 |   +3.99% |  1.47e-06 |      
+      340 |   0.3918 |  3.637584e+04 |   +3.72% |  2.40e-06 |      
+      350 |   0.3341 |  3.771793e+04 |   +3.69% |  3.87e-06 |      
+[INFO GPL-0040] Routability pass 1: weighted congestion 0.8537 (target 1.0100), 1 of 4190 actionable tiles overflowed (0.0%).
+[INFO GPL-0050] Weighted routing congestion is lower than target routing congestion(1.0100), end routability optimization.
+[INFO GPL-0090] Routability finished. Target routing congestion achieved succesfully.
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      360 |   0.2817 |  3.875515e+04 |   +2.75% |  5.70e-06 |      
+      370 |   0.2272 |  3.985196e+04 |   +2.83% |  8.39e-06 |      
+[INFO GPL-0100] Timing-driven iteration 2/2, virtual: false.
+[INFO GPL-0101]    Iter: 379, overflow: 0.192, keep resizer changes at: 1, HPWL: 40571171
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     13331
+    final |     +0.0% |       0 |       0 |             0 |         0
+---------------------------------------------------------------------
+   Iter   |    Area   | Removed | Inserted |   Pins
+          |           | Buffers | Buffers  | Remaining
+-------------------------------------------------------
+        0 |     +0.0% |       0 |        0 |     10414
+     1000 |     -0.3% |      76 |       34 |      9414
+     2000 |     -0.6% |     254 |      158 |      8414
+     3000 |     -0.6% |     255 |      158 |      7414
+     4000 |     -0.7% |     279 |      167 |      6414
+     5000 |     -0.8% |     324 |      190 |      5414
+     6000 |     -1.1% |     444 |      265 |      4414
+     7000 |     -1.7% |     632 |      350 |      3414
+     8000 |     -2.6% |     993 |      551 |      2414
+     9000 |     -4.2% |    1597 |      893 |      1414
+    10000 |     -6.4% |    2510 |     1435 |       414
+    final |     -6.5% |    2658 |     1568 |         0
+-------------------------------------------------------
+[INFO GPL-0106] Timing-driven: worst slack -1.03320685e-11
+[INFO GPL-0107] Timing-driven: repair_design delta area: -96.170 um^2 (-5.89%)
+[INFO GPL-0108] Timing-driven: repair_design, gpl delta gcells: -1090 (-8.34%)
+[INFO GPL-0109] Timing-driven: repair_design, gcells created: 1568, deleted: 2658
+[INFO GPL-0110] Timing-driven: new target density: 0.78893524
+[INFO GPL-0111] Timing-driven: restarting Nesterov momentum.
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      380 |   0.2067 |  3.968450e+04 |   +0.00% |  1.24e-05 |      
+      390 |   0.1614 |  3.997862e+04 |   +0.74% |  1.82e-05 |      
+      400 |   0.1274 |  4.033531e+04 |   +0.89% |  2.68e-05 |      
+      410 |   0.1042 |  4.060704e+04 |   +0.67% |  3.95e-05 |      
+      413 |   0.0984 |  4.066367e+04 |          |  4.62e-05 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 413
+[INFO GPL-1017] Routability mode iteration count: 67
+[INFO GPL-1005] Routability final weighted congestion: 0.6639
+[INFO GPL-1002] Placed Cell Area             1535.8664
+[INFO GPL-1003] Available Free Area          1963.0804
+[INFO GPL-1004] Minimum Feasible Density        0.7100 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.8693
+[INFO GPL-1008]     - For 80% usage of free space: 0.9780
+[INFO GPL-1011] Original area (um^2): 1380.91
+[INFO GPL-1012] Total routability artificial inflation: 0.00 (+0.00%)
+[INFO GPL-1013] Total timing-driven delta area: 154.96 (+11.22%)
+[INFO GPL-1014] Final placement area: 1535.87 (+11.22%)
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of available slots 1968
+[INFO PPL-0002] Number of I/O             388
+[INFO PPL-0003] Number of I/O w/sink      388
+[INFO PPL-0004] Number of I/O w/o sink    0
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0007] Displacement minimization enabled
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 1257.89 um.
+[INFO GPL-1018] Final HPWL (um): 40633.03
+Took 13 seconds: global_placement -density 0.65 -pad_left 0 -pad_right 0 -routability_driven -timing_driven -force_center_initial_place -min_phi_coef 0.95 -max_phi_coef 1.05 -place_ios
+reset_placer_config
+estimate_parasitics
+Report metrics stage 3, global place...
+
+==========================================================================
+global place report_design_area
+--------------------------------------------------------------------------
+Design area 1393 um^2 71% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/3_3_place_gp.sdc
+write_db /work/results/asap7/aes/base/3_3_place_gp.odb
+Elapsed time: 0:16.81[h:]min:sec. CPU time: user 28.85 sys 5.86 (206%). Peak memory: 405156KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+3_3_place_gp           .odb         16       35     2.06      395 05cdc2dc5e
+3_3_place_gp           .sdc                                       f1097b520e
+/orfs/flow/scripts/flow.sh 3_4_place_resized resize
+Running resize.tcl, stage 3_4_place_resized
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/3_3_place_gp.odb
+read_sdc /work/results/asap7/aes/base/3_3_place_gp.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+estimate_parasitics
+Perform buffer insertion and gate resizing...
+repair_design -verbose
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     12241
+     1000 |     +0.0% |       0 |       0 |             0 |     11241
+     2000 |     +0.0% |       0 |       0 |             0 |     10241
+     3000 |     +0.0% |       0 |       0 |             0 |      9241
+     4000 |     +0.0% |       0 |       0 |             0 |      8241
+     5000 |     +0.0% |       0 |       0 |             0 |      7241
+     6000 |     +0.0% |       0 |       0 |             0 |      6241
+     7000 |     +0.0% |       0 |       0 |             0 |      5241
+     8000 |     +0.0% |       0 |       0 |             0 |      4241
+     9000 |     +0.0% |       0 |       0 |             0 |      3241
+    10000 |     +0.0% |       0 |       0 |             0 |      2241
+    11000 |     +0.0% |       0 |       0 |             0 |      1241
+    12000 |     +0.0% |       0 |       0 |             0 |       241
+    final |     +0.0% |       0 |       0 |             0 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0504] Runtime: 1.44s
+Floating nets: 
+Report metrics stage 3, resizer...
+
+==========================================================================
+resizer report_design_area
+--------------------------------------------------------------------------
+Design area 1393 um^2 71% utilization.
+Instance count before 12393, after 12393
+Pin count before 42443, after 42443
+write_sdc -no_timestamp /work/results/asap7/aes/base/3_4_place_resized.sdc
+write_db /work/results/asap7/aes/base/3_4_place_resized.odb
+Elapsed time: 0:08.04[h:]min:sec. CPU time: user 9.04 sys 1.24 (127%). Peak memory: 341852KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+3_4_place_resized      .odb          8       10     1.28      333 05cdc2dc5e
+3_4_place_resized      .sdc                                       f1097b520e
+/orfs/flow/scripts/flow.sh 3_5_place_dp detail_place
+Running detail_place.tcl, stage 3_5_place_dp
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/3_4_place_resized.odb
+read_sdc /work/results/asap7/aes/base/3_4_place_resized.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+detailed_placement
+[INFO DPL-0006] Core area: 1975.07 um^2
+[INFO DPL-0007] Movable instances area: 1380.94 um^2
+[INFO DPL-0008] Fixed instances area within core: 11.98 um^2
+[INFO DPL-0009] Utilization: 70.5%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (1 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 12393 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |       5963 |      1461 |      4496
+        1 |        447 |        89 |       358
+        2 |         73 |        15 |        58
+        3 |         23 |         7 |        16
+        4 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 4.
+[INFO DPL-0500] Runtime: 0.31s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves               12953
+total displacement       3688.6 u
+average displacement        0.3 u
+max displacement            2.0 u
+original HPWL           40633.0 u
+legalized HPWL          42852.8 u
+delta HPWL                    5 %
+
+improve_placement -max_displacement "5 1"
+Detailed placement improvement.
+[INFO DPL-0401] Setting random seed to 1.
+[INFO DPL-0402] Setting maximum displacement 5 1 to 1350 270 units.
+[INFO DPL-0320] Collected 799 fixed cells.
+[INFO DPL-0318] Collected 11982 single height cells.
+[INFO DPL-0321] Collected 0 wide cells.
+[INFO DPL-0322] Image (2052, 2160) - (46656, 46440)
+[INFO DPL-0310] Assigned 11982 cells into segments.  Movement in X-direction is 0.000000, movement in Y-direction is 0.000000.
+[INFO DPL-0313] Found 0 cells in wrong regions.
+[INFO DPL-0315] Found 0 row alignment problems.
+[INFO DPL-0314] Found 0 site alignment problems.
+[INFO DPL-0311] Found 0 overlaps between adjacent cells.
+[INFO DPL-0312] Found 0 edge spacing violations and 0 padding violations.
+[INFO DPL-0303] Running algorithm for independent set matching.
+[INFO DPL-0300] Set matching objective is wirelength.
+[INFO DPL-0301] Pass   1 of matching; objective is 4.287076e+07.
+[INFO DPL-0302] End of matching; objective is 4.281485e+07, improvement is 0.13 percent.
+[INFO DPL-0303] Running algorithm for global swaps.
+[INFO DPL-0306] Pass   1 of global swaps; hpwl is 4.234977e+07.
+[INFO DPL-0306] Pass   2 of global swaps; hpwl is 4.220899e+07.
+[INFO DPL-0307] End of global swaps; objective is 4.220899e+07, improvement is 1.42 percent.
+[INFO DPL-0303] Running algorithm for vertical swaps.
+[INFO DPL-0308] Pass   1 of vertical swaps; hpwl is 4.208034e+07.
+[INFO DPL-0309] End of vertical swaps; objective is 4.208034e+07, improvement is 0.30 percent.
+[INFO DPL-0303] Running algorithm for reordering.
+[INFO DPL-0304] Pass   1 of reordering; objective is 4.188455e+07.
+[INFO DPL-0305] End of reordering; objective is 4.188455e+07, improvement is 0.47 percent.
+[INFO DPL-0303] Running algorithm for random improvement.
+[INFO DPL-0324] Random improver is using random generator.
+[INFO DPL-0325] Random improver is using hpwl objective.
+[INFO DPL-0326] Random improver cost string is (a).
+[INFO DPL-0332] End of pass, Generator random called 239640 times.
+[INFO DPL-0335] Generator random, Cumulative attempts 239640, swaps 57085, moves 33553 since last reset.
+[INFO DPL-0333] End of pass, Objective hpwl, Initial cost 4.179529e+07, Scratch cost 4.130112e+07, Incremental cost 4.130112e+07, Mismatch? N
+[INFO DPL-0338] End of pass, Total cost is 4.130112e+07.
+[INFO DPL-0327] Pass   1 of random improver; improvement in cost is 1.18 percent.
+[INFO DPL-0332] End of pass, Generator random called 239640 times.
+[INFO DPL-0335] Generator random, Cumulative attempts 479280, swaps 110556, moves 67398 since last reset.
+[INFO DPL-0333] End of pass, Objective hpwl, Initial cost 4.130112e+07, Scratch cost 4.106542e+07, Incremental cost 4.106542e+07, Mismatch? N
+[INFO DPL-0338] End of pass, Total cost is 4.106542e+07.
+[INFO DPL-0327] Pass   2 of random improver; improvement in cost is 0.57 percent.
+[INFO DPL-0328] End of random improver; improvement is 1.746295 percent.
+[INFO DPL-0380] Cell flipping.
+[INFO DPL-0382] Changed 0 cell orientations for row compatibility.
+[INFO DPL-0383] Performed 2876 cell flips.
+[INFO DPL-0384] End of flipping; objective is 4.054150e+07, improvement is 1.49 percent.
+[INFO DPL-0313] Found 0 cells in wrong regions.
+[INFO DPL-0315] Found 0 row alignment problems.
+[INFO DPL-0314] Found 0 site alignment problems.
+[INFO DPL-0311] Found 0 overlaps between adjacent cells.
+[INFO DPL-0312] Found 0 edge spacing violations and 0 padding violations.
+Place Optimization Analysis
+---------------------------------
+total attempts           718920
+relocated cells            8403
+total displacement       3990.8 u
+average displacement        0.5 u
+max displacement            1.6 u
+original HPWL           42852.8 u
+improved HPWL           40485.4 u
+delta HPWL                   -6 %
+
+Took 5 seconds: improve_placement -max_displacement "5 1"
+optimize_mirroring
+[INFO DPL-0020] Mirrored 1480 instances
+[INFO DPL-0021] HPWL before           40485.4 u
+[INFO DPL-0022] HPWL after            40460.7 u
+[INFO DPL-0023] HPWL delta               -0.1 %
+[INFO FLW-0012] Placement violations .
+estimate_parasitics
+Report metrics stage 3, detailed place...
+
+==========================================================================
+detailed place report_design_area
+--------------------------------------------------------------------------
+Design area 1393 um^2 71% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/3_5_place_dp.sdc
+write_db /work/results/asap7/aes/base/3_5_place_dp.odb
+Elapsed time: 0:12.66[h:]min:sec. CPU time: user 13.57 sys 1.21 (116%). Peak memory: 340740KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+3_5_place_dp           .odb         12       15     1.17      332 927c693e8d
+3_5_place_dp           .sdc                                       f1097b520e
+cp /work/results/asap7/aes/base/3_5_place_dp.sdc /work/results/asap7/aes/base/3_place.sdc
+cp /work/results/asap7/aes/base/3_5_place_dp.odb /work/results/asap7/aes/base/3_place.odb
+/orfs/flow/scripts/flow.sh 4_1_cts cts
+Running cts.tcl, stage 4_1_cts
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/3_place.odb
+read_sdc /work/results/asap7/aes/base/3_place.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+clock_tree_synthesis -sink_clustering_enable -repair_clock_nets
+[INFO CTS-0050] Root buffer is BUFx16f_ASAP7_75t_R.
+[INFO CTS-0051] Sink buffer is BUFx24_ASAP7_75t_R.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    BUFx16f_ASAP7_75t_R
+                    BUFx24_ASAP7_75t_R
+[INFO CTS-0049] Characterization buffer is BUFx24_ASAP7_75t_R.
+[INFO CTS-0007] Net "clk" found for clock "clk".
+[INFO CTS-0010]  Clock net "clk" has 530 sinks.
+[INFO CTS-0008] TritonCTS found 1 clock nets.
+[INFO CTS-0097] Characterization used 2 buffer(s) types.
+[INFO CTS-0201] 0 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk.
+[INFO CTS-0028]  Total number of sinks: 530.
+[INFO CTS-0090]  Sinks will be clustered based on buffer max cap.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 1350  dbu (1 um).
+[INFO CTS-0206] Best clustering solution was found from max clustering size of 26 and max clustering diameter of 32.
+[INFO CTS-0019]  Total number of sinks after clustering: 28.
+[INFO CTS-0024]  Normalized sink region: [(2.35604, 7.42), (32.8892, 31.1824)].
+[INFO CTS-0025]     Width:  30.5332.
+[INFO CTS-0026]     Height: 23.7624.
+ Level 1
+    Direction: Horizontal
+    Sinks per sub-region: 14
+    Sub-region size: 15.2666 X 23.7624
+[INFO CTS-0034]     Segment length (rounded): 8.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (137.460 um) and max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 28.
+[INFO CTS-0018]     Created 31 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 3.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 3.
+[INFO CTS-0015]     Created 31 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 12:1, 13:1, 14:1, 15:5, 16:3, 17:3, 18:4, 19:2, 22:2, 23:3, 24:4, 26:1..
+[INFO CTS-0017]     Max level of the clock tree: 1.
+[INFO CTS-0098] Clock net "clk"
+[INFO CTS-0099]  Sinks 554
+[INFO CTS-0100]  Leaf buffers 28
+[INFO CTS-0101]  Average sink wire length 68.80 um
+[INFO CTS-0102]  Path depth 2 - 3
+[INFO CTS-0207]  Dummy loads inserted 24
+[INFO CTS-0500] Runtime: 1.13s
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 71.4%
+[INFO DPL-0501] Legalized with 2712 moves: displacement total 1561.0 u, max 2.4 u; HPWL 40931.1 -> 41685.5 u (+1.8 %).
+[INFO DPL-0500] Runtime: 0.21s
+estimate_parasitics
+repair_timing -setup_margin 0 -hold_margin 0 -phases PARALLEL_EVAL -repair_tns 100 -verbose
+[WARNING RSZ-2024] Experimental repair setup policy 'SetupParallelEvalPolicy' selected. Do not use this for production.
+   Iter   | Removed | Resized | Inserted | Cloned |  Pin  |   Area   |    WNS   |    TNS     |  Viol  |  Worst
+          | Buffers |  Gates  | Buffers  |  Gates | Swaps |          |          |            | Endpts | Endpoint
+------------------------------------------------------------------------------------------------------------------------------
+       0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |   -6.978 |      -44.8 |     16 | u6017/D
+       1* |       0 |      11 |        9 |      0 |     0 |    +0.1% |   -1.529 |       -3.6 |      4 | u2643/D
+       2* |       1 |      18 |       12 |      0 |     0 |    +0.1% |   -0.395 |       -0.4 |      1 | u2643/D
+    final |       1 |      19 |       15 |      0 |     0 |    +0.1% |    0.224 |        0.0 |      0 | u1407/D
+------------------------------------------------------------------------------------------------------------------------------
+[INFO RSZ-0059] Removed 1 buffers.
+[INFO RSZ-0040] Inserted 15 buffers.
+[INFO RSZ-0051] Resized 19 instances: 19 up, 0 up match, 0 down, 0 VT
+[INFO RSZ-0505] Runtime: 0.82s
+[INFO RSZ-0033] No hold violations found.
+[INFO RSZ-0506] Runtime: 0.01s
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 71.6%
+[INFO DPL-0501] Legalized with 1353 moves: displacement total 18.6 u, max 1.3 u; HPWL 41704.2 -> 41723.6 u (+0.0 %).
+[INFO DPL-0500] Runtime: 0.11s
+check_placement -placeable -verbose
+estimate_parasitics
+Report metrics stage 4, cts final...
+
+==========================================================================
+cts final report_design_area
+--------------------------------------------------------------------------
+Design area 1413 um^2 72% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/4_1_cts.sdc
+write_db /work/results/asap7/aes/base/4_1_cts.odb
+Elapsed time: 0:08.79[h:]min:sec. CPU time: user 15.58 sys 2.39 (204%). Peak memory: 372856KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+4_1_cts                .odb          8       18     2.04      364 435fc2f236
+4_1_cts                .sdc                                       fac572f5cf
+cp /work/results/asap7/aes/base/4_1_cts.sdc /work/results/asap7/aes/base/4_cts.sdc
+cp /work/results/asap7/aes/base/4_1_cts.odb /work/results/asap7/aes/base/4_cts.odb
+/orfs/flow/scripts/flow.sh 5_1_grt global_route
+Running global_route.tcl, stage 5_1_grt
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/4_cts.odb
+read_sdc /work/results/asap7/aes/base/4_cts.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+pin_access
+[INFO DRT-0149] Reading tech and libs.
+
+Units:                1000
+Number of layers:     21
+Number of macros:     212
+Number of vias:       14
+Number of viarulegen: 11
+
+[INFO DRT-0150] Reading design.
+
+Design:                   aes_cipher_top
+Die area:                 ( 0 0 ) ( 48709 48709 )
+Number of track patterns: 32
+Number of DEF vias:       0
+Number of components:     12462
+Number of terminals:      390
+Number of snets:          2
+Number of nets:           12286
+
+[INFO DRT-0167] List of default vias:
+  Layer V2
+    default via: VIA23
+  Layer V3
+    default via: VIA34
+  Layer V4
+    default via: VIA45
+  Layer V5
+    default via: VIA56
+  Layer V6
+    default via: VIA67
+  Layer V7
+    default via: VIA78
+  Layer V8
+    default via: VIA89
+  Layer V9
+    default via: VIA9Pad
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+[INFO DRT-0164] Number of unique instances = 222.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0024]   Complete Active.
+[INFO DRT-0024]   Complete V0.
+[INFO DRT-0024]   Complete M1.
+[INFO DRT-0024]   Complete V1.
+[INFO DRT-0024]   Complete M2.
+[INFO DRT-0024]   Complete V2.
+[INFO DRT-0024]   Complete M3.
+[INFO DRT-0024]   Complete V3.
+[INFO DRT-0024]   Complete M4.
+[INFO DRT-0024]   Complete V4.
+[INFO DRT-0024]   Complete M5.
+[INFO DRT-0024]   Complete V5.
+[INFO DRT-0024]   Complete M6.
+[INFO DRT-0024]   Complete V6.
+[INFO DRT-0024]   Complete M7.
+[INFO DRT-0024]   Complete V7.
+[INFO DRT-0024]   Complete M8.
+[INFO DRT-0024]   Complete V8.
+[INFO DRT-0024]   Complete M9.
+[INFO DRT-0024]   Complete V9.
+[INFO DRT-0024]   Complete Pad.
+[INFO DRT-0033] Active shape region query size = 0.
+[INFO DRT-0033] V0 shape region query size = 0.
+[INFO DRT-0033] M1 shape region query size = 193991.
+[INFO DRT-0033] V1 shape region query size = 209213.
+[INFO DRT-0033] M2 shape region query size = 3409.
+[INFO DRT-0033] V2 shape region query size = 4455.
+[INFO DRT-0033] M3 shape region query size = 4455.
+[INFO DRT-0033] V3 shape region query size = 2970.
+[INFO DRT-0033] M4 shape region query size = 3342.
+[INFO DRT-0033] V4 shape region query size = 2970.
+[INFO DRT-0033] M5 shape region query size = 1681.
+[INFO DRT-0033] V5 shape region query size = 324.
+[INFO DRT-0033] M6 shape region query size = 198.
+[INFO DRT-0033] V6 shape region query size = 0.
+[INFO DRT-0033] M7 shape region query size = 0.
+[INFO DRT-0033] V7 shape region query size = 0.
+[INFO DRT-0033] M8 shape region query size = 0.
+[INFO DRT-0033] V8 shape region query size = 0.
+[INFO DRT-0033] M9 shape region query size = 0.
+[INFO DRT-0033] V9 shape region query size = 0.
+[INFO DRT-0033] Pad shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 1000 pins.
+[INFO DRT-0078]   Complete 1319 pins.
+[INFO DRT-0079]   Complete 100 unique inst patterns.
+[INFO DRT-0079]   Complete 200 unique inst patterns.
+[INFO DRT-0081]   Complete 222 unique inst patterns.
+[INFO DRT-0084]   Complete 6883 groups.
+#scanned instances     = 12462
+#unique  instances     = 222
+#stdCellGenAp          = 6301
+#stdCellValidPlanarAp  = 12
+#stdCellValidViaAp     = 5285
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 42557
+#instTermValidViaApCnt = 0
+#macroGenAp            = 0
+#macroValidPlanarAp    = 0
+#macroValidViaAp       = 0
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 00:02:55, elapsed time = 00:00:14, memory = 225.79 (MB), peak = 224.75 (MB)
+Took 16 seconds: pin_access
+global_route -congestion_report_file /work/reports/asap7/aes/base/congestion.rpt -congestion_iterations 30 -congestion_report_iter_step 5 -verbose -resistance_aware
+[INFO GRT-0020] Min routing layer: M2
+[INFO GRT-0021] Max routing layer: M7
+[INFO GRT-0022] Global adjustment: 0%
+[INFO GRT-0023] Grid origin: (0, 0)
+[INFO GRT-0088] Layer M1      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M2      Track-Pitch = 0.0390  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M3      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M4      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[INFO GRT-0088] Layer M5      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[INFO GRT-0088] Layer M6      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0088] Layer M7      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0003] Macros: 0
+[INFO GRT-0004] Blockages: 1590
+[INFO GRT-0019] Found 32 clock nets.
+[INFO GRT-0001] Minimum degree: 2
+[INFO GRT-0002] Maximum degree: 51
+
+[INFO GRT-0053] Routing resources analysis:
+          Routing      Original      Derated      Resource
+Layer     Direction    Resources     Resources    Reduction (%)
+---------------------------------------------------------------
+M1         Vertical            0             0          0.00%
+M2         Horizontal      96317         68531          28.85%
+M3         Vertical       109746         81638          25.61%
+M4         Horizontal      84152         62564          25.65%
+M5         Vertical        81429         60459          25.75%
+M6         Horizontal      56826         38724          31.86%
+M7         Vertical        63924         43092          32.59%
+---------------------------------------------------------------
+
+[INFO GRT-0197] Via related to pin nodes: 91705
+[INFO GRT-0198] Via related Steiner nodes: 2446
+[INFO GRT-0199] Via filling finished.
+[INFO GRT-0111] Final number of vias: 120916
+[INFO GRT-0112] Final usage 3D: 447134
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+M1                   0             0            0.00%             0 /  0 /  0
+M2               68531         29482           43.02%             0 /  0 /  0
+M3               81638         30433           37.28%             0 /  0 /  0
+M4               62564         14761           23.59%             0 /  0 /  0
+M5               60459          4146            6.86%             0 /  0 /  0
+M6               38724          2967            7.66%             0 /  0 /  0
+M7               43092          2597            6.03%             0 /  0 /  0
+---------------------------------------------------------------------------------------
+Total           355008         84386           23.77%             0 /  0 /  0
+
+[INFO GRT-0018] Total wirelength: 68587 um
+[INFO GRT-0014] Routed nets: 12286
+[INFO GRT-0303] Global routing runtime = 00:00:03
+[WARNING STA-0450] virtual clock vclk_clk can not be propagated.
+estimate_parasitics
+Perform buffer insertion and gate resizing...
+repair_design -verbose
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     12310
+     1000 |     +0.0% |       0 |       0 |             0 |     11310
+     2000 |     +0.0% |       0 |       0 |             0 |     10310
+     3000 |     +0.0% |       0 |       0 |             0 |      9310
+     4000 |     +0.0% |       0 |       0 |             0 |      8310
+     5000 |     +0.0% |       0 |       0 |             0 |      7310
+     6000 |     +0.0% |       0 |       0 |             0 |      6310
+     7000 |     +0.0% |       0 |       0 |             0 |      5310
+     8000 |     +0.0% |       0 |       0 |             0 |      4310
+     9000 |     +0.0% |       0 |       0 |             0 |      3310
+    10000 |     +0.0% |       0 |       0 |             0 |      2310
+    11000 |     +0.0% |       0 |       0 |             0 |      1310
+    12000 |     +0.0% |       0 |       0 |             0 |       310
+    final |     +0.0% |       0 |       0 |             0 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0504] Runtime: 1.37s
+global_route -start_incremental
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 71.6%
+[INFO DPL-0501] Legalized with 0 moves: displacement total 0.0 u, max 0.0 u; HPWL 41723.6 -> 41723.6 u (+0.0 %).
+[INFO DPL-0500] Runtime: 0.08s
+global_route -end_incremental -resistance_aware -congestion_report_file /work/reports/asap7/aes/base/congestion_post_repair_design.rpt
+Repair setup and hold violations...
+estimate_parasitics
+repair_timing -setup_margin 0 -hold_margin 0 -phases PARALLEL_EVAL -repair_tns 100 -verbose
+[WARNING RSZ-2024] Experimental repair setup policy 'SetupParallelEvalPolicy' selected. Do not use this for production.
+   Iter   | Removed | Resized | Inserted | Cloned |  Pin  |   Area   |    WNS   |    TNS     |  Viol  |  Worst
+          | Buffers |  Gates  | Buffers  |  Gates | Swaps |          |          |            | Endpts | Endpoint
+------------------------------------------------------------------------------------------------------------------------------
+       0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |   -6.958 |     -152.0 |     48 | u2643/D
+       1* |       0 |      52 |       22 |      0 |     0 |    +0.3% |   -6.670 |      -22.4 |     12 | u2643/D
+       2* |       0 |      68 |       29 |      0 |     0 |    +0.4% |   -3.512 |      -15.9 |     13 | u2643/D
+       3* |       0 |      68 |       29 |      0 |     0 |    +0.4% |   -3.637 |      -16.5 |     13 | u2643/D
+       4* |       1 |      78 |       32 |      0 |     0 |    +0.4% |   -3.276 |       -6.4 |      6 | u2643/D
+       5* |       2 |      85 |       32 |      0 |     0 |    +0.4% |   -3.117 |       -5.6 |      3 | u2643/D
+       6* |       2 |      87 |       34 |      0 |     0 |    +0.5% |   -2.492 |       -4.9 |      3 | u2643/D
+       7* |       2 |      90 |       34 |      0 |     0 |    +0.5% |   -1.935 |       -4.3 |      3 | u145/D
+       8* |       2 |      90 |       37 |      0 |     0 |    +0.5% |   -1.935 |       -3.8 |      3 | u145/D
+       9* |       2 |      91 |       37 |      0 |     0 |    +0.5% |   -1.935 |       -3.1 |      3 | u145/D
+      10* |       2 |      91 |       38 |      0 |     0 |    +0.5% |   -1.935 |       -3.0 |      3 | u145/D
+      11* |       2 |      91 |       38 |      0 |     0 |    +0.5% |   -1.935 |       -3.0 |      3 | u145/D
+      12* |       2 |      93 |       38 |      0 |     0 |    +0.5% |   -0.547 |       -0.5 |      1 | u2643/D
+      13* |       2 |      93 |       38 |      0 |     0 |    +0.5% |   -0.547 |       -0.5 |      1 | u2643/D
+      14* |       2 |      93 |       38 |      0 |     1 |    +0.5% |   -0.470 |       -0.5 |      1 | u2643/D
+      15* |       2 |      93 |       38 |      0 |     1 |    +0.5% |   -0.542 |       -0.5 |      1 | u2643/D
+      16* |       2 |      94 |       38 |      0 |     1 |    +0.5% |   -0.196 |       -0.2 |      1 | u2643/D
+    final |       2 |      94 |       39 |      0 |     2 |    +0.5% |    0.127 |        0.0 |      0 | u136/D
+------------------------------------------------------------------------------------------------------------------------------
+[INFO RSZ-0059] Removed 2 buffers.
+[INFO RSZ-0045] Inserted 39 buffers, 12 to split loads.
+[INFO RSZ-0051] Resized 94 instances: 94 up, 0 up match, 0 down, 0 VT
+[INFO RSZ-0043] Swapped pins on 2 instances.
+[INFO RSZ-0505] Runtime: 4.16s
+[INFO RSZ-0033] No hold violations found.
+[INFO RSZ-0506] Runtime: 0.19s
+global_route -start_incremental
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 71.9%
+[INFO DPL-0501] Legalized with 3830 moves: displacement total 46.8 u, max 1.6 u; HPWL 41834.1 -> 41869.3 u (+0.1 %).
+[INFO DPL-0500] Runtime: 0.15s
+check_placement -placeable -verbose
+global_route -end_incremental -resistance_aware -congestion_report_file /work/reports/asap7/aes/base/congestion_post_repair_timing.rpt
+estimate_parasitics
+repair_timing -setup -sequence "vt_swap reroute" -skip_last_gasp -repair_tns 0 -verbose
+[INFO RSZ-0100] Repair move sequence: RerouteMove 
+[INFO RSZ-0094] Found 2 endpoints with setup violations.
+[INFO RSZ-0099] Repairing 1 out of 2 (0.00%) violating endpoints...
+   Iter   | Removed | Resized | Inserted | Cloned |  Pin  |   Area   |    WNS   |    TNS     |  Viol  |  Worst
+          | Buffers |  Gates  | Buffers  |  Gates | Swaps |          |          |            | Endpts | Endpoint
+------------------------------------------------------------------------------------------------------------------------------
+       0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |   -1.122 |       -1.6 |      2 | u2649/D
+       1* |       0 |       0 |        0 |      0 |     0 |    +0.0% |   -1.122 |       -1.6 |      2 | u2649/D
+       1* |       0 |       0 |        0 |      0 |     0 |    +0.0% |   -1.122 |       -1.6 |      2 | u2649/D
+    final |       0 |       0 |        0 |      0 |     0 |    +0.0% |   -1.122 |       -1.6 |      2 | u2649/D
+------------------------------------------------------------------------------------------------------------------------------
+[WARNING RSZ-0062] Unable to repair all setup violations.
+[INFO RSZ-0505] Runtime: 0.48s
+Repair antennas...
+[WARNING GRT-0246] No diode with LEF class CORE ANTENNACELL found.
+check_placement -placeable -verbose
+[INFO ANT-0002] Found 0 net violations.
+[INFO ANT-0001] Found 0 pin violations.
+Estimate parasitics...
+estimate_parasitics
+Report metrics stage 5, global route...
+
+==========================================================================
+global route report_design_area
+--------------------------------------------------------------------------
+Design area 1420 um^2 72% utilization.
+[INFO FLW-0007] clock clk period 380.000000
+[WARNING FLW-0010] more than one clock found. Skipping sdc update.
+[INFO FLW-0011] Path endpoint path count 683
+write_sdc -no_timestamp /work/results/asap7/aes/base/5_1_grt.sdc
+write_db /work/results/asap7/aes/base/5_1_grt.odb
+Elapsed time: 0:34.90[h:]min:sec. CPU time: user 248.28 sys 7.58 (733%). Peak memory: 409756KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+5_1_grt                .odb         34      256     7.33      400 8a452b8d49
+5_1_grt                .sdc                                       fac572f5cf
+/orfs/flow/scripts/flow.sh 5_2_route detail_route
+Running detail_route.tcl, stage 5_2_route
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/5_1_grt.odb
+read_sdc /work/results/asap7/aes/base/5_1_grt.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+[WARNING STA-0450] virtual clock vclk_clk can not be propagated.
+detailed_route -output_drc /work/reports/asap7/aes/base/5_route_drc.rpt -output_maze /work/results/asap7/aes/base/maze.log -droute_end_iter 64 -verbose 1 -drc_report_iter_step 5
+[INFO DRT-0149] Reading tech and libs.
+
+Units:                1000
+Number of layers:     21
+Number of macros:     212
+Number of vias:       14
+Number of viarulegen: 11
+
+[INFO DRT-0150] Reading design.
+
+Design:                   aes_cipher_top
+Die area:                 ( 0 0 ) ( 48709 48709 )
+Number of track patterns: 32
+Number of DEF vias:       0
+Number of components:     12499
+Number of terminals:      390
+Number of snets:          2
+Number of nets:           12323
+
+[INFO DRT-0167] List of default vias:
+  Layer V2
+    default via: VIA23
+  Layer V3
+    default via: VIA34
+  Layer V4
+    default via: VIA45
+  Layer V5
+    default via: VIA56
+  Layer V6
+    default via: VIA67
+  Layer V7
+    default via: VIA78
+  Layer V8
+    default via: VIA89
+  Layer V9
+    default via: VIA9Pad
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+[INFO DRT-0164] Number of unique instances = 237.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0024]   Complete Active.
+[INFO DRT-0024]   Complete V0.
+[INFO DRT-0024]   Complete M1.
+[INFO DRT-0024]   Complete V1.
+[INFO DRT-0024]   Complete M2.
+[INFO DRT-0024]   Complete V2.
+[INFO DRT-0024]   Complete M3.
+[INFO DRT-0024]   Complete V3.
+[INFO DRT-0024]   Complete M4.
+[INFO DRT-0024]   Complete V4.
+[INFO DRT-0024]   Complete M5.
+[INFO DRT-0024]   Complete V5.
+[INFO DRT-0024]   Complete M6.
+[INFO DRT-0024]   Complete V6.
+[INFO DRT-0024]   Complete M7.
+[INFO DRT-0024]   Complete V7.
+[INFO DRT-0024]   Complete M8.
+[INFO DRT-0024]   Complete V8.
+[INFO DRT-0024]   Complete M9.
+[INFO DRT-0024]   Complete V9.
+[INFO DRT-0024]   Complete Pad.
+[INFO DRT-0033] Active shape region query size = 0.
+[INFO DRT-0033] V0 shape region query size = 0.
+[INFO DRT-0033] M1 shape region query size = 194625.
+[INFO DRT-0033] V1 shape region query size = 209213.
+[INFO DRT-0033] M2 shape region query size = 3409.
+[INFO DRT-0033] V2 shape region query size = 4455.
+[INFO DRT-0033] M3 shape region query size = 4455.
+[INFO DRT-0033] V3 shape region query size = 2970.
+[INFO DRT-0033] M4 shape region query size = 3342.
+[INFO DRT-0033] V4 shape region query size = 2970.
+[INFO DRT-0033] M5 shape region query size = 1681.
+[INFO DRT-0033] V5 shape region query size = 324.
+[INFO DRT-0033] M6 shape region query size = 198.
+[INFO DRT-0033] V6 shape region query size = 0.
+[INFO DRT-0033] M7 shape region query size = 0.
+[INFO DRT-0033] V7 shape region query size = 0.
+[INFO DRT-0033] M8 shape region query size = 0.
+[INFO DRT-0033] V8 shape region query size = 0.
+[INFO DRT-0033] M9 shape region query size = 0.
+[INFO DRT-0033] V9 shape region query size = 0.
+[INFO DRT-0033] Pad shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 1000 pins.
+[INFO DRT-0078]   Complete 1407 pins.
+[INFO DRT-0079]   Complete 100 unique inst patterns.
+[INFO DRT-0079]   Complete 200 unique inst patterns.
+[INFO DRT-0081]   Complete 237 unique inst patterns.
+[INFO DRT-0084]   Complete 6830 groups.
+#scanned instances     = 12499
+#unique  instances     = 237
+#stdCellGenAp          = 6735
+#stdCellValidPlanarAp  = 12
+#stdCellValidViaAp     = 5681
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 42631
+#instTermValidViaApCnt = 0
+#macroGenAp            = 0
+#macroValidPlanarAp    = 0
+#macroValidViaAp       = 0
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 00:03:12, elapsed time = 00:00:16, memory = 233.81 (MB), peak = 232.89 (MB)
+[INFO DRT-0156] guideIn read 100000 guides.
+
+[INFO DRT-0157] Number of guides:     122006
+
+[INFO DRT-0169] Post process guides.
+[INFO DRT-0176] GCELLGRID X 0 DO 85 STEP 570 ;
+[INFO DRT-0177] GCELLGRID Y 0 DO 85 STEP 570 ;
+[INFO DRT-0026]   Complete 100000 origin guides.
+[INFO DRT-0028]   Complete Active.
+[INFO DRT-0028]   Complete V0.
+[INFO DRT-0028]   Complete M1.
+[INFO DRT-0028]   Complete V1.
+[INFO DRT-0028]   Complete M2.
+[INFO DRT-0028]   Complete V2.
+[INFO DRT-0028]   Complete M3.
+[INFO DRT-0028]   Complete V3.
+[INFO DRT-0028]   Complete M4.
+[INFO DRT-0028]   Complete V4.
+[INFO DRT-0028]   Complete M5.
+[INFO DRT-0028]   Complete V5.
+[INFO DRT-0028]   Complete M6.
+[INFO DRT-0028]   Complete V6.
+[INFO DRT-0028]   Complete M7.
+[INFO DRT-0028]   Complete V7.
+[INFO DRT-0028]   Complete M8.
+[INFO DRT-0028]   Complete V8.
+[INFO DRT-0028]   Complete M9.
+[INFO DRT-0028]   Complete V9.
+[INFO DRT-0028]   Complete Pad.
+[INFO DRT-0178] Init guide query.
+[INFO DRT-0035]   Complete Active (guide).
+[INFO DRT-0035]   Complete V0 (guide).
+[INFO DRT-0035]   Complete M1 (guide).
+[INFO DRT-0035]   Complete V1 (guide).
+[INFO DRT-0035]   Complete M2 (guide).
+[INFO DRT-0035]   Complete V2 (guide).
+[INFO DRT-0035]   Complete M3 (guide).
+[INFO DRT-0035]   Complete V3 (guide).
+[INFO DRT-0035]   Complete M4 (guide).
+[INFO DRT-0035]   Complete V4 (guide).
+[INFO DRT-0035]   Complete M5 (guide).
+[INFO DRT-0035]   Complete V5 (guide).
+[INFO DRT-0035]   Complete M6 (guide).
+[INFO DRT-0035]   Complete V6 (guide).
+[INFO DRT-0035]   Complete M7 (guide).
+[INFO DRT-0035]   Complete V7 (guide).
+[INFO DRT-0035]   Complete M8 (guide).
+[INFO DRT-0035]   Complete V8 (guide).
+[INFO DRT-0035]   Complete M9 (guide).
+[INFO DRT-0035]   Complete V9 (guide).
+[INFO DRT-0035]   Complete Pad (guide).
+[INFO DRT-0036] Active guide region query size = 0.
+[INFO DRT-0036] V0 guide region query size = 0.
+[INFO DRT-0036] M1 guide region query size = 37711.
+[INFO DRT-0036] V1 guide region query size = 0.
+[INFO DRT-0036] M2 guide region query size = 34197.
+[INFO DRT-0036] V2 guide region query size = 0.
+[INFO DRT-0036] M3 guide region query size = 19375.
+[INFO DRT-0036] V3 guide region query size = 0.
+[INFO DRT-0036] M4 guide region query size = 4772.
+[INFO DRT-0036] V4 guide region query size = 0.
+[INFO DRT-0036] M5 guide region query size = 2695.
+[INFO DRT-0036] V5 guide region query size = 0.
+[INFO DRT-0036] M6 guide region query size = 1801.
+[INFO DRT-0036] V6 guide region query size = 0.
+[INFO DRT-0036] M7 guide region query size = 838.
+[INFO DRT-0036] V7 guide region query size = 0.
+[INFO DRT-0036] M8 guide region query size = 0.
+[INFO DRT-0036] V8 guide region query size = 0.
+[INFO DRT-0036] M9 guide region query size = 0.
+[INFO DRT-0036] V9 guide region query size = 0.
+[INFO DRT-0036] Pad guide region query size = 0.
+[INFO DRT-0179] Init gr pin query.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 281.07 (MB), peak = 280.02 (MB)
+[INFO DRT-0245] skipped writing guide updates to database.
+[INFO DRT-0181] Start track assignment.
+[INFO DRT-0184] Done with 60619 vertical wires in 2 frboxes and 40770 horizontal wires in 2 frboxes.
+[INFO DRT-0186] Done with 8486 vertical wires in 2 frboxes and 12086 horizontal wires in 2 frboxes.
+[INFO DRT-0182] Complete track assignment.
+[INFO DRT-0267] cpu time = 00:00:06, elapsed time = 00:00:03, memory = 444.23 (MB), peak = 443.18 (MB)
+[INFO DRT-0187] Start routing data preparation.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 444.23 (MB), peak = 443.18 (MB)
+[INFO DRT-0194] Start detail routing.
+[INFO DRT-0195] Start 0th optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:01, memory = 1093.55 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:08, memory = 1469.52 (MB).
+    Completing 30% with 1269 violations.
+    elapsed time = 00:00:17, memory = 1424.13 (MB).
+    Completing 40% with 1269 violations.
+    elapsed time = 00:00:25, memory = 1545.00 (MB).
+    Completing 50% with 1269 violations.
+    elapsed time = 00:00:32, memory = 1508.97 (MB).
+    Completing 60% with 2293 violations.
+    elapsed time = 00:00:44, memory = 1811.14 (MB).
+    Completing 70% with 2293 violations.
+    elapsed time = 00:00:51, memory = 1860.23 (MB).
+    Completing 80% with 3124 violations.
+    elapsed time = 00:01:06, memory = 2007.37 (MB).
+    Completing 90% with 3124 violations.
+    elapsed time = 00:01:14, memory = 2065.20 (MB).
+    Completing 100% with 3956 violations.
+    elapsed time = 00:01:23, memory = 2215.73 (MB).
+[INFO DRT-0199]   Number of violations = 5182.
+Viol/Layer          M1     M2     V2     M3     V3     M4     V4     M5     V5     M6     V6     M7
+CutSpcTbl            0      0      0      0     41      0      7      0      6      0      5      0
+EOL                  0    388      0     61      0     22      0      1      0      0      0      0
+Metal Spacing       60    125      0    246      0     16      0      1      0      6      0      0
+Recheck              0    533      0    416      0    160      0     74      0     35      0      8
+Short                0    390     10     86      4     40      5      8      4     11      0      0
+eolKeepOut           0   2088      0    201      0    109      0     15      0      0      0      0
+[INFO DRT-0267] cpu time = 00:12:37, elapsed time = 00:01:24, memory = 2252.45 (MB), peak = 2374.93 (MB)
+Total wire length = 51212 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 13076 um.
+Total wire length on LAYER M3 = 18852 um.
+Total wire length on LAYER M4 = 13367 um.
+Total wire length on LAYER M5 = 2518 um.
+Total wire length on LAYER M6 = 1834 um.
+Total wire length on LAYER M7 = 1563 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 139784.
+Up-via summary (total 139784):
+
+-----------------
+ Active         0
+     M1     42648
+     M2     68537
+     M3     20823
+     M4      4630
+     M5      1946
+     M6      1200
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       139784
+
+
+[INFO DRT-0195] Start 1st optimization iteration.
+    Completing 10% with 5182 violations.
+    elapsed time = 00:00:01, memory = 2252.46 (MB).
+    Completing 20% with 5182 violations.
+    elapsed time = 00:00:09, memory = 2347.45 (MB).
+    Completing 30% with 4001 violations.
+    elapsed time = 00:00:22, memory = 2439.79 (MB).
+    Completing 40% with 4001 violations.
+    elapsed time = 00:00:31, memory = 2447.11 (MB).
+    Completing 50% with 4001 violations.
+    elapsed time = 00:00:40, memory = 2460.25 (MB).
+    Completing 60% with 2949 violations.
+    elapsed time = 00:00:53, memory = 2447.33 (MB).
+    Completing 70% with 2949 violations.
+    elapsed time = 00:00:58, memory = 2447.33 (MB).
+    Completing 80% with 1869 violations.
+    elapsed time = 00:01:11, memory = 2452.39 (MB).
+    Completing 90% with 1869 violations.
+    elapsed time = 00:01:23, memory = 2452.83 (MB).
+    Completing 100% with 926 violations.
+    elapsed time = 00:01:31, memory = 2450.83 (MB).
+[INFO DRT-0199]   Number of violations = 926.
+Viol/Layer          M1     M2     V2     M3     V3     M4     V4     M5     V5     V6
+CutSpcTbl            0      0      0      0     11      0      4      0      1      1
+EOL                  0     94      0     11      0     10      0      0      0      0
+Metal Spacing       30     18      0    110      0     10      0      0      0      0
+Short                0     70      2     32      0     13      0      1      0      0
+eolKeepOut           0    435      0     37      0     36      0      0      0      0
+[INFO DRT-0267] cpu time = 00:12:53, elapsed time = 00:01:32, memory = 2455.66 (MB), peak = 2590.75 (MB)
+Total wire length = 50653 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 12541 um.
+Total wire length on LAYER M3 = 18742 um.
+Total wire length on LAYER M4 = 13638 um.
+Total wire length on LAYER M5 = 2463 um.
+Total wire length on LAYER M6 = 1807 um.
+Total wire length on LAYER M7 = 1459 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 133306.
+Up-via summary (total 133306):
+
+-----------------
+ Active         0
+     M1     42628
+     M2     64178
+     M3     19418
+     M4      4265
+     M5      1813
+     M6      1004
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       133306
+
+
+[INFO DRT-0195] Start 2nd optimization iteration.
+    Completing 10% with 926 violations.
+    elapsed time = 00:00:01, memory = 2455.66 (MB).
+    Completing 20% with 926 violations.
+    elapsed time = 00:00:10, memory = 2458.31 (MB).
+    Completing 30% with 862 violations.
+    elapsed time = 00:00:17, memory = 2455.66 (MB).
+    Completing 40% with 862 violations.
+    elapsed time = 00:00:22, memory = 2515.66 (MB).
+    Completing 50% with 862 violations.
+    elapsed time = 00:00:30, memory = 2459.66 (MB).
+    Completing 60% with 863 violations.
+    elapsed time = 00:00:40, memory = 2455.66 (MB).
+    Completing 70% with 863 violations.
+    elapsed time = 00:00:45, memory = 2455.66 (MB).
+    Completing 80% with 886 violations.
+    elapsed time = 00:00:53, memory = 2447.66 (MB).
+    Completing 90% with 886 violations.
+    elapsed time = 00:01:03, memory = 2447.66 (MB).
+    Completing 100% with 849 violations.
+    elapsed time = 00:01:15, memory = 2445.66 (MB).
+[INFO DRT-0199]   Number of violations = 849.
+Viol/Layer          M1     M2     M3     V3     M4
+CutSpcTbl            0      0      0     10      0
+EOL                  0     97     15      0      5
+Metal Spacing       26     19     89      0      6
+Short                0     48     23      0      4
+eolKeepOut           0    444     46      0     17
+[INFO DRT-0267] cpu time = 00:11:22, elapsed time = 00:01:16, memory = 2452.24 (MB), peak = 2593.56 (MB)
+Total wire length = 50564 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 12557 um.
+Total wire length on LAYER M3 = 18773 um.
+Total wire length on LAYER M4 = 13589 um.
+Total wire length on LAYER M5 = 2440 um.
+Total wire length on LAYER M6 = 1797 um.
+Total wire length on LAYER M7 = 1407 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 132919.
+Up-via summary (total 132919):
+
+-----------------
+ Active         0
+     M1     42627
+     M2     64018
+     M3     19390
+     M4      4182
+     M5      1745
+     M6       957
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       132919
+
+
+[INFO DRT-0195] Start 3rd optimization iteration.
+    Completing 10% with 849 violations.
+    elapsed time = 00:00:00, memory = 2452.24 (MB).
+    Completing 20% with 849 violations.
+    elapsed time = 00:00:04, memory = 2453.56 (MB).
+    Completing 30% with 598 violations.
+    elapsed time = 00:00:12, memory = 2449.56 (MB).
+    Completing 40% with 598 violations.
+    elapsed time = 00:00:15, memory = 2449.56 (MB).
+    Completing 50% with 598 violations.
+    elapsed time = 00:00:19, memory = 2451.90 (MB).
+    Completing 60% with 365 violations.
+    elapsed time = 00:00:24, memory = 2448.82 (MB).
+    Completing 70% with 365 violations.
+    elapsed time = 00:00:26, memory = 2449.23 (MB).
+    Completing 80% with 162 violations.
+    elapsed time = 00:00:34, memory = 2447.25 (MB).
+    Completing 90% with 162 violations.
+    elapsed time = 00:00:35, memory = 2447.56 (MB).
+    Completing 100% with 30 violations.
+    elapsed time = 00:00:39, memory = 2447.56 (MB).
+[INFO DRT-0199]   Number of violations = 30.
+Viol/Layer          M2     M3     V3     M4
+CutSpcTbl            0      0      2      0
+EOL                  1      0      0      1
+Metal Spacing        1      2      0      0
+Short                4      1      0      0
+eolKeepOut          12      3      0      3
+[INFO DRT-0267] cpu time = 00:04:52, elapsed time = 00:00:40, memory = 2450.70 (MB), peak = 2594.05 (MB)
+Total wire length = 50585 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 12139 um.
+Total wire length on LAYER M3 = 18551 um.
+Total wire length on LAYER M4 = 14016 um.
+Total wire length on LAYER M5 = 2660 um.
+Total wire length on LAYER M6 = 1819 um.
+Total wire length on LAYER M7 = 1398 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 132928.
+Up-via summary (total 132928):
+
+-----------------
+ Active         0
+     M1     42627
+     M2     62685
+     M3     20253
+     M4      4629
+     M5      1787
+     M6       947
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       132928
+
+
+[INFO DRT-0195] Start 4th guides tiles iteration.
+    Completing 10% with 30 violations.
+    elapsed time = 00:00:00, memory = 2448.70 (MB).
+    Completing 20% with 30 violations.
+    elapsed time = 00:00:00, memory = 2448.70 (MB).
+    Completing 30% with 30 violations.
+    elapsed time = 00:00:00, memory = 2448.70 (MB).
+    Completing 40% with 30 violations.
+    elapsed time = 00:00:00, memory = 2448.70 (MB).
+    Completing 50% with 4 violations.
+    elapsed time = 00:00:01, memory = 2448.70 (MB).
+    Completing 60% with 4 violations.
+    elapsed time = 00:00:01, memory = 2448.70 (MB).
+    Completing 70% with 4 violations.
+    elapsed time = 00:00:01, memory = 2448.70 (MB).
+    Completing 80% with 4 violations.
+    elapsed time = 00:00:02, memory = 2448.70 (MB).
+    Completing 90% with 3 violations.
+    elapsed time = 00:00:02, memory = 2448.70 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:02, memory = 2448.70 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:00:06, elapsed time = 00:00:02, memory = 2452.64 (MB), peak = 2595.96 (MB)
+Total wire length = 50586 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 12136 um.
+Total wire length on LAYER M3 = 18550 um.
+Total wire length on LAYER M4 = 14020 um.
+Total wire length on LAYER M5 = 2661 um.
+Total wire length on LAYER M6 = 1818 um.
+Total wire length on LAYER M7 = 1398 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 132920.
+Up-via summary (total 132920):
+
+-----------------
+ Active         0
+     M1     42627
+     M2     62679
+     M3     20254
+     M4      4628
+     M5      1785
+     M6       947
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       132920
+
+
+[INFO DRT-0198] Complete detail routing.
+Total wire length = 50586 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 12136 um.
+Total wire length on LAYER M3 = 18550 um.
+Total wire length on LAYER M4 = 14020 um.
+Total wire length on LAYER M5 = 2661 um.
+Total wire length on LAYER M6 = 1818 um.
+Total wire length on LAYER M7 = 1398 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 132920.
+Up-via summary (total 132920):
+
+-----------------
+ Active         0
+     M1     42627
+     M2     62679
+     M3     20254
+     M4      4628
+     M5      1785
+     M6       947
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       132920
+
+
+[INFO DRT-0267] cpu time = 00:41:51, elapsed time = 00:04:56, memory = 2452.76 (MB), peak = 2595.96 (MB)
+
+[INFO DRT-0180] Post processing.
+[INFO DRT-0501] Runtime: 317.48s
+Took 318 seconds: detailed_route -output_drc /work/reports/asap7/aes/base/5_route_drc.rpt -output_maze /work/results/asap7/aes/base/maze.log -droute_end_iter 64 -verbose 1 -drc_report_iter_step 5
+[WARNING GRT-0246] No diode with LEF class CORE ANTENNACELL found.
+[INFO ANT-0002] Found 0 net violations.
+[INFO ANT-0001] Found 0 pin violations.
+[INFO ANT-0002] Found 0 net violations.
+[INFO ANT-0001] Found 0 pin violations.
+Design area 1420 um^2 72% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/5_2_route.sdc
+write_db /work/results/asap7/aes/base/5_2_route.odb
+Elapsed time: 5:25.10[h:]min:sec. CPU time: user 2715.75 sys 44.89 (849%). Peak memory: 2658264KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+5_2_route              .odb        325     2761     8.49     2595 83ce65e4a4
+5_2_route              .sdc                                       fac572f5cf
+/orfs/flow/scripts/flow.sh 5_3_fillcell fillcell
+Running fillcell.tcl, stage 5_3_fillcell
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/5_2_route.odb
+read_sdc /work/results/asap7/aes/base/5_2_route.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+[WARNING STA-0450] virtual clock vclk_clk can not be propagated.
+filler_placement "FILLERxp5_ASAP7_75t_R FILLER_ASAP7_75t_R DECAPx1_ASAP7_75t_R DECAPx2_ASAP7_75t_R DECAPx4_ASAP7_75t_R DECAPx6_ASAP7_75t_R DECAPx10_ASAP7_75t_R"
+[INFO DPL-0001] Placed 10188 filler instances.
+Design area 1420 um^2 72% utilization.
+write_sdc -no_timestamp /work/results/asap7/aes/base/5_3_fillcell.sdc
+write_db /work/results/asap7/aes/base/5_3_fillcell.odb
+Elapsed time: 0:03.00[h:]min:sec. CPU time: user 1.18 sys 0.55 (57%). Peak memory: 222092KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+5_3_fillcell           .odb          3        2     0.58      216 fab067ae6b
+5_3_fillcell           .sdc                                       fac572f5cf
+cp /work/results/asap7/aes/base/5_3_fillcell.sdc /work/results/asap7/aes/base/5_route.sdc
+cp /work/results/asap7/aes/base/5_3_fillcell.odb /work/results/asap7/aes/base/5_route.odb
+/orfs/flow/scripts/flow.sh 6_1_fill density_fill
+Running density_fill.tcl, stage 6_1_fill
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/5_route.odb
+read_sdc /work/results/asap7/aes/base/5_route.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+exec cp /work/results/asap7/aes/base/5_route.sdc /work/results/asap7/aes/base/6_1_fill.sdc
+exec cp /work/results/asap7/aes/base/5_route.odb /work/results/asap7/aes/base/6_1_fill.odb
+Elapsed time: 0:02.20[h:]min:sec. CPU time: user 0.71 sys 0.38 (49%). Peak memory: 201808KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+6_1_fill               .odb          2        1     0.50      197 fab067ae6b
+6_1_fill               .sdc                                       fac572f5cf
+/orfs/flow/scripts/flow.sh 6_report final_report
+Running final_report.tcl, stage 6_report
+source /orfs/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_AO_RVT_FF_nldm_211120@4256548-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122@69351-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_OA_RVT_FF_nldm_211120@3829689-1796019690-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120@317193-1796019830-520be9ce.blib
+read_liberty /work/objects/binary_libs/asap7/asap7sc7p5t_SEQ_RVT_FF_nldm_220123@1510915-1796019690-520be9ce.blib
+read_db /work/results/asap7/aes/base/6_1_fill.odb
+read_sdc /work/results/asap7/aes/base/6_1_fill.sdc
+source /orfs/flow/platforms/asap7/setRC.tcl
+[WARNING STA-0450] virtual clock vclk_clk can not be propagated.
+write_sdc -no_timestamp /work/results/asap7/aes/base/6_final.sdc
+write_db /work/results/asap7/aes/base/6_final.odb
+Deleted 0 routing obstructions
+[INFO RCX-0431] Defined process_corner X with ext_model_index 0
+[INFO RCX-0029] Defined extraction corner X
+[INFO RCX-0435] Reading extraction model file /orfs/flow/platforms/asap7/rcx_patterns.rules ...
+[INFO RCX-0436] RC segment generation aes_cipher_top (max_merge_res 50.0) ...
+[INFO RCX-0040] Final 99688 rc segments
+[INFO RCX-0439] Coupling Cap extraction aes_cipher_top ...
+[INFO RCX-0440] Coupling threshhold is 0.1000 fF, coupling capacitance less than 0.1000 fF will be grounded.
+[INFO RCX-0442] 55% of 110420 wires extracted
+[INFO RCX-0442] 100% of 110420 wires extracted
+[INFO RCX-0045] Extract 12323 nets, 112011 rsegs, 112011 caps, 170999 ccs
+[INFO RCX-0443] 12323 nets finished
+[INFO PSM-0040] All shapes on net VDD are connected.
+########## IR report #################
+Net              : VDD
+Corner           : default
+Total power      : 1.86e-02 W
+Supply voltage   : 7.70e-01 V
+Worstcase voltage: 7.63e-01 V
+Average voltage  : 7.68e-01 V
+Average IR drop  : 1.67e-03 V
+Worstcase IR drop: 6.98e-03 V
+Percentage drop  : 0.91 %
+######################################
+[INFO PSM-0040] All shapes on net VSS are connected.
+########## IR report #################
+Net              : VSS
+Corner           : default
+Total power      : 1.86e-02 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 7.22e-03 V
+Average voltage  : 1.65e-03 V
+Average IR drop  : 1.65e-03 V
+Worstcase IR drop: 7.22e-03 V
+Percentage drop  : 0.94 %
+######################################
+Cell type report:                       Count       Area
+  Fill cell                             10188     554.67
+  Tap cell                                411      11.98
+  Clock buffer                             36      13.82
+  Timing Repair Buffer                   2006     194.93
+  Inverter                                170      11.30
+  Clock inverter                           19       4.39
+  Sequential cell                         530     154.58
+  Multi-Input combinational cell         9327    1029.39
+  Total                                 22687    1975.07
+Report metrics stage 6, finish...
+
+==========================================================================
+finish report_design_area
+--------------------------------------------------------------------------
+Design area 1420 um^2 72% utilization.
+Elapsed time: 0:25.66[h:]min:sec. CPU time: user 23.42 sys 4.03 (107%). Peak memory: 469532KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+6_report                            25       27     1.07      458 N/A
+cp /orfs/flow/platforms/asap7/lef/asap7_tech_1x_201209.lef /work/objects/asap7/aes/base/klayout_tech.lef
+/usr/bin/python3 /orfs/flow/util/generate_klayout_tech.py \
+	--template /orfs/flow/platforms/asap7/KLayout/asap7.lyt \
+	--output /work/objects/asap7/aes/base/klayout.lyt \
+	--lef-files /work/objects/asap7/aes/base/klayout_tech.lef /orfs/flow/platforms/asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef   \
+	--map-files  \
+	
+/usr/bin/python3 /orfs/flow/scripts/run_command.py --log /work/logs/asap7/aes/base/6_1_merge.log --tee -- \
+        /usr/bin/python3 /orfs/flow/util/def2stream.py \
+        --design-name=aes_cipher_top \
+        --in-def=/work/results/asap7/aes/base/6_final.def \
+        --in-files="/orfs/flow/platforms/asap7/gds/asap7sc7p5t_28_R_220121a.gds  " \
+        --seal-file="" \
+        --out-file=/work/results/asap7/aes/base/6_1_merged.gds \
+        --tech-file=/work/objects/asap7/aes/base/klayout.lyt \
+        --layer-map=
+Warning: DEF UNITS does not match reader DBU (DEF UNITS is 1000 and corresponds to a DBU of 0.001, but reader DBU is set to 0.00025) (line=5, cell=, file=6_final.def)
+[INFO] Reporting cells prior to loading DEF ...
+	/orfs/flow/platforms/asap7/gds/asap7sc7p5t_28_R_220121a.gds
+[INFO] GDS_ALLOW_EMPTY=fakeram.*
+[INFO] All LEF cells have matching GDS/OAS cells
+[INFO] No orphan cells in the final layout
+Elapsed time: 0:02.38[h:]min:sec. CPU time: user 1.08 sys 0.33 (59%). Peak memory: 155184KB.
+cp /work/results/asap7/aes/base/6_1_merged.gds /work/results/asap7/aes/base/6_final.gds
+/work/logs/asap7/aes/base
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+1_synth                .v           11       14     1.29      230 7b2cb83182
+1_synth                .odb                                       de24bcbb3e
+1_synth                .sdc                                       f1097b520e
+2_1_floorplan          .odb         11       23     2.02      218 9f1e40d966
+2_1_floorplan          .sdc                                       f1097b520e
+2_2_floorplan_macro    .odb          1        1     0.64      176 9f1e40d966
+2_2_floorplan_macro    .sdc                                       f1097b520e
+2_3_floorplan_tapcell  .odb          1        1     0.64      175 1aca94b8c4
+2_3_floorplan_tapcell  .sdc                                       f1097b520e
+2_4_floorplan_pdn      .odb          1        1     0.64      186 7fe58456a8
+2_4_floorplan_pdn      .sdc                                       f1097b520e
+3_1_place_gp_skip_io   .odb          0        0     0.64       79 7fe58456a8
+3_1_place_gp_skip_io   .sdc                                       f1097b520e
+3_2_place_iop          .odb          0        0     0.62       79 7fe58456a8
+3_2_place_iop          .sdc                                       f1097b520e
+3_3_place_gp           .odb         16       35     2.06      395 05cdc2dc5e
+3_3_place_gp           .sdc                                       f1097b520e
+3_4_place_resized      .odb          8       10     1.28      333 05cdc2dc5e
+3_4_place_resized      .sdc                                       f1097b520e
+3_5_place_dp           .odb         12       15     1.17      332 927c693e8d
+3_5_place_dp           .sdc                                       f1097b520e
+4_1_cts                .odb          8       18     2.04      364 435fc2f236
+4_1_cts                .sdc                                       fac572f5cf
+5_1_grt                .odb         34      256     7.33      400 8a452b8d49
+5_1_grt                .sdc                                       fac572f5cf
+5_2_route              .odb        325     2761     8.49     2595 83ce65e4a4
+5_2_route              .sdc                                       fac572f5cf
+5_3_fillcell           .odb          3        2     0.58      216 fab067ae6b
+5_3_fillcell           .sdc                                       fac572f5cf
+6_1_fill               .odb          2        1     0.50      197 fab067ae6b
+6_1_fill               .sdc                                       fac572f5cf
+6_1_merge                            2        1     0.59      151 N/A
+6_report                            25       27     1.07      458 N/A
+write_binary_libs                    4        2     0.43       89 N/A
+Total                              464     3168     6.73     2595
+make: Leaving directory '/orfs/flow'

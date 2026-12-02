@@ -1,0 +1,619 @@
+//! The assistant screens' backend (Track Q, task Q4): model status and download, the autopilot
+//! run and the guide search. Thin on purpose (hard rule 3): every command calls a function that
+//! already lives in `indie-model`, `indie-core` (autopilot) or `indie-agent` (guide) and forwards
+//! events to the webview. Nothing here downloads, creates or writes anything on its own: each
+//! mutating command is the answer to a click.
+//!
+//! Events: `indie:model-pull` (download progress and its result) and `indie:autopilot-event`
+//! (the core's `AutopilotEvent` stream plus the run id). The autopilot's `Approver` is a gate:
+//! the run thread emits the proposal batch and waits; `autopilot_decide` opens the gate.
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::time::Duration;
+
+use indie_agent::autopilot::ProviderAuthor;
+use indie_agent::claude::ClaudeProvider;
+use indie_agent::guide::{self, Chunk};
+use indie_agent::keys::{KeyringStore, resolve_api_key};
+use indie_agent::{AgentSettings, LocalProvider, Provider};
+use indie_core::autopilot::{
+    self, ApproveAll, Approver, AutopilotEvent, Budget, CoreSteps, Decision, Io, ProposalBatch,
+    Request, Step,
+};
+use indie_core::{CancelToken, Workspace};
+use indie_model::{Catalog, CatalogModel, StatusEnv};
+use indie_project::AgentProvider;
+use serde::Serialize;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter, State};
+use tokio::sync::Notify;
+
+use crate::agent::Emit;
+
+pub const PULL_EVENT: &str = "indie:model-pull";
+pub const AUTOPILOT_EVENT: &str = "indie:autopilot-event";
+
+/// A whole Verilog file plus its testbench fits in this (same cap as `indie build`).
+const MAX_ROUND_OUTPUT_TOKENS: u32 = 6000;
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+// ---------------------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------------------
+
+/// Answers that arrived for a batch. The webview can only click after it saw the batch event, which
+/// the engine emits before it asks the approver, so an answer may land first: keep it by batch number.
+#[derive(Default)]
+struct Gate {
+    answers: Mutex<HashMap<u32, Decision>>,
+    changed: Condvar,
+}
+
+/// The desktop `Approver`: blocks until `autopilot_decide` answers for this batch, or the run is
+/// cancelled (which leaves the batch undecided, so nothing is written).
+struct GateApprover {
+    gate: Arc<Gate>,
+}
+
+impl Approver for GateApprover {
+    fn decide(&mut self, batch: &ProposalBatch, cancel: &CancelToken) -> Decision {
+        let mut answers = lock(&self.gate.answers);
+        loop {
+            if let Some(d) = answers.remove(&batch.batch) {
+                return d;
+            }
+            if cancel.is_cancelled() {
+                return Decision::Pending;
+            }
+            let (next, _) = self
+                .gate
+                .changed
+                .wait_timeout(answers, Duration::from_millis(100))
+                .unwrap_or_else(|e| e.into_inner());
+            answers = next;
+        }
+    }
+}
+
+struct RunHandle {
+    id: u64,
+    cancel: CancelToken,
+    gate: Arc<Gate>,
+}
+
+#[derive(Default)]
+struct Core {
+    pull: Mutex<Option<Arc<Notify>>>,
+    run: Mutex<Option<RunHandle>>,
+    next_run: AtomicU64,
+}
+
+/// The `State` the assistant commands share.
+#[derive(Default)]
+pub struct AssistantState(Arc<Core>);
+
+impl AssistantState {
+    /// The window closed: stop a running autopilot (its steps and their process trees, rule 6) and a
+    /// running download.
+    pub fn close(&self) {
+        if let Some(r) = lock(&self.0.run).as_ref() {
+            r.cancel.cancel();
+        }
+        if let Some(n) = lock(&self.0.pull).as_ref() {
+            n.notify_one();
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------------------
+
+/// The `[agent]` settings of the project at `root`, or the environment's alone without one.
+fn settings_at(root: Option<&str>) -> (AgentSettings, Option<PathBuf>) {
+    let project = root
+        .filter(|r| !r.trim().is_empty())
+        .and_then(|r| indie_project::Project::discover(Path::new(r)).ok());
+    match project {
+        Some(p) => (
+            AgentSettings::from_env(p.manifest.agent.as_ref()),
+            Some(p.root().join(indie_project::MANIFEST_FILE)),
+        ),
+        None => (AgentSettings::from_env(None), None),
+    }
+}
+
+async fn blocking<T, F>(f: F) -> Result<T, String>
+where
+    T: Send + 'static,
+    F: FnOnce() -> Result<T, String> + Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(f)
+        .await
+        .map_err(|e| format!("background task failed: {e}"))?
+}
+
+fn manifest_or_err(manifest: Option<PathBuf>) -> Result<PathBuf, String> {
+    manifest.ok_or_else(|| "open a project first: the choice is saved in its indie.toml".into())
+}
+
+// ---------------------------------------------------------------------------------------
+// Model status, catalog, recommendation
+// ---------------------------------------------------------------------------------------
+
+/// Who answers, and everything the local setup says. The key never appears.
+#[derive(Debug, Serialize)]
+pub struct ModelStatusView {
+    /// `claude` or `local`: the provider the assistant uses now.
+    pub provider: &'static str,
+    /// The model that answers (the local model name for `local`).
+    pub model: String,
+    pub claude_model: String,
+    pub claude_configured: bool,
+    pub allow_remote: bool,
+    pub local: indie_model::Status,
+}
+
+/// The catalog entry plus the label the picker shows.
+#[derive(Debug, Serialize)]
+pub struct CatalogEntry {
+    #[serde(flatten)]
+    pub model: CatalogModel,
+    pub licence_label: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct CatalogView {
+    pub checked: String,
+    pub default_family: String,
+    pub models: Vec<CatalogEntry>,
+}
+
+pub fn catalog_view() -> CatalogView {
+    let c = Catalog::builtin();
+    CatalogView {
+        checked: c.meta.checked.clone(),
+        default_family: c.meta.default_family.clone(),
+        models: c
+            .models
+            .iter()
+            .map(|m| CatalogEntry {
+                licence_label: m.licence_label(),
+                model: m.clone(),
+            })
+            .collect(),
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct RecommendView {
+    pub hardware: indie_model::Hardware,
+    pub recommendation: indie_model::Recommendation,
+}
+
+/// Read-only: asks the (loopback) server what it has. Starts, installs and downloads nothing.
+#[tauri::command]
+pub async fn model_status(root: Option<String>) -> Result<ModelStatusView, String> {
+    let (settings, _) = settings_at(root.as_deref());
+    let env = blocking(|| Ok(StatusEnv::from_process())).await?;
+    let local = indie_model::status(&settings.local, &env).await;
+    let claude_configured = blocking(|| {
+        Ok(indie_agent::keys::resolve_api_key_with(
+            std::env::var(indie_agent::keys::API_KEY_ENV).ok(),
+            &KeyringStore,
+        )
+        .map(|k| k.is_some())
+        .unwrap_or(false))
+    })
+    .await?;
+    let local_active = settings.provider == AgentProvider::Local;
+    Ok(ModelStatusView {
+        provider: if local_active { "local" } else { "claude" },
+        model: settings.active_model().to_string(),
+        claude_model: settings.model.clone(),
+        claude_configured,
+        allow_remote: settings.local.allow_remote,
+        local,
+    })
+}
+
+#[tauri::command]
+pub fn model_catalog() -> CatalogView {
+    catalog_view()
+}
+
+#[tauri::command]
+pub async fn model_recommend() -> Result<RecommendView, String> {
+    blocking(|| {
+        let hardware = indie_model::probe_hardware();
+        let recommendation = indie_model::recommend(&hardware, Catalog::builtin());
+        Ok(RecommendView {
+            hardware,
+            recommendation,
+        })
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------------------
+// Download (only when the person clicks), prepare, use
+// ---------------------------------------------------------------------------------------
+
+/// Starts a download through Ollama. Returns at once; progress and the result come as
+/// `indie:model-pull` events. `accept_licence` must name the model's licence id (the checkbox).
+#[tauri::command]
+pub async fn model_pull(
+    app: AppHandle,
+    state: State<'_, AssistantState>,
+    root: Option<String>,
+    tag: String,
+    accept_licence: Option<String>,
+) -> Result<(), String> {
+    let core = state.0.clone();
+    let cancel = Arc::new(Notify::new());
+    {
+        let mut slot = lock(&core.pull);
+        if slot.is_some() {
+            return Err("a download is already running; cancel it or wait".into());
+        }
+        *slot = Some(cancel.clone());
+    }
+    let (settings, _) = settings_at(root.as_deref());
+    let env = blocking(|| Ok(StatusEnv::from_process())).await?;
+    let emit: Emit = Arc::new(move |payload| {
+        let _ = app.emit(PULL_EVENT, payload);
+    });
+    tauri::async_runtime::spawn(async move {
+        let on_event = {
+            let emit = emit.clone();
+            let tag = tag.clone();
+            move |e: &indie_model::PullEvent| {
+                emit(json!({"type": "progress", "tag": tag, "event": e}));
+            }
+        };
+        let waiter = cancel.clone();
+        let result = indie_model::pull(
+            &settings.local,
+            Catalog::builtin(),
+            &env,
+            &tag,
+            accept_licence.as_deref(),
+            on_event,
+            async move { waiter.notified().await },
+        )
+        .await;
+        *lock(&core.pull) = None;
+        emit(json!({"type": "result", "tag": tag, "result": result}));
+    });
+    Ok(())
+}
+
+/// Stops the running download. Ollama keeps the finished layers: pulling again resumes.
+#[tauri::command]
+pub fn model_pull_cancel(state: State<'_, AssistantState>) -> bool {
+    match lock(&state.0.pull).as_ref() {
+        Some(n) => {
+            n.notify_one();
+            true
+        }
+        None => false,
+    }
+}
+
+/// Creates `<tag>-indie` with a larger context window and records it in `indie.toml`.
+#[tauri::command]
+pub async fn model_prepare(
+    root: Option<String>,
+    tag: String,
+) -> Result<indie_model::PrepareResult, String> {
+    let (settings, manifest) = settings_at(root.as_deref());
+    indie_model::prepare(&settings.local, &tag, None, manifest.as_deref())
+        .await
+        .map_err(|e| format!("{e:#}"))
+}
+
+/// What the person chose: the cloud model, or a local model (optionally at an own endpoint).
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct ModelChoice {
+    pub provider: String,
+    pub model: Option<String>,
+    pub endpoint: Option<String>,
+    #[serde(default)]
+    pub allow_remote: bool,
+}
+
+/// Saves the choice in the project's `indie.toml` (`[agent]`). Refuses a remote endpoint unless
+/// `allow_remote` is set.
+#[tauri::command]
+pub async fn model_use(root: String, choice: ModelChoice) -> Result<(), String> {
+    let (_, manifest) = settings_at(Some(&root));
+    let manifest = manifest_or_err(manifest)?;
+    blocking(move || {
+        match choice.provider.as_str() {
+            "claude" => indie_model::config::use_claude(&manifest),
+            "local" => indie_model::config::use_local(
+                &manifest,
+                choice.endpoint.as_deref(),
+                choice.model.as_deref().unwrap_or(""),
+                choice.allow_remote,
+            ),
+            other => return Err(format!("unknown provider '{other}'")),
+        }
+        .map_err(|e| format!("{e:#}"))
+    })
+    .await
+}
+
+/// Is `url` one of the few addresses the assistant screens may open: the Ollama download page and
+/// the licence pages of the catalog models.
+pub fn allowed_link(url: &str) -> bool {
+    url == indie_model::status::OLLAMA_DOWNLOAD_URL
+        || Catalog::builtin()
+            .models
+            .iter()
+            .any(|m| m.licence_url == url)
+}
+
+/// Opens one allow-listed page in the default browser (argument vector, no shell). It never
+/// installs anything.
+#[tauri::command]
+pub fn assistant_open_link(url: String) -> Result<(), String> {
+    if !allowed_link(&url) {
+        return Err("this address is not one the assistant opens".into());
+    }
+    let (program, args): (&str, Vec<&str>) = if cfg!(windows) {
+        ("rundll32.exe", vec!["url.dll,FileProtocolHandler", &url])
+    } else if cfg!(target_os = "macos") {
+        ("open", vec![&url])
+    } else {
+        ("xdg-open", vec![&url])
+    };
+    std::process::Command::new(program)
+        .args(args)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("could not open the browser: {e}"))
+}
+
+// ---------------------------------------------------------------------------------------
+// Guide
+// ---------------------------------------------------------------------------------------
+
+/// The excerpts the guide would hand the model for `question`. Same call as the context block.
+pub fn guide_sources(ws: &Workspace, question: &str, provider: &str) -> Vec<Chunk> {
+    if guide::guide_enabled(ws.project.manifest.agent.as_ref(), provider) {
+        guide::retrieve(question, Some(ws))
+    } else {
+        Vec::new()
+    }
+}
+
+/// Searches the docs and the open project for `question` (no model, no network).
+#[tauri::command]
+pub async fn guide_search(root: Option<String>, question: String) -> Result<Vec<Chunk>, String> {
+    blocking(move || {
+        let ws = root
+            .filter(|r| !r.trim().is_empty())
+            .and_then(|r| Workspace::open(Path::new(&r)).ok());
+        Ok(guide::retrieve(&question, ws.as_ref()))
+    })
+    .await
+}
+
+// ---------------------------------------------------------------------------------------
+// Autopilot
+// ---------------------------------------------------------------------------------------
+
+/// What the panel asks for. `rtl` non-empty: "use my own RTL files" (no prompt, no model unless
+/// `repair`).
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct AutopilotArgs {
+    pub prompt: Option<String>,
+    #[serde(default)]
+    pub rtl: Vec<String>,
+    #[serde(default)]
+    pub tb: Vec<String>,
+    #[serde(default)]
+    pub repair: bool,
+    pub until: Option<String>,
+    pub formal: Option<bool>,
+    #[serde(default)]
+    pub approve_all: bool,
+}
+
+fn make_provider(settings: &AgentSettings) -> Result<Arc<dyn Provider>, String> {
+    if settings.provider == AgentProvider::Local {
+        return Ok(Arc::new(
+            LocalProvider::new(&settings.local).map_err(|e| e.to_string())?,
+        ));
+    }
+    let (key, _) = resolve_api_key(&KeyringStore)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "no API key is configured (Settings, Anthropic API key)".to_string())?;
+    Ok(Arc::new(ClaudeProvider::new(key, &settings.model)))
+}
+
+/// Everything one run needs, checked before the thread starts so a bad request is an error to the
+/// caller and not a half-started run.
+fn prepare_run(
+    root: &str,
+    args: &AutopilotArgs,
+) -> Result<(Workspace, Request, Budget, Option<ProviderAuthor>), String> {
+    let mut ws = Workspace::open(Path::new(root)).map_err(|e| format!("{e:#}"))?;
+    let prompt = args
+        .prompt
+        .as_deref()
+        .map(str::trim)
+        .filter(|p| !p.is_empty());
+    if prompt.is_some() && !args.rtl.is_empty() {
+        return Err("describe a block or use your own files, not both".into());
+    }
+    if prompt.is_none() && args.rtl.is_empty() && !args.repair {
+        return Err("describe the block you want, or choose your own RTL files".into());
+    }
+    if !args.rtl.is_empty() {
+        autopilot::override_sources(&mut ws, &args.rtl, &args.tb).map_err(|e| format!("{e:#}"))?;
+    }
+    let budget = Budget::from_section(ws.project.manifest.agent.as_ref());
+    let settings = AgentSettings::from_env(ws.project.manifest.agent.as_ref());
+    let mut req = Request::new(prompt.map(str::to_string));
+    req.repair = args.repair;
+    req.approve_all = args.approve_all;
+    req.formal = args.formal;
+    req.until = match args.until.as_deref() {
+        None => Step::Signoff,
+        Some(s) => Step::parse(s).ok_or_else(|| format!("unknown step '{s}'"))?,
+    };
+    let author = if prompt.is_some() || args.repair {
+        let provider = make_provider(&settings)?;
+        req.provider = provider.name().to_string();
+        req.model = settings.active_model().to_string();
+        Some(ProviderAuthor::new(
+            provider,
+            settings.max_output_tokens.min(MAX_ROUND_OUTPUT_TOKENS),
+        ))
+    } else {
+        None
+    };
+    Ok((ws, req, budget, author))
+}
+
+/// Starts a run. Returns its id; the events stream as `indie:autopilot-event`. One run at a time.
+#[tauri::command]
+pub async fn autopilot_start(
+    app: AppHandle,
+    state: State<'_, AssistantState>,
+    root: String,
+    args: AutopilotArgs,
+) -> Result<u64, String> {
+    let core = state.0.clone();
+    let emit: Emit = Arc::new(move |payload| {
+        let _ = app.emit(AUTOPILOT_EVENT, payload);
+    });
+    start_run(core, root, args, emit).await
+}
+
+async fn start_run(
+    core: Arc<Core>,
+    root: String,
+    args: AutopilotArgs,
+    emit: Emit,
+) -> Result<u64, String> {
+    if lock(&core.run).is_some() {
+        return Err("an autopilot run is already going; stop it or wait".into());
+    }
+    let approve_all = args.approve_all;
+    let (ws, req, budget, author) = blocking(move || prepare_run(&root, &args)).await?;
+    let (id, cancel, gate) = {
+        let mut slot = lock(&core.run);
+        if slot.is_some() {
+            return Err("an autopilot run is already going; stop it or wait".into());
+        }
+        let id = core.next_run.fetch_add(1, Ordering::SeqCst) + 1;
+        let handle = RunHandle {
+            id,
+            cancel: CancelToken::new(),
+            gate: Arc::new(Gate::default()),
+        };
+        let out = (id, handle.cancel.clone(), handle.gate.clone());
+        *slot = Some(handle);
+        out
+    };
+    let finished = core.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut ws = ws;
+        let mut author = author;
+        let mut approver: Box<dyn Approver> = if approve_all {
+            Box::new(ApproveAll)
+        } else {
+            Box::new(GateApprover { gate })
+        };
+        let events = emit.clone();
+        let mut sink = move |e: &AutopilotEvent| {
+            let event = serde_json::to_value(e).unwrap_or(Value::Null);
+            events(json!({"run": id, "ts_ms": now_ms(), "event": event}));
+        };
+        let result = autopilot::run(
+            &mut ws,
+            &req,
+            &budget,
+            Io {
+                author: author.as_mut().map(|a| a as &mut dyn autopilot::Author),
+                approver: approver.as_mut(),
+                runner: &CoreSteps::new(),
+                sink: &mut sink,
+                cancel,
+            },
+        );
+        if let Err(e) = result {
+            // The run could not even start (for example the run folder): no `finished` event came.
+            emit(
+                json!({"run": id, "ts_ms": now_ms(), "event": {"type": "error", "message": format!("{e:#}")}}),
+            );
+        }
+        let mut slot = lock(&finished.run);
+        if slot.as_ref().is_some_and(|r| r.id == id) {
+            *slot = None;
+        }
+    });
+    Ok(id)
+}
+
+/// Answers a proposal batch: `approve`, `reject` or `pending` (leave it; the run ends as waiting
+/// for approval). Returns false when no run is going.
+#[tauri::command]
+pub fn autopilot_decide(
+    state: State<'_, AssistantState>,
+    batch: u32,
+    decision: String,
+) -> Result<bool, String> {
+    decide(&state.0, batch, &decision)
+}
+
+fn decide(core: &Core, batch: u32, decision: &str) -> Result<bool, String> {
+    let decision = match decision {
+        "approve" => Decision::Approve,
+        "reject" => Decision::Reject,
+        "pending" => Decision::Pending,
+        other => return Err(format!("unknown decision '{other}'")),
+    };
+    let slot = lock(&core.run);
+    let Some(run) = slot.as_ref() else {
+        return Ok(false);
+    };
+    lock(&run.gate.answers).insert(batch, decision);
+    run.gate.changed.notify_all();
+    Ok(true)
+}
+
+/// Stops the run: the token reaches the running step and the model call, and the process tree is
+/// killed by core (rule 6).
+#[tauri::command]
+pub fn autopilot_cancel(state: State<'_, AssistantState>) -> bool {
+    match lock(&state.0.run).as_ref() {
+        Some(r) => {
+            r.cancel.cancel();
+            true
+        }
+        None => false,
+    }
+}
+
+#[cfg(test)]
+mod tests;

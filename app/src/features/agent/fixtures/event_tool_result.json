@@ -1,0 +1,14 @@
+{
+  "event": {
+    "data": {
+      "sha256": "abc"
+    },
+    "id": "t1",
+    "is_error": false,
+    "name": "read_file",
+    "output": "module counter;",
+    "type": "tool_call_result"
+  },
+  "ts_ms": 1350,
+  "turn": 1
+}

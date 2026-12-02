@@ -1,0 +1,49 @@
+{
+  "drivers": [
+    {
+      "at": {
+        "column": 39,
+        "end_column": 42,
+        "end_line": 9,
+        "file": "rtl/mid.v",
+        "line": 9
+      },
+      "kind": "port",
+      "related": [
+        "top.u_mid.en"
+      ],
+      "text": "leaf #(.W(4)) u_b (.clk(clk), .en(~en), .q(b));",
+      "via": "top.u_mid.en"
+    }
+  ],
+  "loads": [
+    {
+      "at": {
+        "column": 13,
+        "end_column": 15,
+        "end_line": 9,
+        "file": "rtl/leaf.v",
+        "line": 9
+      },
+      "kind": "condition",
+      "scope": "always",
+      "text": "if (en)"
+    }
+  ],
+  "signal": {
+    "decl": {
+      "column": 25,
+      "end_column": 27,
+      "end_line": 3,
+      "file": "rtl/leaf.v",
+      "line": 3
+    },
+    "direction": "in",
+    "instance": "top.u_mid.u_b",
+    "kind": "net",
+    "module": "leaf",
+    "name": "en",
+    "path": "top.u_mid.u_b.en",
+    "type": "logic"
+  }
+}

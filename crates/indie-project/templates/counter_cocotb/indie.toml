@@ -1,0 +1,19 @@
+[project]
+name = "{{name}}"
+top = "counter"
+
+[sources]
+rtl = ["rtl/**/*.v", "rtl/**/*.sv"]
+
+# cocotb (Python) testbenches. Needs `pip install cocotb` in the Python that runs them.
+[test]
+modules = ["tests/test_*.py"]
+simulator = "icarus"
+# python = ".venv/Scripts/python.exe"   # an interpreter that has cocotb; default: python3
+
+[lint]
+tool = "auto"   # verilator if available (native or WSL), else icarus
+
+[backends]
+# Per-tool backend: "auto" (native, then WSL, then Docker), "native", "wsl" or "docker".
+# verilator = "wsl"

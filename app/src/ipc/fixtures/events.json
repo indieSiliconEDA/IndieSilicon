@@ -1,0 +1,26 @@
+[
+  {
+    "event": "run_started",
+    "op": "sim",
+    "run_dir": "C:/proj/runs/sim/20261126-100000"
+  },
+  {
+    "argv": [
+      "vvp",
+      "sim.vvp"
+    ],
+    "backend": "wsl:Ubuntu",
+    "event": "command",
+    "tool": "vvp"
+  },
+  {
+    "event": "line",
+    "stream": "stdout",
+    "text": "count = 5"
+  },
+  {
+    "event": "line",
+    "stream": "stderr",
+    "text": "warning: something"
+  }
+]

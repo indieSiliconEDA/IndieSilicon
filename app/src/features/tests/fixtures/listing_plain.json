@@ -1,0 +1,12 @@
+{
+  "cocotb": null,
+  "cocotb_note": "No [test] section in indie.toml (add `[test]` to use cocotb tests).",
+  "sim": {
+    "coverage": false,
+    "simulator": "icarus",
+    "testbench": [
+      "tb/**/*.v"
+    ],
+    "top": "tb_counter"
+  }
+}

@@ -1,0 +1,274 @@
+[
+  {
+    "event": {
+      "event": "flow_started",
+      "flow": "fake",
+      "run_dir": "/proj/runs/flow/20261130-120000",
+      "steps": [
+        {
+          "description": "Scripted step Synthesis.",
+          "id": "Yosys.Synthesis",
+          "name": "Synthesis",
+          "optional": false
+        },
+        {
+          "description": "Scripted step Floorplan.",
+          "id": "OpenROAD.Floorplan",
+          "name": "Floorplan",
+          "optional": false
+        },
+        {
+          "description": "Scripted step Global placement.",
+          "id": "OpenROAD.GlobalPlacement",
+          "name": "Global placement",
+          "optional": false
+        },
+        {
+          "description": "Scripted step Clock tree synthesis.",
+          "id": "OpenROAD.CTS",
+          "name": "Clock tree synthesis",
+          "optional": false
+        },
+        {
+          "description": "Scripted step Detailed routing.",
+          "id": "OpenROAD.DetailedRouting",
+          "name": "Detailed routing",
+          "optional": false
+        },
+        {
+          "description": "Scripted step GDS stream-out.",
+          "id": "Magic.StreamOut",
+          "name": "GDS stream-out",
+          "optional": false
+        },
+        {
+          "description": "Scripted step DRC.",
+          "id": "Magic.DRC",
+          "name": "DRC",
+          "optional": true
+        },
+        {
+          "description": "Scripted step LVS.",
+          "id": "Netgen.LVS",
+          "name": "LVS",
+          "optional": true
+        }
+      ]
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_started",
+      "id": "Yosys.Synthesis"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_log",
+      "id": "Yosys.Synthesis",
+      "line": "[Yosys.Synthesis] starting"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_log",
+      "id": "Yosys.Synthesis",
+      "line": "[Yosys.Synthesis] done"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "artifact",
+      "id": "Yosys.Synthesis",
+      "kind": "netlist",
+      "path": "/proj/runs/flow/20261130-120000/synth.v"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "duration_ms": 1500,
+      "event": "step_finished",
+      "id": "Yosys.Synthesis",
+      "metrics": {
+        "area_um2": 4200.0
+      },
+      "state": "ok"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_started",
+      "id": "OpenROAD.Floorplan"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_log",
+      "id": "OpenROAD.Floorplan",
+      "line": "[OpenROAD.Floorplan] starting"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_log",
+      "id": "OpenROAD.Floorplan",
+      "line": "[OpenROAD.Floorplan] done"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "duration_ms": 1500,
+      "event": "step_finished",
+      "id": "OpenROAD.Floorplan",
+      "metrics": {
+        "util_pct": 40.0
+      },
+      "state": "ok"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_started",
+      "id": "OpenROAD.GlobalPlacement"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_log",
+      "id": "OpenROAD.GlobalPlacement",
+      "line": "[OpenROAD.GlobalPlacement] starting"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_log",
+      "id": "OpenROAD.GlobalPlacement",
+      "line": "[OpenROAD.GlobalPlacement] done"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "duration_ms": 1500,
+      "event": "step_finished",
+      "id": "OpenROAD.GlobalPlacement",
+      "metrics": {},
+      "state": "ok"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_started",
+      "id": "OpenROAD.CTS"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_log",
+      "id": "OpenROAD.CTS",
+      "line": "[OpenROAD.CTS] starting"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_log",
+      "id": "OpenROAD.CTS",
+      "line": "[OpenROAD.CTS] done"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "event": "step_log",
+      "id": "OpenROAD.CTS",
+      "line": "[error] clock tree failed"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "diagnostic": {
+        "message": "clock tree failed",
+        "severity": "error",
+        "tool": "fake"
+      },
+      "event": "diagnostic",
+      "id": "OpenROAD.CTS"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "duration_ms": 1500,
+      "event": "step_finished",
+      "id": "OpenROAD.CTS",
+      "metrics": {},
+      "state": "fail"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "duration_ms": 0,
+      "event": "step_finished",
+      "id": "OpenROAD.DetailedRouting",
+      "metrics": {},
+      "state": "skipped"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "duration_ms": 0,
+      "event": "step_finished",
+      "id": "Magic.StreamOut",
+      "metrics": {},
+      "state": "skipped"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "duration_ms": 0,
+      "event": "step_finished",
+      "id": "Magic.DRC",
+      "metrics": {},
+      "state": "skipped"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "duration_ms": 0,
+      "event": "step_finished",
+      "id": "Netgen.LVS",
+      "metrics": {},
+      "state": "skipped"
+    },
+    "run_id": "r1"
+  },
+  {
+    "event": {
+      "cancelled": false,
+      "event": "flow_finished",
+      "ok": false,
+      "summary": "step OpenROAD.CTS failed"
+    },
+    "run_id": "r1"
+  }
+]

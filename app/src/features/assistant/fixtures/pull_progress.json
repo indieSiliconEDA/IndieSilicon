@@ -1,0 +1,13 @@
+{
+  "event": {
+    "bytes_done": 1900000000,
+    "bytes_per_sec": 25000000.0,
+    "bytes_total": 4700000000,
+    "digest": "sha256:60e05f210007",
+    "finished": false,
+    "percent": 40.4,
+    "status": "pulling 60e05f210007"
+  },
+  "tag": "qwen2.5-coder:7b",
+  "type": "progress"
+}

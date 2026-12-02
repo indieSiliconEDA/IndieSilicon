@@ -1,0 +1,27 @@
+# Golden design: spm, a serial/parallel multiplier. Taken from LibreLane's example designs
+# (see NOTICE). The flow settings are the ones LibreLane's own spm example uses for sky130.
+[project]
+name = "spm"
+top = "spm"
+
+[sources]
+rtl = ["rtl/*.v"]
+
+[sim]
+simulator = "icarus"
+testbench = ["tb/*.v"]
+top = "spm_tb"
+
+[pdk]
+name = "sky130A"
+std_cell_lib = "sky130_fd_sc_hd"
+
+[constraints]
+clock_port = "clk"
+clock_period_ns = 10.0
+
+[flow]
+engine = "librelane"
+
+[flow.config]
+FP_CORE_UTIL = 45

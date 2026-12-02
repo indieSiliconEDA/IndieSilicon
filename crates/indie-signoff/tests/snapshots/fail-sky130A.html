@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signoff report: spm</title>
+<style>
+:root{--bg:#fff;--fg:#1b1f24;--muted:#57606a;--line:#d0d7de;--pass:#1a7f37;--fail:#cf222e;--warn:#9a6700;--ban:#fff8c5;--banline:#9a6700}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#8b949e;--line:#30363d;--pass:#3fb950;--fail:#ff7b72;--warn:#d29922;--ban:#3b2e00;--banline:#d29922}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:60rem;padding:1.5rem 1rem;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:1.6rem;margin:.2rem 0 1rem}h2{font-size:1.1rem;margin:1.8rem 0 .5rem;border-bottom:1px solid var(--line);padding-bottom:.2rem}
+.banner{border:2px solid var(--banline);background:var(--ban);padding:.7rem 1rem;font-weight:700;font-size:1.1rem;margin:0 0 1rem}
+.verdict{font-size:1.15rem;font-weight:600;margin:.5rem 0}.verdict.ok{color:var(--pass)}.verdict.bad{color:var(--fail)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.35rem .6rem;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;width:11rem}.checks th{width:auto}
+tr{break-inside:avoid}
+.st{font-weight:700;white-space:nowrap}.st.pass{color:var(--pass)}.st.fail{color:var(--fail)}.st.not_run{color:var(--warn)}
+ul{margin:.3rem 0 0;padding-left:1.2rem}li{margin:.1rem 0}.issues{color:var(--muted);font-size:.9rem}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;word-break:break-all}
+img.gds{max-width:100%;height:auto;border:1px solid var(--line)}
+footer{margin-top:2rem;color:var(--muted);font-size:.85rem}
+@media print{:root{--bg:#fff;--fg:#000;--muted:#333;--line:#999;--pass:#0a5c20;--fail:#a40e16;--warn:#7a5200;--ban:#fff8c5;--banline:#7a5200}
+body{max-width:none;padding:0;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}.banner{break-inside:avoid}h2{break-after:avoid}}
+</style></head><body>
+<h1>Signoff report: spm</h1>
+<p class="verdict bad">Signoff checks are not passing</p>
+<ul>
+<li>timing (STA) (nom_ss_100C_1v60) failed: setup violated: worst slack -1.897 ns, TNS -112.294 ns, 64 endpoints; hold violated: worst slack -1.003 ns, TNS -67.766 ns, 126 endpoints</li>
+<li>timing (STA) (nom_tt_025C_1v80) failed: setup violated: worst slack -1.034 ns, TNS -56.455 ns, 78 endpoints; hold violated: worst slack -0.617 ns, TNS -50.387 ns, 126 endpoints</li>
+<li>DRC (magic) failed: magic DRC: 4 errors in 2 rules (Metal1 spacing &lt; 0.140um (met1.2) x3, Via1 enclosure by Metal2 &lt; 0.055um (via.5a) x1)</li>
+<li>DRC (klayout) failed: klayout DRC: 3 errors in 2 rules (nwell.2a x2, nwell.1 x1)</li>
+<li>LVS failed: Circuits do not match; devices 426 vs 425, nets 455 vs 453</li>
+<li>antenna failed: 2 nets and 2 pins violate the antenna rules</li>
+<li>IR drop failed: worst drop 120.000 mV (6.67%) on VPWR, over the 5% limit</li>
+</ul>
+<ul class="issues">
+<li>the shuttle precheck has not run: this is not yet a verified shuttle submission</li>
+</ul>
+<h2>Design</h2>
+<table>
+<tr><th>Design</th><td>spm</td></tr>
+<tr><th>PDK</th><td>sky130A</td></tr>
+<tr><th>PDK class</th><td>Fab</td></tr>
+<tr><th>Flow</th><td>librelane</td></tr>
+<tr><th>Run directory</th><td>runs/flow/FIXTURE</td></tr>
+<tr><th>Started</th><td>2026-11-30T11:13:47+05:30</td></tr>
+<tr><th>Duration</th><td>191.8 s</td></tr>
+</table>
+<h2>Tools</h2>
+<p class="issues">No tool versions are recorded in this run.</p>
+<h2>Checks</h2>
+<table class="checks">
+<tr><th>Status</th><th>Check</th><th>Result</th></tr>
+<tr><td class="st fail">FAIL</td><td>timing (STA) (nom_ss_100C_1v60)</td><td>setup violated: worst slack -1.897 ns, TNS -112.294 ns, 64 endpoints; hold violated: worst slack -1.003 ns, TNS -67.766 ns, 126 endpoints<ul class="issues"><li>setup endpoint _324_: slack -1.897341 ns</li><li>setup endpoint _364_: slack -1.894606 ns</li><li>hold endpoint _323_: slack -1.002824 ns</li><li>hold endpoint _325_: slack -1.00261 ns</li></ul></td></tr>
+<tr><td class="st fail">FAIL</td><td>timing (STA) (nom_tt_025C_1v80)</td><td>setup violated: worst slack -1.034 ns, TNS -56.455 ns, 78 endpoints; hold violated: worst slack -0.617 ns, TNS -50.387 ns, 126 endpoints<ul class="issues"><li>setup endpoint y: slack -1.034083 ns</li><li>setup endpoint _364_: slack -0.962529 ns</li><li>hold endpoint _323_: slack -0.617344 ns</li><li>hold endpoint _325_: slack -0.617119 ns</li></ul></td></tr>
+<tr><td class="st pass">PASS</td><td>max slew/cap/fanout</td><td>no max slew, cap or fanout violations in 2 corners</td></tr>
+<tr><td class="st fail">FAIL</td><td>DRC (magic)</td><td>magic DRC: 4 errors in 2 rules (Metal1 spacing &lt; 0.140um (met1.2) x3, Via1 enclosure by Metal2 &lt; 0.055um (via.5a) x1)<ul class="issues"><li>Metal1 spacing &lt; 0.140um (met1.2) x3</li><li>Via1 enclosure by Metal2 &lt; 0.055um (via.5a) x1</li></ul></td></tr>
+<tr><td class="st fail">FAIL</td><td>DRC (klayout)</td><td>klayout DRC: 3 errors in 2 rules (nwell.2a x2, nwell.1 x1)<ul class="issues"><li>nwell.2a x2</li><li>nwell.1 x1</li></ul></td></tr>
+<tr><td class="st fail">FAIL</td><td>LVS</td><td>Circuits do not match; devices 426 vs 425, nets 455 vs 453<ul class="issues"><li>Number of devices: 426 **Mismatch** |Number of devices: 425</li><li>Number of nets: 455 **Mismatch** |Number of nets: 453</li></ul></td></tr>
+<tr><td class="st fail">FAIL</td><td>antenna</td><td>2 nets and 2 pins violate the antenna rules<ul class="issues"><li>net net384 pin _2235_/A on met5: ratio 7298.29 (limit 3091.96)</li><li>net net17 pin _0412_/B on met2: ratio 612.4 (limit 400.0)</li></ul></td></tr>
+<tr><td class="st fail">FAIL</td><td>IR drop</td><td>worst drop 120.000 mV (6.67%) on VPWR, over the 5% limit<ul class="issues"><li>VPWR: 6.67 % drop, limit 5 %</li></ul></td></tr>
+<tr><td class="st pass">PASS</td><td>power (nom_tt_025C_1v80)</td><td>67.429 mW at nom_tt_025C_1v80 (internal 67%, switching 33%, leakage 0.0%)</td></tr>
+<tr><td class="st not_run">NOT RUN</td><td>shuttle precheck</td><td>the shuttle precheck is not run here: `indie tapeout` runs it (Fab PDKs only; Learning PDKs never get one)</td></tr>
+</table>
+<footer>Generated by indie. Self-contained: no scripts, no external assets. Print or "Save as PDF" from the browser.</footer>
+</body></html>

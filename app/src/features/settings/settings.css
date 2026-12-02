@@ -1,0 +1,117 @@
+/* Settings page. Tokens only (styles/theme.css); sections are kit Cards, rows share one grid. */
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+  max-width: 880px;
+  padding: var(--space-4) var(--space-6) var(--space-8);
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--surface-1);
+}
+.settings__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.settings__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+.settings__actions,
+.settings__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.settings__row {
+  margin-top: var(--space-3);
+}
+.settings__row input[type="password"] {
+  flex: 1;
+  min-width: 0;
+}
+
+/* One row: label and hint on the left, control on the right. */
+.settings__field {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.settings__field:first-child {
+  padding-top: 0;
+}
+.settings__field:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.settings__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.settings__control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.settings__control input:not([type="checkbox"]),
+.settings__control select,
+.settings__control textarea {
+  width: 100%;
+  max-width: 420px;
+}
+.settings__control textarea {
+  font-family: var(--font-code);
+}
+.pf-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.pf-error svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.settings__keys {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.settings__warnings {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+}
+.settings__privacy {
+  margin-bottom: var(--space-3);
+}
+.settings__keystate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.settings__keystate p {
+  margin: 0;
+}
+.settings__ok {
+  color: var(--state-ok);
+}
+.settings__doctor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .settings__field {
+    grid-template-columns: 1fr;
+  }
+}

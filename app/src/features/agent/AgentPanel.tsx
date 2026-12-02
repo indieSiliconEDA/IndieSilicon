@@ -1,0 +1,266 @@
+import { useEffect, useRef, useState } from "react";
+
+import { relativeTo } from "../../core/paths.ts";
+import { runCommand } from "../../core/registry.ts";
+import { Button, ProgressBar, icons } from "../../ui/index.ts";
+import { openModelManager } from "../assistant/api.ts";
+import { ModelStatusLine } from "../assistant/ModelStatusLine.tsx";
+import { SourcesUsed } from "../assistant/Sources.tsx";
+import { Notice } from "../panel/Notice.tsx";
+import { useProblems } from "../problems/api.ts";
+import { useProjectRoot } from "../project/api.ts";
+import { draftStore, explainProblem, explainRun, refreshStatus, resetChat, sendDraft, sendMessage, stopTurn, useAgent, useDraft, useFailedRun } from "./api.ts";
+import type { ChatItem } from "./chat.ts";
+import { EditCard } from "./EditCard.tsx";
+import { Markdown } from "./markdown.tsx";
+import { PrivacyPreview } from "./Privacy.tsx";
+import { ToolCard } from "./ToolCard.tsx";
+
+const SUGGESTIONS = ["Why did the last run fail?", "Review my top module for bugs", "Write a testbench for the top module"];
+
+const NOTICE_ICON = { info: icons.Info, error: icons.CircleX } as const;
+
+export function NoKeyState() {
+  const statusError = useAgent((s) => s.statusError);
+  const status = useAgent((s) => s.status);
+  return (
+    <div className="agent-empty agent-nokey" data-testid="agent-no-key">
+      <icons.Bot size={28} aria-hidden="true" className="agent-empty__icon" />
+      <h3>Connect an API key</h3>
+      <p>The assistant uses your own Anthropic API key. It is stored in your operating system's keychain and never leaves the app backend.</p>
+      <p>Save it under Settings, Anthropic API key, or open a terminal and run:</p>
+      <pre className="agent-tool__pre">indie auth login</pre>
+      <p className="agent-muted">
+        You can also set the <span className="agent-mono">ANTHROPIC_API_KEY</span> environment variable before starting the app.
+      </p>
+      {(statusError || status?.error) && (
+        <Notice kind="error" title="The key status could not be read." next="Check the key, then check again.">
+          {statusError ?? status?.error}
+        </Notice>
+      )}
+      <div className="agent-nokey__actions">
+        <Button variant="primary" onClick={() => void runCommand("settings.open")}>
+          <icons.Settings size={14} aria-hidden="true" />
+          Open Settings
+        </Button>
+        <Button onClick={() => void refreshStatus()}>Check again</Button>
+        <Button onClick={openModelManager}>Use a local model instead</Button>
+      </div>
+    </div>
+  );
+}
+
+function Item({ item }: { item: ChatItem }) {
+  switch (item.kind) {
+    case "user":
+      return (
+        <div className="agent-msg agent-msg--user">
+          <div className="agent-msg__who">You</div>
+          <div className="agent-msg__text">{item.text}</div>
+        </div>
+      );
+    case "assistant":
+      return (
+        <div className="agent-msg agent-msg--assistant">
+          <div className="agent-msg__who">
+            <icons.Bot size={12} aria-hidden="true" />
+            Assistant
+          </div>
+          <Markdown text={item.text} />
+          {item.streaming && <span className="agent-cursor" aria-hidden="true" />}
+        </div>
+      );
+    case "sources":
+      return <SourcesUsed sources={item.sources} />;
+    case "tool":
+      return <ToolCard tool={item} />;
+    case "edit":
+      return <EditCard id={item.id} />;
+    case "notice": {
+      const Icon = NOTICE_ICON[item.level];
+      return (
+        <div className={`agent-notice agent-notice--${item.level}`} role={item.level === "error" ? "alert" : "status"}>
+          <Icon size={14} aria-hidden="true" />
+          <span>{item.text}</span>
+        </div>
+      );
+    }
+  }
+}
+
+/** Problems of the latest runs, each with an "Explain" button, and the failed run if any. */
+export function ExplainStrip() {
+  const problems = useProblems();
+  const root = useProjectRoot();
+  const failed = useFailedRun();
+  const busy = useAgent((s) => s.busy);
+  if (problems.length === 0 && !failed) return null;
+  const shown = problems.filter((p) => p.severity !== "note").slice(0, 8);
+  return (
+    <details className="agent-explain" open>
+      <summary>
+        Explain this
+        <span className="agent-explain__count">{problems.length > 0 ? `${problems.length} problem${problems.length === 1 ? "" : "s"}` : "failed run"}</span>
+      </summary>
+      {failed && (
+        <div className="agent-explain__row">
+          <span className="agent-explain__text">
+            {failed.op} failed: {failed.summary}
+          </span>
+          <Button disabled={busy} onClick={() => void explainRun(failed)}>
+            Explain run
+          </Button>
+        </div>
+      )}
+      {shown.map((p) => (
+        <div key={p.id} className="agent-explain__row">
+          <span className="agent-explain__text" title={p.message}>
+            <span className={`agent-explain__sev agent-explain__sev--${p.severity}`}>{p.severity}</span>
+            {p.message}
+            {p.file && (
+              <span className="agent-muted">
+                {" "}
+                {root ? relativeTo(root, p.file) : p.file}
+                {p.line ? `:${p.line}` : ""}
+              </span>
+            )}
+          </span>
+          <Button disabled={busy} onClick={() => void explainProblem(p)}>
+            Explain
+          </Button>
+        </div>
+      ))}
+    </details>
+  );
+}
+
+function Composer() {
+  const draft = useDraft();
+  const busy = useAgent((s) => s.busy);
+  const root = useProjectRoot();
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  return (
+    <div className="agent-composer">
+      {showPrivacy && <PrivacyPreview />}
+      <textarea
+        className="agent-composer__input"
+        rows={3}
+        value={draft}
+        placeholder={root ? "Ask about your design. Enter sends, Shift+Enter adds a line." : "Open a project to start."}
+        disabled={!root}
+        aria-label="Message to the assistant"
+        onChange={(e) => draftStore.set(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            void sendDraft();
+          }
+        }}
+      />
+      <div className="agent-composer__bar">
+        <label className="agent-composer__privacy">
+          <input type="checkbox" checked={showPrivacy} onChange={(e) => setShowPrivacy(e.target.checked)} />
+          What will be sent?
+        </label>
+        {busy ? (
+          <Button className="agent-stop" onClick={() => void stopTurn()}>
+            <icons.Square size={12} aria-hidden="true" /> Stop
+          </Button>
+        ) : (
+          <Button variant="primary" disabled={!root || !draft.trim()} onClick={() => void sendDraft()}>
+            Send
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Messages() {
+  const items = useAgent((s) => s.items);
+  const busy = useAgent((s) => s.busy);
+  const scroller = useRef<HTMLDivElement | null>(null);
+  const stick = useRef(true);
+
+  // Follow the answer while it streams, unless the person scrolled up to read.
+  useEffect(() => {
+    const el = scroller.current;
+    if (el && stick.current) el.scrollTop = el.scrollHeight;
+  }, [items]);
+
+  return (
+    <div
+      className="agent-messages"
+      ref={scroller}
+      aria-live="polite"
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32;
+      }}
+    >
+      {items.length === 0 && (
+        <div className="agent-empty">
+          <icons.MessageSquare size={28} aria-hidden="true" className="agent-empty__icon" />
+          <p className="agent-muted">Ask about your design. The assistant can read your files, run lint, sim and synth, and propose edits that you approve here.</p>
+          <div className="agent-suggest">
+            {SUGGESTIONS.map((s) => (
+              <Button key={s} disabled={busy} onClick={() => void sendMessage(s)}>
+                {s}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+      {items.map((item) => (
+        <Item key={`${item.kind}:${item.id}`} item={item} />
+      ))}
+    </div>
+  );
+}
+
+/** The AI side panel (secondary side bar). */
+export function AgentPanel() {
+  const status = useAgent((s) => s.status);
+  const busy = useAgent((s) => s.busy);
+  const hasItems = useAgent((s) => s.items.length > 0);
+  const root = useProjectRoot();
+  const usage = useAgent((s) => s.usage);
+
+  useEffect(() => {
+    void refreshStatus();
+  }, [root]);
+
+  return (
+    <div className="pv pf agent">
+      <div className="pv__head">
+        <h2 className="pv__title" title={status?.model}>
+          AI assistant
+          {status?.configured && <span className="agent-model"> · {status.model}</span>}
+        </h2>
+        <Button variant="ghost" disabled={!hasItems && !busy} onClick={() => void resetChat()} title="Stop and start a new conversation">
+          New chat
+        </Button>
+      </div>
+      <ModelStatusLine />
+      {status === null ? (
+        <div className="pv__pad">
+          <ProgressBar label="Checking for an API key" />
+          <p className="agent-muted">Checking for an API key...</p>
+        </div>
+      ) : !status.configured ? (
+        <NoKeyState />
+      ) : (
+        <>
+          <ExplainStrip />
+          <Messages />
+          {usage.input + usage.output > 0 && (
+            <div className="agent-usage">
+              {usage.input} in · {usage.output} out{usage.cacheRead > 0 ? ` · ${usage.cacheRead} cached` : ""} tokens this chat
+            </div>
+          )}
+          <Composer />
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: OpenROAD-flow-scripts flow/scripts/util.tcl line 266 (utl::error FLW 24) at commit 6922ff9e253c9a1fd431c44f09de6d56dea4ad70.
+# Example values were filled in for the placeholders.
+Place density exceeds 1.0 (current PLACE_DENSITY_LB_ADDON = 0.99). Please check if the value of PLACE_DENSITY_LB_ADDON is between 0 and 0.99.

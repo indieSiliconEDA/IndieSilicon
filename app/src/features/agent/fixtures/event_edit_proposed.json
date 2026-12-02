@@ -1,0 +1,15 @@
+{
+  "event": {
+    "edit_id": "edit-1",
+    "is_new_file": false,
+    "new_content": "count + 1'b1\n",
+    "original": "count + 2'd2\n",
+    "path": "rtl/counter.v",
+    "rationale": "step by one",
+    "tool_call_id": "t2",
+    "type": "edit_proposed",
+    "unified_diff": "--- a/rtl/counter.v\n+++ b/rtl/counter.v\n"
+  },
+  "ts_ms": 1700,
+  "turn": 1
+}

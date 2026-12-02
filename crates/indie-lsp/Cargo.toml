@@ -1,0 +1,30 @@
+[package]
+name = "indie-lsp"
+description = "Language server bridge (slang-server) with path and URI translation, and the Verible formatter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+# A scripted LSP server that the integration tests run instead of slang-server.
+name = "indie-fake-lsp"
+path = "tests/fixtures/fake_lsp.rs"
+test = false
+doctest = false
+
+[dependencies]
+indie-core.workspace = true
+indie-exec.workspace = true
+indie-project.workspace = true
+indie-tools.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+regex.workspace = true
+anyhow.workspace = true
+walkdir.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+dunce.workspace = true

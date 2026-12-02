@@ -1,0 +1,190 @@
+/* Trace panel (drivers and loads). New tokens only, so it follows light and dark.
+   Shared inputs, links and spinner: ../viewer-chrome.css. */
+
+.xp {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  background: var(--surface-1);
+  color: var(--fg);
+}
+.xp__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.xp__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.xp__status > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xp__status > svg {
+  flex-shrink: 0;
+}
+.xp__status--ready > svg {
+  color: var(--state-ok);
+}
+.xp__status--failed > svg {
+  color: var(--state-error);
+}
+.xp__status--unavailable > svg {
+  color: var(--state-warn);
+}
+.xp__warn {
+  color: var(--state-warn);
+  font-size: var(--text-sm);
+}
+.xp__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--state-error-bg);
+  color: var(--state-error);
+}
+.xp__error > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.xp__none {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  color: var(--fg-muted);
+}
+.xp__choice {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: var(--space-2) var(--space-3);
+}
+.xp__choice-title {
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+.xp__choice-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px 0;
+}
+.xp__choice-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.xp__body {
+  padding: var(--space-1) var(--space-3) var(--space-2);
+}
+.xp__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+}
+.xp__path {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teal-strong);
+  font-family: var(--font-code);
+  cursor: pointer;
+}
+.xp__path:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+.xp__path--static {
+  cursor: default;
+  color: var(--fg);
+  font-weight: 600;
+}
+.xp__path--static:hover {
+  text-decoration: none;
+}
+.xp__path:focus-visible,
+.xp__where:focus-visible,
+.xp__chip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.xp__tabs {
+  margin-bottom: var(--space-1);
+}
+.xp__h {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+.xp__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) minmax(110px, 170px) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--line);
+}
+.xp__where {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teal-strong);
+  font-family: var(--font-code);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xp__where:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+.xp__kind {
+  color: var(--fg-muted);
+}
+.xp__text {
+  font-family: var(--font-code);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xp__chips {
+  grid-column: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.xp__chips:empty {
+  display: none;
+}
+.xp__chip {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+.xp__chip:hover:not(:disabled) {
+  background: var(--surface-3);
+}

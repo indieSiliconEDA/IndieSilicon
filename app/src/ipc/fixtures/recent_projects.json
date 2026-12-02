@@ -1,0 +1,94 @@
+[
+  {
+    "name": "uart_tx",
+    "opened_at": "2026-11-26T10:00:01+00:00",
+    "path": "C:/work/uart_tx",
+    "summary": {
+      "constraints": {
+        "clock_period_ns": 10.0,
+        "clock_port": "clk"
+      },
+      "language": "Verilog",
+      "last_run": {
+        "finished_at": "2026-11-26T10:00:01+00:00",
+        "ok": false,
+        "op": "sta",
+        "summary": "setup violated by 0.4 ns"
+      },
+      "learning_note": null,
+      "modified": "2026-11-26T10:00:01+00:00",
+      "name": "uart_tx",
+      "pdk": "sky130",
+      "pdk_class": "fab",
+      "sta": {
+        "fmax_mhz": 96.2,
+        "run": "sta/20261126-100100",
+        "wns_ns": -0.4
+      },
+      "synth": {
+        "area_um2": null,
+        "cells": 1204,
+        "run": "synth/20261126-100000"
+      },
+      "top": "uart_tx"
+    }
+  },
+  {
+    "name": "counter",
+    "opened_at": "2026-11-26T10:00:01+00:00",
+    "path": "C:/work/counter",
+    "summary": {
+      "constraints": {
+        "clock_period_ns": 5.0,
+        "clock_port": "clk"
+      },
+      "language": "SystemVerilog",
+      "last_run": {
+        "finished_at": "2026-11-26T10:00:01+00:00",
+        "ok": true,
+        "op": "flow",
+        "summary": "flow finished"
+      },
+      "learning_note": "Predictive PDK, not manufacturable",
+      "modified": "2026-11-26T10:00:01+00:00",
+      "name": "counter",
+      "pdk": "asap7",
+      "pdk_class": "learning",
+      "sta": {
+        "fmax_mhz": 238.1,
+        "run": "sta/20261126-100100",
+        "wns_ns": 0.8
+      },
+      "synth": {
+        "area_um2": 12.4,
+        "cells": 96,
+        "run": "synth/20261126-100000"
+      },
+      "top": "counter"
+    }
+  },
+  {
+    "name": "blink",
+    "opened_at": "2026-11-26T10:00:01+00:00",
+    "path": "C:/work/blink",
+    "summary": {
+      "constraints": null,
+      "language": "SystemVerilog",
+      "last_run": null,
+      "learning_note": null,
+      "modified": "2026-11-26T10:00:01+00:00",
+      "name": "blink",
+      "pdk": null,
+      "pdk_class": null,
+      "sta": null,
+      "synth": null,
+      "top": "blink"
+    }
+  },
+  {
+    "name": "old",
+    "opened_at": "2026-11-26T10:00:01+00:00",
+    "path": "C:/work/old",
+    "summary": null
+  }
+]

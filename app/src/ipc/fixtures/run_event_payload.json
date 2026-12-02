@@ -1,0 +1,8 @@
+{
+  "event": {
+    "event": "line",
+    "stream": "stdout",
+    "text": "count = 5"
+  },
+  "run_id": "run-1"
+}

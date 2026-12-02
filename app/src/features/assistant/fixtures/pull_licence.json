@@ -1,0 +1,12 @@
+{
+  "result": {
+    "licence_id": "Qwen-Research",
+    "licence_label": "Qwen-Research licence: non-commercial",
+    "licence_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-3B/blob/main/LICENSE",
+    "message": "Name the licence to accept it.",
+    "result": "licence_not_accepted",
+    "tag": "qwen2.5-coder:3b"
+  },
+  "tag": "qwen2.5-coder:3b",
+  "type": "result"
+}

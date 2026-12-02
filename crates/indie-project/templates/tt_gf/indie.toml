@@ -1,0 +1,23 @@
+[project]
+name = "{{name}}"
+top = "tt_um_example"
+
+[sources]
+rtl = ["src/**/*.v"]
+
+[sim]
+simulator = "icarus"
+testbench = ["tb/**/*.v"]
+top = "tb_project"
+
+[lint]
+tool = "auto"
+
+# Tiny Tapeout hardens with its own tool (tt-support-tools), which sets the tile and the
+# flow settings; the values here are what `indie signoff` and the report use.
+[pdk]
+name = "gf180mcuD"
+
+[constraints]
+clock_port = "clk"
+clock_period_ns = 20.0

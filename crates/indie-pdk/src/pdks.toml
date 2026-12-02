@@ -1,0 +1,377 @@
+# PDK catalogue (embedded in indie-pdk; ADR-010 and ADR-014).
+#
+# Pins come from all_free_pdks (MIT, https://github.com/BekiryY/all_free_pdks), commit
+# 23fda32cd909100b6684f6d2c246873ea10bfa06 (main on 2026-11-27, last push 2026-11-06),
+# file pdks.json. Re-checked against that commit on 2026-11-27; the differences from
+# ROADMAP 3.1 and from the task prompt are listed in docs/status/5A-pdk.md.
+#
+# Path patterns are regular expressions matched against file paths relative to the PDK
+# directory (`dir`, below PDK_ROOT). `{lib}` is replaced by the escaped standard cell
+# library name. The patterns for the ciel PDKs follow the LibreLane/open_pdks config.tcl
+# of the pinned versions; the ORFS ones follow the platform config.mk at the pinned ORFS
+# commit; icsprout55 follows the LibreLane config.tcl overlay in all_free_pdks.
+
+[meta]
+all_free_pdks_repo = "https://github.com/BekiryY/all_free_pdks.git"
+all_free_pdks_commit = "23fda32cd909100b6684f6d2c246873ea10bfa06"
+all_free_pdks_license = "MIT"
+# What all_free_pdks itself installs into its private venv. The engine image ships its own
+# ciel (engine/versions.lock: 3.3.0); the PDK versions below are open_pdks hashes and do not
+# depend on the ciel version.
+ciel_version = "2.3.1"
+librelane_version = "3.0.6"
+orfs_commit = "6922ff9e253c9a1fd431c44f09de6d56dea4ad70"  # same as indie_flow::orfs::ORFS_COMMIT (a test checks)
+
+# ---------------------------------------------------------------- Fab PDKs (LibreLane)
+
+[[pdk]]
+name = "sky130A"
+aliases = ["sky130"]
+title = "SkyWater SKY130"
+vendor = "SkyWater Technology"
+node = "130 nm"
+class = "Fab"
+flow = "librelane"
+installer = "ciel"
+afp_name = "sky130"
+probe = "sky130A"
+dir = "sky130A"
+size_gb = 6.0
+default_std_cell_lib = "sky130_fd_sc_hd"
+shuttles = "Tiny Tapeout (SKY runs via ChipFoundry) and other shuttles"
+notes = "ciel installs sky130A and sky130B together. The full install adds sky130_fd_sc_hs (the all_free_pdks default); --lean installs ciel's default library set only."
+
+[pdk.ciel]
+family = "sky130"
+version = "8afc8346a57fe1ab7934ba5a6056ea8b43078e71"
+lean_libraries = ["sky130_fd_io", "sky130_fd_pr", "sky130_fd_sc_hd", "sky130_fd_sc_hvl", "sky130_ml_xx_hd", "sky130_sram_macros"]
+extra_libraries = ["sky130_fd_sc_hs"]
+variants = ["sky130A", "sky130B"]
+
+[pdk.license]
+id = "Apache-2.0"
+url = "https://github.com/google/skywater-pdk/blob/main/LICENSE"
+commercial_use = "yes"
+restrictions = []
+
+[pdk.paths]
+liberty_typical = ['^libs\.ref/{lib}/lib/{lib}__tt_025C_1v80\.lib$']
+liberty_fast = ['^libs\.ref/{lib}/lib/{lib}__ff_n40C_1v95\.lib$']
+liberty_slow = ['^libs\.ref/{lib}/lib/{lib}__ss_100C_1v60\.lib$']
+lef = ['^libs\.ref/{lib}/lef/[^/]+\.lef$']
+tech_lef = ['^libs\.ref/{lib}/techlef/{lib}__nom\.tlef$']
+gds = ['^libs\.ref/{lib}/gds/[^/]+\.gds$']
+verilog = ['^libs\.ref/{lib}/verilog/{lib}\.v$']
+lyp = ['libs.tech/klayout/tech/sky130A.lyp']
+
+[[pdk]]
+name = "gf180mcuD"
+aliases = ["gf180mcu", "gf180"]
+title = "GlobalFoundries GF180MCU (D metal stack)"
+vendor = "GlobalFoundries"
+node = "180 nm"
+class = "Fab"
+flow = "librelane"
+installer = "ciel"
+afp_name = "gf180mcu"
+probe = "gf180mcuD"
+dir = "gf180mcuD"
+size_gb = 4.0
+default_std_cell_lib = "gf180mcu_fd_sc_mcu7t5v0"
+shuttles = "wafer.space and Tiny Tapeout GF"
+notes = "ciel's default library set is already the all_free_pdks pin, so --lean changes nothing."
+
+[pdk.ciel]
+family = "gf180mcu"
+version = "54435919abffb937387ec956209f9cf5fd2dfbee"
+lean_libraries = ["gf180mcu_fd_io", "gf180mcu_fd_pr", "gf180mcu_fd_sc_mcu7t5v0", "gf180mcu_fd_sc_mcu9t5v0", "gf180mcu_fd_ip_sram"]
+extra_libraries = []
+variants = ["gf180mcuA", "gf180mcuB", "gf180mcuC", "gf180mcuD"]
+
+[pdk.license]
+id = "Apache-2.0"
+url = "https://github.com/google/gf180mcu-pdk/blob/main/LICENSE"
+commercial_use = "yes"
+restrictions = []
+
+[pdk.paths]
+liberty_typical = ['^libs\.ref/{lib}/lib/{lib}__tt_025C_5v00\.lib$']
+liberty_fast = ['^libs\.ref/{lib}/lib/{lib}__ff_n40C_5v50\.lib$']
+liberty_slow = ['^libs\.ref/{lib}/lib/{lib}__ss_125C_4v50\.lib$']
+lef = ['^libs\.ref/{lib}/lef/[^/]+\.lef$']
+tech_lef = ['^libs\.ref/{lib}/techlef/[^/]+__nom\.tlef$']
+gds = ['^libs\.ref/{lib}/gds/[^/]+\.gds$']
+verilog = ['^libs\.ref/{lib}/verilog/[^/]+\.v$']
+lyp = ['libs.tech/klayout/tech/gf180mcu.lyp']
+
+[[pdk]]
+name = "ihp-sg13g2"
+aliases = ["ihp", "sg13g2"]
+title = "IHP SG13G2 SiGe BiCMOS"
+vendor = "IHP"
+node = "130 nm"
+class = "Fab"
+flow = "librelane"
+installer = "ciel"
+afp_name = "ihp-sg13g2"
+probe = "ihp-sg13g2"
+dir = "ihp-sg13g2"
+size_gb = 1.0
+default_std_cell_lib = "sg13g2_stdcell"
+shuttles = "IHP open shuttles and Tiny Tapeout IHP (chips loaned, EU/CH shipping)"
+notes = "ciel's default library set is already the all_free_pdks pin, so --lean changes nothing."
+
+[pdk.ciel]
+family = "ihp-sg13g2"
+version = "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c"
+lean_libraries = ["sg13g2_io", "sg13g2_pr", "sg13g2_sram", "sg13g2_stdcell"]
+extra_libraries = []
+variants = ["ihp-sg13g2"]
+
+[pdk.license]
+id = "Apache-2.0"
+url = "https://github.com/IHP-GmbH/IHP-Open-PDK/blob/main/LICENSE"
+commercial_use = "yes"
+restrictions = []
+
+[pdk.paths]
+liberty_typical = ['^libs\.ref/{lib}/lib/{lib}_typ_1p20V_25C\.lib$']
+liberty_fast = ['^libs\.ref/{lib}/lib/{lib}_fast_1p32V_m40C\.lib$']
+liberty_slow = ['^libs\.ref/{lib}/lib/{lib}_slow_1p08V_125C\.lib$']
+lef = ['^libs\.ref/{lib}/lef/{lib}\.lef$']
+tech_lef = ['^libs\.ref/{lib}/lef/sg13g2_tech\.lef$']
+gds = ['^libs\.ref/{lib}/gds/{lib}\.gds$']
+lyp = ['libs.tech/klayout/tech/sg13g2.lyp']
+
+[[pdk]]
+name = "icsprout55"
+aliases = ["ics55"]
+title = "ICsprout 55 nm"
+vendor = "ICsprout / ECOS Team (ICT, CAS)"
+node = "55 nm"
+class = "FabExperimental"
+flow = "librelane"
+installer = "git"
+afp_name = "icsprout55"
+probe = "icsprout55"
+remove_paths = ["icsprout55", ".cache/icsprout55"]
+dir = "icsprout55"
+size_gb = 2.0
+default_std_cell_lib = "ics55_LLSC_H7CR"
+shuttles = "Test and academic shuttles only"
+notes = "Not managed by ciel: a pinned git checkout plus release libraries and a LibreLane overlay. Run LibreLane with --manual-pdk. There is no open DRC or LVS deck and no RC extraction rules, so timing is checked in the typical corner only."
+
+[pdk.license]
+id = "Apache-2.0"
+url = "https://github.com/openecos-projects/icsprout55-pdk/blob/main/LICENSE"
+commercial_use = "no"
+restrictions = [
+  "Upstream states that ICS55 is strictly prohibited for any form of commercial mass-production tapeout project. It has not passed full silicon testing and reliability certification, and even after successful test tapeouts there is no guarantee that it reaches commercial mass production.",
+  "Only small-batch test tapeouts for talent development and academic research are supported.",
+]
+
+[pdk.paths]
+liberty_typical = ['^IP/STD_cell/ics55_LLSC_H7C_V1p10C100/{lib}/liberty/{lib}_typ_tt_1p2_25_nldm\.lib$']
+liberty_fast = ['^IP/STD_cell/ics55_LLSC_H7C_V1p10C100/{lib}/liberty/{lib}_ff_rcbest_1p32_m40_nldm\.lib$']
+liberty_slow = ['^IP/STD_cell/ics55_LLSC_H7C_V1p10C100/{lib}/liberty/{lib}_ss_rcworst_1p08_125_nldm\.lib$']
+lef = ['^IP/STD_cell/ics55_LLSC_H7C_V1p10C100/{lib}/lef/{lib}\.lef$']
+# The foundry tech LEF plus the VIA1s that fit the 0.09 um cell pins (derived on install).
+tech_lef = ['^prtech/techLEF/N551P6M_afp\.lef$']
+gds = ['^IP/STD_cell/ics55_LLSC_H7C_V1p10C100/{lib}/gds/{lib}\.gds$']
+verilog = ['^IP/STD_cell/ics55_LLSC_H7C_V1p10C100/{lib}/verilog/{lib}\.v$']
+
+[[pdk.git_checks]]
+dest = "icsprout55"
+repo = "https://github.com/openecos-projects/icsprout55-pdk.git"
+commit = "4f0a4124e3528163f6805e464a0f2fc4587549ec"
+
+# Release assets: the installer deletes each archive after extracting it and keeps its
+# SHA-256 in .cache/<afp_name>/<name>.extracted.
+[[pdk.assets]]
+name = "ics55_LLSC_H7CH_liberty.tar.bz2"
+sha256 = "9c06a04e52af68163ec027b6f0054e3c896b0f18a9cac699aad1813b7b65e481"
+[[pdk.assets]]
+name = "ics55_LLSC_H7CL_liberty.tar.bz2"
+sha256 = "5b064b347aabe1cf1da1406ad6be59fd505bcc83601d6b40cb13196fb87a6e79"
+[[pdk.assets]]
+name = "ics55_LLSC_H7CR_liberty.tar.bz2"
+sha256 = "6c6b9c2102a7efd885558dd60892fdb6d2f9dad81a63ec872c06e398ab262fbf"
+[[pdk.assets]]
+name = "ics55_LLSC_H7CH_gds.tar.bz2"
+sha256 = "6268684fdd0784087adc1a972125f9001bc9761c3142ab954d2a9eade53d5490"
+[[pdk.assets]]
+name = "ics55_LLSC_H7CL_gds.tar.bz2"
+sha256 = "9a643ae864d178f45fec4aa59dc98f0420894760d8a431ce0fd640b97e1c2f68"
+[[pdk.assets]]
+name = "ics55_LLSC_H7CR_gds.tar.bz2"
+sha256 = "525a7a486e15e36888e4ce08887c946cd16c60dc2c90819fb493d865ed38cc2b"
+[[pdk.assets]]
+name = "ICsprout_55LLULP1233_IO_251013_gds.tar.bz2"
+sha256 = "47d248be322a6f054a0ab11fe2f2ee83ad76f9ce15d6f4cd53a81c8d08c7693b"
+
+# ------------------------------------------------- Learning PDKs (ORFS), never manufacturable
+
+[[pdk]]
+name = "asap7"
+aliases = ["asap7sc7p5t"]
+title = "ASAP7 (predictive 7 nm)"
+vendor = "Arizona State University / Arm"
+node = "7 nm"
+class = "Learning"
+flow = "orfs"
+installer = "git"
+afp_name = "asap7"
+probe = "asap7"
+remove_paths = ["asap7"]
+dir = "asap7"
+size_gb = 0.5
+requires = ["orfs"]
+default_std_cell_lib = "asap7sc7p5t_28_R"
+notes = "ORFS platform from the pinned OpenROAD-flow-scripts checkout. Liberty files are split by cell group (AO, INVBUF, OA, SIMPLE, SEQ); all of a corner's files are returned."
+
+[pdk.license]
+id = "BSD-3-Clause"
+url = "https://github.com/The-OpenROAD-Project/asap7_pdk_r1p7/blob/master/LICENSE"
+commercial_use = "n/a"
+restrictions = ["Research PDK: the process does not exist."]
+
+[pdk.paths]
+liberty_typical = ['^lib/NLDM/asap7sc7p5t_(AO|INVBUF|OA|SIMPLE|SEQ)_RVT_TT_nldm_\d+\.lib(\.gz)?$']
+liberty_fast = ['^lib/NLDM/asap7sc7p5t_(AO|INVBUF|OA|SIMPLE|SEQ)_RVT_FF_nldm_\d+\.lib(\.gz)?$']
+liberty_slow = ['^lib/NLDM/asap7sc7p5t_(AO|INVBUF|OA|SIMPLE|SEQ)_RVT_SS_nldm_\d+\.lib(\.gz)?$']
+lef = ['^lef/{lib}_1x_\d+a\.lef$']
+tech_lef = ['^lef/asap7_tech_1x_\d+\.lef$']
+gds = ['^gds/{lib}_\d+a\.gds$']
+
+[[pdk.git_checks]]
+dest = "orfs"
+repo = "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts.git"
+commit = "6922ff9e253c9a1fd431c44f09de6d56dea4ad70"
+
+[pdk.verify]
+must_exist = ["asap7/config.mk"]
+
+[[pdk]]
+name = "nangate45"
+aliases = ["freepdk45", "nangate"]
+title = "FreePDK45 / Nangate Open Cell Library (45 nm)"
+vendor = "NCSU / Nangate"
+node = "45 nm"
+class = "Learning"
+flow = "orfs"
+installer = "git"
+afp_name = "nangate45"
+probe = "nangate45"
+remove_paths = ["nangate45"]
+dir = "nangate45"
+size_gb = 0.5
+requires = ["orfs"]
+default_std_cell_lib = "NangateOpenCellLibrary"
+notes = "ORFS platform from the pinned OpenROAD-flow-scripts checkout."
+
+[pdk.license]
+id = "Apache-2.0"
+url = "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/master/flow/platforms/nangate45/LICENSE"
+commercial_use = "n/a"
+restrictions = ["Educational PDK: the process is not offered for manufacturing."]
+
+[pdk.paths]
+liberty_typical = ['^lib/{lib}_typical\.lib$']
+lef = ['^lef/{lib}\.macro\.mod\.lef$']
+tech_lef = ['^lef/{lib}\.tech\.lef$']
+gds = ['^gds/{lib}\.gds$']
+
+[[pdk.git_checks]]
+dest = "orfs"
+repo = "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts.git"
+commit = "6922ff9e253c9a1fd431c44f09de6d56dea4ad70"
+
+[pdk.verify]
+must_exist = ["nangate45/config.mk"]
+
+[[pdk]]
+name = "gt2n"
+aliases = ["gt2"]
+title = "GT2N (predictive 2 nm nanosheet)"
+vendor = "Georgia Tech (Naeemi group)"
+node = "2 nm"
+class = "Learning"
+flow = "orfs"
+installer = "git"
+afp_name = "gt2n"
+probe = "gt2n"
+remove_paths = ["orfs/flow/platforms/gt2n", "orfs/flow/designs/gt2n", "gt2n", ".cache/gt2n"]
+dir = "orfs/flow/platforms/gt2n"
+size_gb = 0.3
+requires = ["orfs"]
+default_std_cell_lib = "gt2_6t_w31_svt"
+notes = "Experimental. A full aes run needs about 16 GB of RAM; small designs need a low core utilisation because the power straps need a core at least about 40 um wide."
+
+[pdk.license]
+id = "BSD-3-Clause"
+url = "https://github.com/azadnaeemi/GT2N/blob/main/LICENSE"
+commercial_use = "n/a"
+restrictions = ["Research PDK: the process does not exist."]
+
+[pdk.paths]
+liberty_typical = ['^lib/{lib}_tt_0p7v25c\.lib$']
+lef = ['^lef/{lib}\.lef$']
+tech_lef = ['^techlib/gt2_fspdn_tech\.lef$']
+gds = ['^gds/[^/]*{lib}\.gds$']
+
+[[pdk.git_checks]]
+dest = "orfs"
+repo = "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts.git"
+commit = "6922ff9e253c9a1fd431c44f09de6d56dea4ad70"
+[[pdk.git_checks]]
+dest = "gt2n"
+repo = "https://github.com/azadnaeemi/GT2N.git"
+commit = "fe179cb2aa424f93a2199a78bbbbed26c738f79c"
+
+[pdk.verify]
+must_exist = ["gt2n/orfs_example", "orfs/flow/platforms/gt2n"]
+
+[[pdk]]
+name = "osu025"
+aliases = ["osu"]
+title = "OSU 0.25 um standard cells (MOSIS SCMOS)"
+vendor = "Oklahoma State University"
+node = "250 nm"
+class = "Learning"
+flow = "orfs"
+installer = "git"
+afp_name = "osu025"
+probe = "osu025"
+remove_paths = ["orfs/flow/platforms/osu025", "orfs/flow/designs/osu025", "osu025", ".src/osu025"]
+dir = "osu025"
+size_gb = 0.1
+requires = ["orfs"]
+default_std_cell_lib = "osu025_stdcells"
+notes = "Legacy educational library. The installer derives a Liberty with a default max transition, a LEF without obsolete via rules and a tech-only LEF, and adds tie cells."
+
+[pdk.license]
+id = "OSU-copyright"
+url = "https://github.com/stineje/MOSIS_SCMOS/blob/main/OSU_Copyright"
+commercial_use = "no"
+restrictions = [
+  "The OSU copyright limits use to research and educational purposes.",
+  "The underlying process data is under NDA and the fabrication service is discontinued.",
+]
+
+[pdk.paths]
+liberty_typical = ['^{lib}\.lib$']
+lef = ['^{lib}\.lef$']
+tech_lef = ['^osu025_tech\.lef$']
+gds = ['^{lib}\.gds$']
+
+[[pdk.git_checks]]
+dest = "orfs"
+repo = "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts.git"
+commit = "6922ff9e253c9a1fd431c44f09de6d56dea4ad70"
+[[pdk.git_checks]]
+dest = ".src/osu025"
+repo = "https://github.com/stineje/MOSIS_SCMOS.git"
+commit = "b36db529c2dff117e1fbead561bf792ec866e1cb"
+
+[pdk.verify]
+must_exist = ["osu025/config.mk", "osu025/osu025_stdcells.lib", "osu025/osu025_stdcells.lef", "osu025/osu025_tech.lef", "osu025/osu025_stdcells.gds"]

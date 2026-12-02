@@ -1,0 +1,65 @@
+name: Docs
+
+# Builds the documentation site (site/, mdBook) and checks its links. It does not publish
+# anything. mdBook is a pinned release binary (never "latest"); its SHA-256 is the one GitHub
+# shows for the release asset. Nothing here has run yet: there was no remote when this was written.
+
+on:
+  pull_request:
+    paths:
+      - site/**
+      - docs/ci.md
+      - docs/mcp.md
+      - crates/indie-cli/**
+      - .github/workflows/docs.yml
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - docs/ci.md
+      - docs/mcp.md
+      - crates/indie-cli/**
+      - .github/workflows/docs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MDBOOK_VERSION: "0.5.4"
+  MDBOOK_SHA256: 3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7
+
+jobs:
+  build:
+    name: Build and check links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned mdBook
+        run: |
+          set -euo pipefail
+          url="https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/mdbook.tar.gz" "$url"
+          echo "${MDBOOK_SHA256}  $RUNNER_TEMP/mdbook.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/mdbook"
+          tar -xzf "$RUNNER_TEMP/mdbook.tar.gz" -C "$RUNNER_TEMP/mdbook"
+          echo "$RUNNER_TEMP/mdbook" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/mdbook/mdbook" --version
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: CLI reference matches the CLI
+        run: |
+          cargo run --locked -q -p indie-cli -- docs cli --markdown > "$RUNNER_TEMP/cli.md"
+          diff -u site/src/reference/cli.md "$RUNNER_TEMP/cli.md" || {
+            echo "::error::site/src/reference/cli.md is out of date. Regenerate: cargo run -p indie-cli -- docs cli --markdown > site/src/reference/cli.md"
+            exit 1
+          }
+
+      - name: Build the site
+        run: mdbook build site
+
+      - name: Check links
+        run: python3 -I site/check-links.py site/book

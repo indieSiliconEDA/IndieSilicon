@@ -1,0 +1,36 @@
+SBY 18:48:15 [cov_cover] Removing directory 'C:\proj\runs\formal\r1\cov_cover'.
+SBY 18:48:15 [cov_cover] Copy 'C:\proj\runs\formal\r1\..\..\..\rtl2\cov.v' to 'C:\proj\runs\formal\r1\cov_cover\src\rtl\cov.v'.
+SBY 18:48:15 [cov_cover] engine_0: smtbmc z3
+SBY 18:48:15 [cov_cover] base: starting process "cd cov_cover/src& yosys -ql ../model/design.log ../model/design.ys"
+SBY 18:48:19 [cov_cover] base: finished (returncode=0)
+SBY 18:48:19 [cov_cover] prep: starting process "cd cov_cover/model& yosys -ql design_prep.log design_prep.ys"
+SBY 18:48:21 [cov_cover] prep: finished (returncode=0)
+SBY 18:48:21 [cov_cover] smt2: starting process "cd cov_cover/model& yosys -ql design_smt2.log design_smt2.ys"
+SBY 18:48:24 [cov_cover] smt2: finished (returncode=0)
+SBY 18:48:24 [cov_cover] engine_0: starting process "cd cov_cover& yosys-smtbmc -s z3 --presat -c --noprogress -t 6  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Solver: z3
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Reached cover statement in step 2 at cov: rtl/cov.v:4.5-4.22 (_witness_.check_rtl_cov_v_4_cover_4)
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Unreached cover statement at cov: rtl/cov.v:5.5-5.22 (_witness_.check_rtl_cov_v_5_cover_6)
+SBY 18:48:26 [cov_cover] engine_0: ##   0:00:00  Status: failed
+SBY 18:48:26 [cov_cover] engine_0: finished (returncode=1)
+SBY 18:48:26 [cov_cover] engine_0: Status returned by engine: FAIL
+SBY 18:48:26 [cov_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:11 (11)
+SBY 18:48:26 [cov_cover] summary: Elapsed process time unvailable on Windows
+SBY 18:48:26 [cov_cover] summary: engine_0 (smtbmc z3) returned FAIL
+SBY 18:48:26 [cov_cover] summary: cover trace: cov_cover\engine_0\trace0.vcd
+SBY 18:48:26 [cov_cover] summary:   reached cover statement cov._witness_.check_rtl_cov_v_4_cover_4 at rtl/cov.v:4.5-4.22 step 2
+SBY 18:48:26 [cov_cover] summary: unreached cover statements:
+SBY 18:48:26 [cov_cover] summary:   cov._witness_.check_rtl_cov_v_5_cover_6 at rtl/cov.v:5.5-5.22
+SBY 18:48:26 [cov_cover] DONE (FAIL, rc=2)
+SBY 18:48:26 The following tasks failed: ['cover']

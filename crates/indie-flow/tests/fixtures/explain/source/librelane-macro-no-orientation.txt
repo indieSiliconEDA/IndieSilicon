@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: librelane/steps/odb.py, ManualMacroPlacement (line 456).
+# Example values were filled in for the placeholders.
+Instance u_ram of macro sram_1k has a location configured, but no orientation.

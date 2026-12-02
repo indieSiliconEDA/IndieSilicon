@@ -1,0 +1,565 @@
+// The AI panel against a fake bridge (no Tauri, no Monaco, no network). The fixtures are the
+// JSON that the Rust side writes (`agent.rs` checks them), so the parsers cannot drift.
+
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { layoutStore } from "../../core/layout.ts";
+import { tabsStore } from "../../core/tabs.ts";
+import { setApi } from "../../ipc/index.ts";
+import type { IndieApi, RunRecord } from "../../ipc/index.ts";
+import { resetEditorState } from "../editor/api.ts";
+import { collectProblems } from "../problems/api.ts";
+import { projectStore } from "../project/api.ts";
+import { runsStore } from "../runs/api.ts";
+import { AgentPanel } from "./AgentPanel.tsx";
+import { setAgentBridge } from "./bridge.ts";
+import type { AgentBridge } from "./bridge.ts";
+import { initialState, reduceEvent } from "./chat.ts";
+import type { EditItem, ToolItem } from "./chat.ts";
+import { explainProblemMessage, explainRunMessage, runIdOf } from "./explain.ts";
+import { parseMarkdown } from "./markdown.ts";
+import { Markdown } from "./markdown.tsx";
+import { parseAgentEvent, parseAgentPayload, parseAgentStatus, parseApplied } from "./parse.ts";
+import type { AgentEvent, AgentPayload, AgentStatus, RequestPreview } from "./types.ts";
+import {
+  agentStore,
+  applyEdit,
+  askAgent,
+  draftStore,
+  explainProblem,
+  explainRun,
+  handleAgentPayload,
+  onEditApplied,
+  rejectEdit,
+  resetAgentState,
+  resetChat,
+  sendDraft,
+  sendMessage,
+} from "./api.ts";
+
+// Monaco cannot run in jsdom. The diff view is replaced by a stub that shows both sides.
+vi.mock("./DiffView.tsx", () => ({
+  default: (p: { path: string; original: string; modified: string; sideBySide: boolean }) => (
+    <div data-testid="diff-stub" data-side-by-side={String(p.sideBySide)}>
+      <pre data-testid="diff-original">{p.original}</pre>
+      <pre data-testid="diff-modified">{p.modified}</pre>
+    </div>
+  ),
+}));
+
+const fixtures = import.meta.glob("./fixtures/*.json", { eager: true, import: "default" });
+const fixture = (name: string): unknown => {
+  const v = fixtures[`./fixtures/${name}.json`];
+  if (v === undefined) throw new Error(`missing fixture ${name}`);
+  return v;
+};
+
+const ROOT = "C:/proj";
+const CONFIGURED: AgentStatus = { configured: true, source: "keychain", model: "claude-sonnet-5-5" };
+const MISSING: AgentStatus = { configured: false, source: null, model: "claude-sonnet-5-5" };
+
+let ts = 1000;
+const at = (turn: number, event: AgentEvent, ms = (ts += 10)): AgentPayload => ({ turn, ts_ms: ms, event });
+const emit = (turn: number, event: AgentEvent, ms?: number) => act(() => handleAgentPayload(at(turn, event, ms)));
+
+function fakeBridge(over: Partial<AgentBridge> = {}): AgentBridge {
+  return {
+    status: vi.fn(() => Promise.resolve(CONFIGURED)),
+    send: vi.fn(() => Promise.resolve(1)),
+    cancel: vi.fn(() => Promise.resolve(true)),
+    reset: vi.fn(() => Promise.resolve(5)),
+    preview: vi.fn(() => Promise.resolve(PREVIEW)),
+    applyEdit: vi.fn((id: string) => Promise.resolve({ path: "rtl/counter.v", new_content: `applied ${id}` })),
+    rejectEdit: vi.fn(() => Promise.resolve()),
+    onEvent: vi.fn(() => Promise.resolve(() => undefined)),
+    ...over,
+  };
+}
+
+const PREVIEW: RequestPreview = {
+  request: {
+    method: "POST",
+    url: "https://api.anthropic.com/v1/messages",
+    headers: { "x-api-key": "<redacted>", "anthropic-version": "2023-06-01" },
+    body: { model: "claude-sonnet-5-5", messages: [{ role: "user" }], tools: [{}, {}, {}] },
+  },
+  context: "<project_context>latest sim failed</project_context>",
+  history_messages: 0,
+};
+
+function fakeIndieApi(): IndieApi {
+  return {
+    openProject: vi.fn(),
+    newProject: vi.fn(),
+    listTemplates: vi.fn(),
+    projectTree: vi.fn(() => Promise.resolve([])),
+    readFile: vi.fn(),
+    writeFile: vi.fn(),
+    runOp: vi.fn(),
+    cancelOp: vi.fn(),
+    doctor: vi.fn(),
+    onRunEvent: vi.fn(),
+    onRunFinished: vi.fn(),
+    pickDirectory: vi.fn(),
+  } as unknown as IndieApi;
+}
+
+function simRecord(over: Partial<RunRecord> = {}): RunRecord {
+  return {
+    op: "sim",
+    ok: false,
+    summary: "FAIL: tb_counter",
+    run_dir: `${ROOT}/runs/sim/20261126-183848`,
+    started: "2026-11-26T10:00:00+00:00",
+    duration_ms: 50,
+    commands: [],
+    diagnostics: [{ severity: "error", tool: "vvp", file: `${ROOT}/rtl/counter.v`, line: 15, column: 9, message: "count mismatch at t=40" }],
+    metrics: {},
+    artifacts: [],
+    ...over,
+  };
+}
+
+const proposal = (id = "edit-1", over: Partial<Extract<AgentEvent, { type: "edit_proposed" }>> = {}): AgentEvent => ({
+  type: "edit_proposed",
+  edit_id: id,
+  tool_call_id: "t2",
+  path: "rtl/counter.v",
+  rationale: "The counter must step by one.",
+  unified_diff: "--- a/rtl/counter.v\n+++ b/rtl/counter.v\n",
+  original: "count + 2'd2",
+  new_content: "count + 1'b1",
+  is_new_file: false,
+  ...over,
+});
+
+let bridge: AgentBridge;
+
+beforeEach(() => {
+  ts = 1000;
+  bridge = fakeBridge();
+  setAgentBridge(bridge);
+  setApi(fakeIndieApi());
+  resetAgentState();
+  resetEditorState();
+  tabsStore.set({ tabs: [], activeId: null, dirty: {} });
+  projectStore.set({ info: { name: "counter", root: ROOT, top: "counter", backends: [] }, tree: [], loading: false, error: null });
+  runsStore.set({ current: null, lines: [], dropped: 0, latest: {}, last: null });
+  agentStore.set((s) => ({ ...s, status: CONFIGURED }));
+});
+
+afterEach(() => {
+  cleanup();
+  projectStore.set({ info: null, tree: [], loading: false, error: null });
+});
+
+describe("Rust fixtures parse into the TS types", () => {
+  it("every event shape", () => {
+    expect(parseAgentPayload(fixture("event_text"))).toMatchObject({ turn: 1, event: { type: "text_delta", text: "Hi" } });
+    expect(parseAgentPayload(fixture("event_tool_started")).event).toMatchObject({ type: "tool_call_started", id: "t1", name: "read_file" });
+    expect(parseAgentPayload(fixture("event_tool_result")).event).toMatchObject({ type: "tool_call_result", is_error: false, output: "module counter;" });
+    expect(parseAgentPayload(fixture("event_usage")).event).toMatchObject({ type: "usage", usage: { input_tokens: 10, cache_read_input_tokens: 3 } });
+    expect(parseAgentPayload(fixture("event_notice")).event).toMatchObject({ type: "notice", message: "cut off" });
+    expect(parseAgentPayload(fixture("event_complete")).event.type).toBe("turn_complete");
+    expect(parseAgentPayload(fixture("event_cancelled")).event.type).toBe("cancelled");
+    expect(parseAgentPayload(fixture("event_error")).event).toMatchObject({ type: "error", message: "boom" });
+    expect(parseAgentPayload(fixture("event_edit_proposed")).event).toMatchObject({ type: "edit_proposed", edit_id: "edit-1", is_new_file: false });
+    expect(parseAgentPayload(fixture("event_edit_superseded")).event).toMatchObject({ type: "edit_superseded", edit_id: "edit-1" });
+  });
+
+  it("status and applied edit", () => {
+    expect(parseAgentStatus(fixture("status_configured"))).toEqual({ configured: true, source: "environment", model: "claude-sonnet-5-5" });
+    expect(parseAgentStatus(fixture("status_missing")).configured).toBe(false);
+    expect(parseApplied(fixture("applied")).path).toBe("rtl/counter.v");
+  });
+
+  it("fails loudly on a shape it does not know", () => {
+    expect(() => parseAgentEvent({ type: "teleport" })).toThrow(/unknown event/);
+    expect(() => parseAgentEvent({ type: "text_delta" })).toThrow(/text/);
+    expect(() => parseAgentStatus({ configured: true, source: "disk", model: "m" })).toThrow(/source/);
+  });
+});
+
+describe("the event reducer", () => {
+  const run = (events: AgentPayload[]) => events.reduce(reduceEvent, { ...initialState(), busy: true });
+
+  it("coalesces streamed text into one assistant message and closes it with the turn", () => {
+    const s = run([at(1, { type: "text_delta", text: "Hel" }), at(1, { type: "text_delta", text: "lo" })]);
+    expect(s.items).toHaveLength(1);
+    expect(s.items[0]).toMatchObject({ kind: "assistant", text: "Hello", streaming: true });
+    const done = reduceEvent(s, at(1, { type: "turn_complete" }));
+    expect(done.busy).toBe(false);
+    expect(done.items[0]).toMatchObject({ streaming: false });
+  });
+
+  it("tracks a tool call from running to done with its duration", () => {
+    const s = run([
+      at(1, { type: "tool_call_started", id: "t1", name: "read_file", input: { path: "a.v" } }, 1000),
+      at(1, { type: "tool_call_result", id: "t1", name: "read_file", output: "text", is_error: false }, 1350),
+    ]);
+    expect(s.items[0]).toMatchObject({ kind: "tool", status: "ok", durationMs: 350, output: "text" });
+  });
+
+  it("separates a tool that errored from a design that failed", () => {
+    const s = run([
+      at(1, { type: "tool_call_started", id: "a", name: "simulate", input: {} }, 1),
+      at(1, { type: "tool_call_result", id: "a", name: "simulate", output: "[FAILED]", is_error: false, data: { ok: false } }, 2),
+      at(1, { type: "tool_call_started", id: "b", name: "lint", input: {} }, 3),
+      at(1, { type: "tool_call_result", id: "b", name: "lint", output: "verilator not found", is_error: true }, 4),
+    ]);
+    expect((s.items[0] as ToolItem).status).toBe("failed");
+    expect((s.items[1] as ToolItem).status).toBe("error");
+  });
+
+  it("marks running tools stopped on cancel and adds a notice; an error ends the turn visibly", () => {
+    const started = at(1, { type: "tool_call_started", id: "t", name: "simulate", input: {} });
+    const cancelled = run([started, at(1, { type: "cancelled" })]);
+    expect(cancelled.busy).toBe(false);
+    expect((cancelled.items[0] as ToolItem).status).toBe("cancelled");
+    expect(cancelled.items[1]).toMatchObject({ kind: "notice", text: "Stopped." });
+    const failed = run([started, at(1, { type: "error", message: "boom" })]);
+    expect(failed.items[1]).toMatchObject({ kind: "notice", level: "error", text: "boom" });
+  });
+
+  it("ignores events of a conversation that was reset", () => {
+    const s = reduceEvent({ ...initialState(), minTurn: 5 }, at(4, { type: "text_delta", text: "late" }));
+    expect(s.items).toEqual([]);
+  });
+
+  it("supersedes only a pending proposal and sums usage", () => {
+    const s = run([
+      at(1, proposal("edit-1")),
+      at(1, { type: "edit_superseded", edit_id: "edit-1" }),
+      at(1, { type: "usage", usage: { input_tokens: 10, output_tokens: 5, cache_read_input_tokens: 3 } }),
+      at(1, { type: "usage", usage: { input_tokens: 1, output_tokens: 2 } }),
+    ]);
+    expect((s.items[0] as EditItem).status).toBe("superseded");
+    expect(s.usage).toEqual({ input: 11, output: 7, cacheRead: 3 });
+  });
+});
+
+describe("markdown", () => {
+  it("parses headings, lists, code and paragraphs", () => {
+    const blocks = parseMarkdown("# Title\n\nSome *text* here\nstill the same paragraph.\n\n- one\n- two\n\n1. first\n2. second\n\n```verilog\nassign a = b;\n```\n");
+    expect(blocks.map((b) => b.type)).toEqual(["heading", "paragraph", "list", "list", "code"]);
+    expect(blocks[1]).toMatchObject({ text: "Some *text* here still the same paragraph." });
+    expect(blocks[3]).toMatchObject({ ordered: true, items: ["first", "second"] });
+    expect(blocks[4]).toMatchObject({ lang: "verilog", text: "assign a = b;", open: false });
+  });
+
+  it("renders an unfinished code fence as code while streaming", () => {
+    const blocks = parseMarkdown("Here:\n```\nassign a =");
+    expect(blocks[1]).toMatchObject({ type: "code", open: true, text: "assign a =" });
+  });
+
+  it("renders inline styles and never turns model text into markup", () => {
+    const { container } = render(<Markdown text={'Use `count` and **bold** and [docs](https://x.test). <img src=x onerror="alert(1)"> <script>bad()</script>'} />);
+    expect(container.querySelector("code")?.textContent).toBe("count");
+    expect(container.querySelector("strong")?.textContent).toBe("bold");
+    // Links are inert text with the address in a tooltip: the webview must not navigate.
+    expect(container.querySelector("a")).toBeNull();
+    expect(container.querySelector(".md-link")?.getAttribute("title")).toBe("https://x.test");
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("script")).toBeNull();
+    expect(container.textContent).toContain("<img");
+  });
+});
+
+describe("the panel", () => {
+  it("shows how to log in when no key is configured, and re-checks on demand", async () => {
+    agentStore.set((s) => ({ ...s, status: MISSING }));
+    const status = vi.fn().mockResolvedValueOnce(MISSING).mockResolvedValueOnce(CONFIGURED);
+    setAgentBridge(fakeBridge({ status }));
+    render(<AgentPanel />);
+    const empty = await screen.findByTestId("agent-no-key");
+    expect(empty.textContent).toContain("indie auth login");
+    expect(empty.textContent).toContain("ANTHROPIC_API_KEY");
+    expect(screen.queryByLabelText("Message to the assistant")).toBeNull();
+    // Still missing after the first check; the second finds the key.
+    fireEvent.click(screen.getByRole("button", { name: "Check again" }));
+    await waitFor(() => expect(status).toHaveBeenCalledTimes(2));
+    await screen.findByLabelText("Message to the assistant");
+  });
+
+  it("renders a streamed answer with collapsible tool cards", async () => {
+    render(<AgentPanel />);
+    await act(async () => {
+      draftStore.set("why does sim fail?");
+      await sendDraft();
+    });
+    expect(bridge.send).toHaveBeenCalledWith(ROOT, "why does sim fail?");
+    expect(screen.getByText("why does sim fail?")).toBeTruthy();
+
+    emit(1, { type: "text_delta", text: "I will **read** the file." });
+    emit(1, { type: "tool_call_started", id: "t1", name: "read_file", input: { path: "rtl/counter.v" } }, 5000);
+    // Running: shown with its input hint, collapsed.
+    const head = screen.getByRole("button", { name: /read_file/ });
+    expect(head.getAttribute("aria-expanded")).toBe("false");
+    expect(head.textContent).toContain("rtl/counter.v");
+    expect(head.textContent).toContain("running");
+    emit(1, { type: "tool_call_result", id: "t1", name: "read_file", output: "module counter;", is_error: false }, 5420);
+    expect(head.textContent).toContain("420 ms");
+    fireEvent.click(head);
+    expect(head.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("module counter;")).toBeTruthy();
+    expect(screen.getByText(/"path": "rtl\/counter.v"/)).toBeTruthy();
+
+    emit(1, { type: "text_delta", text: "The step is wrong." });
+    emit(1, { type: "turn_complete" });
+    expect(screen.getByText("read").tagName).toBe("STRONG");
+    expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+  });
+
+  it("shows an error state on a tool card and keeps the error text", () => {
+    render(<AgentPanel />);
+    emit(1, { type: "tool_call_started", id: "t1", name: "lint", input: {} });
+    emit(1, { type: "tool_call_result", id: "t1", name: "lint", output: "verilator not found", is_error: true });
+    const head = screen.getByRole("button", { name: /lint/ });
+    expect(head.textContent).toContain("error");
+    fireEvent.click(head);
+    expect(screen.getByText("Error")).toBeTruthy();
+    expect(screen.getByText("verilator not found")).toBeTruthy();
+  });
+
+  it("has a Stop button while a turn runs and it cancels", async () => {
+    render(<AgentPanel />);
+    emit(1, { type: "text_delta", text: "thinking" });
+    const stop = screen.getByRole("button", { name: /Stop/ });
+    fireEvent.click(stop);
+    await waitFor(() => expect(bridge.cancel).toHaveBeenCalled());
+    emit(1, { type: "cancelled" });
+    expect(screen.queryByRole("button", { name: /Stop/ })).toBeNull();
+    expect(screen.getByText("Stopped.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Send" })).toBeTruthy();
+  });
+
+  it("sends with Enter, keeps Shift+Enter for a new line, and never sends a blank message", async () => {
+    render(<AgentPanel />);
+    const box = screen.getByLabelText("Message to the assistant");
+    fireEvent.change(box, { target: { value: "hello" } });
+    fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
+    expect(bridge.send).not.toHaveBeenCalled();
+    fireEvent.keyDown(box, { key: "Enter" });
+    await waitFor(() => expect(bridge.send).toHaveBeenCalledWith(ROOT, "hello"));
+    expect(draftStore.get()).toBe("");
+    await sendMessage("   ");
+    expect(bridge.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a failed start (for example a busy backend) and frees the box", async () => {
+    setAgentBridge(fakeBridge({ send: vi.fn(() => Promise.reject(new Error("the assistant is still answering"))) }));
+    await sendMessage("hi");
+    const s = agentStore.get();
+    expect(s.busy).toBe(false);
+    expect(s.items.at(-1)).toMatchObject({ kind: "notice", level: "error", text: "the assistant is still answering" });
+  });
+
+  it("needs an open project to send", async () => {
+    projectStore.set({ info: null, tree: [], loading: false, error: null });
+    await sendMessage("hi");
+    expect(bridge.send).not.toHaveBeenCalled();
+    expect(agentStore.get().items.at(-1)).toMatchObject({ level: "error" });
+  });
+
+  it("New chat resets the backend and ignores the old turn's late events", async () => {
+    render(<AgentPanel />);
+    emit(2, { type: "text_delta", text: "old" });
+    await act(async () => {
+      await resetChat();
+    });
+    expect(bridge.reset).toHaveBeenCalled();
+    expect(agentStore.get().items).toEqual([]);
+    expect(agentStore.get().busy).toBe(false);
+    emit(4, { type: "text_delta", text: "late" });
+    expect(agentStore.get().items).toEqual([]);
+    emit(5, { type: "text_delta", text: "new" });
+    expect(agentStore.get().items).toHaveLength(1);
+  });
+});
+
+describe("edit approval", () => {
+  async function withProposal() {
+    render(<AgentPanel />);
+    emit(1, proposal());
+    emit(1, { type: "turn_complete" });
+    return screen.getByRole("group", { name: "Proposed edit to rtl/counter.v" });
+  }
+
+  it("shows the proposal as a diff of what is on disk against the new text", async () => {
+    const card = await withProposal();
+    expect(within(card).getByText("The counter must step by one.")).toBeTruthy();
+    expect((await within(card).findByTestId("diff-original")).textContent).toBe("count + 2'd2");
+    expect(within(card).getByTestId("diff-modified").textContent).toBe("count + 1'b1");
+    expect(within(card).getByTestId("diff-stub").getAttribute("data-side-by-side")).toBe("true");
+    // The inline view is one click away.
+    fireEvent.click(within(card).getByRole("button", { name: "Inline view" }));
+    expect(within(card).getByTestId("diff-stub").getAttribute("data-side-by-side")).toBe("false");
+    // Nothing is applied just by showing it.
+    expect(bridge.applyEdit).not.toHaveBeenCalled();
+  });
+
+  it("Apply writes through the backend by id, notifies the editor and refreshes the tree", async () => {
+    const card = await withProposal();
+    const applied: string[] = [];
+    const off = onEditApplied((a) => applied.push(`${a.path}=${a.new_content}`));
+    fireEvent.click(within(card).getByRole("button", { name: "Apply" }));
+    await within(card).findByText("Applied to disk");
+    expect(bridge.applyEdit).toHaveBeenCalledWith("edit-1");
+    expect(applied).toEqual(["rtl/counter.v=applied edit-1"]);
+    expect(within(card).queryByRole("button", { name: "Apply" })).toBeNull();
+    off();
+  });
+
+  it("Reject tells the backend and closes the card", async () => {
+    const card = await withProposal();
+    fireEvent.click(within(card).getByRole("button", { name: "Reject" }));
+    await within(card).findByText(/You rejected this proposal/);
+    expect(bridge.rejectEdit).toHaveBeenCalledWith("edit-1");
+    expect(bridge.applyEdit).not.toHaveBeenCalled();
+  });
+
+  it("refuses a stale proposal with the core's message and leaves only Dismiss", async () => {
+    const stale = "rtl/counter.v changed since the edit was proposed; ask for a new proposal";
+    setAgentBridge(fakeBridge({ applyEdit: vi.fn(() => Promise.reject(new Error(stale))) }));
+    const card = await withProposal();
+    const applied = vi.fn();
+    const off = onEditApplied(applied);
+    fireEvent.click(within(card).getByRole("button", { name: "Apply" }));
+    const alert = await within(card).findByRole("alert");
+    expect(alert.textContent).toBe(stale);
+    expect(applied).not.toHaveBeenCalled();
+    expect((within(card).getByRole("button", { name: "Apply" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(within(card).getByRole("button", { name: "Dismiss" }));
+    await within(card).findByText(/You rejected this proposal/);
+    off();
+  });
+
+  it("does not overwrite unsaved editor changes and never asks the backend", async () => {
+    const card = await withProposal();
+    tabsStore.set({ tabs: [], activeId: null, dirty: { "file:c:/proj/rtl/counter.v": true } });
+    fireEvent.click(within(card).getByRole("button", { name: "Apply" }));
+    const alert = await within(card).findByRole("alert");
+    expect(alert.textContent).toContain("unsaved changes");
+    expect(bridge.applyEdit).not.toHaveBeenCalled();
+    // Still pending: after saving, Apply works.
+    tabsStore.set({ tabs: [], activeId: null, dirty: {} });
+    await act(async () => {
+      await applyEdit("edit-1");
+    });
+    expect(bridge.applyEdit).toHaveBeenCalledWith("edit-1");
+  });
+
+  it("a newer proposal for the same file replaces the older card's buttons", async () => {
+    const card = await withProposal();
+    emit(2, { type: "edit_superseded", edit_id: "edit-1" });
+    expect(within(card).queryByRole("button", { name: "Apply" })).toBeNull();
+    await act(async () => {
+      await rejectEdit("edit-1");
+      await applyEdit("edit-1");
+    });
+    expect(bridge.applyEdit).not.toHaveBeenCalled();
+  });
+
+  it("opens the same proposal in an editor tab for a roomier review", async () => {
+    const card = await withProposal();
+    fireEvent.click(within(card).getByRole("button", { name: "Open in a tab" }));
+    const tab = tabsStore.get().tabs.find((t) => t.kind === "agent-diff");
+    expect(tab?.params).toEqual({ editId: "edit-1" });
+  });
+});
+
+describe("Explain this", () => {
+  const problem = () => {
+    runsStore.set((s) => ({ ...s, latest: { sim: simRecord() }, last: { op: "sim", record: simRecord() } }));
+    return collectProblems(runsStore.get().latest)[0]!;
+  };
+
+  it("builds a question that quotes the diagnostic and names the run", () => {
+    const rec = simRecord();
+    const text = explainProblemMessage(problem(), rec, ROOT);
+    expect(text).toContain("rtl/counter.v:15:9");
+    expect(text).toContain("count mismatch at t=40");
+    expect(text).toContain("run id 20261126-183848");
+    expect(runIdOf(rec)).toBe("20261126-183848");
+    expect(explainRunMessage(rec)).toContain("Run id 20261126-183848 (sim): FAIL: tb_counter");
+    expect(explainRunMessage(rec)).toMatch(/^Why did the sim run fail\?/);
+  });
+
+  it("a Problems entry is sent as a prefilled question and opens the panel", async () => {
+    const p = problem();
+    await act(async () => {
+      await explainProblem(p);
+    });
+    expect(layoutStore.get().rightActivity).toBe("agent");
+    expect(bridge.send).toHaveBeenCalledTimes(1);
+    const [root, sent] = vi.mocked(bridge.send).mock.calls[0]!;
+    expect(root).toBe(ROOT);
+    expect(sent).toContain("count mismatch at t=40");
+    expect(sent).toContain("20261126-183848");
+  });
+
+  it("a failed run is sent with its id", async () => {
+    await act(async () => {
+      await explainRun(simRecord());
+    });
+    expect(vi.mocked(bridge.send).mock.calls[0]![1]).toContain("Run id 20261126-183848");
+  });
+
+  it("without a key the question waits in the message box", async () => {
+    agentStore.set((s) => ({ ...s, status: MISSING }));
+    await act(async () => {
+      await explainRun(simRecord());
+    });
+    expect(bridge.send).not.toHaveBeenCalled();
+    expect(draftStore.get()).toContain("Run id 20261126-183848");
+  });
+
+  it("the panel lists problems with Explain buttons and a failed run button", async () => {
+    problem();
+    render(<AgentPanel />);
+    const strip = screen.getByText("Explain this").closest("details")!;
+    expect(within(strip).getByText(/count mismatch/)).toBeTruthy();
+    fireEvent.click(within(strip).getByRole("button", { name: "Explain" }));
+    await waitFor(() => expect(bridge.send).toHaveBeenCalledTimes(1));
+    emit(1, { type: "turn_complete" });
+    fireEvent.click(within(strip).getByRole("button", { name: "Explain run" }));
+    await waitFor(() => expect(bridge.send).toHaveBeenCalledTimes(2));
+  });
+
+  it("a cancelled run is not offered for explanation", () => {
+    const cancelled = simRecord({ commands: [{ tool: "vvp", argv: ["vvp"], exit_code: null, duration_ms: 1, cancelled: true } as never] });
+    runsStore.set((s) => ({ ...s, last: { op: "sim", record: cancelled } }));
+    render(<AgentPanel />);
+    expect(screen.queryByRole("button", { name: "Explain run" })).toBeNull();
+  });
+});
+
+describe("What will be sent?", () => {
+  it("shows the exact next request from the backend, with the key redacted", async () => {
+    render(<AgentPanel />);
+    expect(screen.queryByTestId("privacy-preview")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Message to the assistant"), { target: { value: "why does sim fail?" } });
+    fireEvent.click(screen.getByLabelText("What will be sent?"));
+    const box = await screen.findByTestId("privacy-preview");
+    expect(box.textContent).toContain("api.anthropic.com");
+    expect(box.textContent).toContain("x-api-key: <redacted>");
+    expect(box.textContent).toContain("3 tools");
+    expect(box.textContent).toContain("latest sim failed");
+    await waitFor(() => expect(bridge.preview).toHaveBeenCalledWith(ROOT, "why does sim fail?"));
+    // Looking at it sends nothing.
+    expect(bridge.send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText("What will be sent?"));
+    expect(screen.queryByTestId("privacy-preview")).toBeNull();
+  });
+});
+
+describe("askAgent", () => {
+  it("opens the secondary side bar", async () => {
+    layoutStore.set((s) => ({ ...s, rightActivity: null }));
+    await act(async () => {
+      await askAgent("hello");
+    });
+    expect(layoutStore.get().rightActivity).toBe("agent");
+  });
+});

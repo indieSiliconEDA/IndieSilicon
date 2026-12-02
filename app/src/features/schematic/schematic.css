@@ -1,0 +1,248 @@
+/* Schematic viewer. The drawing is netlistsvg's SVG; its own <style> is dropped (svg.ts), so the
+   colours come from the theme tokens here and follow light and dark mode. Toolbar, inputs and
+   state styles are shared: ../viewer-chrome.css. */
+
+.sch__crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sch__crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.sch__crumb-sep {
+  color: var(--fg-subtle);
+}
+.sch__count {
+  flex-shrink: 0;
+  margin-left: var(--space-2);
+}
+
+.sch__search {
+  position: relative;
+}
+.sch__input {
+  width: 150px;
+}
+.sch__hits {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 5;
+  width: 340px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+.sch__hit {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: flex-start;
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+.sch__hit:hover:not(:disabled),
+.sch__hit:focus-visible {
+  background: var(--teal-bg);
+}
+.sch__hit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.sch__hit--none {
+  color: var(--fg-muted);
+  cursor: default;
+}
+.sch__hit-kind {
+  width: 34px;
+  flex-shrink: 0;
+  color: var(--fg-subtle);
+  font-size: var(--text-xs);
+}
+.sch__hit-name {
+  font-family: var(--font-code);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sch__body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sch__viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background: var(--surface-0);
+}
+.sch__viewport:active {
+  cursor: grabbing;
+}
+.sch__stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.sch__overlay {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.sch__cover {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-0);
+}
+.vw-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---- the drawing ---- */
+
+.sch__stage svg {
+  stroke: var(--fg);
+  fill: none;
+  overflow: visible;
+}
+.sch__stage text {
+  fill: var(--fg);
+  stroke: none;
+  font-size: 10px;
+  font-weight: bold;
+  font-family: var(--font-code);
+}
+.sch__stage .nodelabel {
+  text-anchor: middle;
+}
+.sch__stage .inputPortLabel {
+  text-anchor: end;
+}
+.sch__stage .splitjoinBody {
+  fill: var(--fg);
+}
+.sch__stage g[id^="cell_"] {
+  cursor: pointer;
+}
+.sch__stage g[id^="cell_"]:hover > * {
+  stroke: var(--teal);
+}
+/* The cell under the cursor in the editor: warn tint. */
+.sch__stage g.sch-line > :not(text) {
+  stroke: var(--state-warn);
+  stroke-width: 2.5;
+}
+/* The selected cell: the accent. */
+.sch__stage g.sch-sel > :not(text) {
+  stroke: var(--teal-strong);
+  stroke-width: 2.5;
+}
+.sch__stage g.sch-sel > text {
+  fill: var(--teal-strong);
+}
+.sch__stage g.sch-line > text {
+  fill: var(--state-warn);
+}
+/* The wires of the selected net: info tint. */
+.sch__stage .sch-net {
+  stroke: var(--state-info);
+  stroke-width: 2.5;
+}
+
+/* ---- hierarchy ---- */
+
+.sch-tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--surface-0);
+  color: var(--fg);
+}
+.sch-tree__msg {
+  max-width: 640px;
+  margin: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.sch-tree__msg h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+}
+.sch-tree__msg p {
+  margin: 0 0 var(--space-3);
+  color: var(--fg-muted);
+}
+.sch-tree__list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1) 0;
+}
+.sch-tree__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.sch-tree__open {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+.sch-tree__instance {
+  font-family: var(--font-code);
+}
+.sch-tree__count {
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+.sch-tree__all {
+  padding: var(--space-2) var(--space-3);
+  color: var(--fg-muted);
+}
+.sch-tree__all summary {
+  cursor: pointer;
+}
+.sch-tree__all summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

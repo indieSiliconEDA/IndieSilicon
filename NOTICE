@@ -1,0 +1,64 @@
+IndieSilicon Studio
+Copyright 2026 the IndieSilicon Studio contributors
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material
+--------------------
+
+all_free_pdks
+  https://github.com/BekiryY/all_free_pdks
+  Copyright (c) 2026 BekirYufka, MIT License.
+  The PDK catalogue in crates/indie-pdk/src/pdks.toml takes its version pins, release-asset
+  hashes, library sets and the install procedure from all_free_pdks' pdks.json and
+  install_pdks.py (commit 23fda32cd909100b6684f6d2c246873ea10bfa06). `indie pdk install` runs
+  that project's install_pdks.py, checked out at the pinned commit, for the PDKs that ciel does
+  not manage. Its scripts are downloaded at install time, not redistributed here.
+
+Surfer
+  https://gitlab.com/surfer-project/surfer (EUPL-1.2, text in app/public/surfer/LICENSE.txt).
+  The desktop app embeds the unmodified WebAssembly build (version 0.7.1001495, from the Surfer
+  VS Code extension on Open VSX) in an iframe and talks to it only over postMessage. The build is
+  fetched by `npm run fetch:surfer` (hash-pinned in app/scripts/surfer.lock.json), not committed.
+  Source: the Surfer repository above. TODO: record the exact source commit of the pinned build.
+
+netlistsvg and elkjs
+  https://github.com/nturley/netlistsvg 1.0.2 (MIT, Copyright (c) 2016 Neil Turley) draws the
+  schematic viewer's SVG. Its layout engine is elkjs 0.3.0, https://github.com/kieler/elkjs
+  (Eclipse Public License 1.0, text in node_modules/elkjs/LICENSE; the Eclipse Layout Kernel
+  source is at https://github.com/eclipse/elk). Both, with lodash (MIT), onml (MIT) and clone
+  (MIT), are bundled unmodified into the desktop app's JavaScript (app/package.json pins the two
+  direct dependencies exactly). The elkjs part is a separate lazy-loaded chunk, so its source
+  can be named as above without touching the rest of the app.
+
+Inter, JetBrains Mono and Lucide
+  The desktop app bundles three npm packages, all pinned to exact versions in app/package.json
+  and served from the app itself (no CDN, no remote loading):
+  - @fontsource-variable/inter 5.3.0: the Inter typeface, Copyright (c) 2016 The Inter Project
+    Authors (https://github.com/rsms/inter), SIL Open Font License 1.1.
+  - @fontsource-variable/jetbrains-mono 5.3.0: the JetBrains Mono typeface, Copyright 2020 The
+    JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono), SIL Open Font
+    License 1.1. The packaging is by Fontsource (MIT).
+  - lucide-react 1.84.0: the Lucide icon set (https://lucide.dev), ISC License, Copyright (c)
+    2026 Lucide Icons and Contributors (parts derived from Feather, Copyright (c) Cole Bemis, MIT).
+  The licence texts are copied to app/public/licenses/ and ship inside the app bundle.
+
+ciel
+  https://github.com/fossi-foundation/ciel (Apache-2.0, based on Volare by Efabless).
+  `indie pdk install` runs ciel to fetch sky130, gf180mcu and ihp-sg13g2.
+
+Process design kits
+-------------------
+
+IndieSilicon does not bundle or redistribute any PDK. PDKs are downloaded on demand from their
+upstream projects into the Linux backend (ADR-010, ADR-014), and each keeps its own licence:
+
+  sky130 (SkyWater)           Apache-2.0
+  gf180mcu (GlobalFoundries)  Apache-2.0
+  ihp-sg13g2 (IHP)            Apache-2.0
+  icsprout55 (ICsprout/ECOS)  Apache-2.0; upstream prohibits commercial mass-production tapeout
+  ASAP7 (ASU/Arm)             BSD-3-Clause
+  Nangate45 / FreePDK45       Apache-2.0 (OpenROAD-flow-scripts platform)
+  GT2N (Georgia Tech)         BSD-3-Clause
+  OSU025 (Oklahoma State)     OSU copyright: research and education only
+
+`indie pdk info <name>` shows the licence, its URL and any restriction for each PDK.

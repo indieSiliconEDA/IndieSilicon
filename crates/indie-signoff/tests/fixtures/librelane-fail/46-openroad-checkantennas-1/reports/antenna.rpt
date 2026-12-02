@@ -1,0 +1,14 @@
+[INFO ANT-0002] Found 2 net violations.
+[INFO ANT-0001] Found 2 pin violations.
+Net: net384
+  Pin: _2235_/A (sky130_fd_sc_hd__a21oi_1)
+    Layer: met5
+    Partial area ratio:  7298.29
+    Required ratio:      3091.96
+    (VIOLATED)
+Net: net17
+  Pin: _0412_/B (sky130_fd_sc_hd__nand2_1)
+    Layer: met2
+    Partial area ratio:  612.40
+    Required ratio:      400.00
+    (VIOLATED)

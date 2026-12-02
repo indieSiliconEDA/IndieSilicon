@@ -1,0 +1,565 @@
+{
+  "data": {
+    "index": {
+      "modules": [
+        {
+          "blackbox": false,
+          "cells": [
+            {
+              "instance_of": null,
+              "name": "$procdff$8",
+              "src": [
+                {
+                  "column": 5,
+                  "end_column": 8,
+                  "end_line": 16,
+                  "file": "rtl/counter.v",
+                  "line": 11
+                }
+              ],
+              "type": "$dff"
+            },
+            {
+              "instance_of": null,
+              "name": "$procmux$3",
+              "src": [
+                {
+                  "column": 18,
+                  "end_column": 20,
+                  "end_line": 14,
+                  "file": "rtl/counter.v",
+                  "line": 14
+                },
+                {
+                  "column": 14,
+                  "end_column": 35,
+                  "end_line": 15,
+                  "file": "rtl/counter.v",
+                  "line": 14
+                }
+              ],
+              "type": "$mux"
+            },
+            {
+              "instance_of": null,
+              "name": "$procmux$6",
+              "src": [
+                {
+                  "column": 13,
+                  "end_column": 16,
+                  "end_line": 12,
+                  "file": "rtl/counter.v",
+                  "line": 12
+                },
+                {
+                  "column": 9,
+                  "end_column": 35,
+                  "end_line": 15,
+                  "file": "rtl/counter.v",
+                  "line": 12
+                }
+              ],
+              "type": "$mux"
+            },
+            {
+              "instance_of": null,
+              "name": "$rtl/counter.v:15$add$2",
+              "src": [
+                {
+                  "column": 22,
+                  "end_column": 34,
+                  "end_line": 15,
+                  "file": "rtl/counter.v",
+                  "line": 15
+                }
+              ],
+              "type": "$add"
+            }
+          ],
+          "is_top": true,
+          "name": "counter",
+          "nets": [
+            {
+              "bits": [
+                2
+              ],
+              "name": "clk",
+              "src": [
+                {
+                  "column": 29,
+                  "end_column": 32,
+                  "end_line": 6,
+                  "file": "rtl/counter.v",
+                  "line": 6
+                }
+              ]
+            },
+            {
+              "bits": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "name": "count",
+              "src": [
+                {
+                  "column": 29,
+                  "end_column": 34,
+                  "end_line": 9,
+                  "file": "rtl/counter.v",
+                  "line": 9
+                }
+              ]
+            },
+            {
+              "bits": [
+                4
+              ],
+              "name": "en",
+              "src": [
+                {
+                  "column": 29,
+                  "end_column": 31,
+                  "end_line": 8,
+                  "file": "rtl/counter.v",
+                  "line": 8
+                }
+              ]
+            },
+            {
+              "bits": [
+                3
+              ],
+              "name": "rst",
+              "src": [
+                {
+                  "column": 29,
+                  "end_column": 32,
+                  "end_line": 7,
+                  "file": "rtl/counter.v",
+                  "line": 7
+                }
+              ]
+            }
+          ],
+          "ports": [
+            {
+              "direction": "input",
+              "name": "clk",
+              "src": [
+                {
+                  "column": 29,
+                  "end_column": 32,
+                  "end_line": 6,
+                  "file": "rtl/counter.v",
+                  "line": 6
+                }
+              ],
+              "width": 1
+            },
+            {
+              "direction": "output",
+              "name": "count",
+              "src": [
+                {
+                  "column": 29,
+                  "end_column": 34,
+                  "end_line": 9,
+                  "file": "rtl/counter.v",
+                  "line": 9
+                }
+              ],
+              "width": 8
+            },
+            {
+              "direction": "input",
+              "name": "en",
+              "src": [
+                {
+                  "column": 29,
+                  "end_column": 31,
+                  "end_line": 8,
+                  "file": "rtl/counter.v",
+                  "line": 8
+                }
+              ],
+              "width": 1
+            },
+            {
+              "direction": "input",
+              "name": "rst",
+              "src": [
+                {
+                  "column": 29,
+                  "end_column": 32,
+                  "end_line": 7,
+                  "file": "rtl/counter.v",
+                  "line": 7
+                }
+              ],
+              "width": 1
+            }
+          ],
+          "src": [
+            {
+              "column": 1,
+              "end_column": 10,
+              "end_line": 17,
+              "file": "rtl/counter.v",
+              "line": 3
+            }
+          ]
+        }
+      ],
+      "top": "counter"
+    },
+    "netlist": {
+      "creator": "Yosys 0.71+128 (git sha1 8759daead, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)",
+      "modules": {
+        "counter": {
+          "attributes": {
+            "dynports": "00000000000000000000000000000001",
+            "src": "rtl/counter.v:3.1-17.10",
+            "top": "00000000000000000000000000000001"
+          },
+          "cells": {
+            "$procdff$8": {
+              "attributes": {
+                "src": "rtl/counter.v:11.5-16.8"
+              },
+              "connections": {
+                "CLK": [
+                  2
+                ],
+                "D": [
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20
+                ],
+                "Q": [
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              "hide_name": 1,
+              "parameters": {
+                "CLK_POLARITY": "1",
+                "WIDTH": "00000000000000000000000000001000"
+              },
+              "port_directions": {
+                "CLK": "input",
+                "D": "input",
+                "Q": "output"
+              },
+              "type": "$dff"
+            },
+            "$procmux$3": {
+              "attributes": {
+                "src": "rtl/counter.v:14.18-14.20|rtl/counter.v:14.14-15.35"
+              },
+              "connections": {
+                "A": [
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ],
+                "B": [
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28
+                ],
+                "S": [
+                  4
+                ],
+                "Y": [
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36
+                ]
+              },
+              "hide_name": 1,
+              "parameters": {
+                "WIDTH": "00000000000000000000000000001000"
+              },
+              "port_directions": {
+                "A": "input",
+                "B": "input",
+                "S": "input",
+                "Y": "output"
+              },
+              "type": "$mux"
+            },
+            "$procmux$6": {
+              "attributes": {
+                "full_case": "00000000000000000000000000000001",
+                "src": "rtl/counter.v:12.13-12.16|rtl/counter.v:12.9-15.35"
+              },
+              "connections": {
+                "A": [
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36
+                ],
+                "B": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                "S": [
+                  3
+                ],
+                "Y": [
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20
+                ]
+              },
+              "hide_name": 1,
+              "parameters": {
+                "WIDTH": "00000000000000000000000000001000"
+              },
+              "port_directions": {
+                "A": "input",
+                "B": "input",
+                "S": "input",
+                "Y": "output"
+              },
+              "type": "$mux"
+            },
+            "$rtl/counter.v:15$add$2": {
+              "attributes": {
+                "src": "rtl/counter.v:15.22-15.34"
+              },
+              "connections": {
+                "A": [
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ],
+                "B": [
+                  "1"
+                ],
+                "Y": [
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28
+                ]
+              },
+              "hide_name": 1,
+              "parameters": {
+                "A_SIGNED": "00000000000000000000000000000000",
+                "A_WIDTH": "00000000000000000000000000001000",
+                "B_SIGNED": "00000000000000000000000000000000",
+                "B_WIDTH": "00000000000000000000000000000001",
+                "Y_WIDTH": "00000000000000000000000000001000"
+              },
+              "port_directions": {
+                "A": "input",
+                "B": "input",
+                "Y": "output"
+              },
+              "type": "$add"
+            }
+          },
+          "netnames": {
+            "$0\\count[7:0]": {
+              "attributes": {
+                "src": "rtl/counter.v:11.5-16.8"
+              },
+              "bits": [
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ],
+              "hide_name": 1
+            },
+            "$procmux$3_Y": {
+              "attributes": {},
+              "bits": [
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36
+              ],
+              "hide_name": 1
+            },
+            "$rtl/counter.v:15$add$2_Y": {
+              "attributes": {
+                "src": "rtl/counter.v:15.22-15.34"
+              },
+              "bits": [
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28
+              ],
+              "hide_name": 1
+            },
+            "clk": {
+              "attributes": {
+                "src": "rtl/counter.v:6.29-6.32"
+              },
+              "bits": [
+                2
+              ],
+              "hide_name": 0
+            },
+            "count": {
+              "attributes": {
+                "src": "rtl/counter.v:9.29-9.34"
+              },
+              "bits": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "hide_name": 0
+            },
+            "en": {
+              "attributes": {
+                "src": "rtl/counter.v:8.29-8.31"
+              },
+              "bits": [
+                4
+              ],
+              "hide_name": 0
+            },
+            "rst": {
+              "attributes": {
+                "src": "rtl/counter.v:7.29-7.32"
+              },
+              "bits": [
+                3
+              ],
+              "hide_name": 0
+            }
+          },
+          "parameter_default_values": {
+            "WIDTH": "00000000000000000000000000001000"
+          },
+          "ports": {
+            "clk": {
+              "bits": [
+                2
+              ],
+              "direction": "input"
+            },
+            "count": {
+              "bits": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "direction": "output"
+            },
+            "en": {
+              "bits": [
+                4
+              ],
+              "direction": "input"
+            },
+            "rst": {
+              "bits": [
+                3
+              ],
+              "direction": "input"
+            }
+          }
+        }
+      }
+    }
+  },
+  "record": {
+    "artifacts": [
+      "/proj/runs/schematic/20261127-100000/schematic.json"
+    ],
+    "commands": [],
+    "diagnostics": [],
+    "duration_ms": 60,
+    "metrics": {},
+    "ok": true,
+    "op": "schematic",
+    "run_dir": "/proj/runs/schematic/20261127-100000",
+    "started": "2026-11-27T10:00:00+00:00",
+    "summary": "1 module(s), 4 cell(s)"
+  }
+}

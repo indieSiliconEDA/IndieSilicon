@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: librelane/steps/checker.py, class LintWarnings (message built at line 115: '<n> Lint warnings found.'); variable ERROR_ON_LINTER_WARNINGS.
+# Example values were filled in for the placeholders.
+3 Lint warnings found.

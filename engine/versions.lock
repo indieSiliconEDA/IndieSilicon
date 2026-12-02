@@ -1,0 +1,228 @@
+# Pinned contents of the IndieSilicon engine image (ADR-012). `check-versions.sh` verifies every
+# entry inside the image. Never "latest": bump a pin, rebuild, and let CI re-run the checks.
+#
+# `install` says how a tool got into the image:
+#   iic     taken from the pinned IIC-OSIC-TOOLS release (upstream built it from `source`)
+#   extra   added by engine/Dockerfile (release binary with a SHA-256, or built from a commit)
+#   apt     Ubuntu 24.04 package from the IIC base layer
+#
+# Check kinds (see check_versions.py): argv+expect (regex over the output), file+contains,
+# present.
+
+[image]
+name = "indiesilicon/engine"
+base = "hpretl/iic-osic-tools"
+base_tag = "2026.11"
+base_digest = "sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380"
+base_os = "ubuntu:24.04"
+base_licence = "Apache-2.0 (tools carry their own licences)"
+base_source = "https://github.com/iic-jku/IIC-OSIC-TOOLS/tree/2026.11"
+metadata = "_build/tool_metadata.yml in the base release lists the source commit of every tool"
+
+# ---- synthesis, simulation, formal ------------------------------------------------------
+
+[[tool]]
+name = "yosys"
+version = "0.71"
+install = "iic"
+source = "https://github.com/YosysHQ/yosys v0.71"
+checks = [
+  { argv = ["yosys", "-V"], expect = 'Yosys 0\.71' },
+  { file = "/foss/tools/yosys/SOURCES", contains = "yosys v0.71" },
+]
+
+[[tool]]
+name = "yosys-slang"
+version = "fc13171"
+install = "iic"
+source = "https://github.com/povik/yosys-slang fc131711d4e88035f5af0a28fa25b6c7fae2380e"
+checks = [
+  { file = "/foss/tools/slang-yosys-plugin/SOURCES", contains = "fc131711d4e88035f5af0a28fa25b6c7fae2380e" },
+  { argv = ["yosys", "-p", "help read_slang"], expect = 'read_slang' },
+]
+
+[[tool]]
+name = "sby"
+version = "0.71"
+install = "iic"
+source = "https://github.com/YosysHQ/sby v0.71"
+checks = [
+  { file = "/foss/tools/yosys/SOURCES", contains = "yosys-sby v0.71" },
+  { argv = ["sby", "--help"], expect = '^usage: sby' },
+  { present = "yosys-smtbmc" },
+]
+
+[[tool]]
+name = "eqy"
+version = "0.71"
+install = "iic"
+source = "https://github.com/YosysHQ/eqy v0.71"
+checks = [
+  { file = "/foss/tools/yosys/SOURCES", contains = "yosys-eqy v0.71" },
+  { argv = ["eqy", "--help"], expect = '^usage: eqy' },
+]
+
+[[tool]]
+name = "yices2"
+version = "821be75"
+install = "iic"
+source = "https://github.com/SRI-CSL/yices2 821be75e3a818a1e5f006665f7fbd978c10949b3"
+checks = [
+  { file = "/foss/tools/yosys/SOURCES", contains = "yices2 " },
+  { argv = ["yices-smt2", "--version"], expect = '^Yices 2\.8\.0' },
+]
+
+[[tool]]
+name = "z3"
+version = "5.4.1"
+install = "extra"
+source = "https://github.com/Z3Prover/z3/releases/tag/z3-5.4.1 z3-5.4.1-x64-glibc-2.39.zip sha256 b548bac48ef2452b4e09ea2945cf4b011d5f43fcf39e4799df268ee7e0769d85"
+checks = [{ argv = ["z3", "--version"], expect = '^Z3 version 5\.4\.1' }]
+
+[[tool]]
+name = "bitwuzla"
+version = "0.11.0"
+install = "extra"
+source = "https://github.com/Bitwuzla/bitwuzla/releases/tag/0.11.0 Bitwuzla-Linux-x86_64-static.zip sha256 628e69704085719ddfd5b73bb00910283cedc6dcc1e6581ec148e781bd562414"
+checks = [{ argv = ["bitwuzla", "--version"], expect = '^0\.11\.0$' }]
+
+[[tool]]
+name = "boolector"
+version = "3.2.4"
+install = "extra"
+source = "https://github.com/Boolector/boolector 393cdfba3735d334bb4e6525500b8a0280dd41e6 (built in engine/Dockerfile)"
+checks = [{ argv = ["boolector", "--version"], expect = '^3\.2\.4$' }]
+
+[[tool]]
+name = "iverilog"
+version = "587c033"
+install = "iic"
+source = "https://github.com/steveicarus/iverilog 587c033991b76b38e78f62803453f24dc7eef304"
+checks = [
+  { argv = ["iverilog", "-V"], expect = 'Icarus Verilog version' },
+  { present = "vvp" },
+]
+
+[[tool]]
+name = "verilator"
+version = "5.054"
+install = "iic"
+source = "https://github.com/verilator/verilator v5.054"
+checks = [{ argv = ["verilator", "--version"], expect = 'Verilator 5\.054' }]
+
+[[tool]]
+name = "g++"
+version = "ubuntu-24.04"
+install = "apt"
+source = "Ubuntu 24.04 g++ and make, needed by `verilator --binary` and cocotb"
+checks = [{ present = "g++" }, { present = "make" }]
+
+[[tool]]
+name = "verible"
+version = "v0.0-4302-gc6b29d62"
+install = "iic"
+source = "https://github.com/chipsalliance/verible v0.0-4302-gc6b29d62"
+checks = [{ argv = ["verible-verilog-lint", "--version"], expect = 'v0\.0-4302-gc6b29d62' }]
+
+[[tool]]
+name = "slang-server"
+version = "0.3.1"
+install = "extra"
+source = "https://github.com/hudson-trading/slang-server/releases/tag/v0.3.1 slang-server-linux-x64.tar.gz sha256 5162701e675e5b2cc8b43eab1b98a2af8bc2081667fc80d07aa971866bc9b867"
+checks = [{ present = "slang-server" }, { argv = ["slang-server", "--version"], expect = '^slang-server version 0\.3\.1' }]
+
+[[tool]]
+name = "python3"
+version = "3.12"
+install = "apt"
+source = "Ubuntu 24.04 python3"
+checks = [{ argv = ["python3", "--version"], expect = '^Python 3\.12\.' }]
+
+[[tool]]
+name = "cocotb"
+version = "2.1.0"
+install = "iic"
+source = "pip cocotb==2.1.0 (IIC install_eda.sh)"
+checks = [{ argv = ["cocotb-config", "--version"], expect = '2\.1\.0' }]
+
+# ---- implementation and signoff -----------------------------------------------------------
+
+[[tool]]
+# The `openroad` and `sta` launchers are the Bazel build IIC puts on PATH (what ORFS uses).
+name = "openroad"
+version = "7b26270"
+install = "iic"
+source = "https://github.com/The-OpenROAD-Project/OpenROAD 7b26270095b3c710bdbac50d09af1767e2265572 (IIC default build, used by ORFS)"
+checks = [
+  { file = "/foss/tools/openroad/SOURCES", contains = "7b26270095b3c710bdbac50d09af1767e2265572" },
+  { argv = ["openroad", "-version"], expect = '^26Q4-[0-9]+-g7b26270095' },
+]
+
+[[tool]]
+# The CMake build the pinned LibreLane is tested against (`openroad -python`). LibreLane gets it
+# first on PATH and through _LLN_OVERRIDE_OPENROAD; everything else uses `openroad` above.
+name = "openroad-librelane"
+version = "c4d317e"
+install = "iic"
+source = "https://github.com/The-OpenROAD-Project/OpenROAD c4d317e4fa2398b9880920a1411c20258a2175a9"
+checks = [
+  { file = "/foss/tools/openroad-librelane/SOURCES", contains = "c4d317e4fa2398b9880920a1411c20258a2175a9" },
+  { argv = ["openroad-librelane", "-version"], expect = '^26Q4' },
+]
+
+[[tool]]
+name = "librelane"
+version = "3.1.0.dev6"
+install = "iic"
+source = "pip librelane==3.1.0.dev6 (IIC install_eda.sh; includes IIC's gzip-liberty patch)"
+checks = [{ argv = ["librelane", "--version"], expect = '^LibreLane v3\.1\.0\.dev6' }]
+
+[[tool]]
+name = "ciel"
+version = "3.3.0"
+install = "iic"
+source = "pip ciel==3.3.0 (IIC install_eda.sh)"
+checks = [{ argv = ["ciel", "--version"], expect = '^Ciel v3\.3\.0' }]
+
+[[tool]]
+name = "klayout"
+version = "0.30.14"
+install = "iic"
+source = "https://github.com/KLayout/klayout v0.30.14"
+checks = [{ argv = ["klayout", "-v"], expect = 'KLayout 0\.30\.14' }]
+
+[[tool]]
+name = "magic"
+version = "8.3.706"
+install = "iic"
+source = "https://github.com/rtimothyedwards/magic 8.3.706"
+checks = [
+  { file = "/foss/tools/magic/SOURCES", contains = "8.3.706" },
+  { argv = ["magic", "--version"], expect = '^8\.3\.706$' },
+]
+
+[[tool]]
+name = "netgen"
+version = "1.5.332"
+install = "iic"
+source = "https://github.com/rtimothyedwards/netgen 1.5.332"
+checks = [
+  { file = "/foss/tools/netgen/SOURCES", contains = "1.5.332" },
+  { argv = ["netgen", "-batch", "quit"], expect = '^Netgen 1\.5\.332' },
+]
+
+[[tool]]
+name = "ngspice"
+version = "47"
+install = "iic"
+source = "https://github.com/danchitnis/ngspice-sf-mirror ngspice-47"
+checks = [{ argv = ["ngspice", "-v"], expect = 'ngspice-47' }]
+
+# ---- utilities the Rust adapters rely on (EQY runs make and bash scripts) ------------------
+
+[[tool]]
+name = "posix-utils"
+version = "ubuntu-24.04"
+install = "apt"
+source = "Ubuntu 24.04 make, bash, grep, gawk (EQY schedules proofs with make and awk)"
+checks = [{ present = "make" }, { present = "bash" }, { present = "grep" }, { present = "awk" }]

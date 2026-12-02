@@ -1,0 +1,16 @@
+Warning: Latch inferred for signal `\bad.\q' from process `\bad.$rtl/bad.v:8$proc$1': $auto$proc_dlatch.cc:691:proc_dlatch$16
+Warning: Wire bad.\floating is used but has no driver.
+Warning: ABC: merged SCL conversion failed, falling back to liberty format
+Warning: ABC: Merged scl conversion failed, using liberty format
+Warning: multiple conflicting drivers for multi.$rtl/multi.v:7$not$1_Y [1]:
+    port Y[0] of cell $rtl/multi.v:7$not$1 ($not)
+    port Y[1] of cell $rtl/multi.v:7$not$1 ($not)
+    module input d[0]
+    module input d[1]
+Warning: found logic loop in module multi:
+    cell $rtl/multi.v:7$not$1 ($not) source: rtl/multi.v:7.16-7.18
+      A[0] --> Y[0]
+      A[1] --> Y[1]
+Warning: multiple conflicting drivers for multi.\d [0]:
+    module input d[0]
+    module input d[1]

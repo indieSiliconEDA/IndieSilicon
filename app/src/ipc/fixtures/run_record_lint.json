@@ -1,0 +1,48 @@
+{
+  "artifacts": [],
+  "commands": [
+    {
+      "argv": [
+        "iverilog",
+        "-t",
+        "null"
+      ],
+      "backend": "native",
+      "cancelled": true,
+      "duration_ms": 95,
+      "exit_code": null,
+      "timed_out": false,
+      "tool": "iverilog"
+    }
+  ],
+  "diagnostics": [
+    {
+      "column": 5,
+      "file": "C:/proj/rtl/counter.v",
+      "line": 12,
+      "message": "syntax error",
+      "severity": "error",
+      "tool": "iverilog"
+    },
+    {
+      "code": "UNUSED",
+      "file": "C:/proj/rtl/counter.v",
+      "line": 3,
+      "message": "Signal is not used: 'x'",
+      "severity": "warning",
+      "tool": "verilator"
+    },
+    {
+      "message": "no source location",
+      "severity": "note",
+      "tool": "iverilog"
+    }
+  ],
+  "duration_ms": 95,
+  "metrics": {},
+  "ok": false,
+  "op": "lint",
+  "run_dir": "C:/proj/runs/lint/20261126-100100",
+  "started": "2026-11-26T10:00:00+00:00",
+  "summary": "1 error, 1 warning"
+}

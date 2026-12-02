@@ -1,0 +1,12 @@
+[
+  {
+    "rule": "aria-required-children",
+    "selector": ".et-tabs",
+    "reason": "Editor tab strip: each tab is followed by its own named Close button (a real button, reachable by Tab). A tablist may only own tabs, but moving the buttons out would split a tab from its close button. APG calls this a deletable tab."
+  },
+  {
+    "rule": "aria-required-children",
+    "selector": ".terminal__tabs",
+    "reason": "Terminal tab strip: same pattern as the editor tabs (a named Close button after each tab)."
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "constraints": {
+    "clock_period_ns": 5.0,
+    "clock_port": "clk"
+  },
+  "language": "SystemVerilog",
+  "last_run": {
+    "finished_at": "2026-11-26T10:00:01+00:00",
+    "ok": true,
+    "op": "flow",
+    "summary": "flow finished"
+  },
+  "learning_note": "Predictive PDK, not manufacturable",
+  "modified": "2026-11-26T10:00:01+00:00",
+  "name": "counter",
+  "pdk": "asap7",
+  "pdk_class": "learning",
+  "sta": {
+    "fmax_mhz": 238.1,
+    "run": "sta/20261126-100100",
+    "wns_ns": 0.8
+  },
+  "synth": {
+    "area_um2": 12.4,
+    "cells": 96,
+    "run": "synth/20261126-100000"
+  },
+  "top": "counter"
+}

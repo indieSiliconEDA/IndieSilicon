@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test).
+# Example values were filled in for the placeholders.
+sram_1k (250.000um, 300.000um) does not fit in the core area: (2.000um, 2.000um) - (180.000um, 180.000um)

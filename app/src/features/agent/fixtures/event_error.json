@@ -1,0 +1,8 @@
+{
+  "event": {
+    "message": "boom",
+    "type": "error"
+  },
+  "ts_ms": 1600,
+  "turn": 1
+}

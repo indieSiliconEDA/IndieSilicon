@@ -1,0 +1,86 @@
+/* Layout page: KLayout session controls, the selection card and the run thumbnails. New tokens only.
+   Toolbar and notices: ../viewer-chrome.css. */
+
+.lay-title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.lay > .vw-notice {
+  margin: 0;
+}
+.lay-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+.lay-body > p {
+  margin: 0;
+}
+.lay-card {
+  max-width: 720px;
+}
+.lay-h {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.lay-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.lay-runs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-3);
+}
+.lay-run {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+.lay-run--active {
+  border-color: var(--teal);
+}
+.lay-run__meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.lay-run__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lay-run__meta .ui-btn {
+  margin-top: auto;
+}
+.lay-thumb {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  background: var(--surface-0);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  flex: none;
+}
+.lay-thumb--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}

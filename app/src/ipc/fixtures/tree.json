@@ -1,0 +1,19 @@
+[
+  {
+    "children": [
+      {
+        "kind": "file",
+        "name": "counter.v",
+        "path": "C:/proj/rtl/counter.v"
+      }
+    ],
+    "kind": "dir",
+    "name": "rtl",
+    "path": "C:/proj/rtl"
+  },
+  {
+    "kind": "file",
+    "name": "indie.toml",
+    "path": "C:/proj/indie.toml"
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "text": "$ [native] iverilog -o sim.vvp rtl/counter.v\nPASS\n",
+  "total_bytes": 9000000,
+  "truncated": true
+}

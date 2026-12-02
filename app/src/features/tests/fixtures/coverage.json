@@ -1,0 +1,17 @@
+{
+  "files": [
+    {
+      "hit": [
+        6,
+        9
+      ],
+      "line_pct": 66.66666666666667,
+      "miss": [
+        7
+      ],
+      "path": "/proj/rtl/counter.v"
+    }
+  ],
+  "run_dir": "/proj/runs/sim/20261127-100000",
+  "total_pct": 66.66666666666667
+}

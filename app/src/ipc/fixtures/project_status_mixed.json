@@ -1,0 +1,132 @@
+{
+  "learning_note": null,
+  "pdk_class": "fab",
+  "stages": [
+    {
+      "checks": [
+        {
+          "finished_at": null,
+          "id": "sources",
+          "label": "Source files",
+          "run": null,
+          "state": "ok"
+        },
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "lint",
+          "label": "Lint",
+          "run": "lint/20261126-100000",
+          "state": "warn"
+        }
+      ],
+      "stage": "design",
+      "state": "warn",
+      "summary": "3 source files; lint ok, 2 warnings"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "lint",
+          "label": "Lint",
+          "run": "lint/20261126-100000",
+          "state": "warn"
+        },
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "sim",
+          "label": "Simulation",
+          "run": "sim/20261126-100000",
+          "state": "ok"
+        },
+        {
+          "finished_at": null,
+          "id": "test",
+          "label": "Tests",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "formal",
+          "label": "Formal",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "equiv",
+          "label": "Equivalence",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "gls",
+          "label": "Gate-level sim",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "coverage",
+          "label": "Coverage",
+          "run": null,
+          "state": "not_run"
+        }
+      ],
+      "stage": "verify",
+      "state": "warn",
+      "summary": "lint ok, 2 warnings; sim passed"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "synth",
+          "label": "Synthesis",
+          "run": "synth/20261126-100000",
+          "state": "ok"
+        },
+        {
+          "finished_at": null,
+          "id": "sta",
+          "label": "Timing (pre-layout)",
+          "run": null,
+          "state": "not_run"
+        }
+      ],
+      "stage": "synthesize",
+      "state": "ok",
+      "summary": "synth passed"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "flow",
+          "label": "Flow",
+          "run": "flow/20261126-110000",
+          "state": "fail"
+        }
+      ],
+      "stage": "implement",
+      "state": "fail",
+      "summary": "flow failed"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": null,
+          "id": "signoff",
+          "label": "Signoff",
+          "run": null,
+          "state": "not_run"
+        }
+      ],
+      "stage": "analyze",
+      "state": "not_run",
+      "summary": "not run yet"
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+/* Signoff page. Tokens only (styles/theme.css); pills, buttons and empty states come from the kit.
+   Status is always an icon and a word. The windowed tables (`sig-vt`) are also the kit's Table. */
+
+.sig {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--surface-1);
+}
+.sig h2,
+.sig h3,
+.sig h4 {
+  margin: 0;
+}
+.sig h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.sig-title {
+  margin-right: auto;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+.sig-dim {
+  color: var(--fg-muted);
+}
+.sig-mono {
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+}
+.sig-bad {
+  color: var(--state-error);
+  font-weight: 600;
+}
+.sig-run {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sig-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+}
+.sig-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.sig-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.sig-form .ui-btn {
+  min-width: 112px;
+}
+.sig-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--fg-muted);
+}
+.sig-row-btn {
+  height: 22px;
+  padding: 0 var(--space-2);
+  color: var(--teal-strong);
+}
+
+/* Readiness banner: icon, heading and text; the border colour is a second cue, not the only one. */
+.sig-banner {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.sig-banner h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.sig-banner p {
+  margin: var(--space-1) 0 0;
+}
+.sig-banner--ready {
+  border-color: var(--state-ok);
+  background: var(--state-ok-bg);
+}
+.sig-banner--ready h2 {
+  color: var(--state-ok);
+}
+.sig-banner--not_ready {
+  border-color: var(--state-error);
+  background: var(--state-error-bg);
+}
+.sig-banner--not_ready h2 {
+  color: var(--state-error);
+}
+.sig-banner--learning {
+  border-color: var(--state-learning);
+  background: var(--state-learning-bg);
+}
+.sig-banner--learning h2 {
+  color: var(--state-learning);
+}
+.sig-banner .sig-dim,
+.sig-banner p {
+  color: inherit;
+}
+.sig-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.sig-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.sig-blockers {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+
+/* Check cards: one per kind, a button that selects the drill-down. */
+.sig-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-3);
+}
+.sig-cards .sig-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--motion), border-color var(--motion);
+}
+.sig-cards .sig-card:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.sig-cards .sig-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sig-cards .sig-card--selected,
+.sig-cards .sig-card--selected:hover:not(:disabled) {
+  border-color: var(--teal);
+  background: var(--teal-bg);
+}
+.sig-card__title {
+  font-weight: 600;
+}
+.sig-card__summary {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.sig-detail {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.sig-detail__head {
+  justify-content: flex-start;
+}
+.sig-detail > p {
+  margin: 0 0 var(--space-3);
+}
+.sig-explain {
+  margin-left: auto;
+}
+.sig-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.sig-detail details {
+  margin-top: var(--space-3);
+}
+.sig-detail summary {
+  cursor: pointer;
+}
+
+/* Windowed table. Selected rows carry aria-selected, a teal bar and a tint. */
+.sig-vt {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  font-size: var(--text-sm);
+}
+.sig-vt__head,
+.sig-vt__row {
+  display: grid;
+  align-items: center;
+}
+.sig-vt__head {
+  background: var(--surface-3);
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+.sig-vt__body {
+  overflow-y: auto;
+}
+.sig-vt__row {
+  border-top: 1px solid var(--line);
+  box-sizing: border-box;
+}
+.sig-vt__row--click {
+  cursor: pointer;
+}
+.sig-vt__row--click:hover {
+  background: var(--surface-3);
+}
+.sig-vt__row--selected,
+.sig-vt__row--selected:hover {
+  background: var(--teal-bg);
+  box-shadow: inset 2px 0 0 var(--teal);
+}
+.sig-vt__cell {
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sig-vt__head .sig-vt__cell {
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+.sig-vt__cell--right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sig-vt__empty {
+  padding: var(--space-3) var(--space-2);
+  color: var(--fg-muted);
+}

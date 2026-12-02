@@ -1,0 +1,222 @@
+/* Shared by the panels and pages of Track U5b: forms, notices, section headings. Tokens only (styles/theme.css).
+   Wrap a page in `.pf` to get the form control styling; the kit (ui/ui.css) styles buttons, cards and pills. */
+
+.pf {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--fg);
+}
+.pf input:not([type="checkbox"], [type="radio"]),
+.pf select,
+.pf textarea {
+  min-height: 28px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  color: var(--fg);
+  font: inherit;
+}
+.pf input::placeholder,
+.pf textarea::placeholder {
+  color: var(--fg-subtle);
+}
+.pf input:not([type="checkbox"], [type="radio"]):focus-visible,
+.pf select:focus-visible,
+.pf textarea:focus-visible,
+.pf input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.pf input:disabled,
+.pf select:disabled,
+.pf textarea:disabled {
+  opacity: 0.5;
+}
+.pf input[type="checkbox"] {
+  accent-color: var(--teal);
+}
+.pf-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.pf-field > label,
+.pf-label {
+  font-weight: 600;
+}
+.pf-hint {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.pf-error {
+  margin: 0;
+  color: var(--state-error);
+  font-size: var(--text-sm);
+}
+.pf-mono {
+  font-family: var(--font-code);
+}
+
+/* Notice: state icon, the word, the message and the next step. */
+.pn {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+.pn--error {
+  color: var(--state-error);
+  background: var(--state-error-bg);
+}
+.pn--warn {
+  color: var(--state-warn);
+  background: var(--state-warn-bg);
+}
+.pn--ok {
+  color: var(--state-ok);
+  background: var(--state-ok-bg);
+}
+.pn--info {
+  color: var(--state-info);
+  background: var(--state-info-bg);
+}
+.pn__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.pn__body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pn__title,
+.pn__next {
+  margin: 0;
+  font-weight: 600;
+}
+.pn__word {
+  font-weight: 700;
+}
+.pn__text {
+  margin-top: var(--space-1);
+  white-space: pre-wrap;
+}
+.pn__next {
+  margin-top: var(--space-1);
+  font-weight: 400;
+}
+.pn__action {
+  margin-top: var(--space-2);
+}
+.pn__action .ui-btn,
+.pn__action .ui-btn:hover:not(:disabled) {
+  color: var(--fg);
+}
+
+/* A small uppercase section label, as in the stage browsers. */
+.pf-eyebrow {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* Browser-style view header used by the side-bar views (Explorer, Tests, Coverage, AI assistant). */
+.pv {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--surface-1);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+.pv__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.pv__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.pv__section {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.pv .ui-btn--icon {
+  height: 24px;
+  width: 24px;
+}
+.pv__pad {
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+/* Status bar items. The bar itself belongs to the shell (shell/stage.css). */
+.sb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  color: var(--fg-muted);
+}
+button.sb-item {
+  cursor: pointer;
+}
+button.sb-item:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+button.sb-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+button.sb-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sb-item--ok {
+  color: var(--state-ok);
+}
+.sb-item--warn {
+  color: var(--state-warn);
+}
+.sb-item--error {
+  color: var(--state-error);
+}
+.sb-item--info {
+  color: var(--state-info);
+}
+.sb-sub {
+  color: var(--fg-muted);
+}
+.sb-group {
+  display: inline-flex;
+  gap: var(--space-2);
+}

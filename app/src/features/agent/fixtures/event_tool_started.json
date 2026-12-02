@@ -1,0 +1,12 @@
+{
+  "event": {
+    "id": "t1",
+    "input": {
+      "path": "rtl/counter.v"
+    },
+    "name": "read_file",
+    "type": "tool_call_started"
+  },
+  "ts_ms": 1100,
+  "turn": 1
+}

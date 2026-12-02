@@ -1,0 +1,14 @@
+[book]
+title = "IndieSilicon documentation"
+description = "Open-source chip design from RTL to layout: the indie CLI, the desktop app and the AI agent."
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+site-url = "/"

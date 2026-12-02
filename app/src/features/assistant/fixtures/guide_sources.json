@@ -1,0 +1,16 @@
+[
+  {
+    "heading": "indie sim",
+    "score": 7.5,
+    "source": "reference/cli.md",
+    "text": "`indie sim` runs the testbench with Icarus and writes a waveform.",
+    "url_or_path": "reference/cli.md#indie-sim"
+  },
+  {
+    "heading": "Latest runs",
+    "score": 3.25,
+    "source": "project",
+    "text": "Lint: 1 error in rtl/counter.v",
+    "url_or_path": "project#latest-runs"
+  }
+]

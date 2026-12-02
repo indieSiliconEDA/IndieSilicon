@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test): 'RePlAce diverged during gradient descent calculation ... Consider reducing placement density'.
+# Example values were filled in for the placeholders.
+RePlAce diverged during gradient descent calculation, resulting in an invalid step length (Inf or NaN). This is often caused by numerical instability or high placement density. Consider reducing placement density to potentially resolve the issue.

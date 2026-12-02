@@ -1,0 +1,77 @@
+/* Terminal panel. Classes are prefixed `terminal__`; colours come from the theme tokens. */
+
+.terminal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--surface-0);
+}
+
+.terminal__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
+}
+
+.terminal__tabs {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.terminal__tab {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.terminal__tab.active {
+  background: var(--surface-3);
+}
+
+.terminal__tab-label {
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+}
+
+.terminal__body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 4px 0 0 8px;
+}
+
+.terminal__view {
+  position: absolute;
+  inset: 4px 0 0 8px;
+}
+
+.terminal__view[hidden] {
+  display: none;
+}
+
+.terminal__ended {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+}
+
+.terminal__ended span {
+  flex: 1;
+}
+
+/* xterm.css paints the viewport black; the terminal theme background is --surface-0 in both modes. */
+.terminal .xterm-viewport {
+  background-color: var(--surface-0) !important;
+}

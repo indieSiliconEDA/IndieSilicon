@@ -1,0 +1,39 @@
+[package]
+name = "indie-cli"
+description = "The `indie` command-line interface for IndieSilicon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "indie"
+path = "src/main.rs"
+
+[dependencies]
+indie-core.workspace = true
+indie-project.workspace = true
+indie-lsp.workspace = true
+indie-agent.workspace = true
+indie-toolhost.workspace = true
+indie-setup.workspace = true
+indie-mcp.workspace = true
+indie-wave.workspace = true
+indie-pdk.workspace = true
+indie-layout.workspace = true
+indie-flow.workspace = true
+indie-signoff.workspace = true
+indie-tapeout.workspace = true
+indie-exec.workspace = true
+chrono.workspace = true
+indie-model.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+ctrlc = "3"
+tokio = { version = "1", features = ["rt", "time", "signal"] }
+rpassword = "7"
+
+[dev-dependencies]
+tempfile.workspace = true
+indie-agent = { workspace = true, features = ["test-util"] }

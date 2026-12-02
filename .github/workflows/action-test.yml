@@ -1,0 +1,71 @@
+name: Action test
+
+# Runs the composite action in action/ on a generated project, and on a copy with a seeded
+# error. Nothing here has run yet: the repository had no GitHub remote when this was written.
+
+on:
+  pull_request:
+    paths:
+      - action/**
+      - .github/workflows/action-test.yml
+      - crates/indie-cli/src/cmd/ci.rs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clean:
+    name: Clean counter passes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build indie to generate a project
+        run: cargo build --locked -p indie-cli
+      - name: Generate a counter project
+        run: ./target/debug/indie new counter-ok --template counter
+      - name: Run the action
+        id: indie
+        uses: ./action
+        with:
+          commands: lint sim synth
+          tools: apt
+          working-directory: counter-ok
+      - name: Check outputs
+        env:
+          OK: ${{ steps.indie.outputs.ok }}
+        run: test "$OK" = "true"
+
+  seeded-error:
+    name: Seeded error fails with annotations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build indie to generate a project
+        run: cargo build --locked -p indie-cli
+      - name: Generate a counter project with a syntax error
+        run: |
+          ./target/debug/indie new counter-broken --template counter
+          # Drop the semicolon after the increment: a syntax error that lint reports with a line.
+          sed -i "s/count <= count + 1'b1;/count <= count + 1'b1/" counter-broken/rtl/counter.v
+          if ! grep -q "count + 1'b1$" counter-broken/rtl/counter.v; then
+            echo "seeding the error failed" >&2
+            exit 1
+          fi
+      - name: Run the action (expected to fail)
+        id: indie
+        continue-on-error: true
+        uses: ./action
+        with:
+          commands: lint sim
+          tools: apt
+          working-directory: counter-broken
+      - name: Assert the job failed and annotated
+        env:
+          OUTCOME: ${{ steps.indie.outcome }}
+          OK: ${{ steps.indie.outputs.ok }}
+          ANNOTATIONS: ${{ steps.indie.outputs.annotations }}
+        run: |
+          test "$OUTCOME" = "failure" || { echo "action outcome was '$OUTCOME', expected failure"; exit 1; }
+          test "$OK" = "false" || { echo "ok output was '$OK'"; exit 1; }
+          test "${ANNOTATIONS:-0}" -ge 1 || { echo "no annotations were emitted"; exit 1; }

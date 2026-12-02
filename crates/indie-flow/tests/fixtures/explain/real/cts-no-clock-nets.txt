@@ -1,0 +1,2 @@
+[WARNING CTS-0083] No clock nets have been found.
+[WARNING CTS-0082] No valid clock nets in the design.

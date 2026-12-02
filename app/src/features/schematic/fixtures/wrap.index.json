@@ -1,0 +1,375 @@
+{
+  "modules": [
+    {
+      "blackbox": false,
+      "cells": [
+        {
+          "instance_of": "$paramod\\counter\\WIDTH=s32'00000000000000000000000000001000",
+          "name": "u_cnt",
+          "src": [
+            {
+              "column": 26,
+              "end_column": 74,
+              "end_line": 7,
+              "file": "rtl/wrap.v",
+              "line": 7
+            }
+          ],
+          "type": "$paramod\\counter\\WIDTH=s32'00000000000000000000000000001000"
+        }
+      ],
+      "is_top": true,
+      "name": "wrap",
+      "nets": [
+        {
+          "bits": [
+            2
+          ],
+          "name": "clk",
+          "src": [
+            {
+              "column": 23,
+              "end_column": 26,
+              "end_line": 2,
+              "file": "rtl/wrap.v",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "bits": [
+            4
+          ],
+          "name": "en",
+          "src": [
+            {
+              "column": 23,
+              "end_column": 25,
+              "end_line": 4,
+              "file": "rtl/wrap.v",
+              "line": 4
+            }
+          ]
+        },
+        {
+          "bits": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "name": "q",
+          "src": [
+            {
+              "column": 23,
+              "end_column": 24,
+              "end_line": 5,
+              "file": "rtl/wrap.v",
+              "line": 5
+            }
+          ]
+        },
+        {
+          "bits": [
+            3
+          ],
+          "name": "rst",
+          "src": [
+            {
+              "column": 23,
+              "end_column": 26,
+              "end_line": 3,
+              "file": "rtl/wrap.v",
+              "line": 3
+            }
+          ]
+        }
+      ],
+      "ports": [
+        {
+          "direction": "input",
+          "name": "clk",
+          "src": [
+            {
+              "column": 23,
+              "end_column": 26,
+              "end_line": 2,
+              "file": "rtl/wrap.v",
+              "line": 2
+            }
+          ],
+          "width": 1
+        },
+        {
+          "direction": "input",
+          "name": "en",
+          "src": [
+            {
+              "column": 23,
+              "end_column": 25,
+              "end_line": 4,
+              "file": "rtl/wrap.v",
+              "line": 4
+            }
+          ],
+          "width": 1
+        },
+        {
+          "direction": "output",
+          "name": "q",
+          "src": [
+            {
+              "column": 23,
+              "end_column": 24,
+              "end_line": 5,
+              "file": "rtl/wrap.v",
+              "line": 5
+            }
+          ],
+          "width": 8
+        },
+        {
+          "direction": "input",
+          "name": "rst",
+          "src": [
+            {
+              "column": 23,
+              "end_column": 26,
+              "end_line": 3,
+              "file": "rtl/wrap.v",
+              "line": 3
+            }
+          ],
+          "width": 1
+        }
+      ],
+      "src": [
+        {
+          "column": 1,
+          "end_column": 10,
+          "end_line": 8,
+          "file": "rtl/wrap.v",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "blackbox": false,
+      "cells": [
+        {
+          "instance_of": null,
+          "name": "$procdff$10",
+          "src": [
+            {
+              "column": 5,
+              "end_column": 8,
+              "end_line": 16,
+              "file": "rtl/counter.v",
+              "line": 11
+            }
+          ],
+          "type": "$dff"
+        },
+        {
+          "instance_of": null,
+          "name": "$procmux$5",
+          "src": [
+            {
+              "column": 18,
+              "end_column": 20,
+              "end_line": 14,
+              "file": "rtl/counter.v",
+              "line": 14
+            },
+            {
+              "column": 14,
+              "end_column": 35,
+              "end_line": 15,
+              "file": "rtl/counter.v",
+              "line": 14
+            }
+          ],
+          "type": "$mux"
+        },
+        {
+          "instance_of": null,
+          "name": "$procmux$8",
+          "src": [
+            {
+              "column": 13,
+              "end_column": 16,
+              "end_line": 12,
+              "file": "rtl/counter.v",
+              "line": 12
+            },
+            {
+              "column": 9,
+              "end_column": 35,
+              "end_line": 15,
+              "file": "rtl/counter.v",
+              "line": 12
+            }
+          ],
+          "type": "$mux"
+        },
+        {
+          "instance_of": null,
+          "name": "$rtl/counter.v:15$add$4",
+          "src": [
+            {
+              "column": 22,
+              "end_column": 34,
+              "end_line": 15,
+              "file": "rtl/counter.v",
+              "line": 15
+            }
+          ],
+          "type": "$add"
+        }
+      ],
+      "is_top": false,
+      "name": "$paramod\\counter\\WIDTH=s32'00000000000000000000000000001000",
+      "nets": [
+        {
+          "bits": [
+            2
+          ],
+          "name": "clk",
+          "src": [
+            {
+              "column": 29,
+              "end_column": 32,
+              "end_line": 6,
+              "file": "rtl/counter.v",
+              "line": 6
+            }
+          ]
+        },
+        {
+          "bits": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "name": "count",
+          "src": [
+            {
+              "column": 29,
+              "end_column": 34,
+              "end_line": 9,
+              "file": "rtl/counter.v",
+              "line": 9
+            }
+          ]
+        },
+        {
+          "bits": [
+            4
+          ],
+          "name": "en",
+          "src": [
+            {
+              "column": 29,
+              "end_column": 31,
+              "end_line": 8,
+              "file": "rtl/counter.v",
+              "line": 8
+            }
+          ]
+        },
+        {
+          "bits": [
+            3
+          ],
+          "name": "rst",
+          "src": [
+            {
+              "column": 29,
+              "end_column": 32,
+              "end_line": 7,
+              "file": "rtl/counter.v",
+              "line": 7
+            }
+          ]
+        }
+      ],
+      "ports": [
+        {
+          "direction": "input",
+          "name": "clk",
+          "src": [
+            {
+              "column": 29,
+              "end_column": 32,
+              "end_line": 6,
+              "file": "rtl/counter.v",
+              "line": 6
+            }
+          ],
+          "width": 1
+        },
+        {
+          "direction": "output",
+          "name": "count",
+          "src": [
+            {
+              "column": 29,
+              "end_column": 34,
+              "end_line": 9,
+              "file": "rtl/counter.v",
+              "line": 9
+            }
+          ],
+          "width": 8
+        },
+        {
+          "direction": "input",
+          "name": "en",
+          "src": [
+            {
+              "column": 29,
+              "end_column": 31,
+              "end_line": 8,
+              "file": "rtl/counter.v",
+              "line": 8
+            }
+          ],
+          "width": 1
+        },
+        {
+          "direction": "input",
+          "name": "rst",
+          "src": [
+            {
+              "column": 29,
+              "end_column": 32,
+              "end_line": 7,
+              "file": "rtl/counter.v",
+              "line": 7
+            }
+          ],
+          "width": 1
+        }
+      ],
+      "src": [
+        {
+          "column": 1,
+          "end_column": 10,
+          "end_line": 17,
+          "file": "rtl/counter.v",
+          "line": 3
+        }
+      ]
+    }
+  ],
+  "top": "wrap"
+}

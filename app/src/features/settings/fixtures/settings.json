@@ -1,0 +1,23 @@
+{
+  "key": {
+    "has_key": true,
+    "source": "keychain"
+  },
+  "loaded": {
+    "path": "C:/Users/me/AppData/Roaming/dev.indiesilicon.studio/settings.json",
+    "settings": {
+      "agent_model": "",
+      "docker_image": "",
+      "editor_font_family": "'Cascadia Code', 'Fira Code', Consolas, monospace",
+      "editor_font_size": 13,
+      "keybinding_preset": "vscode",
+      "theme": "system",
+      "tool_path_extras": [],
+      "version": 1,
+      "wsl_distro": ""
+    },
+    "warnings": [
+      "editor_font_size: editor font size must be between 8 and 40; using the default"
+    ]
+  }
+}

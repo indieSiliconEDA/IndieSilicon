@@ -1,0 +1,117 @@
+[
+  {
+    "event": {
+      "approve_all": true,
+      "budget": {
+        "max_model_secs": 1200,
+        "max_repairs": 3,
+        "max_steps": 30,
+        "max_tokens": 400000
+      },
+      "model": "qwen2.5-coder:7b",
+      "pdk": "nangate45",
+      "pdk_kind": "learning",
+      "prompt": "a UART transmitter, 8N1",
+      "provider": "local",
+      "run_id": "20261202-100000",
+      "steps": [
+        "lint",
+        "sim",
+        "formal",
+        "synth",
+        "flow",
+        "signoff"
+      ],
+      "type": "started"
+    },
+    "run": 1,
+    "ts_ms": 1000
+  },
+  {
+    "event": {
+      "automatic": true,
+      "batch": 1,
+      "decision": "approve",
+      "type": "approval"
+    },
+    "run": 1,
+    "ts_ms": 2000
+  },
+  {
+    "event": {
+      "attempt": 1,
+      "step": "lint",
+      "type": "step_started"
+    },
+    "run": 1,
+    "ts_ms": 3000
+  },
+  {
+    "event": {
+      "duration_ms": 900,
+      "ok": true,
+      "run_dir": "runs/lint/20261202-100100",
+      "skipped": false,
+      "step": "lint",
+      "summary": "0 errors",
+      "type": "step_finished"
+    },
+    "run": 1,
+    "ts_ms": 4000
+  },
+  {
+    "event": {
+      "attempt": 1,
+      "step": "sim",
+      "type": "step_started"
+    },
+    "run": 1,
+    "ts_ms": 5000
+  },
+  {
+    "event": {
+      "duration_ms": 800,
+      "ok": false,
+      "run_dir": "runs/sim/20261202-100200",
+      "skipped": false,
+      "step": "sim",
+      "summary": "compile error",
+      "type": "step_finished"
+    },
+    "run": 1,
+    "ts_ms": 6000
+  },
+  {
+    "event": {
+      "n": 3,
+      "of": 3,
+      "step": "sim",
+      "type": "repair_attempt"
+    },
+    "run": 1,
+    "ts_ms": 7000
+  },
+  {
+    "event": {
+      "message": "sim still fails after 3 repairs",
+      "reason": "repair_limit",
+      "step": "sim",
+      "type": "stopped"
+    },
+    "run": 1,
+    "ts_ms": 8000
+  },
+  {
+    "event": {
+      "next_step": null,
+      "outcome": "failed",
+      "report": "Autopilot stopped at sim after 3 repairs.",
+      "report_paths": [
+        "runs/autopilot/20261202-100000/autopilot.json"
+      ],
+      "type": "finished"
+    },
+    "run": 1,
+    "ts_ms": 9000
+  }
+]

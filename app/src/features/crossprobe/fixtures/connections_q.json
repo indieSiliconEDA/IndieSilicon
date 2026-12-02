@@ -1,0 +1,66 @@
+{
+  "drivers": [
+    {
+      "at": {
+        "column": 13,
+        "end_column": 14,
+        "end_line": 10,
+        "file": "rtl/leaf.v",
+        "line": 10
+      },
+      "kind": "nonblocking",
+      "related": [
+        "top.u_mid.u_a.next"
+      ],
+      "scope": "always",
+      "text": "q <= next;"
+    }
+  ],
+  "loads": [
+    {
+      "at": {
+        "column": 19,
+        "end_column": 20,
+        "end_line": 7,
+        "file": "rtl/leaf.v",
+        "line": 7
+      },
+      "kind": "assign",
+      "related": [
+        "top.u_mid.u_a.next"
+      ],
+      "text": "assign next = q + 1'b1;"
+    },
+    {
+      "at": {
+        "column": 47,
+        "end_column": 48,
+        "end_line": 8,
+        "file": "rtl/mid.v",
+        "line": 8
+      },
+      "kind": "port",
+      "related": [
+        "top.u_mid.a"
+      ],
+      "text": "leaf #(.W(4)) u_a (.clk(clk), .en(en), .q(a));",
+      "via": "top.u_mid.a"
+    }
+  ],
+  "signal": {
+    "decl": {
+      "column": 25,
+      "end_column": 26,
+      "end_line": 4,
+      "file": "rtl/leaf.v",
+      "line": 4
+    },
+    "direction": "out",
+    "instance": "top.u_mid.u_a",
+    "kind": "variable",
+    "module": "leaf",
+    "name": "q",
+    "path": "top.u_mid.u_a.q",
+    "type": "reg[3:0]"
+  }
+}

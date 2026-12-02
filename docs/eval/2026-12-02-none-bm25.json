@@ -1,0 +1,311 @@
+{
+  "date": "2026-12-02",
+  "guide": {
+    "answers": [],
+    "retrieval": [
+      {
+        "expected": [
+          "getting-started.md"
+        ],
+        "hit": true,
+        "id": "install",
+        "question": "How do I install IndieSilicon on Windows?",
+        "top3": [
+          "getting-started.md#1-install-indiesilicon",
+          "getting-started.md#1-install-indiesilicon",
+          "concepts/backends.md#backends"
+        ]
+      },
+      {
+        "expected": [
+          "getting-started.md",
+          "concepts/backends.md",
+          "reference/cli.md#indie-setup"
+        ],
+        "hit": true,
+        "id": "get-tools",
+        "question": "How do I get yosys and the other open-source tools installed?",
+        "top3": [
+          "tutorials/02-first-synthesis.md#4-get-the-schematic",
+          "getting-started.md#2-get-the-tools",
+          "tools.md#stage-by-stage"
+        ]
+      },
+      {
+        "expected": [
+          "getting-started.md",
+          "tutorials/01-first-simulation.md",
+          "reference/cli.md#indie-new"
+        ],
+        "hit": true,
+        "id": "new-project",
+        "question": "How do I create a new project?",
+        "top3": [
+          "reference/cli.md#indie-new",
+          "desktop-app.md#known-gaps",
+          "tutorials/01-first-simulation.md#1-create-the-project"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/01-first-simulation.md",
+          "getting-started.md",
+          "reference/cli.md#indie-sim"
+        ],
+        "hit": true,
+        "id": "simulate",
+        "question": "How do I run a simulation of my design?",
+        "top3": [
+          "tutorials/03-first-gds.md#3-check-the-design-works-first",
+          "tutorials/01-first-simulation.md#5-break-it-on-purpose",
+          "tutorials/01-first-simulation.md#what-you-learned"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/01-first-simulation.md",
+          "desktop-app.md"
+        ],
+        "hit": true,
+        "id": "waveform",
+        "question": "How do I look at the waveform after a simulation?",
+        "top3": [
+          "tutorials/01-first-simulation.md#1-first-simulation",
+          "tutorials/01-first-simulation.md#4-look-at-the-waveform",
+          "tutorials/01-first-simulation.md#5-break-it-on-purpose"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/02-first-synthesis.md",
+          "reference/cli.md#indie-synth"
+        ],
+        "hit": false,
+        "id": "synthesis",
+        "question": "How do I synthesize my design and see how many cells it uses?",
+        "top3": [
+          "reference/cli.md#indie-gls",
+          "faq.md#what-is-the-difference-between-indie-sim-and-indie-synth",
+          "desktop-app.md#the-five-stages"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/03-first-gds.md",
+          "reference/cli.md#indie-flow"
+        ],
+        "hit": true,
+        "id": "flow",
+        "question": "How do I run the whole flow from RTL to a GDS layout?",
+        "top3": [
+          "tutorials/03-first-gds.md#3-first-gds",
+          "tutorials/03-first-gds.md#what-you-learned",
+          "tutorials/03-first-gds.md#6-the-layout"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/04-fixing-timing.md",
+          "concepts/project-file.md"
+        ],
+        "hit": true,
+        "id": "flow-config",
+        "question": "How do I change a flow setting such as the clock period?",
+        "top3": [
+          "tutorials/04-fixing-timing.md#5-change-the-configuration-and-rerun",
+          "tutorials/04-fixing-timing.md#1-make-a-design-with-an-impossible-clock",
+          "tutorials/03-first-gds.md#2-get-the-design"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/03-first-gds.md",
+          "desktop-app.md",
+          "faq.md",
+          "reference/cli.md#indie-signoff"
+        ],
+        "hit": false,
+        "id": "signoff",
+        "question": "What does the signoff step check?",
+        "top3": [
+          "concepts/autopilot.md#the-pipeline-is-code",
+          "concepts/autopilot.md#what-you-get",
+          "ci.md#signoff-gate-and-report"
+        ]
+      },
+      {
+        "expected": [
+          "faq.md",
+          "tutorials/03-first-gds.md"
+        ],
+        "hit": true,
+        "id": "not-ready",
+        "question": "Signoff says NOT READY but DRC and LVS are clean. Why?",
+        "top3": [
+          "faq.md#indie-signoff-says-not-ready-but-drc-and-lvs-are-clean",
+          "tutorials/03-first-gds.md#7-is-it-ready-signoff",
+          "concepts/pdk-classes.md#ready-on-a-fab-pdk"
+        ]
+      },
+      {
+        "expected": [
+          "concepts/pdk-classes.md"
+        ],
+        "hit": true,
+        "id": "pdk-classes",
+        "question": "What is the difference between a Learning PDK and a Fab PDK?",
+        "top3": [
+          "faq.md#what-is-the-difference-between-indie-sim-and-indie-synth",
+          "concepts/pdk-classes.md#pdk-classes",
+          "faq.md#what-is-a-pdk-and-which-one-should-i-pick"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/05-tiny-tapeout.md",
+          "concepts/pdk-classes.md",
+          "reference/cli.md#indie-tapeout"
+        ],
+        "hit": true,
+        "id": "tapeout-gate",
+        "question": "What does the tapeout gate check before it lets me package a design?",
+        "top3": [
+          "tutorials/05-tiny-tapeout.md#4-the-gate-says-no-on-purpose",
+          "tutorials/05-tiny-tapeout.md#5-harden-check-package-not-verified-end-to-end",
+          "concepts/pdk-classes.md#learning-pdks-are-never-manufacturable"
+        ]
+      },
+      {
+        "expected": [
+          "concepts/agent-security.md",
+          "faq.md"
+        ],
+        "hit": true,
+        "id": "agent-approvals",
+        "question": "Can the AI agent change my files without asking me?",
+        "top3": [
+          "tutorials/04-fixing-timing.md#7-asking-the-ai-agent-not-verified",
+          "concepts/agent-security.md#the-agent-and-mcp-security-model",
+          "faq.md#can-the-ai-agent-break-my-project"
+        ]
+      },
+      {
+        "expected": [
+          "local-assistant.md",
+          "reference/cli.md#indie-model"
+        ],
+        "hit": true,
+        "id": "local-model",
+        "question": "How do I set up a local AI model that works without internet?",
+        "top3": [
+          "reference/cli.md#indie-model",
+          "faq.md#do-i-need-to-pay-for-anything",
+          "local-assistant.md#your-own-endpoint-or-gguf-file"
+        ]
+      },
+      {
+        "expected": [
+          "local-assistant.md"
+        ],
+        "hit": true,
+        "id": "local-context",
+        "question": "The local model seems to forget things. How do I give it a bigger memory window?",
+        "top3": [
+          "local-assistant.md#memory-window-context",
+          "concepts/autopilot.md#small-local-models",
+          "local-assistant.md#check-where-you-are"
+        ]
+      },
+      {
+        "expected": [
+          "concepts/autopilot.md",
+          "reference/cli.md#indie-build"
+        ],
+        "hit": true,
+        "id": "autopilot",
+        "question": "How do I let the AI build a design for me automatically?",
+        "top3": [
+          "reference/cli.md#indie-build",
+          "desktop-app.md#how-to-get-it",
+          "reference/cli.md#indie-hierarchy"
+        ]
+      },
+      {
+        "expected": [
+          "mcp.md",
+          "faq.md",
+          "reference/cli.md#indie-mcp"
+        ],
+        "hit": true,
+        "id": "mcp",
+        "question": "How do I use IndieSilicon from Claude Code?",
+        "top3": [
+          "faq.md#is-there-a-way-to-use-it-from-claude-code-or-another-agent",
+          "mcp.md#add-it-to-claude-code",
+          "concepts/agent-security.md#the-agent-and-mcp-security-model"
+        ]
+      },
+      {
+        "expected": [
+          "ci.md"
+        ],
+        "hit": true,
+        "id": "ci",
+        "question": "How do I run indie in GitHub Actions CI?",
+        "top3": [
+          "ci.md#indie-in-ci-github-actions",
+          "ci.md#testing-the-action",
+          "ci.md#the-helper-command"
+        ]
+      },
+      {
+        "expected": [
+          "faq.md",
+          "getting-started.md",
+          "reference/cli.md#indie-doctor"
+        ],
+        "hit": true,
+        "id": "doctor",
+        "question": "indie doctor says a tool is not found. What now?",
+        "top3": [
+          "faq.md#indie-doctor-says-a-tool-is-not-found-now-what",
+          "getting-started.md#check-what-was-found",
+          "getting-started.md#troubleshooting"
+        ]
+      },
+      {
+        "expected": [
+          "concepts/runs.md",
+          "faq.md",
+          "reference/cli.md#indie-runs"
+        ],
+        "hit": true,
+        "id": "runs",
+        "question": "Where are the results of my runs stored?",
+        "top3": [
+          "faq.md#where-are-my-results",
+          "concepts/runs.md#runs-and-the-run-store",
+          "reference/cli.md#indie-model-status"
+        ]
+      }
+    ],
+    "summary": {
+      "answers_asked": 0,
+      "answers_passed": null,
+      "answers_total": null,
+      "out_of_scope_passed": null,
+      "out_of_scope_total": null,
+      "retrieval_hits": 18,
+      "retrieval_total": 20,
+      "rule5_pass": null
+    }
+  },
+  "meta": {
+    "docs_hash": "7cbabc37d891",
+    "hardware": null,
+    "indie_version": "0.1.0",
+    "num_ctx": null
+  },
+  "model": "bm25",
+  "provider": "none"
+}

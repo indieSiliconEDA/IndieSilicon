@@ -1,0 +1,70 @@
+import { runCommand, useContributions } from "../core/registry.ts";
+import { useStore } from "../core/store.ts";
+import { activateTab, tabsStore } from "../core/tabs.ts";
+import { Button, EmptyState, icons } from "../ui/index.ts";
+import { requestCloseTab } from "./closeTab.ts";
+
+export function EditorArea() {
+  const { tabs, activeId, dirty } = useStore(tabsStore);
+  const views = useContributions("tabViews");
+  const hasHome = useContributions("commands").some((c) => c.id === "home.open");
+
+  return (
+    <div className="editor-area ui-scope">
+      <div className="et-tabs" role="tablist">
+        {tabs.map((t) => (
+          <div key={t.id} className={`et-tab${t.id === activeId ? " et-tab--active" : ""}`} role="presentation">
+            <button type="button" role="tab" aria-selected={t.id === activeId} className="et-tab__label" title={String(t.params?.["path"] ?? t.title)} onClick={() => activateTab(t.id)}>
+              {t.title}
+              {dirty[t.id] && (
+                <span className="et-tab__dirty" role="img" aria-label="unsaved changes">
+                  <icons.Circle size={8} fill="currentColor" aria-hidden="true" />
+                </span>
+              )}
+            </button>
+            <button type="button" className="et-tab__close" aria-label={`Close ${t.title}`} title={`Close ${t.title}`} onClick={() => requestCloseTab(t.id)}>
+              <icons.X size={12} aria-hidden="true" />
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className="editor-area__body">
+        {tabs.length === 0 && (
+          <div className="editor-area__empty">
+            <EmptyState
+              icon={<icons.FileText size={28} aria-hidden="true" />}
+              title="Nothing is open"
+              hint="Open a file from the Explorer, or click a problem."
+              action={
+                hasHome ? (
+                  <Button onClick={() => void runCommand("home.open")}>
+                    <icons.LayoutDashboard size={14} aria-hidden="true" />
+                    Open the project dashboard
+                  </Button>
+                ) : undefined
+              }
+            />
+          </div>
+        )}
+        {tabs.map((t) => {
+          const view = views.find((v) => v.kind === t.kind);
+          const active = t.id === activeId;
+          if (!view) {
+            return active ? (
+              <div key={t.id} className="editor-area__empty">
+                <EmptyState icon={<icons.CircleAlert size={28} aria-hidden="true" />} title={`No view is registered for tabs of kind "${t.kind}".`} hint="Close this tab and open the item again." />
+              </div>
+            ) : null;
+          }
+          if (!active && !view.keepAlive) return null;
+          const View = view.component;
+          return (
+            <div key={t.id} className="editor-area__view" hidden={!active}>
+              <View tab={t} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

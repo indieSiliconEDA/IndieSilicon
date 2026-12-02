@@ -1,0 +1,61 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/indie-project",
+    "crates/indie-exec",
+    "crates/indie-tools",
+    "crates/indie-core",
+    "crates/indie-cli",
+    "crates/indie-toolhost",
+    "crates/indie-agent",
+    "crates/indie-mcp",
+    "crates/indie-lsp",
+    "crates/indie-wave",
+    "crates/indie-setup",
+    "crates/indie-pdk",
+    "crates/indie-layout",
+    "crates/indie-flow",
+    "crates/indie-signoff",
+    "crates/indie-tapeout",
+    "crates/indie-model",
+    "app/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+indie-project = { path = "crates/indie-project" }
+indie-exec = { path = "crates/indie-exec" }
+indie-tools = { path = "crates/indie-tools" }
+indie-core = { path = "crates/indie-core" }
+indie-toolhost = { path = "crates/indie-toolhost" }
+indie-agent = { path = "crates/indie-agent" }
+indie-mcp = { path = "crates/indie-mcp" }
+indie-lsp = { path = "crates/indie-lsp" }
+indie-wave = { path = "crates/indie-wave" }
+indie-setup = { path = "crates/indie-setup" }
+indie-pdk = { path = "crates/indie-pdk" }
+indie-layout = { path = "crates/indie-layout" }
+indie-flow = { path = "crates/indie-flow" }
+indie-signoff = { path = "crates/indie-signoff" }
+indie-tapeout = { path = "crates/indie-tapeout" }
+indie-model = { path = "crates/indie-model" }
+
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+# Same version `toml 0.8` already pulls in (Cargo.lock): comment-preserving edits of indie.toml (6D).
+toml_edit = "0.22"
+globset = "0.4"
+walkdir = "2"
+regex = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+dunce = "1"
+clap = { version = "4", features = ["derive"] }
+tempfile = "3"

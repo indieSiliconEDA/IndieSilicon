@@ -1,0 +1,28 @@
+[package]
+name = "indie-flow"
+description = "RTL-to-GDS flow contract: Flow trait, events, metrics, Linux workdir (ADR-013)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+# `FakeFlow`: a scripted flow so UI and CLI tests need no real tools.
+test-util = []
+
+[dependencies]
+indie-project.workspace = true
+indie-exec.workspace = true
+indie-tools.workspace = true
+indie-pdk.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+toml.workspace = true
+toml_edit.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+indie-flow = { workspace = true, features = ["test-util"] }

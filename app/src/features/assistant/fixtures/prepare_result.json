@@ -1,0 +1,7 @@
+{
+  "base_model": "qwen2.5-coder:7b",
+  "derived_model": "qwen2.5-coder:7b-indie",
+  "message": "Created qwen2.5-coder:7b-indie with a 16384-token context window and recorded it in indie.toml.",
+  "num_ctx": 16384,
+  "recorded_in": "C:/work/counter/indie.toml"
+}

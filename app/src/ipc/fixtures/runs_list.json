@@ -1,0 +1,67 @@
+[
+  {
+    "design": "uart_tx",
+    "duration_ms": null,
+    "errors": 0,
+    "id": "synth/20261126-100400",
+    "name": "20261126-100400",
+    "number": 5,
+    "op": "synth",
+    "started": "2026-11-26T10:00:00+00:00",
+    "status": "incomplete",
+    "summary": "",
+    "warnings": 0
+  },
+  {
+    "design": "uart_tx",
+    "duration_ms": 61500,
+    "errors": 0,
+    "id": "flow/20261126-100300",
+    "name": "20261126-100300",
+    "number": 4,
+    "op": "flow",
+    "started": "2026-11-26T10:00:00+00:00",
+    "status": "cancelled",
+    "summary": "cancelled in cts",
+    "warnings": 0
+  },
+  {
+    "design": "uart_tx",
+    "duration_ms": 420,
+    "errors": 1,
+    "id": "lint/20261126-100200",
+    "name": "20261126-100200",
+    "number": 3,
+    "op": "lint",
+    "started": "2026-11-26T10:00:00+00:00",
+    "status": "failed",
+    "summary": "1 error",
+    "warnings": 0
+  },
+  {
+    "design": "uart_tx",
+    "duration_ms": 1800,
+    "errors": 0,
+    "id": "sim/20261126-100100",
+    "name": "20261126-100100",
+    "number": 2,
+    "op": "sim",
+    "started": "2026-11-26T10:00:00+00:00",
+    "status": "ok",
+    "summary": "PASS (icarus)",
+    "warnings": 0
+  },
+  {
+    "design": "uart_tx",
+    "duration_ms": null,
+    "errors": 0,
+    "id": "sim/20261126-100000",
+    "name": "20261126-100000",
+    "number": 1,
+    "op": "sim",
+    "started": "2026-11-26T10:00:00+00:00",
+    "status": "corrupt",
+    "summary": "",
+    "warnings": 0
+  }
+]

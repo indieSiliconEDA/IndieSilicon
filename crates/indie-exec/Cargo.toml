@@ -1,0 +1,16 @@
+[package]
+name = "indie-exec"
+description = "Execution backends (native, WSL, Docker) for IndieSilicon tool runs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+dunce.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+indie-project.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

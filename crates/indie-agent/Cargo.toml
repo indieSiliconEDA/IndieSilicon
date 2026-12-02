@@ -1,0 +1,31 @@
+[package]
+name = "indie-agent"
+description = "Agent orchestrator: model providers and the tool-use loop over a ToolHost"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+# ScriptedProvider for testing clients without the network.
+test-util = []
+
+[dependencies]
+indie-toolhost.workspace = true
+indie-core.workspace = true
+indie-project.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+async-trait = "0.1"
+tokio = { version = "1", features = ["rt", "macros", "sync", "time"] }
+reqwest = { version = "0.13", features = ["json", "stream"] }
+eventsource-stream = "0.2"
+futures-util = "0.3"
+keyring = "4"
+sha2 = "0.10"
+anyhow.workspace = true
+
+[dev-dependencies]
+indie-toolhost = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true

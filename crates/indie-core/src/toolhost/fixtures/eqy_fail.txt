@@ -1,0 +1,22 @@
+EQY 23:36:08 [wb] read_gold: starting process "yosys -ql wb/gold.log wb/gold.ys"
+EQY 23:36:08 [wb] read_gate: starting process "yosys -ql wb/gate.log wb/gate.ys"
+EQY 23:36:08 [wb] read_gold: finished (returncode=0)
+EQY 23:36:09 [wb] read_gate: finished (returncode=0)
+EQY 23:36:09 [wb] combine: starting process "yosys -ql wb/combine.log wb/combine.ys"
+EQY 23:36:10 [wb] combine: finished (returncode=0)
+EQY 23:36:10 [wb] partition: starting process "cd wb& yosys -ql partition.log partition.ys"
+EQY 23:36:11 [wb] partition: finished (returncode=0)
+EQY 23:36:11 [wb] run: starting process "make -C wb -f strategies.mk"
+EQY 23:36:12 [wb] run: mingw32-make.exe: Entering directory '/proj/wb'
+EQY 23:36:12 [wb] run: Running strategy 'sby' on 'counter.count'..
+EQY 23:36:18 [wb] run: Could not prove equivalence of partition 'counter.count' using strategy 'sby': partitions not equivalent
+EQY 23:36:18 [wb] run: mingw32-make.exe -f strategies.mk summary
+EQY 23:36:18 [wb] run: mingw32-make.exe[1]: Entering directory '/proj/wb'
+EQY 23:36:19 [wb] run: mingw32-make.exe[1]: Leaving directory '/proj/wb'
+EQY 23:36:19 [wb] run: mingw32-make.exe: Leaving directory '/proj/wb'
+EQY 23:36:19 [wb] run: finished (returncode=0)
+EQY 23:36:19 [wb] Warning: Failed to prove equivalence for 1/1 partitions:
+EQY 23:36:19 [wb] Failed to prove equivalence of partition counter.count
+EQY 23:36:19 [wb] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:11 (11)
+EQY 23:36:19 [wb] summary: Elapsed process time unvailable on Windows
+EQY 23:36:19 [wb] DONE (FAIL, rc=2)

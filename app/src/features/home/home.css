@@ -1,0 +1,103 @@
+/* Home page. Tokens only (styles/theme.css); the cards, pills and table come from the kit. */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  height: 100%;
+  overflow: auto;
+  background: var(--surface-1);
+}
+.home-welcome h1 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  font-weight: 600;
+}
+.home-welcome p {
+  margin: var(--space-1) 0 0;
+  color: var(--fg-muted);
+}
+
+.home-learning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--state-learning-bg);
+  border: 1px solid var(--state-learning);
+  border-radius: var(--radius-md);
+  color: var(--state-learning);
+  font-size: var(--text-sm);
+}
+
+.home-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-tiles li {
+  display: flex;
+}
+.ui-btn.home-tile {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  height: auto;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+}
+.home-tile__icon {
+  display: inline-flex;
+  color: var(--teal);
+}
+.home-tile__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.home-tile__hint {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.home-pdk {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.home-health__count {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.home-health {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-health li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

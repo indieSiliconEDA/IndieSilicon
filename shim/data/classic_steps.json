@@ -1,0 +1,486 @@
+{
+  "flow": "Classic",
+  "librelane": "3.1.0.dev6",
+  "steps": [
+    {
+      "id": "Verilator.Lint",
+      "name": "Verilator Lint",
+      "optional": true,
+      "description": "Lints inputs RTL Verilog files."
+    },
+    {
+      "id": "Checker.LintTimingConstructs",
+      "name": "Lint Timing Error Checker",
+      "optional": true,
+      "description": "Raises an immediate error if Lint Timing Errors (metric: ``design__lint_timing_construct__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Checker.LintErrors",
+      "name": "Lint Errors Checker",
+      "optional": true,
+      "description": "Raises an immediate error if Lint errors (metric: ``design__lint_error__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Checker.LintWarnings",
+      "name": "Lint Warnings Checker",
+      "optional": true,
+      "description": "Raises an immediate error if Lint warnings (metric: ``design__lint_warning__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Yosys.JsonHeader",
+      "name": "Generate JSON Header",
+      "optional": false,
+      "description": "Extracts a high-level hierarchical view of the circuit in JSON format, including power connections. The power connections are used in later steps to ensure macros and cells are connected as desired."
+    },
+    {
+      "id": "Yosys.Synthesis",
+      "name": "Synthesis",
+      "optional": false,
+      "description": "Performs synthesis and technology mapping on Verilog RTL files using Yosys and ABC, emitting a netlist."
+    },
+    {
+      "id": "Checker.YosysUnmappedCells",
+      "name": "Unmapped Cells Checker",
+      "optional": false,
+      "description": "Raises an immediate error if Unmapped Yosys instances (metric: ``design__instance_unmapped__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Checker.YosysSynthChecks",
+      "name": "Yosys Synth Checks",
+      "optional": false,
+      "description": "Raises an immediate error if Yosys check errors (metric: ``synthesis__check_error__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Checker.NetlistAssignStatements",
+      "name": "Netlist Assign Statement Checker",
+      "optional": false,
+      "description": "Raises a StepError if the Netlist has an ``assign`` statement in it."
+    },
+    {
+      "id": "OpenROAD.CheckSDCFiles",
+      "name": "Check SDC Files",
+      "optional": false,
+      "description": "Checks that the two variables used for SDC files by OpenROAD steps, namely, ``PNR_SDC_FILE`` and ``SIGNOFF_SDC_FILE``, are explicitly set to valid paths by the users, and emits a warning that the fallback will be utilized otherwise."
+    },
+    {
+      "id": "OpenROAD.CheckMacroInstances",
+      "name": "Check Macro Instances",
+      "optional": false,
+      "description": "Checks if all macro instances declared in the configuration are, in fact, in the design, emitting an error otherwise."
+    },
+    {
+      "id": "OpenROAD.STAPrePNR",
+      "name": "STA (Pre-PnR)",
+      "optional": false,
+      "description": "Performs hierarchical `Static Timing Analysis <https://en.wikipedia.org/wiki/Static_timing_analysis>`_ using OpenSTA on the pre-PnR Verilog netlist, with all available timing information for standard cells and macros for multiple corners."
+    },
+    {
+      "id": "OpenROAD.Floorplan",
+      "name": "Floorplan Init",
+      "optional": false,
+      "description": "Creates DEF and ODB files with the initial floorplan based on the Yosys netlist."
+    },
+    {
+      "id": "OpenROAD.DumpRCValues",
+      "name": "Dump RC Values",
+      "optional": false,
+      "description": "Creates three reports:"
+    },
+    {
+      "id": "Odb.CheckMacroAntennaProperties",
+      "name": "Check Antenna Properties of Macros Pins in Their LEF Views",
+      "optional": false,
+      "description": "Prints warnings if the LEF views of macros are missing antenna information."
+    },
+    {
+      "id": "Odb.SetPowerConnections",
+      "name": "Set Power Connections",
+      "optional": false,
+      "description": "Uses JSON netlist and module information in Odb to add global power connections for macros at the top level of a design."
+    },
+    {
+      "id": "Odb.ManualMacroPlacement",
+      "name": "Manual Macro Placement",
+      "optional": false,
+      "description": "Performs macro placement using a simple configuration file. The file is defined as a line-break delimited list of instances and positions, in the format ``instance_name X_pos Y_pos Orientation``."
+    },
+    {
+      "id": "OpenROAD.CutRows",
+      "name": "Cut Rows",
+      "optional": false,
+      "description": "Cut floorplan rows with respect to placed macros."
+    },
+    {
+      "id": "OpenROAD.TapEndcapInsertion",
+      "name": "Tap/Decap Insertion",
+      "optional": true,
+      "description": "Places welltap cells across a floorplan, as well as endcap cells at the edges of the floorplan."
+    },
+    {
+      "id": "Odb.AddPDNObstructions",
+      "name": "Add PDN obstructions",
+      "optional": false,
+      "description": "Adds obstructions on metal layers which prevent shapes from being created in the designated areas."
+    },
+    {
+      "id": "OpenROAD.GeneratePDN",
+      "name": "Generate PDN",
+      "optional": false,
+      "description": "Creates a power distribution network on a floorplanned ODB file."
+    },
+    {
+      "id": "Odb.RemovePDNObstructions",
+      "name": "Remove PDN obstructions",
+      "optional": false,
+      "description": "Removes any PDN obstructions previously placed by <#Odb.RemovePDNObstructions>`_."
+    },
+    {
+      "id": "Odb.AddRoutingObstructions",
+      "name": "Add Obstructions",
+      "optional": false,
+      "description": "Adds obstructions on metal layers which prevent shapes from being created in the designated areas."
+    },
+    {
+      "id": "OpenROAD.GlobalPlacementSkipIO",
+      "name": "Global Placement Skip IO",
+      "optional": false,
+      "description": "Performs preliminary global placement as a basis for pin placement."
+    },
+    {
+      "id": "OpenROAD.IOPlacement",
+      "name": "I/O Placement",
+      "optional": false,
+      "description": "Places I/O pins on a floor-planned ODB file using OpenROAD's built-in placer."
+    },
+    {
+      "id": "Odb.CustomIOPlacement",
+      "name": "Custom I/O Placement",
+      "optional": false,
+      "description": "Places I/O pins using a custom script, which uses a \"pin order configuration\" file."
+    },
+    {
+      "id": "Odb.ApplyDEFTemplate",
+      "name": "Apply DEF Template",
+      "optional": false,
+      "description": "Copies the floorplan of a \"template\" DEF file for a new design, i.e., it will copy the die area, core area, and non-power pin names and locations."
+    },
+    {
+      "id": "OpenROAD.GlobalPlacement",
+      "name": "Global Placement",
+      "optional": false,
+      "description": "Performs a somewhat nebulous initial placement for standard cells in a floorplan. While the placement is not concrete, it is enough to start accounting for issues such as fanout, transition time, et cetera."
+    },
+    {
+      "id": "Odb.WriteVerilogHeader",
+      "name": "Write Verilog Header",
+      "optional": false,
+      "description": "Writes a Verilog header of the module using information from the generated PDN, guarded by the value of ``VERILOG_POWER_DEFINE``, and the JSON header."
+    },
+    {
+      "id": "Checker.PowerGridViolations",
+      "name": "Power Grid Violation Checker",
+      "optional": false,
+      "description": "Raises a deferred error if power grid violations (as reported by OpenROAD PSM- you may ignore these if LVS passes) (metric: ``design__power_grid_violation__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "OpenROAD.STAMidPNR",
+      "name": "STA (Mid-PnR)",
+      "optional": false,
+      "description": "Performs `Static Timing Analysis <https://en.wikipedia.org/wiki/Static_timing_analysis>`_ using OpenROAD on an OpenROAD database, mid-PnR, with estimated values for parasitics."
+    },
+    {
+      "id": "OpenROAD.RepairDesignPostGPL",
+      "name": "Repair Design (Post-Global Placement)",
+      "optional": true,
+      "description": "Runs a number of design \"repairs\" on a global-placed ODB file."
+    },
+    {
+      "id": "Odb.ManualGlobalPlacement",
+      "name": "Manual Global Placement",
+      "optional": false,
+      "description": "This is an step to override the placement of one or more instances at user-specified locations."
+    },
+    {
+      "id": "OpenROAD.DetailedPlacement",
+      "name": "Detailed Placement",
+      "optional": false,
+      "description": "Performs \"detailed placement\" on an ODB file with global placement. This results in a concrete and legal placement of all cells."
+    },
+    {
+      "id": "OpenROAD.CTS",
+      "name": "Clock Tree Synthesis",
+      "optional": true,
+      "description": "Creates a `Clock tree <https://en.wikipedia.org/wiki/Clock_signal#Distribution>`_ for an ODB file with detailed-placed cells, using reasonably accurate resistance and capacitance estimations. Detailed Placement is then re-performed to accommodate the new cells."
+    },
+    {
+      "id": "OpenROAD.STAMidPNR-1",
+      "name": "STA (Mid-PnR)",
+      "optional": false,
+      "description": ""
+    },
+    {
+      "id": "OpenROAD.ResizerTimingPostCTS",
+      "name": "Resizer Timing Optimizations (Post-Clock Tree Synthesis)",
+      "optional": true,
+      "description": "First attempt to meet timing requirements for a cell based on basic timing information after clock tree synthesis."
+    },
+    {
+      "id": "OpenROAD.STAMidPNR-2",
+      "name": "STA (Mid-PnR)",
+      "optional": false,
+      "description": ""
+    },
+    {
+      "id": "OpenROAD.GlobalRouting",
+      "name": "Global Routing",
+      "optional": false,
+      "description": "The initial phase of routing. Given a detailed-placed ODB file, this phase starts assigning coarse-grained routing \"regions\" for each net so they may be later connected to wires."
+    },
+    {
+      "id": "OpenROAD.CheckAntennas",
+      "name": "Check Antennas",
+      "optional": false,
+      "description": "Runs OpenROAD to check if one or more long nets may constitute an `antenna risk <https://en.wikipedia.org/wiki/Antenna_effect>`_."
+    },
+    {
+      "id": "OpenROAD.RepairDesignPostGRT",
+      "name": "Repair Design (Post-Global Routing)",
+      "optional": true,
+      "description": "Runs a number of design \"repairs\" on a global-routed ODB file."
+    },
+    {
+      "id": "Odb.DiodesOnPorts",
+      "name": "Diodes on Ports",
+      "optional": false,
+      "description": "Unconditionally inserts diodes on design ports diodes on ports, to mitigate the `antenna effect <https://en.wikipedia.org/wiki/Antenna_effect>`_."
+    },
+    {
+      "id": "Odb.HeuristicDiodeInsertion",
+      "name": "Heuristic Diode Insertion",
+      "optional": true,
+      "description": "Runs a custom diode insertion routine to mitigate the `antenna effect <https://en.wikipedia.org/wiki/Antenna_effect>`_."
+    },
+    {
+      "id": "OpenROAD.RepairAntennas",
+      "name": "Antenna Repair",
+      "optional": true,
+      "description": "Applies `antenna effect <https://en.wikipedia.org/wiki/Antenna_effect>`_ mitigations using global-routing information, then re-runs detailed placement and global routing to legalize any inserted diodes."
+    },
+    {
+      "id": "OpenROAD.ResizerTimingPostGRT",
+      "name": "Resizer Timing Optimizations (Post-Global Routing)",
+      "optional": true,
+      "description": "Second attempt to meet timing requirements for a cell based on timing information after estimating resistance and capacitance values based on global routing."
+    },
+    {
+      "id": "OpenROAD.STAMidPNR-3",
+      "name": "STA (Mid-PnR)",
+      "optional": false,
+      "description": ""
+    },
+    {
+      "id": "OpenROAD.DetailedRouting",
+      "name": "Detailed Routing",
+      "optional": true,
+      "description": "The latter phase of routing. This transforms the abstract nets from global routing into wires on the metal layers that respect all design rules, avoids creating accidental shorts, and ensures all wires are connected."
+    },
+    {
+      "id": "Odb.RemoveRoutingObstructions",
+      "name": "Remove Obstructions",
+      "optional": false,
+      "description": "Removes any routing obstructions previously placed by <#Odb.AddRoutingObstructions>`_."
+    },
+    {
+      "id": "OpenROAD.CheckAntennas-1",
+      "name": "Check Antennas",
+      "optional": false,
+      "description": ""
+    },
+    {
+      "id": "Checker.TrDRC",
+      "name": "Routing DRC Checker",
+      "optional": true,
+      "description": "Raises a deferred error if Routing DRC errors (metric: ``route__drc_errors``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Odb.ReportDisconnectedPins",
+      "name": "Report Disconnected Pins",
+      "optional": false,
+      "description": "Creates a table of disconnected pins in the design, updating metrics as appropriate."
+    },
+    {
+      "id": "Checker.DisconnectedPins",
+      "name": "Disconnected Pins Checker",
+      "optional": false,
+      "description": "Raises an immediate error if critical disconnected pins (metric: ``design__critical_disconnected_pin__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Odb.ReportWireLength",
+      "name": "Report Wire Length",
+      "optional": false,
+      "description": "Outputs a CSV of long wires, printed by length. Useful as a design aid to detect when one wire is connected to too many things."
+    },
+    {
+      "id": "Checker.WireLength",
+      "name": "Wire Length Threshold Checker",
+      "optional": false,
+      "description": "Raises a deferred error if Threshold-surpassing long wires (metric: ``route__wirelength__max``) are >= the threshold specified in the configuration file.. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "OpenROAD.FillInsertion",
+      "name": "Fill Insertion",
+      "optional": true,
+      "description": "Fills gaps in the floorplan with filler and decap cells."
+    },
+    {
+      "id": "Odb.CellFrequencyTables",
+      "name": "Generate Cell Frequency Tables",
+      "optional": false,
+      "description": "Creates a number of tables to show the cell frequencies by:"
+    },
+    {
+      "id": "OpenROAD.RCX",
+      "name": "Parasitics (RC) Extraction",
+      "optional": true,
+      "description": "This extracts `parasitic <https://en.wikipedia.org/wiki/Parasitic_element_(electrical_networks)>`_ electrical values from a detailed-placed circuit. These can be used to create basically the highest accurate STA possible for a given design."
+    },
+    {
+      "id": "OpenROAD.STAPostPNR",
+      "name": "STA (Post-PnR)",
+      "optional": true,
+      "description": "Performs multi-corner `Static Timing Analysis <https://en.wikipedia.org/wiki/Static_timing_analysis>`_ using OpenSTA on the post-PnR Verilog netlist, with extracted parasitics for both the top-level module and any associated macros."
+    },
+    {
+      "id": "OpenROAD.IRDropReport",
+      "name": "IR Drop Report",
+      "optional": true,
+      "description": "Performs static IR-drop analysis on the power distribution network. For power nets, this constitutes a decrease in voltage, and for ground nets, it constitutes an increase in voltage."
+    },
+    {
+      "id": "Magic.StreamOut",
+      "name": "GDSII Stream Out (Magic)",
+      "optional": true,
+      "description": "Converts DEF views into GDSII streams using Magic."
+    },
+    {
+      "id": "KLayout.StreamOut",
+      "name": "GDSII Stream Out (KLayout)",
+      "optional": true,
+      "description": "Converts DEF views into GDSII streams using KLayout."
+    },
+    {
+      "id": "KLayout.Render",
+      "name": "Render Image (w/ KLayout)",
+      "optional": false,
+      "description": "Renders a PNG of the layout using KLayout."
+    },
+    {
+      "id": "Magic.WriteLEF",
+      "name": "Write LEF (Magic)",
+      "optional": true,
+      "description": "Writes a LEF view of the design using the GDS using Magic."
+    },
+    {
+      "id": "Odb.CheckDesignAntennaProperties",
+      "name": "Check Antenna Properties of Pins in The Generated Design LEF view",
+      "optional": false,
+      "description": "Prints warnings if the LEF view of the design is missing antenna information."
+    },
+    {
+      "id": "KLayout.XOR",
+      "name": "KLayout vs. Magic XOR",
+      "optional": true,
+      "description": "Performs an XOR operation on the Magic and KLayout GDS views. The idea is: if there's any difference between the GDSII streams between the two tools, one of them have it wrong and that may lead to ambiguity."
+    },
+    {
+      "id": "Checker.XOR",
+      "name": "XOR Difference Checker",
+      "optional": true,
+      "description": "Raises a deferred error if XOR differences (metric: ``design__xor_difference__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Magic.DRC",
+      "name": "DRC",
+      "optional": true,
+      "description": "Performs `design rule checking <https://en.wikipedia.org/wiki/Design_rule_checking>`_ on the GDSII stream using Magic."
+    },
+    {
+      "id": "KLayout.DRC",
+      "name": "Design Rule Check (KLayout)",
+      "optional": true,
+      "description": "Runs DRC using KLayout."
+    },
+    {
+      "id": "Checker.MagicDRC",
+      "name": "Magic DRC Checker",
+      "optional": true,
+      "description": "Raises a deferred error if Magic DRC errors (metric: ``magic__drc_error__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Checker.KLayoutDRC",
+      "name": "KLayout DRC Checker",
+      "optional": true,
+      "description": "Raises a deferred error if KLayout DRC errors (metric: ``klayout__drc_error__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Magic.SpiceExtraction",
+      "name": "SPICE Extraction",
+      "optional": false,
+      "description": "Extracts a SPICE netlist from the GDSII stream. Used in Layout vs. Schematic checks."
+    },
+    {
+      "id": "Checker.IllegalOverlap",
+      "name": "Illegal Overlap Checker",
+      "optional": false,
+      "description": "Raises a deferred error if Magic Illegal Overlap errors (metric: ``magic__illegal_overlap__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Netgen.LVS",
+      "name": "Netgen LVS",
+      "optional": true,
+      "description": "Performs `Layout vs. Schematic <https://en.wikipedia.org/wiki/Layout_Versus_Schematic>`_ checks on the extracted SPICE netlist versus. a Verilog netlist with power connections."
+    },
+    {
+      "id": "Checker.LVS",
+      "name": "LVS Error Checker",
+      "optional": true,
+      "description": "Raises a deferred error if LVS errors (metric: ``design__lvs_error__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Yosys.EQY",
+      "name": "Equivalence Check",
+      "optional": true,
+      "description": "Experimental: Uses the `EQY <https://github.com/yosyshq/eqy>`_ utility to perform an RTL vs. Netlist equivalence check."
+    },
+    {
+      "id": "Checker.SetupViolations",
+      "name": "Setup Timing Violations Checker",
+      "optional": false,
+      "description": "Raises a deferred error if NotImplemented (metric: ``timing__setup_vio__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Checker.HoldViolations",
+      "name": "Hold Timing Violations Checker",
+      "optional": false,
+      "description": "Raises a deferred error if NotImplemented (metric: ``timing__hold_vio__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Checker.MaxSlewViolations",
+      "name": "Max Slew Violations Checker",
+      "optional": false,
+      "description": "Raises a deferred error if NotImplemented (metric: ``design__max_slew_violation__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Checker.MaxCapViolations",
+      "name": "Max Cap Violations Checker",
+      "optional": false,
+      "description": "Raises a deferred error if NotImplemented (metric: ``design__max_cap_violation__count``) are >= 0. Doesn't raise an error depending on error_on_var if defined."
+    },
+    {
+      "id": "Misc.ReportManufacturability",
+      "name": "Report Manufacturability",
+      "optional": false,
+      "description": "Logs a simple \"manufacturability report\", i.e., the status of DRC, LVS, and antenna violations."
+    }
+  ]
+}

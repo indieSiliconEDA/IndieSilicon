@@ -1,0 +1,6630 @@
+{
+ "flow": "Classic",
+ "librelane": "3.1.0.dev6",
+ "steps": [
+  "Verilator.Lint",
+  "Checker.LintTimingConstructs",
+  "Checker.LintErrors",
+  "Checker.LintWarnings",
+  "Yosys.JsonHeader",
+  "Yosys.Synthesis",
+  "Checker.YosysUnmappedCells",
+  "Checker.YosysSynthChecks",
+  "Checker.NetlistAssignStatements",
+  "OpenROAD.CheckSDCFiles",
+  "OpenROAD.CheckMacroInstances",
+  "OpenROAD.STAPrePNR",
+  "OpenROAD.Floorplan",
+  "OpenROAD.DumpRCValues",
+  "Odb.CheckMacroAntennaProperties",
+  "Odb.SetPowerConnections",
+  "Odb.ManualMacroPlacement",
+  "OpenROAD.CutRows",
+  "OpenROAD.TapEndcapInsertion",
+  "Odb.AddPDNObstructions",
+  "OpenROAD.GeneratePDN",
+  "Odb.RemovePDNObstructions",
+  "Odb.AddRoutingObstructions",
+  "OpenROAD.GlobalPlacementSkipIO",
+  "OpenROAD.IOPlacement",
+  "Odb.CustomIOPlacement",
+  "Odb.ApplyDEFTemplate",
+  "OpenROAD.GlobalPlacement",
+  "Odb.WriteVerilogHeader",
+  "Checker.PowerGridViolations",
+  "OpenROAD.STAMidPNR",
+  "OpenROAD.RepairDesignPostGPL",
+  "Odb.ManualGlobalPlacement",
+  "OpenROAD.DetailedPlacement",
+  "OpenROAD.CTS",
+  "OpenROAD.STAMidPNR-1",
+  "OpenROAD.ResizerTimingPostCTS",
+  "OpenROAD.STAMidPNR-2",
+  "OpenROAD.GlobalRouting",
+  "OpenROAD.CheckAntennas",
+  "OpenROAD.RepairDesignPostGRT",
+  "Odb.DiodesOnPorts",
+  "Odb.HeuristicDiodeInsertion",
+  "OpenROAD.RepairAntennas",
+  "OpenROAD.ResizerTimingPostGRT",
+  "OpenROAD.STAMidPNR-3",
+  "OpenROAD.DetailedRouting",
+  "Odb.RemoveRoutingObstructions",
+  "OpenROAD.CheckAntennas-1",
+  "Checker.TrDRC",
+  "Odb.ReportDisconnectedPins",
+  "Checker.DisconnectedPins",
+  "Odb.ReportWireLength",
+  "Checker.WireLength",
+  "OpenROAD.FillInsertion",
+  "Odb.CellFrequencyTables",
+  "OpenROAD.RCX",
+  "OpenROAD.STAPostPNR",
+  "OpenROAD.IRDropReport",
+  "Magic.StreamOut",
+  "KLayout.StreamOut",
+  "KLayout.Render",
+  "Magic.WriteLEF",
+  "Odb.CheckDesignAntennaProperties",
+  "KLayout.XOR",
+  "Checker.XOR",
+  "Magic.DRC",
+  "KLayout.DRC",
+  "Checker.MagicDRC",
+  "Checker.KLayoutDRC",
+  "Magic.SpiceExtraction",
+  "Checker.IllegalOverlap",
+  "Netgen.LVS",
+  "Checker.LVS",
+  "Yosys.EQY",
+  "Checker.SetupViolations",
+  "Checker.HoldViolations",
+  "Checker.MaxSlewViolations",
+  "Checker.MaxCapViolations",
+  "Misc.ReportManufacturability"
+ ],
+ "variables": [
+  {
+   "name": "VERILOG_FILES",
+   "type": {
+    "list": "path"
+   },
+   "default": null,
+   "description": "The paths of the design's Verilog files.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Verilator.Lint",
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "VERILOG_INCLUDE_DIRS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "Specifies the Verilog `include` directories.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Verilator.Lint",
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "VERILOG_POWER_DEFINE",
+   "type": {
+    "optional": "string"
+   },
+   "default": "USE_POWER_PINS",
+   "description": "Specifies the name of the define used to guard power and ground connections in the input RTL.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "SYNTH_USE_PG_PINS_DEFINES",
+    "SYNTH_POWER_DEFINE"
+   ],
+   "global": false,
+   "steps": [
+    "Verilator.Lint",
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Odb.WriteVerilogHeader",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "LINTER_INCLUDE_PDK_MODELS",
+   "type": "bool",
+   "default": false,
+   "description": "Include Verilog models of the PDK",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Verilator.Lint"
+   ]
+  },
+  {
+   "name": "LINTER_RELATIVE_INCLUDES",
+   "type": "bool",
+   "default": true,
+   "description": "When a file references an include file, resolve the filename relative to the path of the referencing file, instead of relative to the current directory.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "VERILATOR_RELATIVE_INCLUDES"
+   ],
+   "global": false,
+   "steps": [
+    "Verilator.Lint"
+   ]
+  },
+  {
+   "name": "LINTER_ERROR_ON_LATCH",
+   "type": "bool",
+   "default": true,
+   "description": "When a latch is inferred by an `always` block that is not explicitly marked as `always_latch`, report this as a linter error.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Verilator.Lint"
+   ]
+  },
+  {
+   "name": "LINTER_ERROR_ON_MULTIDRIVEN",
+   "type": "bool",
+   "default": true,
+   "description": "When a net has multiple drivers, report this as a linter error.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Verilator.Lint"
+   ]
+  },
+  {
+   "name": "VERILOG_DEFINES",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Preprocessor defines for input Verilog files",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "SYNTH_DEFINES"
+   ],
+   "global": false,
+   "steps": [
+    "Verilator.Lint",
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "LINTER_DEFINES",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Linter-specific preprocessor definitions; overrides VERILOG_DEFINES for the lint step if exists",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Verilator.Lint"
+   ]
+  },
+  {
+   "name": "LINTER_DISABLE_WARNINGS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": [
+    "DECLFILENAME",
+    "EOFNEWLINE"
+   ],
+   "description": "Warning codes that are passed to the linter to be disabled.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Verilator.Lint"
+   ]
+  },
+  {
+   "name": "LINTER_DISABLE_WARNINGS_BLACKBOX",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": [
+    "UNDRIVEN",
+    "UNUSEDSIGNAL"
+   ],
+   "description": "Warning codes that are passed to the linter to be disabled for all blackbox modules.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Verilator.Lint"
+   ]
+  },
+  {
+   "name": "LINTER_VLTS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "List of paths to Verilator Configuration format files (`.vlt`) that are passed to the linter.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "LINTER_VLT"
+   ],
+   "global": false,
+   "steps": [
+    "Verilator.Lint"
+   ]
+  },
+  {
+   "name": "ERROR_ON_LINTER_TIMING_CONSTRUCTS",
+   "type": "bool",
+   "default": true,
+   "description": "Quit immediately on any discovered timing constructs during linting.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_LINTER_TIMING_CONSTRUCTS"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.LintTimingConstructs"
+   ]
+  },
+  {
+   "name": "ERROR_ON_LINTER_ERRORS",
+   "type": "bool",
+   "default": true,
+   "description": "Quit immediately on any linter errors.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_VERILATOR_ERRORS",
+    "QUIT_ON_LINTER_ERRORS"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.LintErrors"
+   ]
+  },
+  {
+   "name": "ERROR_ON_LINTER_WARNINGS",
+   "type": "bool",
+   "default": false,
+   "description": "Raise an error immediately on any linter warnings.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_VERILATOR_WARNINGS",
+    "QUIT_ON_LINTER_WARNINGS"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.LintWarnings"
+   ]
+  },
+  {
+   "name": "SYNTH_LATCH_MAP",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "A path to a file containing the latch mapping for Yosys.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "SYNTH_TRISTATE_MAP",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "A path to a file containing the tri-state buffer mapping for Yosys.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "TRISTATE_BUFFER_MAP"
+   ],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "SYNTH_CSA_MAP",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "A path to a file containing the carry-select adder mapping for Yosys.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "CARRY_SELECT_ADDER_MAP"
+   ],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "SYNTH_RCA_MAP",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "A path to a file containing the ripple-carry adder mapping for Yosys.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "RIPPLE_CARRY_ADDER_MAP"
+   ],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "SYNTH_FA_MAP",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "A path to a file containing the full adder mapping for Yosys.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "FULL_ADDER_MAP"
+   ],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "SYNTH_CLOCKGATE_MIN_WIDTH",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "If set to a value, a group of flip-flops with size >= SYNTH_CLOCKGATE_MIN_WIDTH and an enable signal are clock-gated instead.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "USE_LIGHTER"
+   ],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_CLOCKGATE_POSEDGE_ICG",
+   "type": {
+    "optional": "string"
+   },
+   "default": null,
+   "description": "The integrated clock gate cell used for positive-edge flip-flops, in the format `<cell>/<active-high clock enable port>/<clk port>/<gated clk port>`.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_CLOCKGATE_NEGEDGE_ICG",
+   "type": {
+    "optional": "string"
+   },
+   "default": null,
+   "description": "The integrated clock gate cell used for positive-edge flip-flops, in the format `<cell>/<active-high clock enable port>/<clk port>/<gated clk port>`.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_CLOCKGATE_TIE_LO",
+   "type": {
+    "optional": "string"
+   },
+   "default": null,
+   "description": "Port of the integrated clock gate cell to be tied to zero. Intended for DFT scan-enable pins.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "YOSYS_LOG_LEVEL",
+   "type": {
+    "enum": [
+     "ALL",
+     "WARNING",
+     "ERROR"
+    ]
+   },
+   "default": "ALL",
+   "description": "Which log level for Yosys. At WARNING or higher, the initialization splash is also disabled.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "SYNTH_CORNER",
+   "type": {
+    "optional": "string"
+   },
+   "default": null,
+   "description": "A fully qualified IPVT corner to use during synthesis. If unspecified, the value for `DEFAULT_CORNER` from the PDK will be used.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_SHOW",
+   "type": "bool",
+   "default": false,
+   "description": "Generate a graphviz DOT file for the design. This will fail on a completely empty design.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_PARAMETERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Key-value pairs to be `chparam`ed in Yosys, in the format `key1=value1`.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "USE_SLANG",
+   "type": "bool",
+   "default": false,
+   "description": "Use the Slang frontend to process files, which has better SystemVerilog parsing capabilities but is not as battle-tested as the default Yosys friend.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "USE_SYNLIG"
+   ],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "SLANG_ARGUMENTS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Pass arguments to the Slang frontend.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.JsonHeader",
+    "Yosys.Synthesis",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "SYNTH_CHECKS_ALLOW_TRISTATE",
+   "type": "bool",
+   "default": true,
+   "description": "Ignore multiple-driver warnings if they are connected to tri-state buffers on a best-effort basis.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_AUTONAME",
+   "type": "bool",
+   "default": false,
+   "description": "Generates names for netlist instances. This results in instance names that can be extremely long, but are more human-readable.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ABC_NEW",
+   "type": "bool",
+   "default": false,
+   "description": "Experimental: Use the abc_new pass instead of abc, with the default synthesis strategy from Yosys.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ABC_DFF",
+   "type": "bool",
+   "default": false,
+   "description": "Passes D-flipflop cells through ABC for optimization (which can for example, eliminate identical flip-flops). Has no effect if SYNTH_ABC_NEW is true.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ABC_STRATEGY_SCRIPT",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "Custom ABC strategy script, overriding the script generated by the SYNTH_STRATEGY.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_STRATEGY",
+   "type": {
+    "enum": [
+     "DEFAULT",
+     "AREA 0",
+     "AREA 1",
+     "AREA 2",
+     "AREA 3",
+     "DELAY 0",
+     "DELAY 1",
+     "DELAY 2",
+     "DELAY 3",
+     "DELAY 4"
+    ]
+   },
+   "default": "DELAY 4",
+   "description": "Strategies for abc logic synthesis and technology mapping. DEFAULT uses whichever script Yosys applies by default. AREA strategies usually result in a more compact design, while DELAY strategies usually result in a design that runs at a higher frequency. Please note that there is no way to know which strategy is the best before trying them. Has no effect if SYNTH_ABC_STRATEGY_SCRIPT is set. While marked experimental, SYNTH_ABC_NEW will always use DEFAULT.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ABC_BUFFERING",
+   "type": "bool",
+   "default": false,
+   "description": "Enables `abc` cell buffering. Has no effect if either SYNTH_ABC_NEW is true or SYNTH_ABC_STRATEGY_SCRIPT is set.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "SYNTH_BUFFERING"
+   ],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ABC_LEGACY_REFACTOR",
+   "type": "bool",
+   "default": false,
+   "description": "Replaces the ABC command `drf -l` with `refactor` which matches older versions of LibreLane but is more unstable. Has no effect if either SYNTH_ABC_NEW is true or SYNTH_ABC_STRATEGY_SCRIPT is set.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ABC_LEGACY_REWRITE",
+   "type": "bool",
+   "default": false,
+   "description": "Replaces the ABC command `drw -l` with `rewrite` which matches older versions of LibreLane but is more unstable. Has no effect if either SYNTH_ABC_NEW is true or SYNTH_ABC_STRATEGY_SCRIPT is set.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ABC_USE_MFS3",
+   "type": "bool",
+   "default": false,
+   "description": "Experimental: attempts a SAT-based remapping in all area and delay strategies before 'retime', which may improve PPA results. Has no effect if either SYNTH_ABC_NEW is true or SYNTH_ABC_STRATEGY_SCRIPT is set.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ABC_AREA_USE_NF",
+   "type": "bool",
+   "default": false,
+   "description": "Experimental: uses the &nf delay-based mapper with a very high value instead of the amap area mapper, which may be better in some scenarios at recovering area. Has no effect if either SYNTH_ABC_NEW is true or SYNTH_ABC_STRATEGY_SCRIPT is set.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_DIRECT_WIRE_BUFFERING",
+   "type": "bool",
+   "default": true,
+   "description": "Enables inserting buffer cells for directly connected wires.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "SYNTH_BUFFER_DIRECT_WIRES"
+   ],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_SPLITNETS",
+   "type": "bool",
+   "default": true,
+   "description": "Splits multi-bit nets into single-bit nets. Easier to trace but may not be supported by all tools.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_SIZING",
+   "type": "bool",
+   "default": false,
+   "description": "Enables `abc` cell sizing (instead of buffering).",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_HIERARCHY_MODE",
+   "type": {
+    "enum": [
+     "flatten",
+     "deferred_flatten",
+     "keep"
+    ]
+   },
+   "default": "flatten",
+   "description": "Affects how hierarchy is maintained throughout and after synthesis. 'flatten' flattens it during and after synthesis. 'deferred_flatten' flattens it after synthesis. 'keep' never flattens it. Please note that when using the Slang plugin, you need to pass '--keep-hierarchy' to `SLANG_ARGUMENTS` separately. To keep the hierarchy partially, use one of the flattening options and set the 'keep_hierarchy' attribute on instances or modules via: `SYNTH_KEEP_HIERARCHY_INSTANCES`, `SYNTH_KEEP_HIERARCHY_MODULES` or `SYNTH_KEEP_HIERARCHY_MIN_COST`.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "SYNTH_NO_FLAT",
+    "SYNTH_ELABORATE_FLATTEN",
+    "SYNTH_FLAT_TOP"
+   ],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_KEEP_HIERARCHY_MIN_COST",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "Sets the 'keep_hierarchy' attribute on modules where the gate count is estimated to exceed the specified threshold. This prevents larger modules from being flattened. This variable only affects the design when 'flatten' is called through `SYNTH_HIERARCHY_MODE`.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_KEEP_HIERARCHY_INSTANCES",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "A list of instances for which to set the 'keep_hierarchy' attribute. This variable only affects the design when 'flatten' is called through `SYNTH_HIERARCHY_MODE`.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_KEEP_HIERARCHY_MODULES",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "A list of modules for which to set the 'keep_hierarchy' attribute. This variable only affects the design when 'flatten' is called through `SYNTH_HIERARCHY_MODE`.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_SHARE_RESOURCES",
+   "type": "bool",
+   "default": true,
+   "description": "A flag that enables yosys to reduce the number of cells by determining shareable resources and merging them.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ADDER_TYPE",
+   "type": {
+    "enum": [
+     "YOSYS",
+     "FA",
+     "RCA",
+     "CSA"
+    ]
+   },
+   "default": "YOSYS",
+   "description": "Adder type to which the $add and $sub operators are mapped to. Possible values are `YOSYS/FA/RCA/CSA`; where `YOSYS` refers to using Yosys internal adder definition, `FA` refers to full-adder structure, `RCA` refers to ripple carry adder structure, and `CSA` refers to carry select adder.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_EXTRA_MAPPING_FILE",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "Points to an extra techmap file for yosys that runs right after yosys `synth` before generic techmap.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ELABORATE_ONLY",
+   "type": "bool",
+   "default": false,
+   "description": "\"Elaborate\" the design only without attempting any logic mapping. Useful when dealing with structural Verilog netlists.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_MUL_BOOTH",
+   "type": "bool",
+   "default": true,
+   "description": "Runs the booth pass as part of synthesis: See https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd/booth.html",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_TIE_UNDEFINED",
+   "type": {
+    "optional": {
+     "enum": [
+      "high",
+      "low"
+     ]
+    }
+   },
+   "default": "low",
+   "description": "Whether to tie undefined values low or high. Explicitly provide null if you wish to simply leave them undriven.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_WRITE_NOATTR",
+   "type": "bool",
+   "default": true,
+   "description": "If true, Verilog-2001 attributes are omitted from output netlists. Some utilities do not support attributes.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_NORMALIZE_SINGLE_BIT_VECTORS",
+   "type": "bool",
+   "default": true,
+   "description": "If true, vectors with the shape [0:0] are converted to normal wires in the netlist. If disabled, even one-width pins will be suffixed [0] in the layout when imported by most PnR tools.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "SYNTH_ARITH_TREE",
+   "type": "bool",
+   "default": true,
+   "description": "Runs the arith_tree pass as part of synthesis: See https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd/index_passes_techmap.html#cmd-arith_tree",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.Synthesis"
+   ]
+  },
+  {
+   "name": "ERROR_ON_UNMAPPED_CELLS",
+   "type": "bool",
+   "default": true,
+   "description": "Checks for unmapped cells after synthesis and quits immediately if so.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_UNMAPPED_CELLS",
+    "CHECK_UNMAPPED_CELLS"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.YosysUnmappedCells"
+   ]
+  },
+  {
+   "name": "ERROR_ON_SYNTH_CHECKS",
+   "type": "bool",
+   "default": true,
+   "description": "Quits the flow immediately if one or more synthesis check errors are flagged. This checks for combinational loops and/or wires with no drivers.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_SYNTH_CHECKS"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.YosysSynthChecks"
+   ]
+  },
+  {
+   "name": "ERROR_ON_NL_ASSIGN_STATEMENTS",
+   "type": "bool",
+   "default": true,
+   "description": "Whether to emit an error or simply warn about the existence",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Checker.NetlistAssignStatements"
+   ]
+  },
+  {
+   "name": "PNR_SDC_FILE",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "Specifies the SDC file used during all implementation (PnR) steps",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckSDCFiles",
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "SIGNOFF_SDC_FILE",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "Specifies the SDC file for STA during signoff",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckSDCFiles",
+    "OpenROAD.STAPostPNR"
+   ]
+  },
+  {
+   "name": "PNR_CORNERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "A list of fully-qualified IPVT corners to use during PnR. If unspecified, the value for `STA_CORNERS` from the PDK will be used.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "SET_RC_VERBOSE",
+   "type": "bool",
+   "default": false,
+   "description": "If set to true, set_rc commands are echoed. Quite noisy, but may be useful for debugging.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "LAYERS_RC",
+   "type": {
+    "optional": {
+     "dict": [
+      "string",
+      {
+       "dict": [
+        "string",
+        {
+         "dict": [
+          "string",
+          "number"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "default": null,
+   "description": "Used during PNR steps, Specific custom resistance and capacitance values for metal layers. For each IPVT corner, a mapping for each metal layer is provided. Each mapping describes custom resistance and capacitance values. Usage of wildcards for specifying IPVT corners is allowed. Units are resistance and capacitance per unit length as defined in the first lib file.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "VIAS_R",
+   "type": {
+    "optional": {
+     "dict": [
+      "string",
+      {
+       "dict": [
+        "string",
+        {
+         "dict": [
+          "string",
+          "number"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "default": null,
+   "description": "Used during PNR steps, Specific custom resistance values for via layers. For each IPVT corner, a mapping for each via layer is provided. Each mapping describes custom resistance values. Usage of wildcards for specifying IPVT corners is allowed. Via resistance is per cut/via with units asdefined in the first lib file.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "SIGNAL_WIRE_RC_LAYERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Sets estimated signal wire RC values to the average of these layers'. If you provide more than two, the averages are grouped by preferred routing direction and you must provide at least one layer for each routing direction.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "WIRE_RC_LAYER",
+    "DATA_WIRE_RC_LAYER"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "CLOCK_WIRE_RC_LAYERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Sets estimated clock wire RC values to the average of these layers'. If you provide more than two, the averages are grouped by preferred routing direction and you must provide at least one layer for each routing direction.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "CLOCK_WIRE_RC_LAYER"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "PDN_CONNECT_MACROS_TO_GRID",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the connection of macros to the top level power grid.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_ENABLE_MACROS_GRID"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "PDN_MACRO_CONNECTIONS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Specifies explicit power connections of internal macros to the top level power grid, in the format: regex matching macro instance names, power domain vdd and ground net names, and macro vdd and ground pin names `<instance_name_rx> <vdd_net> <gnd_net> <vdd_pin> <gnd_pin>`.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_MACRO_HOOKS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "PDN_ENABLE_GLOBAL_CONNECTIONS",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the creation of global connections in PDN generation.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_ENABLE_GLOBAL_CONNECTIONS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "STA_EXTRA_CORNER_TCL_FILE",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "Experimental: specifies a additional configuration .tcl file to be called during (PnR) steps.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "DEDUPLICATE_CORNERS",
+   "type": "bool",
+   "default": false,
+   "description": "Cull duplicate IPVT corners during PNR, i.e. corners that share the same set of lib files and values for LAYERS_RC and VIAS_R as another corner are not considered outside of STA.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "OPENROAD_THREADS",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "The number of threads OpenROAD may use. If unset, this will be equal to the machine's thread count by default.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "DRT_THREADS",
+    "ROUTING_CORES"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CheckMacroInstances",
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.Floorplan",
+    "OpenROAD.DumpRCValues",
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.STAMidPNR",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.STAMidPNR-1",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.STAMidPNR-2",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.CheckAntennas",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.STAMidPNR-3",
+    "OpenROAD.DetailedRouting",
+    "OpenROAD.CheckAntennas-1",
+    "OpenROAD.FillInsertion",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR",
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "STA_MACRO_PRIORITIZE_NL",
+   "type": "bool",
+   "default": true,
+   "description": "Prioritize the use of Netlists + SPEF files over LIB files if available for Macros. Useful if extraction was done using OpenROAD, where SPEF files are far more accurate.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.STAPostPNR"
+   ]
+  },
+  {
+   "name": "STA_MAX_VIOLATOR_COUNT",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "Maximum number of violators to list in violator_list.rpt",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.STAPostPNR"
+   ]
+  },
+  {
+   "name": "EXTRA_SPEFS",
+   "type": {
+    "optional": {
+     "list": {
+      "union": [
+       "string",
+       "path"
+      ]
+     }
+    }
+   },
+   "default": null,
+   "description": "A variable that only exists for backwards compatibility with LibreLane <2.0.0 and should not be used by new designs.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.STAPostPNR"
+   ]
+  },
+  {
+   "name": "STA_THREADS",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "The maximum number of STA corners to run in parallel. If unset, this will be equal to your machine's thread count.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.STAPrePNR",
+    "OpenROAD.RCX",
+    "OpenROAD.STAPostPNR"
+   ]
+  },
+  {
+   "name": "FP_FLIP_SITES",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Flip these sites vertically. Useful in niche alignment scenarios where single-height cells have ground at the south side and double-height cells have power at the south side, causing a short. In that situation, flipping the sites for single-height cells resolves the issue.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "FP_TRACKS_INFO",
+   "type": "path",
+   "default": null,
+   "description": "A path to the a classic OpenROAD `.tracks` file. Used by the floorplanner to generate tracks.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "TRACKS_INFO_FILE"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "FP_SIZING",
+   "type": {
+    "enum": [
+     "absolute",
+     "relative"
+    ]
+   },
+   "default": "relative",
+   "description": "Sizing mode for floorplanning",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "FP_ASPECT_RATIO",
+   "type": "number",
+   "default": 1,
+   "description": "The core's aspect ratio (height / width).",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "FP_CORE_UTIL",
+   "type": "number",
+   "default": 50,
+   "description": "The core utilization percentage.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "FP_OBSTRUCTIONS",
+   "type": {
+    "optional": {
+     "list": {
+      "tuple": [
+       "number",
+       "number",
+       "number",
+       "number"
+      ]
+     }
+    }
+   },
+   "default": null,
+   "description": "Obstructions applied at floorplanning stage. Placement sites are never generated at these locations, which guarantees that it will remain empty throughout the entire flow.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "PL_SOFT_OBSTRUCTIONS",
+   "type": {
+    "optional": {
+     "list": {
+      "tuple": [
+       "number",
+       "number",
+       "number",
+       "number"
+      ]
+     }
+    }
+   },
+   "default": null,
+   "description": "Soft placement blockages applied at the floorplanning stage. Areas that are soft-blocked will not be used by the initial placer, however, later phases such as buffer insertion or clock tree synthesis are still allowed to place cells in this area.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "CORE_AREA",
+   "type": {
+    "optional": {
+     "tuple": [
+      "number",
+      "number",
+      "number",
+      "number"
+     ]
+    }
+   },
+   "default": null,
+   "description": "Specifies a core area (i.e. die area minus margins) to be used in floorplanning. It must be paired with `DIE_AREA`.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "BOTTOM_MARGIN_MULT",
+   "type": "number",
+   "default": 4,
+   "description": "The core margin, in multiples of site heights, from the bottom boundary. If `DIEA_AREA` and `CORE_AREA` are set, this variable has no effect.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "TOP_MARGIN_MULT",
+   "type": "number",
+   "default": 4,
+   "description": "The core margin, in multiples of site heights, from the top boundary. If `DIE_AREA` and `CORE_AREA` are set, this variable has no effect.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "LEFT_MARGIN_MULT",
+   "type": "number",
+   "default": 12,
+   "description": "The core margin, in multiples of site widths, from the left boundary. If `DIE_AREA` are `CORE_AREA` are set, this variable has no effect.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "RIGHT_MARGIN_MULT",
+   "type": "number",
+   "default": 12,
+   "description": "The core margin, in multiples of site widths, from the right boundary. If `DIE_AREA` are `CORE_AREA` are set, this variable has no effect.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "EXTRA_SITES",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Explicitly specify sites other than `PLACE_SITE` to create rows for. If the alternate-site standard cells properly declare the `SITE` property, you do not need to provide this explicitly.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.Floorplan"
+   ]
+  },
+  {
+   "name": "MACRO_PLACEMENT_CFG",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "Path to an optional override for instance placement instead of the `MACROS` object for compatibility with LibreLane 1. If both are `None`, this step is skipped.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Odb.ManualMacroPlacement",
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "FP_MACRO_HORIZONTAL_HALO",
+   "type": "number",
+   "default": 10,
+   "description": "Specify the horizontal halo size around macros.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [
+    "FP_TAP_HORIZONTAL_HALO"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "FP_MACRO_VERTICAL_HALO",
+   "type": "number",
+   "default": 10,
+   "description": "Specify the vertical halo size around macros.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [
+    "FP_TAP_VERTICAL_HALO"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CutRows",
+    "OpenROAD.TapEndcapInsertion",
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "FP_PRUNE_THRESHOLD",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "If specified, all rows smaller in width than this value will be removed. This helps avoid \"islets\" of cells that are hard to route and connect to PDNs.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CutRows"
+   ]
+  },
+  {
+   "name": "FP_TAPCELL_DIST",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "The distance between tap cell columns. Must be specified if WELLTAP_CELL is specified.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.TapEndcapInsertion"
+   ]
+  },
+  {
+   "name": "PDN_OBSTRUCTIONS",
+   "type": {
+    "optional": {
+     "list": {
+      "tuple": [
+       "string",
+       "number",
+       "number",
+       "number",
+       "number"
+      ]
+     }
+    }
+   },
+   "default": null,
+   "description": "Add routing obstructions to the design before PDN stage. If set to `None`, this step is skipped. Format of each obstruction item is a tuple of: layer name, llx, lly, urx, ury,.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Odb.AddPDNObstructions",
+    "Odb.RemovePDNObstructions"
+   ]
+  },
+  {
+   "name": "PDN_SKIPTRIM",
+   "type": "bool",
+   "default": false,
+   "description": "Enables `-skip_trim` option during pdngen which skips the metal trim step, which attempts to remove metal stubs.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_SKIPTRIM"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING",
+   "type": "bool",
+   "default": false,
+   "description": "Enables adding a core ring around the design. More details on the control variables in the PDK config documentation.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_CORE_RING"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_ENABLE_RAILS",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the creation of rails in the power grid.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_ENABLE_RAILS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_HORIZONTAL_HALO",
+   "type": "number",
+   "default": 10,
+   "description": "Sets the horizontal halo around the macros during power grid insertion.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_HORIZONTAL_HALO"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_VERTICAL_HALO",
+   "type": "number",
+   "default": 10,
+   "description": "Sets the vertical halo around the macros during power grid insertion.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_VERTICAL_HALO"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_MULTILAYER",
+   "type": "bool",
+   "default": true,
+   "description": "Controls the layers used in the power grid. If set to false, only the lower layer will be used, which is useful when hardening a macro for integrating into a larger top-level design.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_MULTILAYER",
+    "DESIGN_IS_CORE"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_RAIL_OFFSET",
+   "type": "number",
+   "default": null,
+   "description": "The offset for the power distribution network rails for first metal layer.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_RAIL_OFFSET"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_VWIDTH",
+   "type": "number",
+   "default": null,
+   "description": "The strap width for the vertical layer in generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_VWIDTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_HWIDTH",
+   "type": "number",
+   "default": null,
+   "description": "The strap width for the horizontal layer in generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_HWIDTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_VSPACING",
+   "type": "number",
+   "default": null,
+   "description": "Intra-spacing (within a set) of vertical straps in generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_VSPACING"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_HSPACING",
+   "type": "number",
+   "default": null,
+   "description": "Intra-spacing (within a set) of horizontal straps in generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_HSPACING"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_VPITCH",
+   "type": "number",
+   "default": null,
+   "description": "Inter-distance (between sets) of vertical power straps in generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_VPITCH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_HPITCH",
+   "type": "number",
+   "default": null,
+   "description": "Inter-distance (between sets) of horizontal power straps in generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_HPITCH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_VOFFSET",
+   "type": "number",
+   "default": null,
+   "description": "Initial offset for sets of vertical power straps.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_VOFFSET"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_HOFFSET",
+   "type": "number",
+   "default": null,
+   "description": "Initial offset for sets of horizontal power straps.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_HOFFSET"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING_VWIDTH",
+   "type": "number",
+   "default": null,
+   "description": "The width for the vertical layer in the core ring of generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_CORE_RING_VWIDTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING_HWIDTH",
+   "type": "number",
+   "default": null,
+   "description": "The width for the horizontal layer in the core ring of generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_CORE_RING_HWIDTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING_VSPACING",
+   "type": "number",
+   "default": null,
+   "description": "The spacing for the vertical layer in the core ring of generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_CORE_RING_VSPACING"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING_HSPACING",
+   "type": "number",
+   "default": null,
+   "description": "The spacing for the horizontal layer in the core ring of generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_CORE_RING_HSPACING"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING_VOFFSET",
+   "type": "number",
+   "default": null,
+   "description": "The offset for the vertical layer in the core ring of generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_CORE_RING_VOFFSET"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING_HOFFSET",
+   "type": "number",
+   "default": null,
+   "description": "The offset for the horizontal layer in the core ring of generated power distribution networks.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_CORE_RING_HOFFSET"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING_CONNECT_TO_PADS",
+   "type": "bool",
+   "default": false,
+   "description": "If specified, the core side of the pad pins will be connected to the ring.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING_CONNECT_TO_PAD_LAYERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Restrict the pad pins layers to this list.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_RING_ALLOW_OUT_OF_DIE",
+   "type": "bool",
+   "default": true,
+   "description": "If specified, the ring shapes are allowed to be outside the die boundary.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_RAIL_LAYER",
+   "type": "string",
+   "default": null,
+   "description": "Defines the metal layer used for PDN rails.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_RAIL_LAYER",
+    "FP_PDN_RAILS_LAYER"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_RAIL_WIDTH",
+   "type": "number",
+   "default": null,
+   "description": "Defines the width of PDN rails on the `PDN_RAIL_LAYER` layer.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_RAIL_WIDTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_HORIZONTAL_LAYER",
+   "type": "string",
+   "default": null,
+   "description": "Defines the horizontal PDN layer.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_HORIZONTAL_LAYER",
+    "FP_PDN_UPPER_LAYER"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_VERTICAL_LAYER",
+   "type": "string",
+   "default": null,
+   "description": "Defines the vertical PDN layer.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "FP_PDN_VERTICAL_LAYER",
+    "FP_PDN_LOWER_LAYER"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_HORIZONTAL_LAYER",
+   "type": {
+    "optional": "string"
+   },
+   "default": null,
+   "description": "Defines the horizontal PDN layer for the core ring. Falls back to `PDN_HORIZONTAL_LAYER` if undefined.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CORE_VERTICAL_LAYER",
+   "type": {
+    "optional": "string"
+   },
+   "default": null,
+   "description": "Defines the vertical PDN layer for the core ring. Falls back to `PDN_VERTICAL_LAYER` if undefined.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_EXTEND_TO",
+   "type": {
+    "enum": [
+     "core_ring",
+     "boundary"
+    ]
+   },
+   "default": "core_ring",
+   "description": "Defines how far the stripes and rings extend.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_ENABLE_PINS",
+   "type": "bool",
+   "default": true,
+   "description": "If specified, the power straps will be promoted to block pins.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "PDN_CFG",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "A custom PDN configuration file. If not provided, the default PDN config will be used.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PDN_CFG"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GeneratePDN"
+   ]
+  },
+  {
+   "name": "ROUTING_OBSTRUCTIONS",
+   "type": {
+    "optional": {
+     "list": {
+      "tuple": [
+       "string",
+       "number",
+       "number",
+       "number",
+       "number"
+      ]
+     }
+    }
+   },
+   "default": null,
+   "description": "Add routing obstructions to the design. If set to `None`, this step is skipped. Format of each obstruction item is a tuple of: layer name, llx, lly, urx, ury.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [
+    "GRT_OBS"
+   ],
+   "global": false,
+   "steps": [
+    "Odb.AddRoutingObstructions",
+    "Odb.RemoveRoutingObstructions"
+   ]
+  },
+  {
+   "name": "RT_CLOCK_MIN_LAYER",
+   "type": {
+    "optional": "string"
+   },
+   "default": null,
+   "description": "The name of lowest layer to be used in routing the clock net.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "RT_CLOCK_MAX_LAYER",
+   "type": {
+    "optional": "string"
+   },
+   "default": null,
+   "description": "The name of highest layer to be used in routing the clock net.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "GRT_ADJUSTMENT",
+   "type": "number",
+   "default": 0.3,
+   "description": "Reduction in the routing capacity of the edges between the cells in the global routing graph for all layers. Values range from 0 to 1. 1 = most reduction, 0 = least reduction.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "GRT_MACRO_EXTENSION",
+   "type": "int",
+   "default": 0,
+   "description": "Sets the number of GCells added to the blockages boundaries from macros. A GCell is typically defined in terms of Mx routing tracks. The default GCell size is 15 M3 pitches.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "GRT_LAYER_ADJUSTMENTS",
+   "type": {
+    "list": "number"
+   },
+   "default": null,
+   "description": "Layer-specific reductions in the routing capacity of the edges between the cells in the global routing graph, delimited by commas. Values range from 0 through 1.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "PL_OPTIMIZE_MIRRORING",
+   "type": "bool",
+   "default": true,
+   "description": "Specifies whether or not to run an optimize_mirroring pass whenever detailed placement happens. This pass will mirror the cells whenever possible to optimize the design.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "PL_MAX_DISPLACEMENT_X",
+   "type": "int",
+   "default": 500,
+   "description": "Specifies how far an instance can be moved along the X-axis when finding a site where it can be placed during detailed placement.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "PL_MAX_DISPLACEMENT_Y",
+   "type": "int",
+   "default": 100,
+   "description": "Specifies how far an instance can be moved along the Y-axis when finding a site where it can be placed during detailed placement.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "DPL_CELL_PADDING",
+   "type": "int",
+   "default": null,
+   "description": "Cell padding value (in sites) for detailed placement. The number will be integer divided by 2 and placed on both sides. Should be <= global placement.",
+   "units": "sites",
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.DetailedPlacement",
+    "OpenROAD.CTS",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "RSZ_DONT_TOUCH_RX",
+   "type": "string",
+   "default": "$^",
+   "description": "A single regular expression designating nets or instances as \"don't touch\" by design repairs or resizer optimizations.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "UNBUFFER_NETS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.RepairDesignPostGRT",
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "RSZ_DONT_TOUCH_LIST",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "A list of nets and instances as \"don't touch\" by design repairs or resizer optimizations.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.RepairDesignPostGRT",
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "RSZ_CORNERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Resizer step-specific override for PNR_CORNERS.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.RepairDesignPostGRT",
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "PL_TARGET_DENSITY_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "The desired placement density of cells. If not specified, the value will be equal to (`FP_CORE_UTIL` + 5 * `GPL_CELL_PADDING` + 10).",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "PL_TARGET_DENSITY"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "PL_SKIP_INITIAL_PLACEMENT",
+   "type": "bool",
+   "default": false,
+   "description": "Specifies whether the placer should run initial placement or not.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "PL_WIRE_LENGTH_COEF",
+   "type": "number",
+   "default": 0.25,
+   "description": "Global placement initial wirelength coefficient. Decreasing the variable will modify the initial placement of the standard cells to reduce the wirelengths",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_WIRELENGTH_COEF"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "PL_MIN_PHI_COEFFICIENT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Sets a lower bound on the \u00b5_k variable in the GPL algorithm. Useful if global placement diverges. See https://openroad.readthedocs.io/en/latest/main/src/gpl/README.html",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "PL_MAX_PHI_COEFFICIENT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Sets a upper bound on the \u00b5_k variable in the GPL algorithm. Useful if global placement diverges.See https://openroad.readthedocs.io/en/latest/main/src/gpl/README.html",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "GPL_CELL_PADDING",
+   "type": "int",
+   "default": null,
+   "description": "Cell padding value (in sites) for global placement. The number will be integer divided by 2 and placed on both sides.",
+   "units": "sites",
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion"
+   ]
+  },
+  {
+   "name": "PL_KEEP_RESIZE_BELOW_OVERFLOW",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Only applicable when PL_TIMING_DRIVEN is enabled. When the overflow is below the set value, timing-driven iterations will retain the resizer changes instead of reverting them. Allowed values are 0 to 1. If not set, a nonzero default value from OpenROAD will be used",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "PL_GENERATE_GIF",
+   "type": "bool",
+   "default": false,
+   "description": "Launch OpenROAD in GUI mode and run global placement with debug enabled and capture the floorplan's evolution at each placement iteration. After capture all images will be combined together to generate a gif placed in the `render` folder of the step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "PL_GENERATE_GIF_PAUSE",
+   "type": "int",
+   "default": 100000,
+   "description": "Number of global placement iterations to run before pausing. This is used to inspect placement progress. By default is set to a large enough value such that no pausing will occur.",
+   "units": "gpl_iter",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_PLACEMENT_MODE",
+   "type": {
+    "enum": [
+     "matching",
+     "annealing",
+     "random_equidistant"
+    ]
+   },
+   "default": "matching",
+   "description": "Decides the mode of the random IO placement option.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PPL_MODE"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_ORDER_CFG",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "Path to a custom pin configuration file.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_PIN_ORDER_CFG"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "FP_DEF_TEMPLATE",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "Points to the DEF file to be used as a template.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.IOPlacement",
+    "Odb.ApplyDEFTemplate"
+   ]
+  },
+  {
+   "name": "IO_PIN_H_LAYER",
+   "type": "string",
+   "default": null,
+   "description": "The metal layer on which to place horizontally-aligned (long side parallel with the horizon) pins alongside the east and west edges of the die.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "FP_IO_HLAYER"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement",
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_V_LAYER",
+   "type": "string",
+   "default": null,
+   "description": "The metal layer on which to place vertically-aligned (long side perpendicular to the horizon) pins alongside the north and south edges of the die.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "FP_IO_VLAYER"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement",
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_V_EXTENSION",
+   "type": "number",
+   "default": 0,
+   "description": "Extends the vertical io pins outside of the die by the specified units.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [
+    "FP_IO_VEXTEND"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement",
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_H_EXTENSION",
+   "type": "number",
+   "default": 0,
+   "description": "Extends the horizontal io pins outside of the die by the specified units.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [
+    "FP_IO_HEXTEND"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement",
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_V_THICKNESS_MULT",
+   "type": "number",
+   "default": 2,
+   "description": "A multiplier for vertical pin thickness. Base thickness is the pins layer min width.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_IO_VTHICKNESS_MULT"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement",
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_H_THICKNESS_MULT",
+   "type": "number",
+   "default": 2,
+   "description": "A multiplier for horizontal pin thickness. Base thickness is the pins layer min width.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FP_IO_HTHICKNESS_MULT"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement",
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_V_LENGTH",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "The length of the pins with a north or south orientation. If unspecified by a PDK, OpenROAD will use whichever is higher of the following two values: * The pin width * The minimum value satisfying the minimum area constraint given the pin width",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_IO_VLENGTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement",
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_H_LENGTH",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "The length of the pins with an east or west orientation. If unspecified by a PDK, OpenROAD will use whichever is higher of the following two values: * The pin width * The minimum value satisfying the minimum area constraint given the pin width",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_IO_HLENGTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement",
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_CORNER_AVOIDANCE",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "The distance from each corner within which pin placement should be avoided.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_MIN_DISTANCE",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "The minimum distance between two pins. The unit is microns or routing tracks, depending on whether IO_PIN_MIN_DISTANCE_IN_TRACKS is set. If unspecified by a PDK, OpenROAD will use the length of two routing tracks.",
+   "units": "\u00b5m or routing tracks",
+   "pdk": true,
+   "deprecated_names": [
+    "FP_IO_MIN_DISTANCE"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement"
+   ]
+  },
+  {
+   "name": "IO_PIN_MIN_DISTANCE_IN_TRACKS",
+   "type": {
+    "optional": "bool"
+   },
+   "default": null,
+   "description": "Setting this variable to true allows IO_PIN_MIN_DISTANCE to be set in number of tracks instead of microns.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement"
+   ]
+  },
+  {
+   "name": "IO_EXCLUDE_PIN_REGION",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "List of regions where pins cannot be placed. The regions are strings in the format `{edge}:{interval}` where edge is `top|bottom|left|right` and the interval is either `*` to exclude the entire edge or `{begin}-{end}` to exclude a part of the edge, where `begin` and `end` are either absolute distance values or themselves `*` to denote the very start or end of an edge.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.IOPlacement"
+   ]
+  },
+  {
+   "name": "ERRORS_ON_UNMATCHED_IO",
+   "type": {
+    "enum": [
+     "none",
+     "unmatched_design",
+     "unmatched_cfg",
+     "both"
+    ]
+   },
+   "default": "unmatched_design",
+   "description": "Controls whether to emit an error in: no situation, when pins exist in the design that do not exist in the config file, when pins exist in the config file that do not exist in the design, and both respectively. `both` is recommended, as the default is only for backwards compatibility with LibreLane 1.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_UNMATCHED_IO"
+   ],
+   "global": false,
+   "steps": [
+    "Odb.CustomIOPlacement"
+   ]
+  },
+  {
+   "name": "FP_TEMPLATE_MATCH_MODE",
+   "type": {
+    "enum": [
+     "strict",
+     "permissive"
+    ]
+   },
+   "default": "strict",
+   "description": "Whether to require that the pin set of the DEF template and the design should be identical. In permissive mode, pins that are in the design and not in the template will be excluded, and vice versa.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Odb.ApplyDEFTemplate"
+   ]
+  },
+  {
+   "name": "FP_TEMPLATE_COPY_POWER_PINS",
+   "type": "bool",
+   "default": false,
+   "description": "Whether to *always* copy all power pins from the DEF template to the design.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Odb.ApplyDEFTemplate"
+   ]
+  },
+  {
+   "name": "PL_TIMING_DRIVEN",
+   "type": "bool",
+   "default": false,
+   "description": "Specifies whether the placer should use timing-driven placement.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_TIME_DRIVEN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "PL_ROUTABILITY_DRIVEN",
+   "type": "bool",
+   "default": true,
+   "description": "Specifies whether the placer should use routability driven placement.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "PL_ROUTABILITY_OVERFLOW_THRESHOLD",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Sets overflow threshold for routability mode.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.GlobalPlacement"
+   ]
+  },
+  {
+   "name": "ERROR_ON_PDN_VIOLATIONS",
+   "type": "bool",
+   "default": true,
+   "description": "Checks for unconnected nodes in the power grid. If any exists, an error is raised at the end of the flow.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_PDN_VIOLATIONS",
+    "FP_PDN_CHECK_NODES"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.PowerGridViolations"
+   ]
+  },
+  {
+   "name": "DIODE_PADDING",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "Diode cell padding; increases the width of diode cells during placement checks..",
+   "units": "sites",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "GRT_ALLOW_CONGESTION",
+   "type": "bool",
+   "default": false,
+   "description": "Allow congestion during global routing",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "GRT_ANTENNA_REPAIR_ITERS",
+   "type": "int",
+   "default": 3,
+   "description": "The maximum number of iterations for global antenna repairs.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "GRT_ANT_ITERS",
+    "GRT_ANTENNA_ITERS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "GRT_OVERFLOW_ITERS",
+   "type": "int",
+   "default": 50,
+   "description": "The maximum number of iterations waiting for the overflow to reach the desired value.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "GRT_ANTENNA_REPAIR_MARGIN",
+   "type": "int",
+   "default": 10,
+   "description": "The margin to over fix antenna violations.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "GRT_ANT_MARGIN",
+    "GRT_ANTENNA_MARGIN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "GRT_ANTENNA_REPAIR_JUMPER_ONLY",
+   "type": "bool",
+   "default": false,
+   "description": "Only use jumpers to fix antenna violations. Cannot be used in conjunction with GRT_ANTENNA_REPAIR_DIODE_ONLY.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "GRT_ANTENNA_REPAIR_DIODE_ONLY",
+   "type": "bool",
+   "default": false,
+   "description": "Only use antenna diodes to fix antenna violations. Cannot be used in conjunction with GRT_ANTENNA_REPAIR_JUMPER_ONLY.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_BUFFER_INPUT_PORTS",
+   "type": "bool",
+   "default": true,
+   "description": "Specifies whether or not to insert buffers on input ports when design repairs are run.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_BUFFER_INPUT_PORTS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS",
+   "type": "bool",
+   "default": true,
+   "description": "Specifies whether or not to insert buffers on output ports when design repairs are run.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_BUFFER_OUTPUT_PORTS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_TIE_FANOUT",
+   "type": "bool",
+   "default": true,
+   "description": "Specifies whether or not to repair tie cells fanout when design repairs are run.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_REPAIR_TIE_FANOUT"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_TIE_SEPARATION",
+   "type": "bool",
+   "default": false,
+   "description": "Allows tie separation when performing design repairs.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_TIE_SEPERATION"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_MAX_WIRE_LENGTH",
+   "type": "number",
+   "default": 0,
+   "description": "Specifies the maximum wire length cap used by resizer to insert buffers during design repair. If set to 0, no buffers will be inserted.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_MAX_WIRE_LENGTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_MAX_SLEW_PCT",
+   "type": "number",
+   "default": 20,
+   "description": "Specifies a margin for the slews during design repair.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_MAX_SLEW_MARGIN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_MAX_CAP_PCT",
+   "type": "number",
+   "default": 20,
+   "description": "Specifies a margin for the capacitances during design repair.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_MAX_CAP_MARGIN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_REMOVE_BUFFERS",
+   "type": "bool",
+   "default": false,
+   "description": "Invokes OpenROAD's remove_buffers command to remove buffers from synthesis, which gives OpenROAD more flexibility when buffering nets.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_MAX_UTILIZATION",
+   "type": "number",
+   "default": 0,
+   "description": "Defines the percentage of core area used.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "DESIGN_REPAIR_PRE_PLACEMENT",
+   "type": "bool",
+   "default": false,
+   "description": "Enables performing an initial pre-placement sizing and buffering round.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "MANUAL_GLOBAL_PLACEMENTS",
+   "type": {
+    "optional": {
+     "dict": [
+      "string",
+      {
+       "object": {
+        "location": {
+         "optional": {
+          "tuple": [
+           "number",
+           "number"
+          ]
+         }
+        },
+        "orientation": {
+         "optional": {
+          "enum": [
+           "N",
+           "FN",
+           "W",
+           "FW",
+           "S",
+           "FS",
+           "E",
+           "FE"
+          ]
+         }
+        },
+        "array": {
+         "optional": {
+          "object": {
+           "offset": {
+            "tuple": [
+             "number",
+             "number"
+            ]
+           },
+           "step": {
+            "tuple": [
+             "number",
+             "number"
+            ]
+           },
+           "dimensions": {
+            "tuple": [
+             "int",
+             "int"
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "default": null,
+   "description": "A dictionary of instances to their global (non-legalized and unfixed) placement location.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Odb.ManualGlobalPlacement"
+   ]
+  },
+  {
+   "name": "CTS_BALANCE_LEVELS",
+   "type": {
+    "optional": "bool"
+   },
+   "default": null,
+   "description": "Attempts to keep a similar number of levels in the clock tree across non-register cells (e.g., clock-gate or inverter).",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_SINK_BUFFER_MAX_CAP_DERATE_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Controls automatic buffer selection. To favor strong(weak) drive strength buffers use a small(large) value.The value of 100 means no derating of max cap limit",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_DELAY_BUFFER_DERATE_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "This option balances latencies between macro cells and registers by inserting delay buffersThe value of 100 means all needed delay buffers are inserted",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_OBSTRUCTION_AWARE",
+   "type": {
+    "optional": "bool"
+   },
+   "default": null,
+   "description": "Enables obstruction-aware buffering such that clock buffers are not placed on top of blockages or hard macros. This option may reduce legalizer displacement, leading to better latency, skew or timing QoR.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_SINK_CLUSTERING_ENABLE",
+   "type": "bool",
+   "default": true,
+   "description": "Enables pre-clustering of sinks to create one level of sub-tree before building the H-tree. Each cluster is driven by a buffer which becomes the end point of the H-tree structure.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_SINK_CLUSTERING_SIZE",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "Specifies the maximum number of sinks per cluster.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_SINK_CLUSTERING_MAX_DIAMETER",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Specifies the maximum diameter of the sink cluster.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_MACRO_CLUSTERING_SIZE",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "Specifies the maximum number of sinks per cluster for the macro tree.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_MACRO_CLUSTERING_MAX_DIAMETER",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Specifies the maximum diameter of the sink cluster for the macro tree.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_CLK_MAX_WIRE_LENGTH",
+   "type": "number",
+   "default": 0,
+   "description": "Specifies the maximum wire length on the clock net.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_DISABLE_POST_PROCESSING",
+   "type": "bool",
+   "default": false,
+   "description": "Specifies whether or not to disable post cts processing for outlier sinks.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_DISTANCE_BETWEEN_BUFFERS",
+   "type": "number",
+   "default": 0,
+   "description": "Specifies the distance between buffers when creating the clock tree.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_CORNERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Clock tree synthesis step-specific override for PNR_CORNERS.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_ROOT_BUFFER",
+   "type": "string",
+   "default": null,
+   "description": "Defines the cell inserted at the root of the clock tree. Used in CTS.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_CLK_BUFFERS",
+   "type": {
+    "list": "string"
+   },
+   "default": null,
+   "description": "Defines the list of clock buffer names or buffer name wildcards to be used in CTS.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "CTS_CLK_BUFFER_LIST"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_MAX_CAP",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Overrides the maximum capacitance CTS characterization will test. If omitted, the capacitance is extracted from the lib information of the buffers in CTS_CLK_BUFFERS.",
+   "units": "pF",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_MAX_SLEW",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Overrides the maximum transition time CTS characterization will test. If omitted, the slew is extracted from the lib information of the buffers in CTS_CLK_BUFFERS.",
+   "units": "ns",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "CTS_APPLY_NDR",
+   "type": {
+    "enum": [
+     "none",
+     "root_only",
+     "half",
+     "full"
+    ]
+   },
+   "default": "half",
+   "description": "Applies 2X spacing non-default rule to clock nets except leaf-level nets following some strategy. There are four strategy options: 'none', 'root_only', 'half', 'full'.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_HOLD_SLACK_MARGIN",
+   "type": "number",
+   "default": 0.1,
+   "description": "Specifies a time margin for the slack when fixing hold violations. Normally the resizer will stop when it reaches zero slack. This option allows you to overfix.",
+   "units": "ns",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_SETUP_SLACK_MARGIN",
+   "type": "number",
+   "default": 0.05,
+   "description": "Specifies a time margin for the slack when fixing setup violations.",
+   "units": "ns",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_HOLD_MAX_BUFFER_PCT",
+   "type": "number",
+   "default": 50,
+   "description": "Specifies a max number of buffers to insert to fix hold violations. This number is calculated as a percentage of the number of instances in the design.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_HOLD_MAX_BUFFER_PERCENT"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_SETUP_MAX_BUFFER_PCT",
+   "type": "number",
+   "default": 50,
+   "description": "Specifies a max number of buffers to insert to fix setup violations. This number is calculated as a percentage of the number of instances in the design.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_SETUP_MAX_BUFFER_PERCENT"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_ALLOW_SETUP_VIOS",
+   "type": "bool",
+   "default": false,
+   "description": "Allows the creation of setup violations when fixing hold violations. Setup violations are less dangerous as they simply mean a chip may not run at its rated speed, however, chips with hold violations are essentially dead-on-arrival.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_SETUP_GATE_CLONING",
+   "type": "bool",
+   "default": true,
+   "description": "Enables gate cloning when attempting to fix setup violations",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_GATE_CLONING"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_SETUP_BUFFERING",
+   "type": "bool",
+   "default": true,
+   "description": "Rebuffering and load splitting during setup fixing.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_SETUP_BUFFER_REMOVAL",
+   "type": "bool",
+   "default": true,
+   "description": "Buffer removal transform during setup fixing.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_SETUP_REPAIR_TNS_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Percentage of violating endpoints to repair during setup fixing.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_SETUP_MAX_UTIL_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Defines the percentage of core area used during setup fixing.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_HOLD_REPAIR_TNS_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Percentage of violating endpoints to repair during hold fixing.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_HOLD_MAX_UTIL_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Defines the percentage of core area used during hold fixing.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "PL_RESIZER_FIX_HOLD_FIRST",
+   "type": "bool",
+   "default": false,
+   "description": "Experimental: attempt to fix hold violations before setup violations, which may lead to better timing results.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "GRT_DESIGN_REPAIR_RUN_GRT",
+   "type": "bool",
+   "default": true,
+   "description": "Enables running GRT before and after running resizer",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH",
+   "type": "number",
+   "default": 0,
+   "description": "Specifies the maximum wire length cap used by resizer to insert buffers during post-grt design repair. If set to 0, no buffers will be inserted.",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [
+    "GLB_RESIZER_MAX_WIRE_LENGTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_DESIGN_REPAIR_MAX_SLEW_PCT",
+   "type": "number",
+   "default": 10,
+   "description": "Specifies a margin for the slews during post-grt design repair.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "GLB_RESIZER_MAX_SLEW_MARGIN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_DESIGN_REPAIR_MAX_CAP_PCT",
+   "type": "number",
+   "default": 10,
+   "description": "Specifies a margin for the capacitances during design post-grt repair.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "GLB_RESIZER_MAX_CAP_MARGIN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_DESIGN_REPAIR_MAX_UTILIZATION",
+   "type": "number",
+   "default": 0,
+   "description": "Defines the percentage of core area used during post-grt repair.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGRT"
+   ]
+  },
+  {
+   "name": "DIODE_ON_PORTS",
+   "type": {
+    "enum": [
+     "none",
+     "in",
+     "out",
+     "both"
+    ]
+   },
+   "default": "none",
+   "description": "Always insert diodes on ports with the specified polarities.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Odb.DiodesOnPorts"
+   ]
+  },
+  {
+   "name": "HEURISTIC_ANTENNA_THRESHOLD",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "A Manhattan distance above which a diode is recommended to be inserted by the heuristic inserter. If not specified, the heuristic algorithm.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Odb.HeuristicDiodeInsertion"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_HOLD_SLACK_MARGIN",
+   "type": "number",
+   "default": 0.05,
+   "description": "Specifies a time margin for the slack when fixing hold violations. Normally the resizer will stop when it reaches zero slack. This option allows you to overfix.",
+   "units": "ns",
+   "pdk": false,
+   "deprecated_names": [
+    "GLB_RESIZER_HOLD_SLACK_MARGIN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_SETUP_SLACK_MARGIN",
+   "type": "number",
+   "default": 0.025,
+   "description": "Specifies a time margin for the slack when fixing setup violations.",
+   "units": "ns",
+   "pdk": false,
+   "deprecated_names": [
+    "GLB_RESIZER_SETUP_SLACK_MARGIN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_HOLD_MAX_BUFFER_PCT",
+   "type": "number",
+   "default": 50,
+   "description": "Specifies a max number of buffers to insert to fix hold violations. This number is calculated as a percentage of the number of instances in the design.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "GLB_RESIZER_HOLD_MAX_BUFFER_PERCENT"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_SETUP_MAX_BUFFER_PCT",
+   "type": "number",
+   "default": 50,
+   "description": "Specifies a max number of buffers to insert to fix setup violations. This number is calculated as a percentage of the number of instances in the design.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "GLB_RESIZER_SETUP_MAX_BUFFER_PERCENT"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_ALLOW_SETUP_VIOS",
+   "type": "bool",
+   "default": false,
+   "description": "Allows setup violations when fixing hold.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "GLB_RESIZER_ALLOW_SETUP_VIOS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_SETUP_GATE_CLONING",
+   "type": "bool",
+   "default": true,
+   "description": "Enables gate cloning when attempting to fix setup violations",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "GRT_RESIZER_GATE_CLONING"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_RUN_GRT",
+   "type": "bool",
+   "default": true,
+   "description": "Gates running global routing after resizer steps. May be useful to disable for designs where global routing takes non-trivial time.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_SETUP_BUFFERING",
+   "type": "bool",
+   "default": true,
+   "description": "Rebuffering and load splitting during setup fixing.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_SETUP_BUFFER_REMOVAL",
+   "type": "bool",
+   "default": true,
+   "description": "Buffer removal transform during setup fixing.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_SETUP_REPAIR_TNS_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Percentage of violating endpoints to repair during setup fixing.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_SETUP_MAX_UTIL_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Defines the percentage of core area used during setup fixing.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_HOLD_REPAIR_TNS_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Percentage of violating endpoints to repair during hold fixing.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_HOLD_MAX_UTIL_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Defines the percentage of core area used during hold fixing.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "GRT_RESIZER_FIX_HOLD_FIRST",
+   "type": "bool",
+   "default": false,
+   "description": "Experimental: attempt to fix hold violations before setup violations, which may lead to better timing results.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "DRT_OPT_ITERS",
+   "type": "int",
+   "default": 64,
+   "description": "Specifies the maximum number of optimization iterations during Detailed Routing in TritonRoute.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "DRT_SAVE_SNAPSHOTS",
+   "type": "bool",
+   "default": false,
+   "description": "Experimental: saves an odb snapshot of the layout each routing iteration. This increases disk usage considerably but is useful for debugging.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "DRT_ANTENNA_REPAIR_ITERS",
+   "type": "int",
+   "default": 3,
+   "description": "The maximum number of iterations to run antenna repair. Set to a positive integer to attempt to repair antennas and then re-run DRT as appropriate.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "DRT_ANTENNA_REPAIR_MARGIN",
+   "type": "int",
+   "default": 10,
+   "description": "The margin to over fix antenna violations.",
+   "units": "%",
+   "pdk": false,
+   "deprecated_names": [
+    "DRT_ANTENNA_MARGIN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "DRT_ANTENNA_REPAIR_JUMPER_ONLY",
+   "type": "bool",
+   "default": false,
+   "description": "Only use jumpers to fix antenna violations. Cannot be used in conjunction with DRT_ANTENNA_REPAIR_DIODE_ONLY.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "DRT_ANTENNA_REPAIR_DIODE_ONLY",
+   "type": "bool",
+   "default": false,
+   "description": "Only use antenna diodes to fix antenna violations. Cannot be used in conjunction with DRT_ANTENNA_REPAIR_JUMPER_ONLY.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "DRT_SAVE_DRC_REPORT_ITERS",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "Write a DRC report every N iterations. If DRT_SAVE_SNAPSHOTS is enabled, there is an implicit default value of 1.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "NON_DEFAULT_RULES",
+   "type": {
+    "optional": {
+     "dict": [
+      "string",
+      {
+       "object": {
+        "spacing": {
+         "list": "string"
+        },
+        "width": {
+         "list": "string"
+        },
+        "via": {
+         "optional": {
+          "list": "string"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "default": null,
+   "description": "Specify non-default rules. Can be used to change the width, spacing and vias of a net.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "DRT_ASSIGN_NDR",
+   "type": {
+    "optional": {
+     "dict": [
+      "string",
+      "string"
+     ]
+    }
+   },
+   "default": null,
+   "description": "Specify which nets should be assigned to which non-default rule. The net name is a regular expression. Use '^name$' to match an exact name.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "DRT_DISABLE_AUTO_TAPER",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Experimental: A list of net-name regular expressions. Detailed routing normally tapers non-default-rule (wide) nets down to the minimum width near pin connections so they fit the pin access geometry. For nets matching any of these expressions, auto-taper is disabled so the net keeps its full NDR width all the way to the pin (useful for wide analog/pad nets). Use '^name$' to match an exact name. Requires an OpenROAD build that provides the 'set_routing_auto_taper' command.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting"
+   ]
+  },
+  {
+   "name": "ERROR_ON_TR_DRC",
+   "type": "bool",
+   "default": true,
+   "description": "Checks for DRC violations after routing and exits the flow if any was found.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_TR_DRC"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.TrDRC"
+   ]
+  },
+  {
+   "name": "IGNORE_DISCONNECTED_MODULES",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Modules (or cells) to ignore when checking for disconnected pins.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Odb.ReportDisconnectedPins"
+   ]
+  },
+  {
+   "name": "ERROR_ON_DISCONNECTED_PINS",
+   "type": "bool",
+   "default": true,
+   "description": "Checks for disconnected instance pins after detailed routing and quits immediately if so.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_DISCONNECTED_PINS"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.DisconnectedPins"
+   ]
+  },
+  {
+   "name": "ERROR_ON_LONG_WIRE",
+   "type": "bool",
+   "default": true,
+   "description": "Checks if any wire length exceeds the threshold set in the PDK. If so, an error is raised at the end of the flow.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_LONG_WIRE"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.WireLength"
+   ]
+  },
+  {
+   "name": "WIRE_LENGTH_THRESHOLD",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "A value above which wire lengths generate warnings.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Checker.WireLength"
+   ]
+  },
+  {
+   "name": "RCX_MERGE_VIA_WIRE_RES",
+   "type": "bool",
+   "default": true,
+   "description": "If enabled, the via and wire resistances will be merged.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RCX"
+   ]
+  },
+  {
+   "name": "RCX_SDC_FILE",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "Specifies SDC file to be used for RCX-based STA, which can be different from the one used for implementation.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RCX"
+   ]
+  },
+  {
+   "name": "RCX_RULESETS",
+   "type": {
+    "dict": [
+     "string",
+     "path"
+    ]
+   },
+   "default": null,
+   "description": "Map of corner patterns to OpenRCX extraction rules.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RCX"
+   ]
+  },
+  {
+   "name": "VSRC_LOC_FILES",
+   "type": {
+    "optional": {
+     "dict": [
+      "string",
+      "path"
+     ]
+    }
+   },
+   "default": null,
+   "description": "Map of power and ground nets to OpenROAD PSM location files. See [this](https://github.com/The-OpenROAD-Project/OpenROAD/tree/master/src/psm#commands) for more info.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "MAGIC_DEF_LABELS",
+   "type": "bool",
+   "default": false,
+   "description": "A flag to choose whether labels are read with DEF files or not. From magic docs: \"The '-labels' option to the 'def read' command causes each net in the NETS and SPECIALNETS sections of the DEF file to be annotated with a label having the net name as the label text.\" If LVS fails, try disabling this option.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_GDS_POLYGON_SUBCELLS",
+   "type": "bool",
+   "default": false,
+   "description": "A flag to enable polygon subcells in magic for gds read potentially speeding up magic. From magic docs: \"Put non-Manhattan polygons. This prevents interations with other polygons on the same plane and so reduces tile splitting.\"",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_GDS_MERGE",
+   "type": "bool",
+   "default": true,
+   "description": "A flag to enable merging of connected tiles into polygons during gds write. From magic docs: \"Depending on the tile geometry, this may make the output file up to four times smaller, at the cost of speed in generating the output file.\"",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_DEF_NO_BLOCKAGES",
+   "type": "bool",
+   "default": true,
+   "description": "If set to true, blockages in DEF files are ignored. Otherwise, they are read as sheets of metal by Magic.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_INCLUDE_GDS_POINTERS",
+   "type": "bool",
+   "default": false,
+   "description": "A flag to choose whether to include GDS pointers in the generated mag files or not.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGICRC",
+   "type": "path",
+   "default": null,
+   "description": "A path to the `.magicrc` file which is sourced before running magic in the flow.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "MAGIC_MAGICRC"
+   ],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_TECH",
+   "type": "path",
+   "default": null,
+   "description": "A path to a Magic tech file which, mainly, has DRC rules.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "MAGIC_TECH_FILE"
+   ],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_PDK_SETUP",
+   "type": "path",
+   "default": null,
+   "description": "A path to a PDK-specific setup file sourced by `.magicrc`.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "CELL_MAGS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "A list of pre-processed concrete views for cells. Read as a fallback for undefined cells.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "CELL_MAGLEFS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "A list of pre-processed abstract LEF views for cells. Read as a fallback for undefined cells in scripts where cells are black-boxed.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_CAPTURE_ERRORS",
+   "type": "bool",
+   "default": true,
+   "description": "Capture errors print by Magic and quit when a fatal error is encountered. Fatal errors are determined heuristically. It is not guaranteed that they are fatal errors. Hence this is function is gated by a variable. This function is needed because Magic does not throw errors.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "Magic.WriteLEF",
+    "Magic.DRC",
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "DIE_AREA",
+   "type": {
+    "optional": {
+     "tuple": [
+      "number",
+      "number",
+      "number",
+      "number"
+     ]
+    }
+   },
+   "default": null,
+   "description": "Specific die area to be used in floorplanning when `FP_SIZING` is set to `absolute`. Specified as a 4-corner rectangle \"x0 y0 x1 y1\".",
+   "units": "\u00b5m",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": [
+    "Magic.StreamOut"
+   ]
+  },
+  {
+   "name": "MAGIC_ZEROIZE_ORIGIN",
+   "type": "bool",
+   "default": false,
+   "description": "A flag to move the layout such that it's origin in the lef generated by magic is 0,0.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut"
+   ]
+  },
+  {
+   "name": "MAGIC_DISABLE_CIF_INFO",
+   "type": "bool",
+   "default": true,
+   "description": "A flag to disable writing Caltech Intermediate Format (CIF) hierarchy and subcell array information to the GDSII file.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "MAGIC_DISABLE_HIER_GDS"
+   ],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut"
+   ]
+  },
+  {
+   "name": "MAGIC_MACRO_STD_CELL_SOURCE",
+   "type": {
+    "enum": [
+     "PDK",
+     "macro"
+    ]
+   },
+   "default": "macro",
+   "description": "If set to PDK, magic will use the PDK definition of the STD cells for macros inside the design. Otherwise, the macro is completely treated as a blackbox and magic will use the existing cell definition inside the macro gds. This mode is only supported for macros specified in MACROS variable",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut"
+   ]
+  },
+  {
+   "name": "KLAYOUT_TECH",
+   "type": "path",
+   "default": null,
+   "description": "A path to the KLayout layer technology (.lyt) file.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.StreamOut",
+    "KLayout.Render",
+    "KLayout.XOR",
+    "KLayout.DRC"
+   ]
+  },
+  {
+   "name": "KLAYOUT_PROPERTIES",
+   "type": "path",
+   "default": null,
+   "description": "A path to the KLayout layer properties (.lyp) file.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.StreamOut",
+    "KLayout.Render",
+    "KLayout.XOR",
+    "KLayout.DRC"
+   ]
+  },
+  {
+   "name": "KLAYOUT_DEF_LAYER_MAP",
+   "type": "path",
+   "default": null,
+   "description": "A path to the KLayout LEF/DEF layer mapping (.map) file.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.StreamOut",
+    "KLayout.Render",
+    "KLayout.XOR",
+    "KLayout.DRC"
+   ]
+  },
+  {
+   "name": "KLAYOUT_CONFLICT_RESOLUTION",
+   "type": {
+    "optional": {
+     "enum": [
+      "AddToCell",
+      "OverwriteCell",
+      "RenameCell",
+      "SkipNewCell"
+     ]
+    }
+   },
+   "default": "RenameCell",
+   "description": "Specifies the conflict resolution if a cell name conflict arises.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.StreamOut"
+   ]
+  },
+  {
+   "name": "KLAYOUT_RENDER_GRID_VISBLE",
+   "type": "bool",
+   "default": false,
+   "description": "Render the grid in the image.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.Render"
+   ]
+  },
+  {
+   "name": "KLAYOUT_RENDER_SHOW_RULER",
+   "type": "bool",
+   "default": false,
+   "description": "Enable the ruler in the image.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.Render"
+   ]
+  },
+  {
+   "name": "KLAYOUT_RENDER_BACKGROUND_COLOR",
+   "type": {
+    "enum": [
+     "white",
+     "black"
+    ]
+   },
+   "default": "white",
+   "description": "The background color of the image.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.Render"
+   ]
+  },
+  {
+   "name": "KLAYOUT_RENDER_TEXT_VISIBLE",
+   "type": "bool",
+   "default": false,
+   "description": "Enable text in the image.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.Render"
+   ]
+  },
+  {
+   "name": "KLAYOUT_RENDER_RESOLUTION",
+   "type": "int",
+   "default": 1000,
+   "description": "The horizontal resolution of the image in pixel.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.Render"
+   ]
+  },
+  {
+   "name": "KLAYOUT_RENDER_OVERSAMPLING",
+   "type": "int",
+   "default": 0,
+   "description": "The oversampling factor (1..3), or 0 for disabling oversampling.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.Render"
+   ]
+  },
+  {
+   "name": "MAGIC_LEF_WRITE_USE_GDS",
+   "type": "bool",
+   "default": false,
+   "description": "A flag to choose whether to use GDS for LEF writing. If not, then the extraction will be done using abstract LEF views.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.WriteLEF"
+   ]
+  },
+  {
+   "name": "MAGIC_WRITE_FULL_LEF",
+   "type": "bool",
+   "default": false,
+   "description": "A flag to specify whether or not the output LEF should include all shapes inside the macro or an abstracted view of the macro LEF view via magic.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.WriteLEF"
+   ]
+  },
+  {
+   "name": "MAGIC_WRITE_LEF_PINONLY",
+   "type": "bool",
+   "default": false,
+   "description": "If true, the LEF write will mark only areas that are port labels as pins, while marking the rest of each related net as an obstruction. Otherwise, the labeled port and the any connected metal on the same layer are marked as a pin.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.WriteLEF"
+   ]
+  },
+  {
+   "name": "KLAYOUT_XOR_THREADS",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "Specifies number of threads used in the KLayout XOR check. If unset, this will be equal to your machine's thread count.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.XOR"
+   ]
+  },
+  {
+   "name": "KLAYOUT_XOR_IGNORE_LAYERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "KLayout layers to ignore during XOR operations.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.XOR"
+   ]
+  },
+  {
+   "name": "KLAYOUT_XOR_TILE_SIZE",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "The tile size to parallelize the XOR process with.",
+   "units": "\u00b5m",
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.XOR"
+   ]
+  },
+  {
+   "name": "ERROR_ON_XOR_ERROR",
+   "type": "bool",
+   "default": true,
+   "description": "Checks for geometric differences between the Magic and KLayout stream-outs. If any exist, raise an error at the end of the flow.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_XOR_ERROR"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.XOR"
+   ]
+  },
+  {
+   "name": "MAGIC_DRC_USE_GDS",
+   "type": "bool",
+   "default": true,
+   "description": "A flag to choose whether to run the Magic DRC checks on GDS or not. If not, then the checks will be done on the DEF view of the design, which is a bit faster, but may be less accurate as some DEF/LEF elements are abstract.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.DRC"
+   ]
+  },
+  {
+   "name": "MAGIC_GDS_FLATGLOB",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Flatten cells by name pattern on input. May be used to avoid false positive DRC errors. The strings may use standard shell-type glob patterns, with * for any length string match, ? for any single character match, \\ for special characters, and [] for matching character sets or ranges.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.DRC"
+   ]
+  },
+  {
+   "name": "MAGIC_DRC_MAGLEFS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "A list of pre-processed abstract LEF views for cells. They are read in before the design and act as blackboxes during DRC.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.DRC"
+   ]
+  },
+  {
+   "name": "KLAYOUT_DRC_RUNSET",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "A path to KLayout DRC runset.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "KLAYOUT_DRC_TECH_SCRIPT"
+   ],
+   "global": false,
+   "steps": [
+    "KLayout.DRC"
+   ]
+  },
+  {
+   "name": "KLAYOUT_DRC_DEFINES",
+   "type": {
+    "optional": {
+     "dict": [
+      "string",
+      "string"
+     ]
+    }
+   },
+   "default": null,
+   "description": "Options passed directly to the KLayout DRC runset. They vary from one PDK to another.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "KLAYOUT_DRC_OPTIONS"
+   ],
+   "global": false,
+   "steps": [
+    "KLayout.DRC"
+   ]
+  },
+  {
+   "name": "KLAYOUT_DRC_THREADS",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "Specifies the number of threads to be used in KLayout DRC.If unset, this will be equal to your machine's thread count.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.DRC"
+   ]
+  },
+  {
+   "name": "ERROR_ON_MAGIC_DRC",
+   "type": "bool",
+   "default": true,
+   "description": "Checks for DRC violations after magic DRC is executed and exits the flow if any was found.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_MAGIC_DRC"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.MagicDRC"
+   ]
+  },
+  {
+   "name": "ERROR_ON_KLAYOUT_DRC",
+   "type": "bool",
+   "default": true,
+   "description": "Checks for DRC violations after KLayout DRC is executed and exits the flow if any was found.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_KLAYOUT_DRC"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.KLayoutDRC"
+   ]
+  },
+  {
+   "name": "MAGIC_EXT_USE_GDS",
+   "type": "bool",
+   "default": false,
+   "description": "A flag to choose whether to use GDS for spice extraction or not. If not, then the extraction will be done using the DEF/LEF, which is faster.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.SpiceExtraction",
+    "Netgen.LVS"
+   ]
+  },
+  {
+   "name": "MAGIC_EXT_ABSTRACT_CELLS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "A list of regular expressions which are matched against the cells of a the design. Matches are abstracted (black-boxed) during SPICE extraction.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_EXT_UNIQUE",
+   "type": {
+    "enum": [
+     "all",
+     "notopports",
+     "noports",
+     "none"
+    ]
+   },
+   "default": "all",
+   "description": "Runs `extract unique` with the specified option. The default is \"all\", and \"none\" disables `extract unique`, allowing connections between separate nets by label in LVS.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "MAGIC_NO_EXT_UNIQUE",
+    "LVS_CONNECT_BY_LABEL"
+   ],
+   "global": false,
+   "steps": [
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_EXT_SHORT_RESISTOR",
+   "type": "bool",
+   "default": false,
+   "description": "Enables adding resistors to shorts- resolves LVS issues if more than one top-level pin is connected to the same net, but may increase runtime and break some designs. Proceed with caution.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_EXT_ABSTRACT",
+   "type": "bool",
+   "default": false,
+   "description": "Extracts a SPICE netlist based on black-boxed standard cells and macros (basically, anything with a LEF) rather than transistors. An error will be thrown if both this and `MAGIC_EXT_USE_GDS` is set to ``True``.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "MAGIC_FEEDBACK_CONVERSION_THRESHOLD",
+   "type": "int",
+   "default": 10000,
+   "description": "If Magic provides more feedback items than this threshold, conversion to KLayout databases is skipped (as something has gone horribly wrong.)",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.SpiceExtraction"
+   ]
+  },
+  {
+   "name": "ERROR_ON_ILLEGAL_OVERLAPS",
+   "type": "bool",
+   "default": true,
+   "description": "Checks for illegal overlaps during Magic extraction. In some cases, these imply existing undetected shorts in the design. It raises an error at the end of the flow if so.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_ILLEGAL_OVERLAPS"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.IllegalOverlap"
+   ]
+  },
+  {
+   "name": "NETGEN_SETUP",
+   "type": "path",
+   "default": null,
+   "description": "A path to the setup file for Netgen used to configure LVS. If set to None, this PDK will not support Netgen-based steps.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "NETGEN_SETUP_FILE"
+   ],
+   "global": false,
+   "steps": [
+    "Netgen.LVS"
+   ]
+  },
+  {
+   "name": "LVS_INCLUDE_MARCO_NETLISTS",
+   "type": "bool",
+   "default": false,
+   "description": "A flag that enables including the gate-level netlist of macros while running Netgen",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Netgen.LVS"
+   ]
+  },
+  {
+   "name": "LVS_FLATTEN_CELLS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "A list of cell names to be flattened while running LVS",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Netgen.LVS"
+   ]
+  },
+  {
+   "name": "LVS_IGNORE_CELLS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "A list of cell names to be ignored while running LVS",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Netgen.LVS"
+   ]
+  },
+  {
+   "name": "ERROR_ON_LVS_ERROR",
+   "type": "bool",
+   "default": true,
+   "description": "Checks for LVS errors after Netgen is executed. If any exist, it raises an error at the end of the flow.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "QUIT_ON_LVS_ERROR"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.LVS"
+   ]
+  },
+  {
+   "name": "EQY_SCRIPT",
+   "type": {
+    "optional": "path"
+   },
+   "default": null,
+   "description": "The EQY script to use. If unset, a generic EQY script will be generated, but this fails in a number of scenarios.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "EQY_FORCE_ACCEPT_PDK",
+   "type": "bool",
+   "default": false,
+   "description": "Attempt to run EQY even if the PDK's Verilog models are supported by this step. Will likely result in a failure.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "TIMING_VIOLATION_CORNERS",
+   "type": {
+    "list": "string"
+   },
+   "default": null,
+   "description": "A list of wildcards matching IPVT corners to use during checking for timing violations.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "TIMING_VIOLATIONS_CORNERS"
+   ],
+   "global": false,
+   "steps": [
+    "Checker.SetupViolations",
+    "Checker.HoldViolations",
+    "Checker.MaxSlewViolations",
+    "Checker.MaxCapViolations"
+   ]
+  },
+  {
+   "name": "SETUP_VIOLATION_CORNERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "A list of wildcards matching IPVT corners to use during checking for setup violations.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Checker.SetupViolations"
+   ]
+  },
+  {
+   "name": "HOLD_VIOLATION_CORNERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": [
+    "*"
+   ],
+   "description": "A list of wildcards matching IPVT corners to use during checking for hold violations.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Checker.HoldViolations"
+   ]
+  },
+  {
+   "name": "MAX_SLEW_VIOLATION_CORNERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": [
+    ""
+   ],
+   "description": "A list of wildcards matching IPVT corners to use during checking for max slew violations.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Checker.MaxSlewViolations"
+   ]
+  },
+  {
+   "name": "MAX_CAP_VIOLATION_CORNERS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": [
+    ""
+   ],
+   "description": "A list of wildcards matching IPVT corners to use during checking for max cap violations.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Checker.MaxCapViolations"
+   ]
+  },
+  {
+   "name": "RUN_TAP_ENDCAP_INSERTION",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the OpenROAD.TapEndcapInsertion step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "TAP_DECAP_INSERTION",
+    "RUN_TAP_DECAP_INSERTION"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.TapEndcapInsertion"
+   ]
+  },
+  {
+   "name": "RUN_POST_GPL_DESIGN_REPAIR",
+   "type": "bool",
+   "default": true,
+   "description": "Enables resizer design repair after global placement using the OpenROAD.RepairDesignPostGPL step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_DESIGN_OPTIMIZATIONS",
+    "RUN_REPAIR_DESIGN"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL"
+   ]
+  },
+  {
+   "name": "RUN_POST_GRT_DESIGN_REPAIR",
+   "type": "bool",
+   "default": false,
+   "description": "Enables resizer design repair after global placement using the OpenROAD.RepairDesignPostGPL step. This is experimental and may result in hangs and/or extended run times.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairDesignPostGRT"
+   ]
+  },
+  {
+   "name": "RUN_CTS",
+   "type": "bool",
+   "default": true,
+   "description": "Enables clock tree synthesis using the OpenROAD.CTS step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "CLOCK_TREE_SYNTH"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.CTS"
+   ]
+  },
+  {
+   "name": "RUN_POST_CTS_RESIZER_TIMING",
+   "type": "bool",
+   "default": true,
+   "description": "Enables resizer timing optimizations after clock tree synthesis using the OpenROAD.ResizerTimingPostCTS step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "PL_RESIZER_TIMING_OPTIMIZATIONS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostCTS"
+   ]
+  },
+  {
+   "name": "RUN_POST_GRT_RESIZER_TIMING",
+   "type": "bool",
+   "default": false,
+   "description": "Enables resizer timing optimizations after global routing using the OpenROAD.ResizerTimingPostGRT step. This is experimental and may result in hangs and/or extended run times.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "GLB_RESIZER_TIMING_OPTIMIZATIONS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.ResizerTimingPostGRT"
+   ]
+  },
+  {
+   "name": "RUN_HEURISTIC_DIODE_INSERTION",
+   "type": "bool",
+   "default": false,
+   "description": "Enables the Odb.HeuristicDiodeInsertion step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Odb.HeuristicDiodeInsertion"
+   ]
+  },
+  {
+   "name": "RUN_ANTENNA_REPAIR",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the OpenROAD.RepairAntennas step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "GRT_REPAIR_ANTENNAS"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.RepairAntennas"
+   ]
+  },
+  {
+   "name": "RUN_DRT",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the OpenROAD.DetailedRouting step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.DetailedRouting",
+    "Checker.TrDRC"
+   ]
+  },
+  {
+   "name": "RUN_FILL_INSERTION",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the OpenROAD.FillInsertion step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.FillInsertion"
+   ]
+  },
+  {
+   "name": "RUN_MCSTA",
+   "type": "bool",
+   "default": true,
+   "description": "Enables multi-corner static timing analysis using the OpenROAD.STAPostPNR step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "RUN_SPEF_STA"
+   ],
+   "global": false,
+   "steps": [
+    "OpenROAD.STAPostPNR"
+   ]
+  },
+  {
+   "name": "RUN_SPEF_EXTRACTION",
+   "type": "bool",
+   "default": true,
+   "description": "Enables parasitics extraction using the OpenROAD.RCX step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.RCX"
+   ]
+  },
+  {
+   "name": "RUN_IRDROP_REPORT",
+   "type": "bool",
+   "default": true,
+   "description": "Enables generation of an IR Drop report using the OpenROAD.IRDropReport step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "OpenROAD.IRDropReport"
+   ]
+  },
+  {
+   "name": "RUN_LVS",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the Netgen.LVS step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Netgen.LVS",
+    "Checker.LVS"
+   ]
+  },
+  {
+   "name": "RUN_MAGIC_STREAMOUT",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the Magic.StreamOut step to generate GDSII.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "RUN_MAGIC"
+   ],
+   "global": false,
+   "steps": [
+    "Magic.StreamOut",
+    "KLayout.XOR",
+    "Checker.XOR"
+   ]
+  },
+  {
+   "name": "RUN_KLAYOUT_STREAMOUT",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the KLayout.StreamOut step to generate GDSII.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "RUN_KLAYOUT"
+   ],
+   "global": false,
+   "steps": [
+    "KLayout.StreamOut",
+    "KLayout.XOR",
+    "Checker.XOR"
+   ]
+  },
+  {
+   "name": "RUN_MAGIC_WRITE_LEF",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the Magic.WriteLEF step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "MAGIC_GENERATE_LEF"
+   ],
+   "global": false,
+   "steps": [
+    "Magic.WriteLEF"
+   ]
+  },
+  {
+   "name": "RUN_KLAYOUT_XOR",
+   "type": "bool",
+   "default": true,
+   "description": "Enables running the KLayout.XOR step on the two GDSII files generated by Magic and Klayout. Stream-outs for both KLayout and Magic should have already run, and the PDK must support both signoff tools.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.XOR",
+    "Checker.XOR"
+   ]
+  },
+  {
+   "name": "RUN_MAGIC_DRC",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the Magic.DRC step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Magic.DRC",
+    "Checker.MagicDRC"
+   ]
+  },
+  {
+   "name": "RUN_KLAYOUT_DRC",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the KLayout.DRC step.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "KLayout.DRC",
+    "Checker.KLayoutDRC"
+   ]
+  },
+  {
+   "name": "RUN_EQY",
+   "type": "bool",
+   "default": false,
+   "description": "Enables the Yosys.EQY step. Not valid for VHDLClassic.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": false,
+   "steps": [
+    "Yosys.EQY"
+   ]
+  },
+  {
+   "name": "RUN_LINTER",
+   "type": "bool",
+   "default": true,
+   "description": "Enables the Verilator.Lint step and associated checker steps. Not valid for VHDLClassic.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "RUN_VERILATOR"
+   ],
+   "global": false,
+   "steps": [
+    "Verilator.Lint",
+    "Checker.LintTimingConstructs",
+    "Checker.LintErrors",
+    "Checker.LintWarnings"
+   ]
+  },
+  {
+   "name": "STD_CELL_LIBRARY",
+   "type": "string",
+   "default": null,
+   "description": "Specifies the default standard cell library to be used under the specified PDK. Must be a valid C identifier, i.e., matches the regular expression `[_a-zA-Z][_a-zA-Z0-9]+`.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "PAD_CELL_LIBRARY",
+   "type": {
+    "optional": "string"
+   },
+   "default": null,
+   "description": "Specifies the default pad cell library to be used under the specified PDK. Must be a valid C identifier, i.e., matches the regular expression `[_a-zA-Z][_a-zA-Z0-9]+`.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "VDD_PIN",
+   "type": "string",
+   "default": null,
+   "description": "The power pin for the cells.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "GND_PIN",
+   "type": "string",
+   "default": null,
+   "description": "The ground pin for the cells.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "TECH_LEFS",
+   "type": {
+    "dict": [
+     "string",
+     "path"
+    ]
+   },
+   "default": null,
+   "description": "Map of corner patterns to technology LEF files. A corner not matched here will not be supported by OpenRCX in the default flow.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "PRIMARY_GDSII_STREAMOUT_TOOL",
+   "type": "string",
+   "default": null,
+   "description": "Specify the primary GDSII streamout tool for this PDK. For most open-source PDKs, that would be 'magic'.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [
+    "PRIMARY_SIGNOFF_TOOL"
+   ],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "DEFAULT_MAX_TRAN",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "Defines the default maximum transition value used in Synthesis and CTS. A minimum of 0.1 * CLOCK_PERIOD and this variable, if defined, is used.",
+   "units": "ns",
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "DEFAULT_CORNER",
+   "type": "string",
+   "default": null,
+   "description": "The interconnect/process/voltage/temperature corner (IPVT) to use the characterized lib files compatible with by default.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "STA_CORNERS",
+   "type": {
+    "list": "string"
+   },
+   "default": null,
+   "description": "A list of fully qualified IPVT (Interconnect, transistor Process, Voltage, and Temperature) timing corners on which to conduct multi-corner static timing analysis.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "RT_MIN_LAYER",
+   "type": "string",
+   "default": null,
+   "description": "The lowest metal layer to route on.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "RT_MAX_LAYER",
+   "type": "string",
+   "default": null,
+   "description": "The highest metal layer to route on.",
+   "units": null,
+   "pdk": true,
+   "deprecated_names": [],
+   "global": false,
+   "steps": []
+  },
+  {
+   "name": "DESIGN_DIR",
+   "type": "path",
+   "default": null,
+   "description": "The directory of the design. Should be set via command-line arguments or :meth:`Config.load` flags and not actual configuration files. If using a configuration file, ``DESIGN_DIR`` will be the directory where that file exists.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "PDK_ROOT",
+   "type": "path",
+   "default": null,
+   "description": "The home path of all PDKs. Should be set via command-line arguments or :meth:`Config.load` flags and not actual configuration files.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "DESIGN_NAME",
+   "type": "string",
+   "default": null,
+   "description": "The name of the top level module of the design. Must be a valid C identifier, i.e., matches the regular expression `[_a-zA-Z][_a-zA-Z0-9]+`.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "PDK",
+   "type": "string",
+   "default": "sky130A",
+   "description": "Specifies the process design kit (PDK). Must be a valid C identifier, i.e., matches the regular expression `[_a-zA-Z][_a-zA-Z0-9]+`.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "CLOCK_PERIOD",
+   "type": "number",
+   "default": 10,
+   "description": "The clock period for the design.",
+   "units": "ns",
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "CLOCK_PORT",
+   "type": {
+    "optional": {
+     "union": [
+      "string",
+      {
+       "list": "string"
+      }
+     ]
+    }
+   },
+   "default": null,
+   "description": "The name(s) of the design's clock port(s).",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "CLOCK_NET",
+   "type": {
+    "optional": {
+     "union": [
+      "string",
+      {
+       "list": "string"
+      }
+     ]
+    }
+   },
+   "default": null,
+   "description": "The name of the net input to root clock buffer. If unset, it is presumed to be equal to CLOCK_PORT.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "VDD_NETS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Specifies the power nets/pins to be used when creating the power grid for the design.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "GND_NETS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Specifies the ground nets/pins to be used when creating the power grid for the design.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "EXTRA_EXCLUDED_CELLS",
+   "type": {
+    "optional": {
+     "list": "string"
+    }
+   },
+   "default": null,
+   "description": "Wildcards matching additional cells to exclude from both synthesis and PnR.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "RSZ_DONT_USE_CELLS",
+    "DONT_USE_CELLS"
+   ],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "MACROS",
+   "type": {
+    "optional": {
+     "dict": [
+      "string",
+      {
+       "object": {
+        "gds": {
+         "list": "path"
+        },
+        "lef": {
+         "list": "path"
+        },
+        "instances": {
+         "dict": [
+          "string",
+          {
+           "object": {
+            "location": {
+             "optional": {
+              "tuple": [
+               "number",
+               "number"
+              ]
+             }
+            },
+            "orientation": {
+             "optional": {
+              "enum": [
+               "N",
+               "FN",
+               "W",
+               "FW",
+               "S",
+               "FS",
+               "E",
+               "FE"
+              ]
+             }
+            },
+            "array": {
+             "optional": {
+              "object": {
+               "offset": {
+                "tuple": [
+                 "number",
+                 "number"
+                ]
+               },
+               "step": {
+                "tuple": [
+                 "number",
+                 "number"
+                ]
+               },
+               "dimensions": {
+                "tuple": [
+                 "int",
+                 "int"
+                ]
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        },
+        "vh": {
+         "list": "path"
+        },
+        "nl": {
+         "list": "path"
+        },
+        "pnl": {
+         "list": "path"
+        },
+        "spef": {
+         "dict": [
+          "string",
+          {
+           "list": "path"
+          }
+         ]
+        },
+        "lib": {
+         "dict": [
+          "string",
+          {
+           "list": "path"
+          }
+         ]
+        },
+        "spice": {
+         "list": "path"
+        },
+        "sdf": {
+         "dict": [
+          "string",
+          {
+           "list": "path"
+          }
+         ]
+        },
+        "json_h": {
+         "optional": "path"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "default": null,
+   "description": "A dictionary of Macro definition objects. See {py:class}`librelane.config.Macro` for more info.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "EXTRA_LEFS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "Specifies miscellaneous LEF files to be loaded indiscriminately whenever LEFs are loaded.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "EXTRA_VERILOG_MODELS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "Specifies miscellaneous Verilog models to be loaded indiscriminately during synthesis.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "VERILOG_FILES_BLACKBOX"
+   ],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "EXTRA_SPICE_MODELS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "Specifies miscellaneous SPICE models to be loaded indiscriminately whenever SPICE models are loaded.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "EXTRA_CDLS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "Specifies miscellaneous CDL netlists to be loaded indiscriminately whenever CDL netlists are loaded.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "EXTRA_LIBS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "Specifies LIB files of pre-hardened macros used in the current design, used during timing analyses (and during parasitics-based STA as a fallback). These are loaded indiscriminately for all timing corners.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "EXTRA_GDS",
+   "type": {
+    "optional": {
+     "list": "path"
+    }
+   },
+   "default": null,
+   "description": "Specifies GDS files of pre-hardened macros used in the current design, used during tape-out.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "EXTRA_GDS_FILES"
+   ],
+   "global": true,
+   "steps": []
+  },
+  {
+   "name": "FALLBACK_SDC",
+   "type": "path",
+   "default": "/usr/local/lib/python3.12/dist-packages/librelane/scripts/base.sdc",
+   "description": "A fallback SDC file for when a step-specific SDC file is not defined.",
+   "units": null,
+   "pdk": false,
+   "deprecated_names": [
+    "FALLBACK_SDC_FILE",
+    "BASE_SDC_FILE",
+    "SDC_FILE"
+   ],
+   "global": true,
+   "steps": []
+  }
+ ]
+}

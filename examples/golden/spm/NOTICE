@@ -1,0 +1,8 @@
+rtl/spm.v and tb/spm_tb.v are copied unmodified from LibreLane's example design "spm"
+(librelane/examples/spm, LibreLane 3.1.0.dev6):
+  https://github.com/librelane/librelane
+Copyright 2023 Efabless Corporation. Licensed under the Apache License, Version 2.0 (see
+LICENSE in this directory, and the headers of the two files).
+
+indie.toml is IndieSilicon's; its flow settings (clock 10 ns, FP_CORE_UTIL 45 on sky130) are
+the ones LibreLane's example config uses for sky130.

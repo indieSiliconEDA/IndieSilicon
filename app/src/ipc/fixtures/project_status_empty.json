@@ -1,0 +1,132 @@
+{
+  "learning_note": null,
+  "pdk_class": null,
+  "stages": [
+    {
+      "checks": [
+        {
+          "finished_at": null,
+          "id": "sources",
+          "label": "Source files",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "lint",
+          "label": "Lint",
+          "run": null,
+          "state": "not_run"
+        }
+      ],
+      "stage": "design",
+      "state": "not_run",
+      "summary": "no source files yet"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": null,
+          "id": "lint",
+          "label": "Lint",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "sim",
+          "label": "Simulation",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "test",
+          "label": "Tests",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "formal",
+          "label": "Formal",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "equiv",
+          "label": "Equivalence",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "gls",
+          "label": "Gate-level sim",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "coverage",
+          "label": "Coverage",
+          "run": null,
+          "state": "not_run"
+        }
+      ],
+      "stage": "verify",
+      "state": "not_run",
+      "summary": "not run yet"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": null,
+          "id": "synth",
+          "label": "Synthesis",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "sta",
+          "label": "Timing (pre-layout)",
+          "run": null,
+          "state": "not_run"
+        }
+      ],
+      "stage": "synthesize",
+      "state": "not_run",
+      "summary": "not run yet"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": null,
+          "id": "flow",
+          "label": "Flow",
+          "run": null,
+          "state": "not_run"
+        }
+      ],
+      "stage": "implement",
+      "state": "not_run",
+      "summary": "not run yet"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": null,
+          "id": "signoff",
+          "label": "Signoff",
+          "run": null,
+          "state": "not_run"
+        }
+      ],
+      "stage": "analyze",
+      "state": "not_run",
+      "summary": "not run yet"
+    }
+  ]
+}

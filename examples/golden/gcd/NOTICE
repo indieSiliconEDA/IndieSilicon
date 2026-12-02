@@ -1,0 +1,6 @@
+rtl/gcd.v and tb/gcd_tb.v were written for IndieSilicon Studio and are covered by its
+Apache-2.0 licence (LICENSE in this directory). No third-party code.
+
+Why not an existing design: the usual "gcd" example (OpenROAD-flow-scripts, flow/designs/src/gcd)
+is derived from the PyMTL/opencelerity projects and has no licence of its own, so it is not
+copied here.

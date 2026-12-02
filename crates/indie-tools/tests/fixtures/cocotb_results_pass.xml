@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="cocotb tests"><testsuite name="test_counter" errors="0" failures="0" skipped="0" tests="1" time="0.005"><testcase classname="test_counter" name="counts" time="0.005"><properties><property name="cocotb" value="True" /><property name="random_seed" value="7" /></properties></testcase></testsuite></testsuites>

@@ -1,0 +1,12 @@
+{
+  "result": {
+    "free_bytes": 2000000000,
+    "message": "Not enough free space at C:\\Users\\me\\.ollama\\models: 9.9 GB needed, 2.0 GB free.",
+    "need_bytes": 9900000000,
+    "result": "not_enough_disk",
+    "store": "C:\\Users\\me\\.ollama\\models",
+    "tag": "qwen2.5-coder:14b"
+  },
+  "tag": "qwen2.5-coder:14b",
+  "type": "result"
+}

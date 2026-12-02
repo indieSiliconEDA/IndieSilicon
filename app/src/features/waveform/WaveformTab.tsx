@@ -1,0 +1,221 @@
+import { useEffect, useRef, useState } from "react";
+
+import { maximisedStore, toggleMaximised } from "../../core/layout.ts";
+import { runCommand } from "../../core/registry.ts";
+import { useStore } from "../../core/store.ts";
+import type { TabDescriptor } from "../../core/registry.ts";
+import { Button, EmptyState, icons } from "../../ui/index.ts";
+import { getProjectRoot } from "../project/api.ts";
+import { clearNotice, publishView, setNotice, useWaveforms } from "./api.ts";
+import type { WaveformView } from "./api.ts";
+import { VIEWER_URL, waveformBridge } from "./bridge.ts";
+import type { WaveformFile } from "./bridge.ts";
+import { createControl, iframeTransport } from "./control.ts";
+import { formatTicks, parseTimeToTicks } from "./time.ts";
+
+import "../viewer-chrome.css";
+import "./waveform.css";
+
+type Phase = { kind: "checking" } | { kind: "missing" } | { kind: "error"; message: string } | { kind: "ready"; file: WaveformFile };
+
+/** One viewer: Surfer in an iframe, with a thin toolbar. The control API lives in api.ts / control.ts. */
+export function WaveformTab({ tab }: { tab: TabDescriptor }) {
+  const path = String(tab.params?.["path"] ?? "");
+  const [phase, setPhase] = useState<Phase>({ kind: "checking" });
+  const [loading, setLoading] = useState(true);
+  const [view, setView] = useState<WaveformView | null>(null);
+  const iframe = useRef<HTMLIFrameElement | null>(null);
+  const [goto, setGoto] = useState("");
+  // "Check again" / "Try again": the same steps, run once more.
+  const [attempt, setAttempt] = useState(0);
+  const maximised = useStore(maximisedStore) !== null;
+  const notice = useWaveforms((s) => (s.notice?.tabId === tab.id ? s.notice : null));
+
+  // 1. Is the viewer installed, and may we serve this file?
+  useEffect(() => {
+    if (!path) return;
+    let cancelled = false;
+    setPhase({ kind: "checking" });
+    void (async () => {
+      try {
+        if (!(await waveformBridge.viewerAvailable())) {
+          if (!cancelled) setPhase({ kind: "missing" });
+          return;
+        }
+        const root = getProjectRoot();
+        if (!root) throw new Error("no project is open");
+        const file = await waveformBridge.open(root, path);
+        if (!cancelled) setPhase({ kind: "ready", file });
+      } catch (e) {
+        if (!cancelled) setPhase({ kind: "error", message: e instanceof Error ? e.message : String(e) });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [path, attempt]);
+
+  // 2. Once the iframe exists: connect the control, publish it, load the file.
+  const file = phase.kind === "ready" ? phase.file : null;
+  useEffect(() => {
+    const el = iframe.current;
+    if (!file || !el) return;
+    const control = createControl(iframeTransport(el));
+    // Surfer opens empty; show the testbench's own signals so the first look is not a blank viewer.
+    const loaded = control.load(waveformBridge.urlFor(file)).then(async () => {
+      try {
+        await control.addSignals(await waveformBridge.topSignals(file));
+      } catch {
+        /* an empty viewer is still usable */
+      }
+    });
+    const v: WaveformView = { tabId: tab.id, file, control, loaded };
+    const unpublish = publishView(v);
+    setView(v);
+    setLoading(true);
+    loaded.then(
+      () => setLoading(false),
+      (e: unknown) => {
+        setLoading(false);
+        setNotice(tab.id, e instanceof Error ? e.message : String(e), true);
+      },
+    );
+    return () => {
+      unpublish();
+      control.dispose();
+      setView(null);
+    };
+  }, [file, tab.id]);
+
+  // Esc restores the dock and the inspector (a key pressed inside the Surfer frame never reaches the page; the button works there).
+  useEffect(() => {
+    if (!maximised) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && toggleMaximised();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [maximised]);
+  // Closing the viewer never leaves the dock hidden.
+  useEffect(() => () => void (maximisedStore.get() && toggleMaximised()), []);
+
+  const run = (action: () => Promise<unknown>) => {
+    clearNotice();
+    action().catch((e: unknown) => setNotice(tab.id, e instanceof Error ? e.message : String(e), true));
+  };
+
+  const goToTime = () => {
+    if (!view || !goto.trim()) return;
+    run(async () => {
+      const ticks = parseTimeToTicks(goto, view.file.timescale);
+      await view.control.setCursor(ticks);
+      await view.control.scrollTo(ticks);
+      setNotice(tab.id, `Cursor at ${formatTicks(ticks, view.file.timescale)}`);
+    });
+  };
+
+  if (!path) {
+    return (
+      <div className="wf vw ui-scope">
+        <div className="vw-state">
+          <EmptyState
+            icon={<icons.AudioWaveform size={32} />}
+            title="No waveform selected"
+            hint="A simulation writes a waveform file. Run one, then open its waves from the Runs panel."
+            action={<Button variant="primary" onClick={() => void runCommand("run.sim")}>Run simulation</Button>}
+          />
+        </div>
+      </div>
+    );
+  }
+  if (phase.kind === "missing") {
+    return (
+      <div className="wf vw ui-scope">
+        <div className="vw-state">
+          <EmptyState
+            icon={<icons.AudioWaveform size={32} />}
+            title="The waveform viewer is not installed"
+            hint="Surfer is downloaded, not committed (it is 15 MB). Run this in the app folder, then check again."
+            action={
+              <div className="wf__action">
+                <code className="vw-state__detail">npm run fetch:surfer</code>
+                <Button variant="primary" onClick={() => setAttempt((n) => n + 1)}>
+                  <icons.RefreshCw size={14} aria-hidden="true" /> Check again
+                </Button>
+              </div>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+  if (phase.kind === "error") {
+    return (
+      <div className="wf vw ui-scope">
+        <div className="vw-state vw-state--error">
+          <EmptyState
+            icon={<icons.CircleAlert size={32} />}
+            title="Cannot open this waveform"
+            hint="Check that the file still exists in the project, then try again."
+            action={
+              <div className="wf__action">
+                <pre className="vw-state__detail">{phase.message}</pre>
+                <Button variant="primary" onClick={() => setAttempt((n) => n + 1)}>
+                  <icons.RefreshCw size={14} aria-hidden="true" /> Try again
+                </Button>
+              </div>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const ready = !!view && !loading;
+  return (
+    <div className="wf vw ui-scope">
+      <div className="vw-bar" role="toolbar" aria-label="Waveform">
+        <icons.AudioWaveform size={16} aria-hidden="true" />
+        <span className="vw-bar__title" title={file?.rel}>
+          {file?.rel ?? path}
+        </span>
+        {file?.timescale ? <span className="vw-dim">{file.timescale}/tick</span> : null}
+        <span className="vw-spacer" />
+        <input
+          className="vw-input wf__goto"
+          placeholder="Go to 200ns"
+          aria-label="Go to time"
+          value={goto}
+          onChange={(e) => setGoto(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && goToTime()}
+        />
+        <Button disabled={!ready} onClick={goToTime}>
+          <icons.ArrowRight size={14} aria-hidden="true" />
+          Go
+        </Button>
+        <span className="vw-sep" aria-hidden="true" />
+        <Button variant="ghost" aria-pressed={maximised} title="Hide the dock and the inspector (Esc restores them)" onClick={toggleMaximised}>
+          {maximised ? <icons.Minimize2 size={14} aria-hidden="true" /> : <icons.Maximize2 size={14} aria-hidden="true" />}
+          {maximised ? "Restore panels" : "Maximise viewer"}
+        </Button>
+        <Button variant="ghost" disabled={!ready} onClick={() => view && run(() => view.control.zoomToFit())}>
+          <icons.Maximize size={14} aria-hidden="true" />
+          Fit
+        </Button>
+        <Button variant="ghost" disabled={!ready} onClick={() => view && run(() => view.control.reload())}>
+          <icons.RefreshCw size={14} aria-hidden="true" />
+          Reload
+        </Button>
+        <Button variant="ghost" disabled={!ready} onClick={() => view && run(() => view.control.clear())}>
+          <icons.Eraser size={14} aria-hidden="true" />
+          Clear signals
+        </Button>
+      </div>
+      {(loading || notice) && (
+        <div className={`vw-notice${notice?.error ? " vw-notice--error" : ""}`} role="status">
+          {notice?.error ? <icons.CircleAlert size={14} aria-hidden="true" /> : loading && !notice ? <icons.LoaderCircle size={14} className="vw-spin" aria-hidden="true" /> : <icons.Info size={14} aria-hidden="true" />}
+          {notice ? notice.text : phase.kind === "checking" ? "Starting the viewer..." : "Loading the waveform..."}
+        </div>
+      )}
+      {phase.kind === "ready" && <iframe ref={iframe} className="wf__frame" title="Waveform viewer" src={VIEWER_URL} />}
+    </div>
+  );
+}

@@ -1,0 +1,24 @@
+[project]
+name = "{{name}}"
+top = "counter"
+
+[sources]
+rtl = ["rtl/**/*.v", "rtl/**/*.sv"]
+
+[sim]
+simulator = "icarus"
+testbench = ["tb/**/*.v"]
+top = "tb_counter"
+
+[lint]
+tool = "auto"
+
+[formal]
+# One SymbiYosys task per mode: bmc (bounded check), prove (unbounded proof by
+# induction), cover (find a trace that reaches each cover statement).
+mode = ["bmc", "prove", "cover"]
+depth = 20
+engine = "smtbmc"   # solver defaults to yices; "smtbmc z3" or "abc pdr" also work
+
+[backends]
+# sby = "native"

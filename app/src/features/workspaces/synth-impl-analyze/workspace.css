@@ -1,0 +1,186 @@
+/* Synthesize, Implement and Analyze workspaces: browsers (left) and inspectors (right).
+   Tokens only (styles/theme.css); buttons, pills, key-value lists and empty states come from the kit.
+   The schematic canvas, flow graph, signoff tables and layout view keep their own styles. */
+
+.ws {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: var(--surface-1);
+  color: var(--fg);
+  font-size: var(--text-sm);
+}
+.ws__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.ws__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.ws__section {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.ws__heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--fg-subtle);
+}
+.ws__note {
+  margin: var(--space-1) 0;
+  color: var(--fg-muted);
+}
+.ws__error {
+  margin: var(--space-2) var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--state-error);
+  border-radius: var(--radius-md);
+  background: var(--state-error-bg);
+  color: var(--state-error);
+}
+.ws__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ws__mono {
+  font-family: var(--font-code);
+  word-break: break-all;
+}
+.ws__dim {
+  color: var(--fg-muted);
+}
+.ws__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* a selectable row: one button holding the name, the state word and secondary text */
+.ws-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-left: 2px solid transparent;
+}
+.ws-row[data-selected="true"] {
+  background: var(--teal-bg);
+  border-left-color: var(--teal);
+}
+.ws-row__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ws-row__main:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.ws-row__main:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.ws-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-row__meta {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+.ws-row__tools {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0;
+  padding-right: var(--space-1);
+}
+.ws-row__tools .ui-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+/* a state word with its icon: the word and the shape carry the state, the tint only adds to it */
+.ws-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+}
+.ws-state[data-state="ok"] { color: var(--state-ok); }
+.ws-state[data-state="warn"] { color: var(--state-warn); }
+.ws-state[data-state="fail"] { color: var(--state-error); }
+.ws-state[data-state="running"] { color: var(--teal-strong); }
+.ws-state[data-state="pending"],
+.ws-state[data-state="skipped"] { color: var(--fg-muted); }
+.ws-state[data-state="running"] svg { animation: ws-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ws-state[data-state="running"] svg { animation: none; }
+}
+@keyframes ws-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ws-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ws-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--fg);
+}
+.ws-inspector h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ws-inspector__kind {
+  color: var(--fg-subtle);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ws-issues {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--fg);
+}
+.ws-issues li {
+  margin: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}
+.ws--stack > .ws {
+  flex: none;
+  overflow: visible;
+}

@@ -1,0 +1,237 @@
+{
+ "flow": "Classic",
+ "librelane": "3.1.0.dev6",
+ "verified": true,
+ "note": null,
+ "steps": [
+  "Verilator.Lint",
+  "Checker.LintTimingConstructs",
+  "Checker.LintErrors",
+  "Checker.LintWarnings",
+  "Yosys.JsonHeader",
+  "Yosys.Synthesis",
+  "Checker.YosysUnmappedCells",
+  "Checker.YosysSynthChecks",
+  "Checker.NetlistAssignStatements",
+  "OpenROAD.CheckSDCFiles",
+  "OpenROAD.CheckMacroInstances",
+  "OpenROAD.STAPrePNR",
+  "OpenROAD.Floorplan",
+  "OpenROAD.DumpRCValues",
+  "Odb.CheckMacroAntennaProperties",
+  "Odb.SetPowerConnections",
+  "Odb.ManualMacroPlacement",
+  "OpenROAD.CutRows",
+  "OpenROAD.TapEndcapInsertion",
+  "Odb.AddPDNObstructions",
+  "OpenROAD.GeneratePDN",
+  "Odb.RemovePDNObstructions",
+  "Odb.AddRoutingObstructions",
+  "OpenROAD.GlobalPlacementSkipIO",
+  "OpenROAD.IOPlacement",
+  "Odb.CustomIOPlacement",
+  "Odb.ApplyDEFTemplate",
+  "OpenROAD.GlobalPlacement",
+  "Odb.WriteVerilogHeader",
+  "Checker.PowerGridViolations",
+  "OpenROAD.STAMidPNR",
+  "OpenROAD.RepairDesignPostGPL",
+  "Odb.ManualGlobalPlacement",
+  "OpenROAD.DetailedPlacement",
+  "OpenROAD.CTS",
+  "OpenROAD.STAMidPNR-1",
+  "OpenROAD.ResizerTimingPostCTS",
+  "OpenROAD.STAMidPNR-2",
+  "OpenROAD.GlobalRouting",
+  "OpenROAD.CheckAntennas",
+  "OpenROAD.RepairDesignPostGRT",
+  "Odb.DiodesOnPorts",
+  "Odb.HeuristicDiodeInsertion",
+  "OpenROAD.RepairAntennas",
+  "OpenROAD.ResizerTimingPostGRT",
+  "OpenROAD.STAMidPNR-3",
+  "OpenROAD.DetailedRouting",
+  "Odb.RemoveRoutingObstructions",
+  "OpenROAD.CheckAntennas-1",
+  "Checker.TrDRC",
+  "Odb.ReportDisconnectedPins",
+  "Checker.DisconnectedPins",
+  "Odb.ReportWireLength",
+  "Checker.WireLength",
+  "OpenROAD.FillInsertion",
+  "Odb.CellFrequencyTables",
+  "OpenROAD.RCX",
+  "OpenROAD.STAPostPNR",
+  "OpenROAD.IRDropReport",
+  "Magic.StreamOut",
+  "KLayout.StreamOut",
+  "KLayout.Render",
+  "Magic.WriteLEF",
+  "Odb.CheckDesignAntennaProperties",
+  "KLayout.XOR",
+  "Checker.XOR",
+  "Magic.DRC",
+  "KLayout.DRC",
+  "Checker.MagicDRC",
+  "Checker.KLayoutDRC",
+  "Magic.SpiceExtraction",
+  "Checker.IllegalOverlap",
+  "Netgen.LVS",
+  "Checker.LVS",
+  "Yosys.EQY",
+  "Checker.SetupViolations",
+  "Checker.HoldViolations",
+  "Checker.MaxSlewViolations",
+  "Checker.MaxCapViolations",
+  "Misc.ReportManufacturability"
+ ],
+ "variables": [
+  {
+   "name": "FP_SIZING",
+   "type": {
+    "enum": [
+     "absolute",
+     "relative"
+    ]
+   },
+   "default": "relative",
+   "description": "Sizing mode for floorplanning",
+   "units": null,
+   "pdk": false,
+   "global": false,
+   "deprecated_names": [],
+   "steps": [
+    "OpenROAD.Floorplan"
+   ],
+   "stage": "Floorplan",
+   "managed": false,
+   "first_step": "OpenROAD.Floorplan"
+  },
+  {
+   "name": "FP_CORE_UTIL",
+   "type": "number",
+   "default": 50,
+   "description": "The core utilization percentage.",
+   "units": "%",
+   "pdk": false,
+   "global": false,
+   "deprecated_names": [],
+   "steps": [
+    "OpenROAD.Floorplan",
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ],
+   "stage": "Floorplan",
+   "managed": false,
+   "first_step": "OpenROAD.Floorplan"
+  },
+  {
+   "name": "PL_TARGET_DENSITY_PCT",
+   "type": {
+    "optional": "number"
+   },
+   "default": null,
+   "description": "The desired placement density of cells. If not specified, the value will be equal to (`FP_CORE_UTIL` + 5 * `GPL_CELL_PADDING` + 10).",
+   "units": "%",
+   "pdk": false,
+   "global": false,
+   "deprecated_names": [
+    "PL_TARGET_DENSITY"
+   ],
+   "steps": [
+    "OpenROAD.GlobalPlacementSkipIO",
+    "OpenROAD.GlobalPlacement"
+   ],
+   "stage": "Placement",
+   "managed": false,
+   "first_step": "OpenROAD.GlobalPlacementSkipIO"
+  },
+  {
+   "name": "GRT_ALLOW_CONGESTION",
+   "type": "bool",
+   "default": false,
+   "description": "Allow congestion during global routing",
+   "units": null,
+   "pdk": false,
+   "global": false,
+   "deprecated_names": [],
+   "steps": [
+    "OpenROAD.RepairDesignPostGPL",
+    "OpenROAD.ResizerTimingPostCTS",
+    "OpenROAD.GlobalRouting",
+    "OpenROAD.RepairDesignPostGRT",
+    "Odb.DiodesOnPorts",
+    "Odb.HeuristicDiodeInsertion",
+    "OpenROAD.RepairAntennas",
+    "OpenROAD.ResizerTimingPostGRT",
+    "OpenROAD.DetailedRouting"
+   ],
+   "stage": "Placement",
+   "managed": false,
+   "first_step": "OpenROAD.RepairDesignPostGPL"
+  },
+  {
+   "name": "CTS_SINK_CLUSTERING_SIZE",
+   "type": {
+    "optional": "int"
+   },
+   "default": null,
+   "description": "Specifies the maximum number of sinks per cluster.",
+   "units": null,
+   "pdk": false,
+   "global": false,
+   "deprecated_names": [],
+   "steps": [
+    "OpenROAD.CTS"
+   ],
+   "stage": "CTS",
+   "managed": false,
+   "first_step": "OpenROAD.CTS"
+  },
+  {
+   "name": "DIE_AREA",
+   "type": {
+    "optional": {
+     "tuple": [
+      "number",
+      "number",
+      "number",
+      "number"
+     ]
+    }
+   },
+   "default": null,
+   "description": "Specific die area to be used in floorplanning when `FP_SIZING` is set to `absolute`. Specified as a 4-corner rectangle \"x0 y0 x1 y1\".",
+   "units": "\u00c2\u00b5m",
+   "pdk": false,
+   "global": true,
+   "deprecated_names": [],
+   "steps": [
+    "Magic.StreamOut"
+   ],
+   "stage": "General",
+   "managed": false,
+   "first_step": "Verilator.Lint"
+  },
+  {
+   "name": "RUN_CTS",
+   "type": "bool",
+   "default": true,
+   "description": "Enables clock tree synthesis using the OpenROAD.CTS step.",
+   "units": null,
+   "pdk": false,
+   "global": false,
+   "deprecated_names": [
+    "CLOCK_TREE_SYNTH"
+   ],
+   "steps": [
+    "OpenROAD.CTS"
+   ],
+   "stage": "CTS",
+   "managed": false,
+   "first_step": "OpenROAD.CTS"
+  }
+ ],
+ "engine": "librelane",
+ "pdk": "sky130A"
+}

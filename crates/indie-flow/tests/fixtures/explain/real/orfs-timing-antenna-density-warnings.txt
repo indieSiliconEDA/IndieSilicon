@@ -1,0 +1,3 @@
+[WARNING GPL-0302] Target density 0.6500 is too low for the available free area.
+[WARNING GRT-0246] No diode with LEF class CORE ANTENNACELL found.
+[WARNING RSZ-0062] Unable to repair all setup violations.

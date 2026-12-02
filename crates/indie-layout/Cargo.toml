@@ -1,0 +1,24 @@
+[package]
+name = "indie-layout"
+description = "KLayout launch and remote control"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+indie-exec.workspace = true
+indie-signoff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tempfile.workspace = true
+dunce.workspace = true
+getrandom = "0.3"
+
+[dev-dependencies]
+indie-exec.workspace = true
+
+[features]
+# The fake bridge server (`fake` module) for tests in other crates.
+test-util = []

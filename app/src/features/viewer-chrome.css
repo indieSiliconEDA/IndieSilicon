@@ -1,0 +1,166 @@
+/* Shared chrome of the viewer pages (waveform, schematic, flow graph, flow config, layout, trace):
+   toolbar, inputs, notices. New tokens only (styles/theme.css). Pair with `.ui-scope` for the font. */
+
+.vw {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--surface-0);
+  color: var(--fg);
+}
+
+/* One dense, aligned toolbar per page. */
+.vw-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
+}
+.vw-bar__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.vw-spacer {
+  flex: 1;
+}
+.vw-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: var(--space-1) var(--space-1);
+  background: var(--line);
+}
+.vw-dim {
+  color: var(--fg-muted);
+}
+.vw-mono {
+  font-family: var(--font-code);
+}
+
+/* Text inputs, selects and textareas (the kit has no input component yet). */
+.vw-input {
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  color: var(--fg);
+  font: inherit;
+}
+.vw-input::placeholder {
+  color: var(--fg-subtle);
+}
+.vw-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.vw-input[aria-invalid="true"] {
+  border-color: var(--state-error);
+}
+.vw-input:disabled {
+  opacity: 0.5;
+}
+.vw-check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--teal);
+}
+.vw-check:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* A line of status under the toolbar: icon plus words, never colour alone. */
+.vw-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.vw-notice--error {
+  background: var(--state-error-bg);
+  color: var(--state-error);
+}
+.vw-notice--warn {
+  background: var(--state-warn-bg);
+  color: var(--state-warn);
+}
+.vw-notice--learning {
+  background: var(--state-learning-bg);
+  color: var(--state-learning);
+  font-weight: 600;
+}
+.vw-notice > svg {
+  flex-shrink: 0;
+}
+
+/* Centered state (empty, loading, error) inside a viewer. */
+.vw-state {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+.vw-state__detail {
+  max-width: 60ch;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--fg-muted);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  text-align: left;
+}
+.vw-state--error .ui-empty__icon {
+  color: var(--state-error);
+}
+.vw-spin {
+  animation: vw-spin 0.9s linear infinite;
+}
+@keyframes vw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vw-spin {
+    animation: none;
+  }
+}
+
+/* A link-looking button inside text (opens a file or follows a signal). */
+.vw-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--teal-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vw-link:hover:not(:disabled) {
+  background: transparent;
+  text-decoration: underline;
+}
+.vw-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

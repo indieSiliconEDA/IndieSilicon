@@ -1,0 +1,352 @@
+/* Flow page: graph, node cards, context menu, minimap, log dialog and the run history. New tokens only
+   (styles/theme.css); state is also shown by icon and word. Toolbar and states: ../viewer-chrome.css. */
+
+.flow-tab {
+  flex: 1;
+  min-width: 0;
+}
+.flow-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.flow-graph {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- React Flow: canvas, edges, controls, minimap on tokens ---- */
+.flow-graph .react-flow {
+  --xy-background-color: var(--surface-0);
+  --xy-edge-stroke: var(--line-strong);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-stroke-selected: var(--teal);
+  --xy-minimap-background-color: var(--surface-1);
+  --xy-minimap-mask-background-color: var(--surface-0);
+  --xy-minimap-node-background-color: var(--line-strong);
+  --xy-controls-button-background-color: var(--surface-2);
+  --xy-controls-button-background-color-hover: var(--surface-3);
+  --xy-controls-button-color: var(--fg);
+  --xy-controls-button-color-hover: var(--fg);
+  --xy-controls-button-border-color: var(--line-strong);
+  --xy-controls-box-shadow: none;
+  background: var(--surface-0);
+}
+.flow-graph .react-flow__edge-path {
+  stroke: var(--line-strong);
+}
+.flow-graph .react-flow__arrowhead polyline {
+  stroke: var(--line-strong);
+  fill: var(--line-strong);
+}
+.flow-graph .react-flow__controls {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.flow-graph .react-flow__controls-button {
+  border-bottom: 1px solid var(--line-strong);
+}
+.flow-graph .react-flow__controls-button svg {
+  fill: currentcolor;
+}
+.flow-graph .react-flow__minimap {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.flow-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- node cards ---- */
+.flow-node {
+  box-sizing: border-box;
+  width: 196px;
+  height: 92px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  overflow: hidden;
+  cursor: pointer;
+}
+.flow-node:hover {
+  background: var(--surface-3);
+}
+.flow-node--optional {
+  border-style: dashed;
+  border-left-style: solid;
+}
+.flow-node--selected {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+.flow-node--pending,
+.flow-node--skipped {
+  border-left-color: var(--line-strong);
+}
+.flow-node--skipped {
+  opacity: 0.8;
+}
+.flow-node--running {
+  border-left-color: var(--state-info);
+}
+.flow-node--ok {
+  border-left-color: var(--state-ok);
+}
+.flow-node--warn {
+  border-left-color: var(--state-warn);
+}
+.flow-node--fail {
+  border-left-color: var(--state-error);
+}
+.flow-node__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.flow-node__icon {
+  display: inline-flex;
+  color: var(--fg-muted);
+}
+.flow-node--running .flow-node__icon,
+.flow-node--running .flow-node__state {
+  color: var(--state-info);
+}
+.flow-node--ok .flow-node__icon,
+.flow-node--ok .flow-node__state {
+  color: var(--state-ok);
+}
+.flow-node--warn .flow-node__icon,
+.flow-node--warn .flow-node__state {
+  color: var(--state-warn);
+}
+.flow-node--fail .flow-node__icon,
+.flow-node--fail .flow-node__state {
+  color: var(--state-error);
+}
+.flow-node__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.flow-node__more.ui-btn {
+  width: 24px; /* WCAG 2.5.8 target size at zoom 1 (the canvas zoom scales it, as it scales everything) */
+  height: 24px;
+  flex-shrink: 0;
+}
+.flow-node__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  color: var(--fg-muted);
+}
+.flow-node__state {
+  font-weight: 600;
+}
+.flow-node__metric {
+  margin-top: 2px;
+  color: var(--fg);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.flow-tag {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+
+/* ---- context menu (the kit's menu classes, placed at the pointer) ---- */
+.flow-menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 180px;
+}
+.flow-menu .ui-menu__item {
+  justify-content: flex-start;
+}
+.flow-menu .ui-menu__item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* ---- log dialog ---- */
+.ui-dialog:has(.flow-logdlg) {
+  width: min(880px, calc(100vw - var(--space-8)));
+}
+.flow-logdlg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.flow-logdlg__state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.flow-logdlg__h {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.flow-log {
+  height: 340px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  color: var(--fg);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+.flow-log:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.flow-log__space {
+  position: relative;
+  min-width: max-content;
+}
+.flow-log__row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0 var(--space-2);
+  line-height: 18px;
+  white-space: pre;
+}
+.flow-log__empty,
+.flow-log__note {
+  padding: var(--space-1) var(--space-2);
+  color: var(--fg-muted);
+}
+.flow-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.flow-list li {
+  padding: 2px 0;
+}
+
+/* ---- run history ---- */
+.flow-history {
+  color: var(--fg);
+}
+.flow-history .ui-empty {
+  padding: var(--space-4);
+}
+.flow-history__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+}
+.flow-history__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.flow-history__open,
+.flow-history__hint {
+  padding: 0 var(--space-3) var(--space-2);
+  font-size: var(--text-sm);
+}
+.flow-runs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-run {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.flow-run label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.flow-run input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  accent-color: var(--teal);
+}
+.flow-run input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.flow-run__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+}
+.flow-run__sub {
+  margin: 2px 0 0 calc(16px + var(--space-2));
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flow-diff {
+  padding: var(--space-3);
+}
+.flow-diff__head {
+  margin-bottom: var(--space-1);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+}
+.flow-diff__status {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+}
+.flow-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.flow-table th,
+.flow-table td {
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  font-weight: normal;
+  border-bottom: 1px solid var(--line);
+}
+.flow-table thead th {
+  color: var(--fg-muted);
+}
+.flow-verdict__word {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.flow-verdict--improved .flow-verdict__word {
+  color: var(--state-ok);
+}
+.flow-verdict--regressed .flow-verdict__word {
+  color: var(--state-error);
+}
+.flow-verdict--changed .flow-verdict__word {
+  color: var(--state-warn);
+}

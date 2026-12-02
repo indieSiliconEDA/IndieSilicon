@@ -1,0 +1,41 @@
+SBY 23:40:47 [formal_bmc] Removing directory 'C:\proj\runs\formal\20261126-234047\formal_bmc'.
+SBY 23:40:47 [formal_bmc] Copy 'C:\proj\runs\formal\20261126-234047\..\..\..\rtl\counter.v' to 'C:\proj\runs\formal\20261126-234047\formal_bmc\src\rtl\counter.v'.
+SBY 23:40:47 [formal_bmc] engine_0: smtbmc yices
+SBY 23:40:47 [formal_bmc] base: starting process "cd formal_bmc/src& yosys -ql ../model/design.log ../model/design.ys"
+SBY 23:40:47 [formal_bmc] base: finished (returncode=0)
+SBY 23:40:47 [formal_bmc] prep: starting process "cd formal_bmc/model& yosys -ql design_prep.log design_prep.ys"
+SBY 23:40:48 [formal_bmc] prep: finished (returncode=0)
+SBY 23:40:48 [formal_bmc] smt2: starting process "cd formal_bmc/model& yosys -ql design_smt2.log design_smt2.ys"
+SBY 23:40:48 [formal_bmc] smt2: finished (returncode=0)
+SBY 23:40:48 [formal_bmc] engine_0: starting process "cd formal_bmc& yosys-smtbmc -s yices --presat --unroll --noprogress -t 20  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Solver: yices
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  BMC failed!
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Assert failed in counter: rtl/counter.v:44.9-44.28 (_witness_.check_rtl_counter_v_44_assert_22)
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace.vcd
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace_tb.v
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace.smtc
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace.yw
+SBY 23:40:48 [formal_bmc] engine_0: ##   0:00:00  Status: failed
+SBY 23:40:48 [formal_bmc] engine_0: finished (returncode=1)
+SBY 23:40:48 [formal_bmc] engine_0: Status returned by engine: FAIL
+SBY 23:40:48 [formal_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 23:40:48 [formal_bmc] summary: Elapsed process time unvailable on Windows
+SBY 23:40:48 [formal_bmc] summary: engine_0 (smtbmc yices) returned FAIL
+SBY 23:40:48 [formal_bmc] summary: counterexample trace: formal_bmc\engine_0\trace.vcd
+SBY 23:40:48 [formal_bmc] summary:   failed assertion counter._witness_.check_rtl_counter_v_44_assert_22 at rtl/counter.v:44.9-44.28 step 6
+SBY 23:40:48 [formal_bmc] DONE (FAIL, rc=2)
+SBY 23:40:49 The following tasks failed: ['bmc']

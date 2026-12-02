@@ -1,0 +1,11 @@
+{
+  "available": true,
+  "instances": 4,
+  "newer_failure": null,
+  "run_dir": "/proj/runs/hierarchy/20261127-100000",
+  "signals": 18,
+  "stale": false,
+  "tops": [
+    "top"
+  ]
+}

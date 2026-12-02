@@ -1,0 +1,19 @@
+/* Waveform page chrome. The viewer (Surfer, in the iframe) is third-party and keeps its own look.
+   Shared toolbar and state styles: ../viewer-chrome.css. New tokens only. */
+
+.wf__goto {
+  width: 128px;
+}
+.wf__frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: none;
+  background: var(--surface-0);
+}
+.wf__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}

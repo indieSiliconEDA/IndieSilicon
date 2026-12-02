@@ -1,0 +1,3 @@
+[WARNING STA-0366] port 'clock_missing' not found.
+[WARNING STA-0366] port 'clock_missing' not found.
+[WARNING STA-0450] virtual clock clock_missing can not be propagated.

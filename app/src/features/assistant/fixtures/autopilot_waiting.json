@@ -1,0 +1,98 @@
+[
+  {
+    "event": {
+      "approve_all": false,
+      "budget": {
+        "max_model_secs": 1200,
+        "max_repairs": 3,
+        "max_steps": 30,
+        "max_tokens": 400000
+      },
+      "model": "qwen2.5-coder:7b",
+      "pdk": "nangate45",
+      "pdk_kind": "learning",
+      "prompt": "a UART transmitter, 8N1",
+      "provider": "local",
+      "run_id": "20261202-100000",
+      "steps": [
+        "lint",
+        "sim",
+        "formal",
+        "synth",
+        "flow",
+        "signoff"
+      ],
+      "type": "started"
+    },
+    "run": 1,
+    "ts_ms": 1000
+  },
+  {
+    "event": {
+      "attempt": 1,
+      "purpose": "write",
+      "step": null,
+      "type": "model_request"
+    },
+    "run": 1,
+    "ts_ms": 2000
+  },
+  {
+    "event": {
+      "duration_ms": 41000,
+      "files": 2,
+      "input_tokens": 1500,
+      "note": "called propose_edit x2",
+      "output_tokens": 900,
+      "rejected": [],
+      "type": "model_response"
+    },
+    "run": 1,
+    "ts_ms": 3000
+  },
+  {
+    "event": {
+      "batch": 1,
+      "files": [
+        {
+          "diff": "--- /dev/null\n+++ b/rtl/uart_tx.v\n@@ -0,0 +1,3 @@\n+module uart_tx(input clk);\n+  // 8N1\n+endmodule\n",
+          "new_file": true,
+          "path": "rtl/uart_tx.v",
+          "rationale": "the transmitter"
+        },
+        {
+          "diff": "--- /dev/null\n+++ b/tb/tb_uart_tx.v\n@@ -0,0 +1,2 @@\n+module tb_uart_tx;\n+endmodule\n",
+          "new_file": true,
+          "path": "tb/tb_uart_tx.v",
+          "rationale": "the testbench"
+        }
+      ],
+      "purpose": "write",
+      "step": null,
+      "type": "proposal_batch"
+    },
+    "run": 1,
+    "ts_ms": 4000
+  },
+  {
+    "event": {
+      "message": "waiting for approval of the proposed files",
+      "reason": "waiting_for_approval",
+      "step": null,
+      "type": "stopped"
+    },
+    "run": 1,
+    "ts_ms": 5000
+  },
+  {
+    "event": {
+      "next_step": null,
+      "outcome": "waiting_for_approval",
+      "report": "Nothing was written: the proposal was not approved.",
+      "report_paths": [],
+      "type": "finished"
+    },
+    "run": 1,
+    "ts_ms": 6000
+  }
+]

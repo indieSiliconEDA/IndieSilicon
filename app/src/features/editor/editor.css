@@ -1,0 +1,80 @@
+/* Editor area: the tab strip and the empty state. Tokens only (styles/theme.css). The Monaco theme is built from the
+   same tokens (features/editor/monaco/themeData.ts). The old `.tabs` and `.tab*` rules in styles/app.css are unused. */
+
+.editor-area {
+  background: var(--surface-0);
+}
+.et-tabs {
+  display: flex;
+  flex-shrink: 0;
+  overflow-x: auto;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+}
+.et-tab {
+  display: flex;
+  align-items: center;
+  border-right: 1px solid var(--line);
+  border-top: 2px solid transparent;
+  background: var(--surface-1);
+  color: var(--fg-muted);
+  transition: background var(--motion), color var(--motion);
+}
+.et-tab:hover {
+  background: var(--surface-3);
+  color: var(--fg);
+}
+.et-tab--active,
+.et-tab--active:hover {
+  background: var(--surface-0);
+  border-top-color: var(--teal);
+  color: var(--fg);
+}
+.et-tabs .et-tab__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+.et-tabs .et-tab__label:hover:not(:disabled) {
+  background: transparent;
+}
+.et-tab__dirty {
+  display: inline-flex;
+  color: var(--teal-strong);
+}
+.et-tabs .et-tab__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 var(--space-1) 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-muted);
+}
+.et-tabs .et-tab__close:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--fg);
+}
+.et-tab__label:focus-visible,
+.et-tab__close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.editor-area .editor-area__empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

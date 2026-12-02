@@ -1,0 +1,29 @@
+{
+  "constraints": {
+    "clock_period_ns": 10.0,
+    "clock_port": "clk"
+  },
+  "language": "Verilog",
+  "last_run": {
+    "finished_at": "2026-11-26T10:00:01+00:00",
+    "ok": false,
+    "op": "sta",
+    "summary": "setup violated by 0.4 ns"
+  },
+  "learning_note": null,
+  "modified": "2026-11-26T10:00:01+00:00",
+  "name": "uart_tx",
+  "pdk": "sky130",
+  "pdk_class": "fab",
+  "sta": {
+    "fmax_mhz": 96.2,
+    "run": "sta/20261126-100100",
+    "wns_ns": -0.4
+  },
+  "synth": {
+    "area_um2": null,
+    "cells": 1204,
+    "run": "synth/20261126-100000"
+  },
+  "top": "uart_tx"
+}

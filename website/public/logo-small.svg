@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="176 141 900 900" fill="none">
+<defs>
+<linearGradient id="sr0" gradientUnits="userSpaceOnUse" x1="345" y1="350" x2="455" y2="500"><stop offset="0" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor"/></linearGradient>
+<linearGradient id="sr1" gradientUnits="userSpaceOnUse" x1="385.6" y1="243" x2="495.6" y2="393"><stop offset="0" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor"/></linearGradient>
+<linearGradient id="sf" gradientUnits="userSpaceOnUse" x1="0" y1="662" x2="0" y2="735"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="sm" maskUnits="userSpaceOnUse" x="150" y="600" width="960" height="400"><rect x="150" y="600" width="960" height="400" fill="url(#sf)"/></mask></defs>
+<ellipse cx="626" cy="783" rx="406" ry="150" fill="none" stroke="currentColor" stroke-width="40" mask="url(#sm)"/>
+<path d="M345 350 L577.5 669 L577.5 782" fill="none" stroke="url(#sr0)" stroke-width="38"/>
+<path d="M385.6 243 L683 648 L683 782" fill="none" stroke="url(#sr1)" stroke-width="38"/>
+<path d="M545 779 L630 750 L716 779 L630 813 Z" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter"/>
+</svg>

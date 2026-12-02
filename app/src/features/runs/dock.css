@@ -1,0 +1,178 @@
+/* Dock: Runs and Logs tabs. Tokens only (styles/theme.css). */
+
+.runs,
+.logs {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm, 12px);
+  color: var(--fg);
+}
+
+.runs__bar,
+.logs__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  min-height: 32px;
+  flex-wrap: wrap; /* a narrow dock wraps the toolbar instead of clipping its buttons */
+}
+.logs__bar .ui-btn,
+.logs__bar .link-btn {
+  white-space: nowrap;
+}
+.runs__bar .dim {
+  color: var(--fg-muted);
+}
+.logs__spacer {
+  flex: 1;
+}
+.logs__title {
+  font-weight: 600;
+  max-width: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.logs__find {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--fg-muted);
+}
+.logs__find:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.logs__input {
+  width: 160px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  outline: none;
+}
+.logs__count {
+  min-width: 56px;
+  text-align: right;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.logs__bar .ui-btn[aria-pressed="true"],
+.msg__bar .ui-btn[aria-pressed="true"] {
+  background: var(--teal-bg);
+  border-color: var(--teal);
+  color: var(--teal-strong);
+}
+.logs__bar .ui-btn,
+.runs__bar .ui-btn {
+  height: 24px;
+}
+.logs__note {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  background: var(--state-info-bg);
+  color: var(--fg);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Log lines: one row each, so the window can be computed. */
+.logv {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: var(--font-code, monospace);
+  font-size: 12px;
+}
+.logv:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.logv__space {
+  position: relative;
+  min-width: 100%;
+  width: max-content;
+}
+.logv__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0 var(--space-3);
+  line-height: 18px;
+  white-space: pre;
+  /* Lines are absolutely placed, so the box never grows to a long line: cut it with an ellipsis (title has all of it). */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.logv__line--stderr {
+  color: var(--state-warn);
+}
+.logv__line--command {
+  color: var(--state-info);
+}
+.logv__line--info {
+  color: var(--fg-muted);
+}
+.logv__line--match {
+  background: var(--surface-3);
+}
+.logv__line--current {
+  background: var(--teal-bg);
+  box-shadow: inset 2px 0 0 var(--teal);
+}
+.logv mark {
+  background: var(--state-warn-bg);
+  color: var(--state-warn);
+  border-radius: 2px;
+  outline: 1px solid var(--state-warn);
+}
+
+/* Runs table (the kit Table is the signoff VirtualTable; restyled here for the dock only). */
+.runs__table {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-2) var(--space-3);
+}
+.runs__table .sig-vt {
+  border-color: var(--line);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+}
+.runs__table .sig-vt__head {
+  background: var(--surface-2);
+  color: var(--fg-muted);
+}
+.runs__table .sig-vt__row {
+  border-top-color: var(--line);
+}
+.runs__table .sig-vt__row--click:hover {
+  background: var(--surface-3);
+}
+.runs__table .sig-vt__row--selected,
+.runs__table .sig-vt__row--selected:hover {
+  background: var(--teal-bg);
+  box-shadow: inset 2px 0 0 var(--teal);
+}
+.runs__table .sig-vt__empty {
+  color: var(--fg-muted);
+}
+.runs__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.runs .runs__cancel {
+  height: 20px;
+  padding: 0 var(--space-2);
+  font-size: 12px;
+}

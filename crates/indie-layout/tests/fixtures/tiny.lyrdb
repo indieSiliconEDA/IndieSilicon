@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<report-database>
+ <description>indie-layout test markers</description>
+ <original-file/>
+ <generator>indie-layout tests</generator>
+ <top-cell>TOP</top-cell>
+ <tags/>
+ <categories>
+  <category>
+   <name>width</name>
+   <description>Minimum width</description>
+   <categories/>
+  </category>
+  <category>
+   <name>space</name>
+   <description>Minimum spacing</description>
+   <categories>
+    <category>
+     <name>m1</name>
+     <description>M1 spacing</description>
+     <categories/>
+    </category>
+   </categories>
+  </category>
+ </categories>
+ <cells>
+  <cell>
+   <name>TOP</name>
+   <variant/>
+   <references/>
+  </cell>
+ </cells>
+ <items>
+  <item>
+   <tags/>
+   <category>width</category>
+   <cell>TOP</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (-0.5,1.5;12.5,1.8)</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>space.m1</category>
+   <cell>TOP</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>edge-pair: (2,0;2,1)/(3,0;3,1)</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>space.m1</category>
+   <cell>TOP</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>polygon: (6.2,0.2;6.2,0.8;7.8,0.8;7.8,0.2)</value>
+   </values>
+  </item>
+ </items>
+</report-database>

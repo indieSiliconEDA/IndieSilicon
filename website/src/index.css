@@ -1,0 +1,279 @@
+/* Tokens match app/src/styles/theme.css (dark and light). src/lib/tokens.test.ts reads this file and checks the contrast ratios. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Self-hosted variable fonts (OFL), Latin subset only; served from 'self'. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #0b0f12;
+  --surface-1: #11161a;
+  --surface-2: #171d22;
+  --surface-3: #1f262c;
+  --line: #262e35;
+  --line-strong: #6a7884;
+  --fg: #e6edf1;
+  --fg-muted: #a9b5bd;
+  --fg-subtle: #8996a0;
+  --teal: #2dd4bf;
+  --teal-strong: #5eead4;
+  --teal-fg: #04201c;
+  --teal-bg: #0f3330;
+  --state-ok: #4ade80;
+  --state-warn: #facc15;
+  --state-error: #f87171;
+  --state-learning: #ff9f1c;
+  --focus: #5eead4;
+  --glow: rgba(45, 212, 191, 0.16);
+  --light: rgba(94, 234, 212, 0.55);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface-0: #eef2f4;
+  --surface-1: #f7f9fa;
+  --surface-2: #ffffff;
+  --surface-3: #e3e9ec;
+  --line: #d3dbe0;
+  --line-strong: #64727d;
+  --fg: #11181c;
+  --fg-muted: #43515a;
+  --fg-subtle: #566470;
+  --teal: #0d6d65;
+  --teal-strong: #115e59;
+  --teal-fg: #ffffff;
+  --teal-bg: #d5f1ed;
+  --state-ok: #137236;
+  --state-warn: #8a5a00;
+  --state-error: #b91c1c;
+  --state-learning: #9a4a00;
+  --focus: #0d6d65;
+  --glow: rgba(13, 109, 101, 0.1);
+  --light: rgba(13, 109, 101, 0.35);
+}
+
+:root {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-code: "JetBrains Mono Variable", "Cascadia Code", Consolas, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--teal);
+  color: var(--teal-fg);
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .section {
+    @apply py-20 sm:py-24;
+  }
+  .eyebrow {
+    @apply mb-3 font-mono text-xs uppercase tracking-widest;
+    color: var(--teal-strong);
+  }
+  .h2 {
+    @apply text-3xl font-bold tracking-tight sm:text-4xl;
+  }
+  .lead {
+    @apply mt-4 max-w-2xl text-base text-muted sm:text-lg;
+  }
+  /* Bordered box: the template's signature look. */
+  .box {
+    @apply rounded-xl border p-5;
+    background: var(--surface-1);
+    border-color: var(--line);
+    transition: border-color 0.15s;
+  }
+  .box-hover:hover {
+    border-color: color-mix(in srgb, var(--teal) 55%, var(--line));
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-5 text-sm font-semibold no-underline;
+    border-color: var(--line-strong);
+    color: var(--fg);
+    background: transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover {
+    background: var(--surface-3);
+  }
+  .btn-primary {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--teal-fg);
+  }
+  .btn-primary:hover {
+    background: var(--teal-strong);
+    border-color: var(--teal-strong);
+  }
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    background: var(--surface-2);
+    border-color: var(--line);
+    color: var(--fg-subtle);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs;
+    border-color: var(--line);
+    background: var(--surface-2);
+    color: var(--fg-muted);
+  }
+  .link {
+    color: var(--teal-strong);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+  .code {
+    @apply rounded-md border px-3 py-2 font-mono text-[13px];
+    border-color: var(--line);
+    background: var(--surface-0);
+    color: var(--fg);
+  }
+}
+
+/* Page background: a soft teal glow at the top and a faint grid that fades out. */
+.page-glow {
+  background: radial-gradient(60rem 28rem at 50% -6rem, var(--glow), transparent 70%);
+}
+.grid-fade {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.35;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+}
+
+/* Floating lights (the hak3r "particles" idea): twelve small teal dots drifting upward, all decorative. */
+.lights i {
+  position: absolute;
+  left: var(--x);
+  bottom: -10px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 9999px;
+  background: var(--light);
+  box-shadow: 0 0 12px 2px var(--light);
+  opacity: 0;
+  animation: rise var(--d) linear var(--delay) infinite;
+}
+.lights i:nth-child(1) { --x: 6%;  --s: 4px; --d: 16s; --delay: 0s; }
+.lights i:nth-child(2) { --x: 14%; --s: 3px; --d: 21s; --delay: 4s; }
+.lights i:nth-child(3) { --x: 23%; --s: 5px; --d: 18s; --delay: 9s; }
+.lights i:nth-child(4) { --x: 31%; --s: 3px; --d: 24s; --delay: 2s; }
+.lights i:nth-child(5) { --x: 42%; --s: 4px; --d: 19s; --delay: 11s; }
+.lights i:nth-child(6) { --x: 51%; --s: 3px; --d: 22s; --delay: 6s; }
+.lights i:nth-child(7) { --x: 60%; --s: 5px; --d: 17s; --delay: 1s; }
+.lights i:nth-child(8) { --x: 68%; --s: 3px; --d: 25s; --delay: 8s; }
+.lights i:nth-child(9) { --x: 77%; --s: 4px; --d: 20s; --delay: 13s; }
+.lights i:nth-child(10) { --x: 85%; --s: 3px; --d: 23s; --delay: 3s; }
+.lights i:nth-child(11) { --x: 92%; --s: 5px; --d: 18s; --delay: 10s; }
+.lights i:nth-child(12) { --x: 97%; --s: 3px; --d: 26s; --delay: 5s; }
+@keyframes rise {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 0.55; }
+  85% { opacity: 0.35; }
+  100% { transform: translateY(-34rem); opacity: 0; }
+}
+
+/* Logo mark: the three rays draw in once, then the glow pulses slowly. */
+.mark .ray {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.6s ease-out forwards, pulse 6s ease-in-out 2s infinite;
+}
+.mark .ray:nth-of-type(2) { animation-delay: 0.25s, 2.25s; }
+.mark .ray:nth-of-type(3) { animation-delay: 0.5s, 2.5s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pulse { 50% { filter: drop-shadow(0 0 10px var(--light)); } }
+@media (prefers-reduced-motion: reduce) {
+  .mark .ray { stroke-dashoffset: 0; }
+}
+
+/* Faux terminal: stays dark in both themes, like a real one. */
+.term {
+  background: #080b0e;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: #d6dee3;
+}
+.term pre {
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.term .t-prompt { color: #5eead4; }
+.term .t-ok { color: #4ade80; }
+.term .t-warn { color: #facc15; }
+.term .t-bad { color: #f87171; }
+.term .t-dim { color: #9aa7b0; }
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: #5eead4;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

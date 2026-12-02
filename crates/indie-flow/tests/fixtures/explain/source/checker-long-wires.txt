@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: librelane/steps/checker.py, class WireLength ('<n> Threshold-surpassing long wires found.').
+# Example values were filled in for the placeholders.
+2 Threshold-surpassing long wires found.

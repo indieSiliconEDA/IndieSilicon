@@ -1,0 +1,182 @@
+name: IndieSilicon
+description: >-
+  Run indie lint, sim, test, formal, equiv and synth on a chip design project, with
+  diagnostics as pull request annotations and a job summary table.
+author: IndieSilicon
+
+inputs:
+  commands:
+    description: >-
+      indie commands to run, separated by spaces (`lint sim test`). To pass options, put one
+      command per line (`formal --depth 20`); each line is split on spaces, with no shell and
+      no quoting.
+    required: false
+    default: lint sim
+  version:
+    description: >-
+      indie version. Only `source` works today (build the indie in this action's own
+      checkout); no release binaries are published yet.
+    required: false
+    default: source
+  tools:
+    description: >-
+      How to get the EDA tools. `apt` installs Icarus, Verilator, Yosys and make from Ubuntu
+      (lint, sim, synth, test; no SymbiYosys or EQY). `oss-cad-suite` runs `indie setup`
+      (pinned, hash-checked OSS CAD Suite; adds formal and equiv). `none` uses what the
+      runner already has. `engine-image` is not usable yet: the image has not been built or
+      published.
+    required: false
+    default: apt
+  working-directory:
+    description: Directory of the indie project (the folder with indie.toml), relative to the workspace.
+    required: false
+    default: .
+
+outputs:
+  ok:
+    description: '"true" if every command passed.'
+    value: ${{ steps.run.outputs.ok }}
+  annotations:
+    description: Number of annotations emitted.
+    value: ${{ steps.run.outputs.annotations }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check inputs
+      shell: bash
+      env:
+        IN_TOOLS: ${{ inputs.tools }}
+        IN_VERSION: ${{ inputs.version }}
+        IN_COMMANDS: ${{ inputs.commands }}
+      run: |
+        if [ "$RUNNER_OS" != "Linux" ]; then
+          echo "::error title=indie action::This action supports Linux runners only (got $RUNNER_OS)."
+          exit 1
+        fi
+        case "$IN_TOOLS" in
+          apt|oss-cad-suite|none) ;;
+          engine-image)
+            echo "::error title=indie action::tools: engine-image is not usable yet. The engine image (task 9B) has not been built or published. Use apt or oss-cad-suite."
+            exit 1 ;;
+          *)
+            echo "::error title=indie action::Unknown tools value '$IN_TOOLS' (use apt, oss-cad-suite or none)."
+            exit 1 ;;
+        esac
+        if [ "$IN_VERSION" != "source" ]; then
+          echo "::error title=indie action::version '$IN_VERSION' is not available: no indie releases are published yet. Use version: source."
+          exit 1
+        fi
+        if [ -z "$(printf '%s' "$IN_COMMANDS" | tr -d '[:space:]')" ]; then
+          echo "::error title=indie action::commands is empty."
+          exit 1
+        fi
+
+    - name: Install Rust
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Cache cargo build
+      uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: ${{ github.action_path }}/.. -> target
+        cache-on-failure: true
+
+    - name: Build indie from source
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        # keyring (via indie-agent) links libdbus on Linux.
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq pkg-config libdbus-1-dev
+        root="$(cd "$ACTION_PATH/.." && pwd)"
+        cargo build --release --locked -p indie-cli --manifest-path "$root/Cargo.toml"
+        echo "INDIE_BIN=$root/target/release/indie" >> "$GITHUB_ENV"
+
+    - name: Install tools (apt)
+      if: inputs.tools == 'apt'
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq iverilog verilator yosys make
+
+    - name: Cache OSS CAD Suite
+      if: inputs.tools == 'oss-cad-suite'
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/indie-tools
+        # Keep in step with the release pinned in crates/indie-setup/bundles.toml.
+        key: indie-oss-cad-suite-2026-11-26-${{ runner.os }}-${{ runner.arch }}
+
+    - name: Install tools (OSS CAD Suite)
+      if: inputs.tools == 'oss-cad-suite'
+      shell: bash
+      run: |
+        "$INDIE_BIN" setup --tools-dir "$RUNNER_TEMP/indie-tools"
+        echo "INDIE_TOOLS_DIR=$RUNNER_TEMP/indie-tools" >> "$GITHUB_ENV"
+
+    - name: Install cocotb
+      if: contains(inputs.commands, 'test')
+      shell: bash
+      run: |
+        # A venv: Ubuntu's system Python refuses `pip install` outside one (PEP 668).
+        python3 -m venv "$RUNNER_TEMP/indie-venv"
+        "$RUNNER_TEMP/indie-venv/bin/python" -m pip install --quiet cocotb pytest
+        echo "INDIE_PYTHON=$RUNNER_TEMP/indie-venv/bin/python" >> "$GITHUB_ENV"
+
+    - name: Run indie
+      id: run
+      shell: bash
+      env:
+        IN_COMMANDS: ${{ inputs.commands }}
+        IN_DIR: ${{ inputs.working-directory }}
+      run: |
+        out="$RUNNER_TEMP/indie-ci"
+        rm -rf "$out"
+        mkdir -p "$out"
+        workspace="${GITHUB_WORKSPACE:-$PWD}"
+        failed=0
+        files=()
+        n=0
+
+        # One line = one command with options; a single line = one command per word.
+        lines=()
+        if [ "$(printf '%s\n' "$IN_COMMANDS" | grep -c '[^[:space:]]')" -gt 1 ]; then
+          while IFS= read -r line; do
+            [ -n "$(printf '%s' "$line" | tr -d '[:space:]')" ] && lines+=("$line")
+          done <<< "$IN_COMMANDS"
+        else
+          for word in $IN_COMMANDS; do lines+=("$word"); done
+        fi
+
+        for line in "${lines[@]}"; do
+          read -r -a argv <<< "$line"
+          n=$((n + 1))
+          file="$out/$(printf '%02d' "$n")-${argv[0]}.json"
+          echo "::group::indie ${argv[*]}"
+          set +e
+          "$INDIE_BIN" -C "$workspace/$IN_DIR" --json "${argv[@]}" > "$file"
+          code=$?
+          set -e
+          echo "exit code $code"
+          echo "::endgroup::"
+          if [ "$code" -ne 0 ]; then failed=1; fi
+          files+=("$file")
+        done
+
+        # Annotations and the job summary are emitted whether or not a command failed.
+        set +e
+        "$INDIE_BIN" ci annotate --root "$workspace" "${files[@]}" | tee "$out/annotations.txt"
+        annotate_code=${PIPESTATUS[0]}
+        set -e
+        count="$(grep -c '^::\(error\|warning\|notice\)' "$out/annotations.txt" || true)"
+        [ "$annotate_code" -ne 0 ] && failed=1
+
+        echo "annotations=$count" >> "$GITHUB_OUTPUT"
+        if [ "$failed" -eq 0 ]; then
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+          echo "::error title=indie::One or more indie commands failed."
+          exit 1
+        fi

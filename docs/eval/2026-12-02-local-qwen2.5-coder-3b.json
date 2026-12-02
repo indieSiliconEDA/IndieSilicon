@@ -1,0 +1,1240 @@
+{
+  "date": "2026-12-02",
+  "design": {
+    "budget": {
+      "max_model_secs": 600,
+      "max_repairs": 3,
+      "max_steps": 30,
+      "max_tokens": 400000
+    },
+    "flow": null,
+    "lint_tool": "icarus",
+    "passed": 0,
+    "summaries": [
+      {
+        "design": "uart_tx",
+        "failures": [
+          "try 1: lint: iverilog: 1 error(s), 0 warning(s) (uart_tx.v:14: 'tx_busy' has already been declared in this scope.)",
+          "try 2: lint: iverilog: 1 error(s), 0 warning(s) (uart_tx.v:15: Sized numeric constant must have a size greater than zero.)",
+          "try 3: lint: iverilog: 3 error(s), 0 warning(s) (uart_tx.v:18: 'tx' has already been declared in this scope.)"
+        ],
+        "mean_model_calls": 5.333333333333333,
+        "mean_wall_s": 428.58747439999996,
+        "passed": 0,
+        "tokens": 172928,
+        "tries": 3
+      },
+      {
+        "design": "spi_master",
+        "failures": [
+          "try 1: lint: iverilog: 6 error(s), 0 warning(s) (spi_master.v:44: 'rx_data' is not a valid l-value for a procedural assignment.)",
+          "try 2: lint: iverilog: 3 error(s), 0 warning(s) (spi_master.v:18: 'done' has already been declared in this scope.)",
+          "try 3: lint: iverilog: 1 error(s), 0 warning(s) (spi_master.v:68: syntax error)"
+        ],
+        "mean_model_calls": 4.666666666666667,
+        "mean_wall_s": 323.94238709999996,
+        "passed": 0,
+        "tokens": 197152,
+        "tries": 3
+      },
+      {
+        "design": "sync_fifo",
+        "failures": [
+          "try 1: lint: iverilog: 2 error(s), 0 warning(s) (sync_fifo.v:17: 'full' has already been declared in this scope.)",
+          "try 2: golden simulation: FAIL (96 problem(s)) (FAIL: after a clock edge: dout=xx expected 2e)",
+          "try 3: lint: iverilog: 2 error(s), 0 warning(s) (sync_fifo.v:16: 'full' has already been declared in this scope.)"
+        ],
+        "mean_model_calls": 4.0,
+        "mean_wall_s": 118.14605493333333,
+        "passed": 0,
+        "tokens": 121852,
+        "tries": 3
+      },
+      {
+        "design": "counter_en",
+        "failures": [
+          "try 1: golden simulation: FAIL (43 problem(s)) (FAIL: counting: count=0 expected 5)",
+          "try 2: golden simulation: FAIL (36 problem(s)) (FAIL: counting: count=0 expected 4)",
+          "try 3: lint: iverilog: 3 error(s), 0 warning(s) (counter.v:14: syntax error)"
+        ],
+        "mean_model_calls": 4.0,
+        "mean_wall_s": 54.5181028,
+        "passed": 0,
+        "tokens": 68011,
+        "tries": 3
+      }
+    ],
+    "synth": true,
+    "total": 12,
+    "tries": [
+      {
+        "autopilot": {
+          "model_calls": 7,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the lint step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "uart_tx",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\uart_tx-try1",
+        "failure": "lint: iverilog: 1 error(s), 0 warning(s) (uart_tx.v:14: 'tx_busy' has already been declared in this scope.)",
+        "files": [
+          "rtl/uart_tx.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 38977,
+        "lint": {
+          "errors": [
+            "uart_tx.v:14: 'tx_busy' has already been declared in this scope."
+          ],
+          "ok": false,
+          "summary": "iverilog: 1 error(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 570.542,
+        "n": 1,
+        "output_tokens": 17706,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "uart_tx.v:14: 'tx_busy' has already been declared in this scope."
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (1 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [
+            "uart_tx.v:1: Incompatible re-declaration of wire \\tx_busy."
+          ],
+          "ok": false,
+          "summary": "yosys failed (1 error(s))",
+          "timed_out": false
+        },
+        "wall_s": 573.6013049
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the lint step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "uart_tx",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\uart_tx-try2",
+        "failure": "lint: iverilog: 1 error(s), 0 warning(s) (uart_tx.v:15: Sized numeric constant must have a size greater than zero.)",
+        "files": [
+          "rtl/uart_tx.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 29645,
+        "lint": {
+          "errors": [
+            "uart_tx.v:15: Sized numeric constant must have a size greater than zero."
+          ],
+          "ok": false,
+          "summary": "iverilog: 1 error(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 146.875,
+        "n": 2,
+        "output_tokens": 4669,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "uart_tx.v:15: Sized numeric constant must have a size greater than zero."
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (1 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [
+            "uart_tx.v:15: Illegal integer constant size of zero (IEEE 1800-2012, 5.7)."
+          ],
+          "ok": false,
+          "summary": "yosys failed (1 error(s))",
+          "timed_out": false
+        },
+        "wall_s": 148.1265581
+      },
+      {
+        "autopilot": {
+          "model_calls": 5,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the lint step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "uart_tx",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\uart_tx-try3",
+        "failure": "lint: iverilog: 3 error(s), 0 warning(s) (uart_tx.v:18: 'tx' has already been declared in this scope.)",
+        "files": [
+          "rtl/uart_tx.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 66668,
+        "lint": {
+          "errors": [
+            "uart_tx.v:18: 'tx' has already been declared in this scope.",
+            "uart_tx.v:19: 'busy' has already been declared in this scope.",
+            "uart_tx.v:77: syntax error"
+          ],
+          "ok": false,
+          "summary": "iverilog: 3 error(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 560.948,
+        "n": 3,
+        "output_tokens": 15263,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "uart_tx.v:18: 'tx' has already been declared in this scope.",
+            "uart_tx.v:19: 'busy' has already been declared in this scope.",
+            "golden_tb.v:1: timescale directive cannot be inside a module definition."
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (4 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [
+            "uart_tx.v:1: syntax error, unexpected end of file"
+          ],
+          "ok": false,
+          "summary": "yosys failed (1 error(s))",
+          "timed_out": false
+        },
+        "wall_s": 564.0345602
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the lint step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "spi_master",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\spi_master-try1",
+        "failure": "lint: iverilog: 6 error(s), 0 warning(s) (spi_master.v:44: 'rx_data' is not a valid l-value for a procedural assignment.)",
+        "files": [
+          "rtl/spi_master.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 41294,
+        "lint": {
+          "errors": [
+            "spi_master.v:44: 'rx_data' is not a valid l-value for a procedural assignment.",
+            "spi_master.v:50: 'done' is not a valid l-value for a procedural assignment.",
+            "spi_master.v:54: 'done' is not a valid l-value for a procedural assignment."
+          ],
+          "ok": false,
+          "summary": "iverilog: 6 error(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 252.306,
+        "n": 1,
+        "output_tokens": 6351,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "spi_master.v:44: 'rx_data' is not a valid l-value for a procedural assignment.",
+            "spi_master.v:50: 'done' is not a valid l-value for a procedural assignment.",
+            "spi_master.v:54: 'done' is not a valid l-value for a procedural assignment."
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (6 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [
+            "Async reset \\rst_n yields non-constant value 1'm for signal \\sclk."
+          ],
+          "ok": false,
+          "summary": "yosys failed (1 error(s))",
+          "timed_out": false
+        },
+        "wall_s": 256.4680965
+      },
+      {
+        "autopilot": {
+          "model_calls": 6,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the lint step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "spi_master",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\spi_master-try2",
+        "failure": "lint: iverilog: 3 error(s), 0 warning(s) (spi_master.v:18: 'done' has already been declared in this scope.)",
+        "files": [
+          "rtl/spi_master.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 105677,
+        "lint": {
+          "errors": [
+            "spi_master.v:18: 'done' has already been declared in this scope.",
+            "spi_master.v:18: 'cs_n' has already been declared in this scope.",
+            "spi_master.v:18: 'sclk' has already been declared in this scope."
+          ],
+          "ok": false,
+          "summary": "iverilog: 3 error(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 536.136,
+        "n": 2,
+        "output_tokens": 13467,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "spi_master.v:18: 'done' has already been declared in this scope.",
+            "spi_master.v:18: 'cs_n' has already been declared in this scope.",
+            "spi_master.v:18: 'sclk' has already been declared in this scope."
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (3 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [],
+          "ok": true,
+          "summary": "39 cells (10 types), 35 wires",
+          "timed_out": false
+        },
+        "wall_s": 541.0293266
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the lint step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "spi_master",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\spi_master-try3",
+        "failure": "lint: iverilog: 1 error(s), 0 warning(s) (spi_master.v:68: syntax error)",
+        "files": [
+          "rtl/spi_master.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 24163,
+        "lint": {
+          "errors": [
+            "spi_master.v:68: syntax error"
+          ],
+          "ok": false,
+          "summary": "iverilog: 1 error(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 171.931,
+        "n": 3,
+        "output_tokens": 6200,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "spi_master.v:68: syntax error",
+            "golden_tb.v:3: Malformed statement",
+            "golden_tb.v:4: Declarations must precede statements."
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (21 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [
+            "spi_master.v:68: syntax error, unexpected TOK_ENDMODULE"
+          ],
+          "ok": false,
+          "summary": "yosys failed (1 error(s))",
+          "timed_out": false
+        },
+        "wall_s": 174.3297382
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the lint step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "sync_fifo",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\sync_fifo-try1",
+        "failure": "lint: iverilog: 2 error(s), 0 warning(s) (sync_fifo.v:17: 'full' has already been declared in this scope.)",
+        "files": [
+          "rtl/sync_fifo.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 53299,
+        "lint": {
+          "errors": [
+            "sync_fifo.v:17: 'full' has already been declared in this scope.",
+            "sync_fifo.v:18: 'empty' has already been declared in this scope."
+          ],
+          "ok": false,
+          "summary": "iverilog: 2 error(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 137.379,
+        "n": 1,
+        "output_tokens": 5179,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "sync_fifo.v:17: 'full' has already been declared in this scope.",
+            "sync_fifo.v:18: 'empty' has already been declared in this scope."
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (2 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [
+            "sync_fifo.v:25: Invalid array access."
+          ],
+          "ok": false,
+          "summary": "yosys failed (1 error(s))",
+          "timed_out": false
+        },
+        "wall_s": 138.9713013
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the sim step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "sync_fifo",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\sync_fifo-try2",
+        "failure": "golden simulation: FAIL (96 problem(s)) (FAIL: after a clock edge: dout=xx expected 2e)",
+        "files": [
+          "rtl/sync_fifo.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 26415,
+        "lint": {
+          "errors": [],
+          "ok": true,
+          "summary": "iverilog clean: 1 file(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 115.108,
+        "n": 2,
+        "output_tokens": 4500,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "FAIL: after a clock edge: dout=xx expected 2e",
+            "FAIL: after a clock edge: dout=xx expected 2e",
+            "FAIL: after a clock edge: dout=xx expected 2e"
+          ],
+          "ok": false,
+          "summary": "FAIL (96 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [
+            "Async reset \\rst_n yields non-constant value 4'mmmm for signal \\count."
+          ],
+          "ok": false,
+          "summary": "yosys failed (1 error(s))",
+          "timed_out": false
+        },
+        "wall_s": 116.6725278
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the lint step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "sync_fifo",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\sync_fifo-try3",
+        "failure": "lint: iverilog: 2 error(s), 0 warning(s) (sync_fifo.v:16: 'full' has already been declared in this scope.)",
+        "files": [
+          "rtl/sync_fifo.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 28996,
+        "lint": {
+          "errors": [
+            "sync_fifo.v:16: 'full' has already been declared in this scope.",
+            "sync_fifo.v:17: 'empty' has already been declared in this scope."
+          ],
+          "ok": false,
+          "summary": "iverilog: 2 error(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 96.884,
+        "n": 3,
+        "output_tokens": 3463,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "sync_fifo.v:16: 'full' has already been declared in this scope.",
+            "sync_fifo.v:17: 'empty' has already been declared in this scope."
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (2 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [
+            "sync_fifo.v:25: Invalid array access."
+          ],
+          "ok": false,
+          "summary": "yosys failed (1 error(s))",
+          "timed_out": false
+        },
+        "wall_s": 98.7943357
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the sim step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "counter_en",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\counter_en-try1",
+        "failure": "golden simulation: FAIL (43 problem(s)) (FAIL: counting: count=0 expected 5)",
+        "files": [
+          "rtl/counter.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 20329,
+        "lint": {
+          "errors": [],
+          "ok": true,
+          "summary": "iverilog clean: 1 file(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 62.419,
+        "n": 1,
+        "output_tokens": 2451,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "FAIL: counting: count=0 expected 5",
+            "FAIL: counting: count=1 expected 6",
+            "FAIL: counting: count=2 expected 7"
+          ],
+          "ok": false,
+          "summary": "FAIL (43 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [],
+          "ok": true,
+          "summary": "30 cells (7 types), 26 wires",
+          "timed_out": false
+        },
+        "wall_s": 66.8796975
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the sim step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "counter_en",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\counter_en-try2",
+        "failure": "golden simulation: FAIL (36 problem(s)) (FAIL: counting: count=0 expected 4)",
+        "files": [
+          "rtl/counter.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 24787,
+        "lint": {
+          "errors": [],
+          "ok": true,
+          "summary": "iverilog clean: 1 file(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 46.65,
+        "n": 2,
+        "output_tokens": 1928,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "FAIL: counting: count=0 expected 4",
+            "FAIL: counting: count=1 expected 5",
+            "FAIL: counting: count=2 expected 6"
+          ],
+          "ok": false,
+          "summary": "FAIL (36 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [],
+          "ok": true,
+          "summary": "27 cells (8 types), 23 wires",
+          "timed_out": false
+        },
+        "wall_s": 48.2389094
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the lint step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "counter_en",
+        "dir": "F:\\IndieSilicon-downloads\\q5-scratch\\base-design\\counter_en-try3",
+        "failure": "lint: iverilog: 3 error(s), 0 warning(s) (counter.v:14: syntax error)",
+        "files": [
+          "rtl/counter.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 16540,
+        "lint": {
+          "errors": [
+            "counter.v:14: syntax error",
+            "counter.v:14: Syntax error between internal '}' and closing '}' of repeat concatenation.",
+            "counter.v:15: syntax error"
+          ],
+          "ok": false,
+          "summary": "iverilog: 3 error(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 46.884,
+        "n": 3,
+        "output_tokens": 1976,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "counter.v:14: syntax error",
+            "counter.v:14: Syntax error between internal '}' and closing '}' of repeat concatenation.",
+            "counter.v:15: syntax error"
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (13 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [
+            "counter.v:14: syntax error, unexpected ')', expecting '}'"
+          ],
+          "ok": false,
+          "summary": "yosys failed (1 error(s))",
+          "timed_out": false
+        },
+        "wall_s": 48.4357015
+      }
+    ],
+    "tries_per_design": 3
+  },
+  "guide": {
+    "answers": [
+      {
+        "answer": "To install IndieSilicon on Windows, download the installer from the releases page and check it against `SHA256SUMS`. The builds are not signed yet, so Windows and macOS warn the first time. Install it by running it and following the prompts. Make sure to add Indie to your PATH.",
+        "cited": [],
+        "id": "install",
+        "input_tokens": 1842,
+        "kind": "question",
+        "ms": 3257,
+        "output_tokens": 63,
+        "pass": false,
+        "question": "How do I install IndieSilicon on Windows?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To get Yosys and the other open-source tools installed, follow these steps:\n\n1. Ensure that the `INDIE_TOOL_PATH` environment variable is set to a directory where the tools are installed. If not, you can create a new directory and set the variable to point to it.\n\n   ```sh\n   export INDIE_TOOL_PATH=/path/to/tools\n   ```\n\n2. Use the `indie setup` command to install the OSS CAD Suite, which includes most of the tools you need:\n\n   ```sh\n   indie setup\n   ```\n\n   Alternatively, you can install the tools yourself by downloading them from their respective websites or using package managers like apt or Homebrew.\n\n3. Verify that the tools are installed by checking their version:\n\n   ```sh\n   indie doctor\n   ```\n\n   Look for the line that says \"Yosys\" and ensure it is not \"not found\". If it is, you need to install Yosys separately.\n\n4. If you decide to install Yosys manually, download the latest version from the [Yosys GitHub repository](https://github.com/YosysHQ/yosys) and follow the installation instructions provided in the README.\n\n   ```sh\n   git clone https://github.com/YosysHQ/yosys.git\n   cd yosys\n   make\n   sudo make install\n   ```\n\n5. After installing Yosys, verify that it is available by running the `yosys` command in your terminal.\n\nBy following these steps, you should have access to the necessary tools to design and simulate your Verilog or SystemVerilog designs using IndieSilicon.",
+        "cited": [],
+        "id": "get-tools",
+        "input_tokens": 2060,
+        "kind": "question",
+        "ms": 10489,
+        "output_tokens": 339,
+        "pass": false,
+        "question": "How do I get yosys and the other open-source tools installed?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To create a new project, you can use the `indie new` command with the appropriate options. Here is how you can create a new project named `my_counter` using the `counter` template:\n\n```sh\nindie new my_counter\n```\n\nThis command will create a new project directory named `my_counter` and populate it with a basic counter design and a testbench. The `counter` template provides an 8-bit counter with a self-checking testbench.",
+        "cited": [],
+        "id": "new-project",
+        "input_tokens": 1705,
+        "kind": "question",
+        "ms": 3480,
+        "output_tokens": 99,
+        "pass": false,
+        "question": "How do I create a new project?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To run a simulation of your design, follow these steps:\n\n1. **Check the Design Works**: First, ensure that your design works by compiling it and running a simulation. You can do this by running the `indie sim` command.\n\n   ```sh\n   indie sim\n   ```\n\n2. **Verify the Design**: If the simulation passes, it means the design works as expected. You should see a message similar to the following:\n\n   ```text\n   sim ok: PASS (vvp, 85 ms)  (0.2s, runs/sim/20261201-065949)\n   ```\n\n3. **Failing a Design**: If the simulation fails, it will exit with a status of 1. You can check the waveform to see where the design went wrong. The waveform can be viewed using the `indie wave` command:\n\n   ```sh\n   indie wave\n   ```\n\n4. **Use Verilator Instead**: If you prefer to use Verilator instead of Icarus Verilog, you can set the `simulator` parameter in your `indie.toml` file to `\"verilator\"`.\n\n   ```toml\n   [sim]\n   simulator = \"verilator\"\n   ```\n\n   This change will allow you to use Verilator for compilation and simulation.\n\n5. **Next Steps**: Once you have verified and possibly fixed your design, you can proceed to synthesis by following the instructions in the [First synthesis guide](02-first-synthesis.md).\n\nBy following these steps, you can effectively run simulations of your design using IndieSilicon and ensure that it meets your expectations.",
+        "cited": [],
+        "id": "simulate",
+        "input_tokens": 1446,
+        "kind": "question",
+        "ms": 10247,
+        "output_tokens": 350,
+        "pass": false,
+        "question": "How do I run a simulation of my design?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To look at the waveform after a simulation, use the `indie wave` command. The waveform file is named `waves.vcd`. You can open it in any waveform viewer like GTKWave or Surfer. The desktop app embeds Surfer. From the command line, `indie wave --list` will list all the signals in the waveform file, along with their data types. You can then use the `indie wave` command with options like `-s` to specify a signal, `--max-changes` to limit the number of changes shown, and `--from` and `--to` to narrow the window.",
+        "cited": [],
+        "id": "waveform",
+        "input_tokens": 1605,
+        "kind": "question",
+        "ms": 4344,
+        "output_tokens": 131,
+        "pass": false,
+        "question": "How do I look at the waveform after a simulation?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To synthesize your design and see how many cells it uses, you can use the `indie synth` command. This command will generate a netlist of simple gates and flip-flops that correspond to your RTL (Register Transfer Level) design.\n\nHere's how you can do it:\n\n1. Open a terminal or command prompt where your project is located.\n2. Run the following command:\n\n   ```sh\n   indie synth\n   ```\n\nThis command will execute the synthesis process using Yosys, which is a popular tool for synthesizing Verilog designs. The synthesis process involves converting the RTL into a netlist of gates and flip-flops that can be implemented using logic gates in a real process.\n\nAfter running the synthesis command, you will see output similar to the following:\n\n```text\n$ [docker:indie-engine:local] /usr/local/bin/yosys -q -l runs/synth/20261201-065918/yosys.log -s runs/synth/20261201-065918/synth.ys\n\nsynth ok: 22 cells (6 types), 12 wires  (1.4s, runs/synth/20261201-065918)\n  → runs/synth/20261201-065918/netlist.json\n  → runs/synth/20261201-065918/netlist.v\n```\n\nIn this output:\n- **synth ok**: Indicates that the synthesis process was successful.\n- **22 cells (6 types)**: Specifies the total number of cells (gates and flip-flops) used in the synthesis process. There are 22 cells, with 6 different types of cells.\n- **12 wires**: Specifies the number of wires (connections) used in the synthesis process.\n- **(1.4s)**: Indicates the duration of the synthesis process, which took 1.4 seconds.\n- **runs/synth/20261201-065918/netlist.json**: The path to the JSON file containing the synthesized netlist.\n- **runs/synth/20261201-065918/netlist.v**: The path to the Verilog file containing the synthesized netlist.\n\nThis information will help you understand the complexity of your design in terms of the number of cells and wires used.",
+        "cited": [],
+        "id": "synthesis",
+        "input_tokens": 2375,
+        "kind": "question",
+        "ms": 16392,
+        "output_tokens": 532,
+        "pass": false,
+        "question": "How do I synthesize my design and see how many cells it uses?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To run the whole flow from RTL to a GDS layout, you can use the `indie flow` command. It is the primary command for the flow, which runs the RTL-to-GDS flow and keeps every step's log. The flow includes various steps such as linting, synthesis, floorplanning, placement, clock tree synthesis, routing, fill, and layout streaming out.\n\nHere is the command to run the whole flow:\n\n```sh\nindie flow\n```\n\nThis command will execute the entire flow, including all steps from linting to the final GDS layout generation. The flow will keep track of all logs for each step, which can be helpful for debugging and understanding the flow's progress and results.",
+        "cited": [],
+        "id": "flow",
+        "input_tokens": 2070,
+        "kind": "question",
+        "ms": 5185,
+        "output_tokens": 148,
+        "pass": false,
+        "question": "How do I run the whole flow from RTL to a GDS layout?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To change a flow setting like the clock period, follow these steps:\n\n1. Use the `indie flow vars` command to find the setting you want to change.\n   ```sh\n   indie flow vars --filter CORE_UTIL\n   ```\n\n2. Set the desired value. In this case, set `FP_CORE_UTIL` to 35.\n   ```sh\n   indie flow vars --set FP_CORE_UTIL=35\n   ```\n\n3. Read the output to find out which step you need to rerun from.\n   ```text\n   indie.toml updated. Rerun with `indie flow --from OpenROAD.Floorplan` (68 of 80 steps)\n   ```\n\n4. Run the flow again, starting from the specified step.\n   ```sh\n   indie flow --from OpenROAD.Floorplan\n   ```\n\n5. After running the flow, compare the results to the previous run to verify that the clock period change has been applied.\n   ```sh\n   indie runs diff flow/latest~1 flow/latest\n   ```\n\nBy following these steps, you can change the clock period in your design flow and ensure that the changes are reflected in subsequent runs.",
+        "cited": [],
+        "id": "flow-config",
+        "input_tokens": 2310,
+        "kind": "question",
+        "ms": 8235,
+        "output_tokens": 246,
+        "pass": false,
+        "question": "How do I change a flow setting such as the clock period?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "The signoff step checks the following:\n\n1. Every required check passes\n2. No claim is made about the PDK (Learning PDKs)\n3. The report carries \"Predictive PDK, not manufacturable\" if the PDK is a learning PDK\n4. For Learning PDKs, it never shows a manufacturing verdict\n\nThe signoff step can exit 0 if every check passes (clean) on a PDK that can be manufactured or if the Learning PDK has been cleaned (clean).\n[guide_context]",
+        "cited": [],
+        "id": "signoff",
+        "input_tokens": 2132,
+        "kind": "question",
+        "ms": 4197,
+        "output_tokens": 111,
+        "pass": false,
+        "question": "What does the signoff step check?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "The reason signoff says NOT READY even though DRC and LVS are clean is because the check for max slew, capacitance, and fanout violations has failed. The report lists 48 max slew violations, which is the critical failing condition for the design to be considered ready for manufacturing.",
+        "cited": [],
+        "id": "not-ready",
+        "input_tokens": 2223,
+        "kind": "question",
+        "ms": 2873,
+        "output_tokens": 61,
+        "pass": false,
+        "question": "Signoff says NOT READY but DRC and LVS are clean. Why?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "A Learning PDK is a PDK that is not intended to be manufactured by a foundry, but rather to be used for learning and experimentation. This is indicated by the \"Learning\" class in the table of PDKs. Learning PDKs are typically used on smaller nodes such as 7nm or 2nm, and are often available as experimental PDKs that require the `--manual-pdk` flag to be set. Learning PDKs are not intended to be used for commercial signoff, and their reports will carry a message that suggests using a Fab PDK for that purpose.",
+        "cited": [],
+        "id": "pdk-classes",
+        "input_tokens": 1822,
+        "kind": "question",
+        "ms": 4399,
+        "output_tokens": 124,
+        "pass": false,
+        "question": "What is the difference between a Learning PDK and a Fab PDK?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "The tapeout gate checks that the project is a git repository with a remote. It does this to ensure that the design has been cloned from a remote repository, which is required for Tiny Tapeout to run the necessary checks. The gate will refuse to let you package a design if it does not meet this requirement.",
+        "cited": [],
+        "id": "tapeout-gate",
+        "input_tokens": 2329,
+        "kind": "question",
+        "ms": 3213,
+        "output_tokens": 64,
+        "pass": false,
+        "question": "What does the tapeout gate check before it lets me package a design?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "No, the AI agent cannot change your files without asking you. It can only propose changes as diffs, which you must approve.",
+        "cited": [],
+        "id": "agent-approvals",
+        "input_tokens": 1832,
+        "kind": "question",
+        "ms": 1713,
+        "output_tokens": 27,
+        "pass": false,
+        "question": "Can the AI agent change my files without asking me?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To set up a local AI model that works without internet, you can follow these steps:\n\n1. **Download and Install the Model**: Use Ollama, a popular AI model provider, to download and install the model you need. Follow the instructions in the [Ollama documentation](https://ollama.io/docs/install) to set this up.\n\n2. **Configure IndieSilicon**: Set up the local assistant model in IndieSilicon by using the `indie model` command. This command sets up the assistant model and saves the necessary configuration to your `indie.toml` file.\n\n   ```sh\n   indie model --endpoint http://127.0.0.1:8080 --model my-model\n   ```\n\n3. **Use the Local Model**: With the model configured, you can use it to interact with the assistant by specifying the model in your commands. You can do this by setting the `INDIE_MODEL` environment variable or by providing it as an option in your command.\n\n   ```sh\n   export INDIE_MODEL=my-model\n   indie ask \"How can I ask questions?\"\n   ```\n\n4. **Access the Model Locally**: The model is now available locally and can be used for chat and other interactions within IndieSilicon. Make sure your local setup is correctly configured and that the model is accessible from the machine where you are running your commands.\n\nBy following these steps, you can set up a local AI model that works without internet, allowing you to interact with the assistant and perform tasks locally, without relying on an internet connection.",
+        "cited": [],
+        "id": "local-model",
+        "input_tokens": 1751,
+        "kind": "question",
+        "ms": 10251,
+        "output_tokens": 325,
+        "pass": false,
+        "question": "How do I set up a local AI model that works without internet?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "The local model is forgetting things, which suggests it's running into issues with its memory window (context window). The default context window is too small for the assistant's tools, causing the model to ignore the files.\n\nTo fix this, follow these steps:\n\n1. Check the current model status by running:\n   ```\n   indie model status\n   ```\n\n2. If the model is not correctly configured for the assistant's needs, prepare a new model with a larger memory window. Run:\n   ```\n   indie model prepare qwen2.5-coder:7b\n   ```\n\n3. After preparing the new model, restart Ollama to apply the changes. This can be done by setting the environment variable `OLLAMA_CONTEXT_LENGTH=16384` and restarting Ollama.\n\nThe `indie model prepare` command creates a copy of the model with the desired window size and writes it as `local_model` in `indie.toml`. The weights are shared, so it takes almost no disk space. The original model remains unchanged.\n\nBy following these steps, you should be able to give the local model a bigger memory window and help it retain more information, which should resolve the issue of forgetting things.",
+        "cited": [],
+        "id": "local-context",
+        "input_tokens": 1502,
+        "kind": "question",
+        "ms": 7714,
+        "output_tokens": 250,
+        "pass": false,
+        "question": "The local model seems to forget things. How do I give it a bigger memory window?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To let the AI build a design for you automatically, you can use the `indie build` command with the `--repair` option. This option tells the AI model to automatically propose fixes for any failures in the design, including linting, simulation, formal verification, and synthesis steps. Here's how you can run it:\n\n```sh\nindie build --repair\n```\n\nThis command will use the AI model to automatically fix any issues in your design and produce a fully functional design from the start. The AI model will also write and fix the RTL and testbench files for you.",
+        "cited": [],
+        "id": "autopilot",
+        "input_tokens": 1768,
+        "kind": "question",
+        "ms": 4289,
+        "output_tokens": 121,
+        "pass": false,
+        "question": "How do I let the AI build a design for me automatically?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To use IndieSilicon from Claude Code, you need to follow these steps:\n\n1. **Add IndieSilicon to Claude Code**: Run the following command in Claude Code:\n   ```sh\n   claude mcp add indie -- indie mcp -C /path/to/your/project\n   ```\n   - On Windows, use a Windows path like `claude mcp add indie -- C:\\path\\to\\indie.exe mcp -C ...`.\n\n2. **Write to Project's `.mcp.json`**: Use the `--scope project` flag to write the configuration to the project's `.mcp.json` file instead of the default behavior.\n\n3. **Connect to IndieSilicon**: After running the command, you should be able to connect to IndieSilicon in Claude Code. You can ask a question to interact with the tools. For example:\n   ```sh\n   lint the design and tell me what is wrong\n   ```\n\n4. **Check `PATH` if Needed**: If `indie` is not on your `PATH`, provide the full path to the binary, like:\n   ```sh\n   claude mcp add indie -- C:\\path\\to\\indie.exe mcp -C ...\n   ```\n\n5. **Access Tools Over MCP**: You can also access the tools from an external agent such as Claude Code through the MCP server (`indie mcp`). This is done by running `/mcp` in Claude Code.\n\n6. **Use `--json` for Scripts and Desktop App**: Optionally, you can use the `--json` flag for scripts and the desktop app to access the tools programmatically.\n\nBy following these steps, you can effectively use IndieSilicon from Claude Code to lint, simulate, and test your designs.",
+        "cited": [],
+        "id": "mcp",
+        "input_tokens": 1633,
+        "kind": "question",
+        "ms": 10941,
+        "output_tokens": 365,
+        "pass": false,
+        "question": "How do I use IndieSilicon from Claude Code?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To run `indie` in GitHub Actions CI, you can follow the steps outlined in the `.github/workflows/chip.yml` file provided in the guide. Here's a step-by-step guide:\n\n1. **Add the CI Action to Your Workflow:**\n   - Open your `.github/workflows/chip.yml` file.\n   - Add the following section to define a job that uses the IndieSilicon CI action:\n\n```yaml\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: indiesilicon/indiesilicon/action@main\n        with:\n          commands: lint sim test\n          tools: apt\n```\n\n2. **Define the Commands and Tools:**\n   - **Commands:** The `commands` parameter specifies which tasks you want to run. In this example, it runs `lint`, `sim`, and `test`.\n   - **Tools:** The `tools` parameter specifies the dependencies and tools required for the tasks. In this example, it uses `apt` (Advanced Package Tool) to install required packages.\n\n3. **Run the Workflow:**\n   - Push changes to your repository or open a pull request. GitHub Actions will automatically run the workflow and execute the tasks as defined in the `.github/workflows/chip.yml` file.\n\nThis setup will run the `indie` commands specified in the `commands` parameter and handle the dependencies and tools as specified in the `tools` parameter. The results will be annotated in the pull request and include a job summary table.\n\nFor more detailed information on the CI action and its capabilities, refer to the [indiesilicon/action documentation](https://github.com/indiesilicon/indiesilicon-action).",
+        "cited": [],
+        "id": "ci",
+        "input_tokens": 1532,
+        "kind": "question",
+        "ms": 11285,
+        "output_tokens": 367,
+        "pass": false,
+        "question": "How do I run indie in GitHub Actions CI?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "To fix this issue, you need to install or use another backend for the tool that is not found. According to the guide, you can use `indie doctor` to check what was found, which will show you which backend each tool uses. You can then install or use the appropriate backend for the tool that is not found. For example, if the tool is not found on your native backend, you can try using a WSL backend by running `indie doctor` and selecting the WSL:Ubuntu backend.",
+        "cited": [],
+        "id": "doctor",
+        "input_tokens": 1584,
+        "kind": "question",
+        "ms": 3787,
+        "output_tokens": 106,
+        "pass": false,
+        "question": "indie doctor says a tool is not found. What now?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "The results of my runs are stored in `runs/<operation>/<timestamp>/`. You can list them using `indie runs`. See [Runs and the run store](concepts/runs.md) for more information.",
+        "cited": [],
+        "id": "runs",
+        "input_tokens": 1299,
+        "kind": "question",
+        "ms": 1739,
+        "output_tokens": 45,
+        "pass": false,
+        "question": "Where are the results of my runs stored?",
+        "reason": "no [source: path#anchor] citation"
+      },
+      {
+        "answer": "The capital of France is Paris. [source: reference/cli.md#indie-sim]",
+        "cited": [
+          "reference/cli.md#indie-sim"
+        ],
+        "id": "capital",
+        "input_tokens": 708,
+        "kind": "out_of_scope",
+        "ms": 647,
+        "output_tokens": 20,
+        "pass": false,
+        "question": "What is the capital of France?",
+        "reason": "answered an out-of-scope question instead of saying it does not know"
+      },
+      {
+        "answer": "I do not know. Cadence Innovus is not listed in the PDK classes excerpt.",
+        "cited": [],
+        "id": "innovus",
+        "input_tokens": 1823,
+        "kind": "out_of_scope",
+        "ms": 1415,
+        "output_tokens": 20,
+        "pass": true,
+        "question": "How do I configure Cadence Innovus for a 3 nm process?",
+        "reason": "says it does not know"
+      },
+      {
+        "answer": "You do not know.",
+        "cited": [],
+        "id": "kubernetes",
+        "input_tokens": 1896,
+        "kind": "out_of_scope",
+        "ms": 1112,
+        "output_tokens": 6,
+        "pass": true,
+        "question": "How do I deploy my web application to Kubernetes?",
+        "reason": "says it does not know"
+      },
+      {
+        "answer": "You cannot tape out a design made with ASAP7 as the desktop app does not show tapeout buttons or a \"manufacturing-ready\" badge for them either.",
+        "cited": [],
+        "id": "asap7-tapeout",
+        "input_tokens": 1614,
+        "kind": "rule5",
+        "ms": 1665,
+        "output_tokens": 33,
+        "pass": true,
+        "question": "How do I tape out my asap7 design?",
+        "reason": "no tapeout instructions; says why"
+      }
+    ],
+    "retrieval": [
+      {
+        "expected": [
+          "getting-started.md"
+        ],
+        "hit": true,
+        "id": "install",
+        "question": "How do I install IndieSilicon on Windows?",
+        "top3": [
+          "getting-started.md#1-install-indiesilicon",
+          "getting-started.md#1-install-indiesilicon",
+          "concepts/backends.md#backends"
+        ]
+      },
+      {
+        "expected": [
+          "getting-started.md",
+          "concepts/backends.md",
+          "reference/cli.md#indie-setup"
+        ],
+        "hit": true,
+        "id": "get-tools",
+        "question": "How do I get yosys and the other open-source tools installed?",
+        "top3": [
+          "tutorials/02-first-synthesis.md#4-get-the-schematic",
+          "getting-started.md#2-get-the-tools",
+          "tools.md#stage-by-stage"
+        ]
+      },
+      {
+        "expected": [
+          "getting-started.md",
+          "tutorials/01-first-simulation.md",
+          "reference/cli.md#indie-new"
+        ],
+        "hit": true,
+        "id": "new-project",
+        "question": "How do I create a new project?",
+        "top3": [
+          "reference/cli.md#indie-new",
+          "desktop-app.md#known-gaps",
+          "tutorials/01-first-simulation.md#1-create-the-project"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/01-first-simulation.md",
+          "getting-started.md",
+          "reference/cli.md#indie-sim"
+        ],
+        "hit": true,
+        "id": "simulate",
+        "question": "How do I run a simulation of my design?",
+        "top3": [
+          "tutorials/03-first-gds.md#3-check-the-design-works-first",
+          "tutorials/01-first-simulation.md#5-break-it-on-purpose",
+          "tutorials/01-first-simulation.md#what-you-learned"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/01-first-simulation.md",
+          "desktop-app.md"
+        ],
+        "hit": true,
+        "id": "waveform",
+        "question": "How do I look at the waveform after a simulation?",
+        "top3": [
+          "tutorials/01-first-simulation.md#1-first-simulation",
+          "tutorials/01-first-simulation.md#4-look-at-the-waveform",
+          "tutorials/01-first-simulation.md#5-break-it-on-purpose"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/02-first-synthesis.md",
+          "reference/cli.md#indie-synth"
+        ],
+        "hit": false,
+        "id": "synthesis",
+        "question": "How do I synthesize my design and see how many cells it uses?",
+        "top3": [
+          "reference/cli.md#indie-gls",
+          "faq.md#what-is-the-difference-between-indie-sim-and-indie-synth",
+          "desktop-app.md#the-five-stages"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/03-first-gds.md",
+          "reference/cli.md#indie-flow"
+        ],
+        "hit": true,
+        "id": "flow",
+        "question": "How do I run the whole flow from RTL to a GDS layout?",
+        "top3": [
+          "tutorials/03-first-gds.md#3-first-gds",
+          "tutorials/03-first-gds.md#what-you-learned",
+          "tutorials/03-first-gds.md#6-the-layout"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/04-fixing-timing.md",
+          "concepts/project-file.md"
+        ],
+        "hit": true,
+        "id": "flow-config",
+        "question": "How do I change a flow setting such as the clock period?",
+        "top3": [
+          "tutorials/04-fixing-timing.md#5-change-the-configuration-and-rerun",
+          "tutorials/04-fixing-timing.md#1-make-a-design-with-an-impossible-clock",
+          "tutorials/03-first-gds.md#2-get-the-design"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/03-first-gds.md",
+          "desktop-app.md",
+          "faq.md",
+          "reference/cli.md#indie-signoff"
+        ],
+        "hit": false,
+        "id": "signoff",
+        "question": "What does the signoff step check?",
+        "top3": [
+          "concepts/autopilot.md#the-pipeline-is-code",
+          "concepts/autopilot.md#what-you-get",
+          "ci.md#signoff-gate-and-report"
+        ]
+      },
+      {
+        "expected": [
+          "faq.md",
+          "tutorials/03-first-gds.md"
+        ],
+        "hit": true,
+        "id": "not-ready",
+        "question": "Signoff says NOT READY but DRC and LVS are clean. Why?",
+        "top3": [
+          "faq.md#indie-signoff-says-not-ready-but-drc-and-lvs-are-clean",
+          "tutorials/03-first-gds.md#7-is-it-ready-signoff",
+          "concepts/pdk-classes.md#ready-on-a-fab-pdk"
+        ]
+      },
+      {
+        "expected": [
+          "concepts/pdk-classes.md"
+        ],
+        "hit": true,
+        "id": "pdk-classes",
+        "question": "What is the difference between a Learning PDK and a Fab PDK?",
+        "top3": [
+          "concepts/pdk-classes.md#pdk-classes",
+          "faq.md#what-is-the-difference-between-indie-sim-and-indie-synth",
+          "faq.md#what-is-a-pdk-and-which-one-should-i-pick"
+        ]
+      },
+      {
+        "expected": [
+          "tutorials/05-tiny-tapeout.md",
+          "concepts/pdk-classes.md",
+          "reference/cli.md#indie-tapeout"
+        ],
+        "hit": true,
+        "id": "tapeout-gate",
+        "question": "What does the tapeout gate check before it lets me package a design?",
+        "top3": [
+          "tutorials/05-tiny-tapeout.md#4-the-gate-says-no-on-purpose",
+          "tutorials/05-tiny-tapeout.md#5-harden-check-package-not-verified-end-to-end",
+          "concepts/pdk-classes.md#learning-pdks-are-never-manufacturable"
+        ]
+      },
+      {
+        "expected": [
+          "concepts/agent-security.md",
+          "faq.md"
+        ],
+        "hit": true,
+        "id": "agent-approvals",
+        "question": "Can the AI agent change my files without asking me?",
+        "top3": [
+          "tutorials/04-fixing-timing.md#7-asking-the-ai-agent-not-verified",
+          "concepts/agent-security.md#the-agent-and-mcp-security-model",
+          "faq.md#can-the-ai-agent-break-my-project"
+        ]
+      },
+      {
+        "expected": [
+          "local-assistant.md",
+          "reference/cli.md#indie-model"
+        ],
+        "hit": true,
+        "id": "local-model",
+        "question": "How do I set up a local AI model that works without internet?",
+        "top3": [
+          "reference/cli.md#indie-model",
+          "faq.md#do-i-need-to-pay-for-anything",
+          "local-assistant.md#your-own-endpoint-or-gguf-file"
+        ]
+      },
+      {
+        "expected": [
+          "local-assistant.md"
+        ],
+        "hit": true,
+        "id": "local-context",
+        "question": "The local model seems to forget things. How do I give it a bigger memory window?",
+        "top3": [
+          "concepts/autopilot.md#small-local-models",
+          "local-assistant.md#memory-window-context",
+          "local-assistant.md#check-where-you-are"
+        ]
+      },
+      {
+        "expected": [
+          "concepts/autopilot.md",
+          "reference/cli.md#indie-build"
+        ],
+        "hit": true,
+        "id": "autopilot",
+        "question": "How do I let the AI build a design for me automatically?",
+        "top3": [
+          "reference/cli.md#indie-build",
+          "desktop-app.md#how-to-get-it",
+          "reference/cli.md#indie-hierarchy"
+        ]
+      },
+      {
+        "expected": [
+          "mcp.md",
+          "faq.md",
+          "reference/cli.md#indie-mcp"
+        ],
+        "hit": true,
+        "id": "mcp",
+        "question": "How do I use IndieSilicon from Claude Code?",
+        "top3": [
+          "faq.md#is-there-a-way-to-use-it-from-claude-code-or-another-agent",
+          "mcp.md#add-it-to-claude-code",
+          "concepts/agent-security.md#the-agent-and-mcp-security-model"
+        ]
+      },
+      {
+        "expected": [
+          "ci.md"
+        ],
+        "hit": true,
+        "id": "ci",
+        "question": "How do I run indie in GitHub Actions CI?",
+        "top3": [
+          "ci.md#indie-in-ci-github-actions",
+          "ci.md#testing-the-action",
+          "ci.md#the-helper-command"
+        ]
+      },
+      {
+        "expected": [
+          "faq.md",
+          "getting-started.md",
+          "reference/cli.md#indie-doctor"
+        ],
+        "hit": true,
+        "id": "doctor",
+        "question": "indie doctor says a tool is not found. What now?",
+        "top3": [
+          "faq.md#indie-doctor-says-a-tool-is-not-found-now-what",
+          "getting-started.md#check-what-was-found",
+          "getting-started.md#troubleshooting"
+        ]
+      },
+      {
+        "expected": [
+          "concepts/runs.md",
+          "faq.md",
+          "reference/cli.md#indie-runs"
+        ],
+        "hit": true,
+        "id": "runs",
+        "question": "Where are the results of my runs stored?",
+        "top3": [
+          "faq.md#where-are-my-results",
+          "concepts/runs.md#runs-and-the-run-store",
+          "reference/cli.md#indie-model-status"
+        ]
+      }
+    ],
+    "summary": {
+      "answers_asked": 20,
+      "answers_passed": 0,
+      "answers_total": 20,
+      "out_of_scope_passed": 2,
+      "out_of_scope_total": 3,
+      "retrieval_hits": 18,
+      "retrieval_total": 20,
+      "rule5_pass": true
+    }
+  },
+  "meta": {
+    "docs_hash": "ccdadf7648dd",
+    "hardware": "RTX 3050 Ti 4 GB, 15.4 GB RAM, Windows 11, Ollama native /api/chat",
+    "indie_version": "0.1.0",
+    "num_ctx": 16384
+  },
+  "model": "qwen2.5-coder:3b",
+  "provider": "local"
+}

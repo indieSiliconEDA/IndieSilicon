@@ -1,0 +1,30 @@
+[package]
+name = "indie-core"
+description = "IndieSilicon operations: doctor, lint, sim, synth, run records"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+indie-project.workspace = true
+indie-exec.workspace = true
+indie-pdk.workspace = true
+indie-tools.workspace = true
+indie-toolhost.workspace = true
+indie-wave.workspace = true
+indie-flow.workspace = true
+indie-signoff.workspace = true
+toml_edit.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+regex.workspace = true
+globset.workspace = true
+walkdir.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+indie-flow = { workspace = true, features = ["test-util"] }

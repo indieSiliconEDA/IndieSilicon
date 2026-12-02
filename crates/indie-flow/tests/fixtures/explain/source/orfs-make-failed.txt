@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: GNU make's error line format (https://www.gnu.org/software/make/manual/html_node/Errors.html); the targets are those of OpenROAD-flow-scripts flow/Makefile.
+# Example values were filled in for the placeholders.
+make: *** [Makefile:419: do-3_3_place_gp] Error 1

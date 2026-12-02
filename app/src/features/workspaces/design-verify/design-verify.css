@@ -1,0 +1,152 @@
+/* Design and Verify workspaces: the Verify tasks browser and the two inspectors. Tokens only (styles/theme.css). */
+
+.vt,
+.dv-insp {
+  background: var(--surface-1);
+}
+
+/* ---------- Verify tasks browser ---------- */
+.vt__head {
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.vt__title,
+.dv-insp__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+.vt__summary {
+  margin: var(--space-1) 0 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.vt__list {
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-3);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.vt-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+.vt-row:hover {
+  background: var(--surface-3);
+}
+.vt-row--selected {
+  background: var(--teal-bg);
+  border-color: var(--teal);
+}
+.vt-row__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vt-row__main:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.vt-row__label {
+  font-weight: 500;
+  margin-right: auto;
+}
+.vt-row__when {
+  flex-basis: 100%;
+  color: var(--fg-subtle);
+  font-size: var(--text-xs);
+}
+.vt-row__reason {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+
+/* ---------- inspectors ---------- */
+.dv-insp {
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 100%;
+}
+.dv-insp__sub {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.dv-insp__path {
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.dv-insp__note {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.dv-insp__message {
+  margin: 0;
+  padding: var(--space-2);
+  max-height: 200px;
+  overflow: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dv-insp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.dv-insp__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.dv-insp__item {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.dv-insp__item:hover {
+  background: var(--surface-3);
+}
+.dv-insp__item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}

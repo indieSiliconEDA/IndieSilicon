@@ -1,0 +1,3 @@
+# SOURCE FIXTURE, not captured output. Message text from: Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test).
+# Example values were filled in for the placeholders.
+Unable to repair antennas on net with diodes.

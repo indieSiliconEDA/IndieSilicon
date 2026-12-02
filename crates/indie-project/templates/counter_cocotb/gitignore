@@ -1,0 +1,6 @@
+runs/
+__pycache__/
+*.pyc
+sim_build/
+results.xml
+.slang/local/

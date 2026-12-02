@@ -1,0 +1,161 @@
+name: Release
+
+# Builds the desktop installers and the standalone CLI archives, writes SHA256SUMS and, for a
+# version tag, creates a DRAFT GitHub release for a person to check and publish.
+#
+#   push a tag vX.Y.Z   -> build everything, then a draft release
+#   Run workflow (manual) -> dry run: build everything and upload the files as workflow artifacts,
+#                            publish nothing (run it on a branch in a fork to test a change)
+#
+# The tag must equal the version in app/src-tauri/tauri.conf.json and Cargo.toml.
+# Signed updates need two repository settings (docs/install.md, "Signing keys and updates"):
+#   secret   TAURI_SIGNING_PRIVATE_KEY (+ TAURI_SIGNING_PRIVATE_KEY_PASSWORD)
+#   variable TAURI_UPDATER_PUBKEY
+# Without them the build is unsigned and has no updater. Windows and macOS code signing are not
+# set up (docs/install.md lists the options); the installers are unsigned.
+# Actions are pinned to a commit SHA (CLAUDE.md rule 8); update them by hand.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.98.0"
+  NODE_VERSION: "24.15.0"
+
+jobs:
+  app:
+    name: App (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, label: windows-x64, bundles: nsis }
+          # Built on 22.04 so the glibc requirement is old enough for current Fedora, Debian
+          # and Ubuntu. The rpm is made by Tauri's own rpm bundler; rpm-build is installed too.
+          - { os: ubuntu-22.04, label: linux-x86_64, bundles: "rpm,deb,appimage" }
+          - { os: macos-14, label: macos-arm64, bundles: "dmg,app" }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - name: Linux build packages (Tauri 2 prerequisites)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev \
+            libayatana-appindicator3-dev libxdo-dev patchelf rpm file
+      - name: Check the tag and write the release config
+        if: github.ref_type == 'tag'
+        working-directory: app
+        run: node scripts/make-release-config.mjs --tag "$GITHUB_REF_NAME"
+        env:
+          TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+      - name: Write the release config (dry run)
+        if: github.ref_type != 'tag'
+        working-directory: app
+        run: node scripts/make-release-config.mjs --repo "$GITHUB_REPOSITORY"
+        env:
+          TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+      - name: Install front-end packages
+        working-directory: app
+        run: npm ci
+      - name: Build the CLI sidecar
+        working-directory: app
+        run: node scripts/prepare-sidecar.mjs
+      - name: Build the bundles
+        working-directory: app
+        run: npx tauri build --bundles ${{ matrix.bundles }} --config src-tauri/tauri.release.conf.json
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Collect the bundles under predictable names
+        working-directory: app
+        run: node scripts/collect-artifacts.mjs --label ${{ matrix.label }} --out ../dist-release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: app-${{ matrix.label }}
+          path: dist-release/*
+          if-no-files-found: error
+
+  cli:
+    name: CLI (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, label: windows-x64, ext: zip }
+          - { os: ubuntu-22.04, label: linux-x86_64, ext: tar.gz }
+          - { os: macos-14, label: macos-arm64, ext: tar.gz }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - run: cargo build --release --locked -p indie-cli
+      - name: Archive
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = tag ] || v="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
+          name="indie-cli-${v}-${{ matrix.label }}"
+          mkdir -p "stage/$name" dist-release
+          cp LICENSE NOTICE "stage/$name/"
+          if [ "${{ matrix.ext }}" = zip ]; then
+            cp target/release/indie.exe "stage/$name/"
+            (cd stage && 7z a -tzip "../dist-release/$name.zip" "$name")
+          else
+            cp target/release/indie "stage/$name/"
+            tar -czf "dist-release/$name.tar.gz" -C stage "$name"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cli-${{ matrix.label }}
+          path: dist-release/*
+          if-no-files-found: error
+
+  publish:
+    name: Checksums and draft release
+    needs: [app, cli]
+    runs-on: ubuntu-22.04
+    # A dry run (manual start) stops after the build jobs: nothing is published.
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist-release
+          merge-multiple: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Update manifest (only when the bundles were signed)
+        run: |
+          if ls dist-release/*.sig > /dev/null 2>&1; then
+            node app/scripts/make-latest-json.mjs --dir dist-release --repo "$GITHUB_REPOSITORY" --tag "$GITHUB_REF_NAME"
+          fi
+      - name: SHA256SUMS
+        working-directory: dist-release
+        run: |
+          ls -1 | grep -v '^SHA256SUMS$' | sort | xargs sha256sum > SHA256SUMS
+          cat SHA256SUMS
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "IndieSilicon $GITHUB_REF_NAME" \
+            --notes "Unsigned builds: Windows SmartScreen and macOS Gatekeeper will warn (see docs/install.md). Check the files against SHA256SUMS." \
+            dist-release/*

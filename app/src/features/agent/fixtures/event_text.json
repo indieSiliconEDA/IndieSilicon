@@ -1,0 +1,8 @@
+{
+  "event": {
+    "text": "Hi",
+    "type": "text_delta"
+  },
+  "ts_ms": 1000,
+  "turn": 1
+}

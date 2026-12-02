@@ -1,0 +1,31 @@
+{
+  "backends": [
+    {
+      "available": true,
+      "label": "native"
+    },
+    {
+      "available": false,
+      "label": "wsl:Ubuntu"
+    }
+  ],
+  "tools": [
+    {
+      "backend": "native",
+      "found": true,
+      "name": "iverilog",
+      "phase": 0,
+      "program": "C:/iverilog/bin/iverilog.exe",
+      "purpose": "Icarus Verilog compiler",
+      "stage": "simulation",
+      "version": "Icarus Verilog version 14.0"
+    },
+    {
+      "found": false,
+      "name": "yosys",
+      "phase": 0,
+      "purpose": "Yosys synthesis",
+      "stage": "synthesis"
+    }
+  ]
+}

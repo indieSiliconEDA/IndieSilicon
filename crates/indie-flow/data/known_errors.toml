@@ -1,0 +1,620 @@
+# Known flow failures: what a step log (or the flow's error message) says, in plain English, and what to
+# change. Used by `indie flow` (failure output), the agent (`read_step_log`, `run_flow`) and the app.
+#
+# Fields: id, engine (librelane | orfs | both), severity (error | warning), title, pattern (Rust regex,
+# matched against the whole text), explanation, source (where the message text comes from), verified
+# ("run" = the fixture is text captured from a real run; "source" = the message text was read from the
+# tool's source or binary and was not reproduced), fixture (under crates/indie-flow/tests/fixtures/explain/),
+# suggestions = [{ variable, change, why, engine }]. `variable` is a `[flow.config]` name, or one of
+# `clock_period_ns`, `clock_port`, `top` (indie.toml keys); leave it out for advice that is not a setting.
+# A test checks every suggested variable against the engine's variable list.
+
+# ---------------------------------------------------------------- reproduced with real runs
+
+[[error]]
+id = "verilator-top-not-found"
+engine = "librelane"
+severity = "error"
+title = "The top module was not found"
+pattern = "Specified --top-module '[^']*' was not found in design"
+explanation = "Verilator could not find the module named as the design's top in your RTL files. Either the name in indie.toml is misspelled, or the file that defines the module is not matched by [sources] rtl."
+source = "Real run: spm with [project] top = \"spm_wrong\" (sky130A, LibreLane 3.1.0.dev6, step Verilator.Lint); the flow also reports '1 Lint errors found.'"
+verified = "run"
+fixture = "real/verilator-top-not-found.txt"
+suggestions = [
+  { variable = "top", change = "Set [project] top to the exact module name in your RTL (case matters).", why = "LibreLane passes it as DESIGN_NAME." },
+  { change = "Check that [sources] rtl lists the file that defines the top module.", why = "A module in a file the flow does not read does not exist for it." },
+]
+
+[[error]]
+id = "lint-errors"
+engine = "librelane"
+severity = "error"
+title = "Verilator found lint errors"
+pattern = '\d+ Lint errors found'
+explanation = "The lint step found errors in the RTL, so the flow stopped before synthesis. The first '%Error' line in the Verilator log (step Verilator.Lint) names the file, line and problem."
+source = "Real run (error.log of the spm run with a wrong top module). Message: librelane/steps/checker.py, class LintErrors (metric_description 'Lint errors')."
+verified = "run"
+fixture = "real/lint-errors.txt"
+suggestions = [
+  { change = "Read the Verilator log, fix the RTL, and run `indie lint` until it is clean.", why = "Lint errors are usually real RTL mistakes." },
+  { variable = "ERROR_ON_LINTER_ERRORS", change = "Set to false only to look at later steps while you fix the RTL.", why = "It turns the error into a warning.", engine = "librelane" },
+]
+
+[[error]]
+id = "gpl-utilization-over-100"
+engine = "both"
+severity = "error"
+title = "The cells do not fit: utilisation is over 100 %"
+pattern = 'Utilization [\d.]+\s*% exceeds 100\s*%'
+explanation = "Global placement was asked to put more cell area on the die than the die has. The floorplan was sized from a core utilisation target that is too high once the placer's padding and the extra cells that repair steps add are counted."
+source = "Real run: spm with FP_CORE_UTIL = 100 (sky130A), step OpenROAD.GlobalPlacementSkipIO: '[ERROR GPL-0301] Utilization 113.594 % exceeds 100%.'"
+verified = "run"
+fixture = "real/gpl-utilization-over-100.txt"
+suggestions = [
+  { variable = "FP_CORE_UTIL", change = "Lower it, for example to 40 to 50.", why = "A bigger die leaves room to place and route.", engine = "librelane" },
+  { variable = "CORE_UTILIZATION", change = "Lower it, for example to 40.", why = "A bigger die leaves room to place and route.", engine = "orfs" },
+  { variable = "PL_TARGET_DENSITY_PCT", change = "Leave it unset or lower it if you set it very high.", why = "The target density cannot be reached on a die that is too small.", engine = "librelane" },
+]
+
+[[error]]
+id = "setup-violations"
+engine = "librelane"
+severity = "error"
+title = "The design is too slow for the clock (setup violations)"
+pattern = '(?i)setup\s+violations\s+found\s+in\s+the\s+following\s+corners'
+explanation = "At least one timing corner cannot meet the clock period: a signal path takes longer than one cycle. The flow runs to the end and then fails (Checker.SetupViolations), so a layout exists but it is too slow."
+source = "Real run: spm with a 0.2 ns clock (docs/status/6A-librelane.md); the message is built in librelane/steps/checker.py, class TimingViolations."
+verified = "run"
+fixture = "real/setup-hold-violations.txt"
+suggestions = [
+  { variable = "clock_period_ns", change = "Raise the period (a slower clock). The worst setup slack in the metrics shows by how much.", why = "The path delay is fixed by the logic and the PDK; the period is the budget." },
+  { variable = "FP_CORE_UTIL", change = "Lower it a little (for example by 10).", why = "Shorter wires on a roomier die can recover some slack.", engine = "librelane" },
+  { change = "Pipeline the longest path in the RTL if the period must stay.", why = "Fewer gates between registers means a shorter path." },
+]
+
+[[error]]
+id = "hold-violations"
+engine = "librelane"
+severity = "error"
+title = "Hold violations"
+pattern = '(?i)hold\s+violations\s+found\s+in\s+the\s+following\s+corners'
+explanation = "A signal changes too soon after the clock edge at a register in at least one corner. Hold problems do not depend on the clock period. In a run with an impossibly fast clock they are a side effect of the setup repair; on their own they usually come from clock skew or very short paths."
+source = "Real run: spm with a 0.2 ns clock (docs/status/6A-librelane.md); message built in librelane/steps/checker.py, class TimingViolations (HoldViolations)."
+verified = "run"
+fixture = "real/setup-hold-violations.txt"
+suggestions = [
+  { variable = "PL_RESIZER_HOLD_SLACK_MARGIN", change = "Raise it a little (for example 0.1 ns) so the repair adds more hold margin.", why = "The resizer then inserts delay buffers earlier.", engine = "librelane" },
+  { variable = "clock_period_ns", change = "If setup violations are reported too, fix those first by relaxing the clock.", why = "Hold repair works best on a design that meets setup." },
+]
+
+[[error]]
+id = "sta-port-not-found"
+engine = "both"
+severity = "warning"
+title = "The clock port does not exist (the flow still passes)"
+pattern = "port '[^']+' not found"
+explanation = "The clock port named in indie.toml is not a port of the top module. The flow does not fail: it treats the clock as a virtual one, so no real clock is timed and any timing result is meaningless."
+source = "Real run: spm with clock_port = \"clock_missing\" (sky130A): '[WARNING STA-0366] port 'clock_missing' not found.' and '[WARNING STA-0450] virtual clock clock_missing can not be propagated.' in step OpenROAD.Floorplan; the flow exited 0."
+verified = "run"
+fixture = "real/sta-port-not-found.txt"
+suggestions = [
+  { variable = "clock_port", change = "Set [constraints] clock_port to the clock input of the top module (for example clk).", why = "The SDC is generated from it." },
+]
+
+[[error]]
+id = "cts-no-clock-nets"
+engine = "both"
+severity = "warning"
+title = "Clock tree synthesis found no clock"
+pattern = 'No clock nets have been found|No valid clock nets in the design'
+explanation = "Clock tree synthesis found nothing to build a tree for, so the clock is not buffered or balanced. This normally follows a clock port name that does not match the design, or a design with no registers."
+source = "Real run: spm with clock_port = \"clock_missing\" (sky130A): '[WARNING CTS-0083] No clock nets have been found.' and '[WARNING CTS-0082] No valid clock nets in the design.' in step OpenROAD.CTS."
+verified = "run"
+fixture = "real/cts-no-clock-nets.txt"
+suggestions = [
+  { variable = "clock_port", change = "Check [constraints] clock_port against the top module's ports.", why = "A wrong clock name leaves CTS with no clock net." },
+]
+
+[[error]]
+id = "yosys-syntax-error"
+engine = "both"
+severity = "error"
+title = "Yosys cannot parse an RTL file"
+pattern = 'ERROR: (Parser error in line [^\n]*: )?syntax error'
+explanation = "The synthesis front end stopped on a syntax error. The file and line are in the message. SystemVerilog constructs that Yosys' own parser does not support also show up this way."
+source = "Real Yosys output kept as a fixture of indie-tools (crates/indie-tools/tests/fixtures/yosys_log.txt)."
+verified = "run"
+fixture = "real/yosys-syntax-error.txt"
+suggestions = [
+  { change = "Open the file at the line named in the message and fix the syntax; `indie lint` points at the same place.", why = "Lint and synthesis read the same RTL." },
+]
+
+[[error]]
+id = "yosys-module-not-found"
+engine = "both"
+severity = "error"
+title = "Yosys cannot find a module"
+pattern = "ERROR: Module `[^']+' not found"
+explanation = "Yosys was asked for a module (the top, or one instantiated by another module) that is in none of the files it read."
+source = "Real Yosys output kept as a fixture of indie-tools (crates/indie-tools/tests/fixtures/sby_error_module.txt)."
+verified = "run"
+fixture = "real/yosys-module-not-found.txt"
+suggestions = [
+  { variable = "top", change = "Make [project] top the module's exact name.", why = "A misspelled top gives this error." },
+  { change = "Add the file that defines the missing module to [sources] rtl.", why = "Only listed files are read." },
+]
+
+[[error]]
+id = "rsz-unable-repair-setup"
+engine = "both"
+severity = "warning"
+title = "The timing repair could not fix every violation"
+pattern = 'Unable to repair all (setup|hold) violations'
+explanation = "The optimiser resized and buffered cells but some paths are still too slow (or too fast, for hold). The flow goes on; the final timing report shows what is left."
+source = "Real run: ORFS aes_cipher_top on ASAP7 (crates/indie-flow/tests/fixtures/orfs/make_asap7_aes_raw.txt): '[WARNING RSZ-0062] Unable to repair all setup violations.'"
+verified = "run"
+fixture = "real/orfs-timing-antenna-density-warnings.txt"
+suggestions = [
+  { variable = "clock_period_ns", change = "Relax the clock until the worst slack is not negative.", why = "The repair cannot beat the logic depth." },
+  { variable = "CORE_UTILIZATION", change = "Lower it, for example by 10.", why = "More room shortens wires and gives the repair space.", engine = "orfs" },
+  { variable = "FP_CORE_UTIL", change = "Lower it, for example by 10.", why = "More room shortens wires and gives the repair space.", engine = "librelane" },
+]
+
+[[error]]
+id = "grt-no-antenna-diode"
+engine = "both"
+severity = "warning"
+title = "No antenna diode cell in the library"
+pattern = 'No diode with LEF class CORE ANTENNACELL found'
+explanation = "Antenna repair can only insert diodes if the cell library has one marked as an antenna cell. Without it, long wires on gates cannot be protected by diodes; the router can still fix some by changing layers."
+source = "Real run: ORFS aes_cipher_top on ASAP7: '[WARNING GRT-0246] No diode with LEF class CORE ANTENNACELL found.'"
+verified = "run"
+fixture = "real/orfs-timing-antenna-density-warnings.txt"
+suggestions = [
+  { change = "Nothing to change in the flow settings; check that the standard-cell LEF marks the diode cell ANTENNACELL if the PDK has one.", why = "This is a library property, not a flow setting." },
+]
+
+[[error]]
+id = "gpl-target-density-low"
+engine = "both"
+severity = "warning"
+title = "The target placement density is lower than the free area allows"
+pattern = 'Target density [\d.]+ is too low for the available free area'
+explanation = "The placer was asked to spread the cells at a density below what the die area requires, so it raised the density itself. The result is fine; it only tells you the die is fairly full."
+source = "Real run: ORFS aes_cipher_top on ASAP7: '[WARNING GPL-0302] Target density 0.6500 is too low for the available free area.'"
+verified = "run"
+fixture = "real/orfs-timing-antenna-density-warnings.txt"
+suggestions = [
+  { variable = "CORE_UTILIZATION", change = "Lower it to get a roomier die if routing later has trouble.", why = "The placer's density follows the utilisation.", engine = "orfs" },
+]
+
+# ---------------------------------------------------------------- from the tools' source (not reproduced)
+
+[[error]]
+id = "checker-lint-warnings"
+engine = "librelane"
+severity = "error"
+title = "Verilator reported lint warnings that the flow treats as errors"
+pattern = '\d+ Lint warnings found'
+explanation = "The lint step produced warnings and the flow is set to stop on them."
+source = "librelane/steps/checker.py, class LintWarnings (message built at line 115: '<n> Lint warnings found.'); variable ERROR_ON_LINTER_WARNINGS."
+verified = "source"
+fixture = "source/checker-lint-warnings.txt"
+suggestions = [
+  { change = "Fix the warnings the Verilator log lists (often unused or undriven signals, width mismatches).", why = "They usually point at real mistakes." },
+  { variable = "ERROR_ON_LINTER_WARNINGS", change = "Set to false to continue past them.", why = "It turns the error into a warning.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-lint-timing-constructs"
+engine = "librelane"
+severity = "error"
+title = "The RTL contains timing constructs"
+pattern = 'Timing constructs found in the RTL'
+explanation = "Delays such as '#5' in synthesizable RTL are ignored by synthesis, so simulation and the chip would behave differently. They belong in testbenches only."
+source = "librelane/steps/checker.py, class LintTimingConstructs (line 408)."
+verified = "source"
+fixture = "source/checker-lint-timing-constructs.txt"
+suggestions = [
+  { change = "Remove the delays from the RTL or wrap them in an `ifdef SIMULATION block.", why = "Synthesis cannot implement them." },
+  { variable = "ERROR_ON_LINTER_TIMING_CONSTRUCTS", change = "Set to false to continue.", why = "It turns the error into a warning.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-unmapped-cells"
+engine = "librelane"
+severity = "error"
+title = "Synthesis left cells that the library cannot implement"
+pattern = '\d+ Unmapped Yosys instances found'
+explanation = "Some cells from the RTL (often a memory, a tri-state or a vendor primitive) were not turned into standard cells."
+source = "librelane/steps/checker.py, class YosysUnmappedCells ('<n> Unmapped Yosys instances found.')."
+verified = "source"
+fixture = "source/checker-unmapped-cells.txt"
+suggestions = [
+  { change = "Find the unmapped instances in the synthesis report (step Yosys.Synthesis) and rewrite them as plain registers and logic, or supply a macro for them.", why = "The standard cells have no equivalent." },
+]
+
+[[error]]
+id = "checker-synth-checks"
+engine = "librelane"
+severity = "error"
+title = "Yosys' design check found problems"
+pattern = '\d+ Yosys check errors found'
+explanation = "Yosys's `check` pass reported problems such as combinational loops or signals with several drivers."
+source = "librelane/steps/checker.py, class YosysSynthChecks ('<n> Yosys check errors found.')."
+verified = "source"
+fixture = "source/checker-synth-checks.txt"
+suggestions = [
+  { change = "Read the 'check' section of the synthesis log; fix multiple drivers and combinational loops in the RTL.", why = "They are bugs in the RTL." },
+]
+
+[[error]]
+id = "checker-assign-statements"
+engine = "librelane"
+severity = "error"
+title = "The netlist contains assign statements"
+pattern = 'One or more assign statements found in the netlist'
+explanation = "The synthesized netlist contains plain `assign` statements, usually because an output is wired straight to an input or two outputs are tied together. Later tools do not handle them."
+source = "librelane/steps/checker.py, class NetlistAssignStatements (line 65)."
+verified = "source"
+fixture = "source/checker-assign-statements.txt"
+suggestions = [
+  { change = "Do not connect an input directly to an output, or two outputs together; put a register or buffer in between.", why = "The flow cannot represent a bare wire between ports." },
+]
+
+[[error]]
+id = "checker-routing-drc"
+engine = "librelane"
+severity = "error"
+title = "The router left design-rule violations"
+pattern = '\d+ Routing DRC errors found'
+explanation = "Detailed routing finished with shorts or spacing violations. This is usually congestion: too many wires for the space."
+source = "librelane/steps/checker.py, class TrDRC ('<n> Routing DRC errors found.')."
+verified = "source"
+fixture = "source/checker-routing-drc.txt"
+suggestions = [
+  { variable = "FP_CORE_UTIL", change = "Lower it (for example by 10).", why = "A roomier die has more routing space.", engine = "librelane" },
+  { variable = "PL_TARGET_DENSITY_PCT", change = "Lower it a little.", why = "Spread-out cells make routing easier.", engine = "librelane" },
+  { variable = "DRT_OPT_ITERS", change = "Raise it to give the router more passes.", why = "More optimisation passes can clear the last violations.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-magic-drc"
+engine = "librelane"
+severity = "error"
+title = "Magic found design-rule violations"
+pattern = '\d+ Magic DRC errors found'
+explanation = "The final layout breaks spacing or width rules according to Magic. The Magic DRC report lists the rule and the position."
+source = "librelane/steps/checker.py, class MagicDRC ('<n> Magic DRC errors found.')."
+verified = "source"
+fixture = "source/checker-magic-drc.txt"
+suggestions = [
+  { variable = "FP_CORE_UTIL", change = "Lower it (for example by 10) and rerun from the floorplan.", why = "A roomier layout has fewer rule violations.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-klayout-drc"
+engine = "librelane"
+severity = "error"
+title = "KLayout found design-rule violations"
+pattern = '\d+ KLayout DRC errors found'
+explanation = "The final layout breaks rules according to KLayout's rule deck. The report lists the rule, the cell and the position."
+source = "librelane/steps/checker.py, class KLayoutDRC ('<n> KLayout DRC errors found.')."
+verified = "source"
+fixture = "source/checker-klayout-drc.txt"
+suggestions = [
+  { variable = "FP_CORE_UTIL", change = "Lower it (for example by 10) and rerun from the floorplan.", why = "A roomier layout has fewer rule violations.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-klayout-antenna"
+engine = "librelane"
+severity = "error"
+title = "Antenna violations in the final layout"
+pattern = '\d+ KLayout antenna errors found'
+explanation = "A long wire attached to a gate can collect charge during fabrication and damage the gate. The checker found wires that are too long for the gate they drive."
+source = "librelane/steps/checker.py, class KLayoutAntenna ('<n> KLayout antenna errors found.')."
+verified = "source"
+fixture = "source/checker-klayout-antenna.txt"
+suggestions = [
+  { variable = "GRT_ANTENNA_REPAIR_ITERS", change = "Raise it so the repair runs more iterations.", why = "Each iteration inserts diodes where wires are too long.", engine = "librelane" },
+  { variable = "RUN_ANTENNA_REPAIR", change = "Make sure it is true.", why = "Without repair no diodes are inserted.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-disconnected-pins"
+engine = "librelane"
+severity = "error"
+title = "Critical pins are not connected"
+pattern = '\d+ critical disconnected pins found'
+explanation = "Power or signal pins of some cells or macros are not connected to the power grid or to a net. The most common cause is a macro placed where the power grid cannot reach it."
+source = "librelane/steps/checker.py, class DisconnectedPins ('<n> critical disconnected pins found.')."
+verified = "source"
+fixture = "source/checker-disconnected-pins.txt"
+suggestions = [
+  { variable = "PDN_CONNECT_MACROS_TO_GRID", change = "Make sure it is true, and check the macro's power pin names.", why = "The grid connects to macros through it.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-illegal-overlap"
+engine = "librelane"
+severity = "error"
+title = "Cells or macros overlap illegally"
+pattern = '\d+ Magic Illegal Overlap errors found'
+explanation = "Magic found shapes of different cells overlapping where that is not allowed, typically a macro placed on top of other cells or macros."
+source = "librelane/steps/checker.py, class IllegalOverlap ('<n> Magic Illegal Overlap errors found.')."
+verified = "source"
+fixture = "source/checker-illegal-overlap.txt"
+suggestions = [
+  { variable = "FP_MACRO_HORIZONTAL_HALO", change = "Raise the halo around macros.", why = "More space keeps other cells away from the macro.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-lvs"
+engine = "librelane"
+severity = "error"
+title = "The layout does not match the netlist (LVS errors)"
+pattern = '\d+ LVS errors found'
+explanation = "The circuit extracted from the layout differs from the synthesized netlist: a missing connection, a short, or a cell that does not match. The Netgen report lists the first difference."
+source = "librelane/steps/checker.py, class LVS ('<n> LVS errors found.')."
+verified = "source"
+fixture = "source/checker-lvs.txt"
+suggestions = [
+  { change = "Open the Netgen LVS report (step Netgen.LVS) and look at the first mismatch; for macro designs check the macro views.", why = "One broken connection usually causes many reports." },
+]
+
+[[error]]
+id = "checker-xor"
+engine = "librelane"
+severity = "error"
+title = "The two layout streams differ (XOR check)"
+pattern = '\d+ XOR differences found'
+explanation = "The layout written by Magic and the one written by KLayout differ. This points at a writer problem or a macro with a mismatching view, not at your RTL."
+source = "librelane/steps/checker.py, class XOR ('<n> XOR differences found.')."
+verified = "source"
+fixture = "source/checker-xor.txt"
+suggestions = [
+  { variable = "ERROR_ON_XOR_ERROR", change = "Set to false to continue and inspect the layout.", why = "It turns the error into a warning.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-pdn-violations"
+engine = "librelane"
+severity = "error"
+title = "Power grid violations"
+pattern = '\d+ power grid violations'
+explanation = "The power-grid check (OpenROAD PSM) found problems such as unconnected nodes. LibreLane's own text says you may ignore them if LVS passes."
+source = "librelane/steps/checker.py, class PowerGridViolations (metric_description 'power grid violations (as reported by OpenROAD PSM- you may ignore these if LVS passes)')."
+verified = "source"
+fixture = "source/checker-pdn-violations.txt"
+suggestions = [
+  { variable = "ERROR_ON_PDN_VIOLATIONS", change = "Set to false if LVS passes.", why = "Then the grid is connected where it matters.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-long-wires"
+engine = "librelane"
+severity = "error"
+title = "Some wires are longer than the PDK's limit"
+pattern = '\d+(\.\d+)? Threshold-surpassing long wires found'
+explanation = "At least one routed wire exceeds the length limit set for the PDK. Very long wires are slow and prone to antenna damage."
+source = "librelane/steps/checker.py, class WireLength ('<n> Threshold-surpassing long wires found.')."
+verified = "source"
+fixture = "source/checker-long-wires.txt"
+suggestions = [
+  { variable = "ERROR_ON_LONG_WIRE", change = "Set to false to continue.", why = "It turns the error into a warning.", engine = "librelane" },
+  { variable = "FP_CORE_UTIL", change = "Lower it so the die is less crowded.", why = "A balanced placement has shorter wires.", engine = "librelane" },
+]
+
+[[error]]
+id = "checker-max-slew-cap"
+engine = "librelane"
+severity = "error"
+title = "Maximum slew or capacitance violations"
+pattern = '(?i)max\s+(slew|cap)\s+violations\s+found\s+in\s+the\s+following\s+corners'
+explanation = "Some signals switch too slowly (slew) or drive more load than a cell allows (capacitance). The library sets these limits."
+source = "librelane/steps/checker.py, classes MaxSlewViolations and MaxCapViolations (message built in TimingViolations)."
+verified = "source"
+fixture = "source/checker-max-slew-cap.txt"
+suggestions = [
+  { variable = "RUN_POST_GRT_DESIGN_REPAIR", change = "Set it to true first.", why = "The post-routing repair step (OpenROAD.RepairDesignPostGRT) is off by default, and the two percentages below are read only by that step. It is experimental and can add run time.", engine = "librelane" },
+  { variable = "GRT_DESIGN_REPAIR_MAX_SLEW_PCT", change = "With RUN_POST_GRT_DESIGN_REPAIR on, raise it so the repair works harder on slew.", why = "More margin below the limit. Has no effect while RUN_POST_GRT_DESIGN_REPAIR is false.", engine = "librelane" },
+  { variable = "GRT_DESIGN_REPAIR_MAX_CAP_PCT", change = "With RUN_POST_GRT_DESIGN_REPAIR on, raise it so the repair works harder on capacitance.", why = "More margin below the limit. Has no effect while RUN_POST_GRT_DESIGN_REPAIR is false.", engine = "librelane" },
+]
+
+[[error]]
+id = "librelane-step-killed"
+engine = "librelane"
+severity = "error"
+title = "A tool was killed (often out of memory)"
+pattern = ': Interrupted \(SIG(KILL|TERM|SEGV|ABRT)\)'
+explanation = "The step's process was ended by the operating system. SIGKILL during a big step almost always means the container or WSL machine ran out of memory."
+source = "librelane/steps/step.py (StepSignalled: '<step>: Interrupted (<signal>)', line 1173)."
+verified = "source"
+fixture = "source/librelane-step-killed.txt"
+suggestions = [
+  { change = "Give Docker or WSL more memory (`indie flow --check-ram` shows the estimate) and rerun with `--from <step>`.", why = "The step needs more memory than the machine offered." },
+]
+
+[[error]]
+id = "librelane-macro-no-orientation"
+engine = "librelane"
+severity = "error"
+title = "A macro instance has a location but no orientation"
+pattern = 'Instance \S+ of macro \S+ has a location configured, but no orientation'
+explanation = "The MACROS entry for this macro places an instance at a fixed position but does not say how it is rotated or mirrored."
+source = "librelane/steps/odb.py, ManualMacroPlacement (line 456)."
+verified = "source"
+fixture = "source/librelane-macro-no-orientation.txt"
+suggestions = [
+  { variable = "MACROS", change = "Add an orientation (N, S, FN, ...) next to the location of every placed instance.", why = "A fixed location needs a fixed orientation.", engine = "librelane" },
+]
+
+[[error]]
+id = "ifp-too-many-io-pins"
+engine = "both"
+severity = "error"
+title = "More I/O pins than fit on the die edge"
+pattern = 'Number of IO pins \(\d+\) exceeds maximum number of available positions'
+explanation = "The die perimeter is too short for all the top-level ports. This happens with small designs that have many ports (wide buses): the die is sized from the cell area, not from the pin count."
+source = "Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test): 'Number of IO pins ({}) exceeds maximum number of available positions ({}). Increase the die perimeter ...'."
+verified = "source"
+fixture = "source/ifp-too-many-io-pins.txt"
+suggestions = [
+  { variable = "FP_CORE_UTIL", change = "Lower it so the die grows.", why = "A bigger die has a longer edge.", engine = "librelane" },
+  { variable = "CORE_UTILIZATION", change = "Lower it so the die grows.", why = "A bigger die has a longer edge.", engine = "orfs" },
+  { change = "Or reduce the number of top-level ports.", why = "Every bit of every port is a pin." },
+]
+
+[[error]]
+id = "does-not-fit-core"
+engine = "both"
+severity = "error"
+title = "Something is larger than the core area"
+pattern = 'does not fit in the core area|Found macro that does not fit in the core|movable cells do not fit in the macro placement area'
+explanation = "A macro or cell is bigger than the usable core, or the macros leave no room for the other cells. The die is too small for the macros you placed."
+source = "Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test)."
+verified = "source"
+fixture = "source/does-not-fit-core.txt"
+suggestions = [
+  { variable = "DIE_AREA", change = "Set a larger die area explicitly (and CORE_AREA if you use it).", why = "A utilisation-sized die does not account for big macros." },
+  { variable = "FP_CORE_UTIL", change = "Lower it, or switch to an explicit DIE_AREA.", why = "More area around the macros.", engine = "librelane" },
+]
+
+[[error]]
+id = "gpl-diverged"
+engine = "both"
+severity = "error"
+title = "Global placement did not converge"
+pattern = 'RePlAce diverged|GPL reached the maximum number of iterations|Placement may have failed to converge'
+explanation = "The placement solver blew up or ran out of iterations. This is often caused by a very high placement density target or an extremely crowded floorplan."
+source = "Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test): 'RePlAce diverged during gradient descent calculation ... Consider reducing placement density'."
+verified = "source"
+fixture = "source/gpl-diverged.txt"
+suggestions = [
+  { variable = "PL_TARGET_DENSITY_PCT", change = "Lower it.", why = "A lower density target is numerically easier.", engine = "librelane" },
+  { variable = "PLACE_DENSITY", change = "Lower it.", why = "A lower density target is numerically easier.", engine = "orfs" },
+  { variable = "FP_CORE_UTIL", change = "Lower it.", why = "A roomier die is easier to place.", engine = "librelane" },
+]
+
+[[error]]
+id = "pdn-failed"
+engine = "both"
+severity = "error"
+title = "The power grid could not be built"
+pattern = 'Unable to map source nodes into power grid|Failed to generate full power grid|Insufficient width \(.*\) to add straps|does not contain any shapes or vias'
+explanation = "The power-grid generator could not fit its straps and rings into the core, or a macro grid has nothing to connect to. This usually means the die is too small for the configured pitches and widths."
+source = "Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test). The harmless warning 'No instances found for grid (macro)' appears in every passing run and is deliberately not matched."
+verified = "source"
+fixture = "source/pdn-failed.txt"
+suggestions = [
+  { variable = "FP_CORE_UTIL", change = "Lower it so the die and core are larger.", why = "The grid needs a minimum core size.", engine = "librelane" },
+  { variable = "PDN_VPITCH", change = "Reduce the vertical strap pitch or width.", why = "Smaller straps fit a small core.", engine = "librelane" },
+  { variable = "PDN_HPITCH", change = "Reduce the horizontal strap pitch or width.", why = "Smaller straps fit a small core.", engine = "librelane" },
+]
+
+[[error]]
+id = "grt-congestion"
+engine = "both"
+severity = "error"
+title = "Global routing is congested"
+pattern = '(?i)global routing finished with congestion|Generated layout may not pass DRC due to congestion'
+explanation = "More wires need to pass through some regions than the routing layers can carry. Detailed routing will probably leave violations or fail."
+source = "Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test): 'Incremental global routing finished with congestion. Check the congestion regions in the DRC Viewer.'"
+verified = "source"
+fixture = "source/grt-congestion.txt"
+suggestions = [
+  { variable = "FP_CORE_UTIL", change = "Lower it (for example by 10 to 15).", why = "More area means more routing tracks.", engine = "librelane" },
+  { variable = "CORE_UTILIZATION", change = "Lower it (for example by 10 to 15).", why = "More area means more routing tracks.", engine = "orfs" },
+  { variable = "GRT_ALLOW_CONGESTION", change = "Set to true only to let the flow continue and look at the result.", why = "It lets the flow go on with overflow.", engine = "librelane" },
+  { variable = "PL_ROUTABILITY_DRIVEN", change = "Make sure it is true.", why = "The placer then spreads congested regions.", engine = "librelane" },
+]
+
+[[error]]
+id = "drt-failed-routes"
+engine = "both"
+severity = "error"
+title = "Detailed routing could not route some nets"
+pattern = 'Failed to route the following \d+ nets|\d+ route\(s\) failed at the end of routing iteration'
+explanation = "The detailed router gave up on some nets, usually because the area is congested or pins cannot be reached."
+source = "Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test)."
+verified = "source"
+fixture = "source/drt-failed-routes.txt"
+suggestions = [
+  { variable = "FP_CORE_UTIL", change = "Lower it (for example by 10 to 15).", why = "More area means more routing tracks.", engine = "librelane" },
+  { variable = "CORE_UTILIZATION", change = "Lower it (for example by 10 to 15).", why = "More area means more routing tracks.", engine = "orfs" },
+]
+
+[[error]]
+id = "antenna-repair-limited"
+engine = "both"
+severity = "warning"
+title = "Antenna repair could not fix everything"
+pattern = 'Unable to repair antennas on net with diodes'
+explanation = "Diodes were already inserted on a net and it still violates the antenna rule, so the repair gave up on it."
+source = "Message text from strings of /foss/tools/openroad-librelane/bin/openroad (image indie-6a-iic:test)."
+verified = "source"
+fixture = "source/antenna-repair-limited.txt"
+suggestions = [
+  { variable = "GRT_ANTENNA_REPAIR_ITERS", change = "Raise it.", why = "More repair iterations.", engine = "librelane" },
+  { variable = "GRT_ANTENNA_REPAIR_MARGIN", change = "Raise the margin so the repair aims below the limit.", why = "Nets near the limit are repaired too.", engine = "librelane" },
+]
+
+[[error]]
+id = "orfs-unrouted-nets"
+engine = "orfs"
+severity = "error"
+title = "Routing finished with unrouted nets"
+pattern = 'Design has unrouted nets'
+explanation = "The ORFS route step finished but some nets have no complete route. The detailed-routing log above the error names the nets that failed."
+source = "OpenROAD-flow-scripts flow/scripts/detail_route.tcl line 72 at commit 6922ff9e253c9a1fd431c44f09de6d56dea4ad70."
+verified = "source"
+fixture = "source/orfs-unrouted-nets.txt"
+suggestions = [
+  { variable = "CORE_UTILIZATION", change = "Lower it (for example by 10 to 15).", why = "More area means more routing tracks.", engine = "orfs" },
+  { variable = "PLACE_DENSITY", change = "Lower it a little.", why = "Spread-out cells are easier to route.", engine = "orfs" },
+]
+
+[[error]]
+id = "orfs-place-density"
+engine = "orfs"
+severity = "error"
+title = "The placement density is above 1.0"
+pattern = 'Place density exceeds 1\.0'
+explanation = "ORFS computes a placement density from the floorplan and adds PLACE_DENSITY_LB_ADDON; the sum went over 1.0, which cannot be placed."
+source = "OpenROAD-flow-scripts flow/scripts/util.tcl line 266 (utl::error FLW 24) at commit 6922ff9e253c9a1fd431c44f09de6d56dea4ad70."
+verified = "source"
+fixture = "source/orfs-place-density.txt"
+suggestions = [
+  { variable = "PLACE_DENSITY_LB_ADDON", change = "Use a value between 0 and 0.99 (for example 0.2).", why = "The error text says it must be in that range.", engine = "orfs" },
+  { variable = "CORE_UTILIZATION", change = "Lower it.", why = "A lower utilisation lowers the computed density.", engine = "orfs" },
+]
+
+[[error]]
+id = "orfs-floorplan-method"
+engine = "orfs"
+severity = "error"
+title = "The floorplan settings conflict or are missing"
+pattern = 'Floorplan initialization methods are mutually exclusive|No floorplan initialization method specified'
+explanation = "ORFS needs exactly one way to size the die: a utilisation, a die and core area, a footprint or a floorplan file. indie sets CORE_UTILIZATION unless DIE_AREA is given; asking for two ways in [flow.config] conflicts."
+source = "OpenROAD-flow-scripts flow/scripts/floorplan.tcl lines 67 and 98 at commit 6922ff9e253c9a1fd431c44f09de6d56dea4ad70."
+verified = "source"
+fixture = "source/orfs-floorplan-method.txt"
+suggestions = [
+  { variable = "CORE_UTILIZATION", change = "Use either CORE_UTILIZATION, or DIE_AREA together with CORE_AREA, not both.", why = "The methods are mutually exclusive.", engine = "orfs" },
+]
+
+[[error]]
+id = "orfs-make-failed"
+engine = "orfs"
+severity = "error"
+title = "An ORFS make target failed"
+pattern = 'make: \*\*\* .* Error \d+'
+explanation = "make reports which target failed; the real cause is the first '[ERROR ...]' or 'Error:' line above it in the step log."
+source = "GNU make's error line format (https://www.gnu.org/software/make/manual/html_node/Errors.html); the targets are those of OpenROAD-flow-scripts flow/Makefile."
+verified = "source"
+fixture = "source/orfs-make-failed.txt"
+suggestions = [
+  { change = "Read the log lines above the make error; the first ERROR line there is the cause.", why = "make only passes on the exit status." },
+]

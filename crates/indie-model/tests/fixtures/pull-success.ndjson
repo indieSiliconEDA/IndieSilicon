@@ -1,0 +1,9 @@
+{"status":"pulling manifest"}
+{"status":"pulling 60e05f210007","digest":"sha256:60e05f210007","total":1000,"completed":0}
+{"status":"pulling 60e05f210007","digest":"sha256:60e05f210007","total":1000,"completed":250}
+{"status":"pulling 60e05f210007","digest":"sha256:60e05f210007","total":1000,"completed":500}
+{"status":"pulling 60e05f210007","digest":"sha256:60e05f210007","total":1000,"completed":1000}
+{"status":"pulling 66b9ea09bd5b","digest":"sha256:66b9ea09bd5b","total":100,"completed":100}
+{"status":"verifying sha256 digest"}
+{"status":"writing manifest"}
+{"status":"success"}

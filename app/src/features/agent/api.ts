@@ -1,0 +1,217 @@
+// Public API of the agent feature: the conversation store and the actions on it. It imports
+// no React components and no Monaco, so other features and tests can use it in jsdom.
+//
+//   askAgent(text)        send a message (opens the panel; keeps it as a draft without a key)
+//   explainProblem(p)     "Explain this" for a Problems entry
+//   explainRun(record)    "Explain this" for a failed run
+
+import { pathKey, resolveAgainst } from "../../core/paths.ts";
+import { showActivity } from "../../core/layout.ts";
+import { createStore, useStore } from "../../core/store.ts";
+import { tabsStore } from "../../core/tabs.ts";
+import type { RunRecord } from "../../ipc/index.ts";
+import { tabIdFor } from "../editor/api.ts";
+import type { Problem } from "../problems/api.ts";
+import { getProjectRoot, refreshTree } from "../project/api.ts";
+import { runsStore } from "../runs/api.ts";
+import { addSources, clearSources } from "../assistant/api.ts";
+import { agentBridge } from "./bridge.ts";
+import { initialState, patchEdit, findEdit, nextItemId, reduceEvent } from "./chat.ts";
+import type { AgentState, EditItem } from "./chat.ts";
+import { explainProblemMessage, explainRunMessage } from "./explain.ts";
+import type { AgentPayload, AppliedEdit, RequestPreview } from "./types.ts";
+
+export const ACTIVITY_ID = "agent";
+
+export const agentStore = createStore<AgentState>(initialState());
+
+/** The text in the message box. Kept here so "Explain this" can prefill it. */
+export const draftStore = createStore<string>("");
+
+export function useAgent<S>(select: (s: AgentState) => S): S {
+  return useStore(agentStore, select);
+}
+
+export function useDraft(): string {
+  return useStore(draftStore);
+}
+
+function message(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+function addNotice(level: "info" | "error", text: string): void {
+  agentStore.set((s) => ({ ...s, items: [...s.items, { kind: "notice", id: nextItemId("n"), level, text }] }));
+}
+
+// ---- events and status ----
+
+export function handleAgentPayload(payload: AgentPayload): void {
+  if (payload.event.type === "guide_sources" && payload.turn >= agentStore.get().minTurn) addSources(payload.event.sources);
+  agentStore.set((s) => reduceEvent(s, payload));
+}
+
+/** Asks Rust whether a key is configured (never the key itself). */
+export async function refreshStatus(): Promise<void> {
+  try {
+    const status = await agentBridge.status(getProjectRoot());
+    agentStore.set((s) => ({ ...s, status, statusError: null }));
+  } catch (e) {
+    agentStore.set((s) => ({ ...s, statusError: message(e) }));
+  }
+}
+
+// ---- sending ----
+
+/** Sends `text` as the next message. Resolves when the turn has started (not when it ends). */
+export async function sendMessage(text: string): Promise<void> {
+  const trimmed = text.trim();
+  const root = getProjectRoot();
+  const state = agentStore.get();
+  if (!trimmed || state.busy) return;
+  if (!root) {
+    addNotice("error", "Open a project first: the assistant works on the files of the open project.");
+    return;
+  }
+  agentStore.set((s) => ({
+    ...s,
+    busy: true,
+    turn: null,
+    items: [...s.items.map((i) => (i.kind === "assistant" && i.streaming ? { ...i, streaming: false } : i)), { kind: "user", id: nextItemId("u"), text: trimmed }],
+  }));
+  try {
+    await agentBridge.send(root, trimmed);
+  } catch (e) {
+    // The turn never started, so no terminal event will arrive.
+    agentStore.set((s) => ({ ...s, busy: false }));
+    addNotice("error", message(e));
+    void refreshStatus();
+  }
+}
+
+/** Sends from the message box. */
+export async function sendDraft(): Promise<void> {
+  const text = draftStore.get();
+  if (!text.trim() || agentStore.get().busy) return;
+  draftStore.set("");
+  await sendMessage(text);
+}
+
+/** Stops the running turn (and any tool it started; the core kills the process tree). */
+export async function stopTurn(): Promise<void> {
+  try {
+    await agentBridge.cancel();
+  } catch (e) {
+    addNotice("error", message(e));
+  }
+}
+
+/** Starts a new conversation: stops the turn, forgets the history and pending proposals. */
+export async function resetChat(): Promise<void> {
+  try {
+    const minTurn = await agentBridge.reset();
+    clearSources();
+    agentStore.set((s) => ({ ...initialState(), minTurn, status: s.status, statusError: s.statusError }));
+  } catch (e) {
+    addNotice("error", message(e));
+  }
+}
+
+/** Opens the panel and sends `text`; without a configured key it is left in the message box. */
+export async function askAgent(text: string): Promise<void> {
+  showActivity("right", ACTIVITY_ID);
+  const { status } = agentStore.get();
+  if (status && !status.configured) {
+    draftStore.set(text);
+    return;
+  }
+  await sendMessage(text);
+}
+
+export function explainProblem(problem: Problem): Promise<void> {
+  const record = runsStore.get().latest[problem.op];
+  return askAgent(explainProblemMessage(problem, record, getProjectRoot()));
+}
+
+export function explainRun(record: RunRecord): Promise<void> {
+  return askAgent(explainRunMessage(record));
+}
+
+/** The most recent finished run, when it did not pass and was not just cancelled. */
+export function failedRun(): RunRecord | null {
+  const record = runsStore.get().last?.record;
+  if (!record || record.ok || record.commands.some((c) => c.cancelled)) return null;
+  return record;
+}
+
+export function useFailedRun(): RunRecord | null {
+  return useStore(runsStore, () => failedRun());
+}
+
+// ---- privacy: what will be sent ----
+
+export function previewRequest(text: string): Promise<RequestPreview> {
+  const root = getProjectRoot();
+  if (!root) return Promise.reject(new Error("no project is open"));
+  return agentBridge.preview(root, text);
+}
+
+// ---- edits ----
+
+type AppliedListener = (applied: AppliedEdit) => void;
+const appliedListeners = new Set<AppliedListener>();
+
+/** Called after an edit was written to disk (the editor refreshes an open tab). */
+export function onEditApplied(cb: AppliedListener): () => void {
+  appliedListeners.add(cb);
+  return () => appliedListeners.delete(cb);
+}
+
+/** The file has unsaved changes in an editor tab; applying would overwrite them. */
+function hasUnsavedChanges(path: string): boolean {
+  const root = getProjectRoot();
+  if (!root) return false;
+  const id = tabIdFor(pathKey(resolveAgainst(root, path)));
+  return !!tabsStore.get().dirty[id];
+}
+
+/** Applies a proposal after the person approved it. Stale proposals are refused by Rust. */
+export async function applyEdit(editId: string): Promise<void> {
+  const edit = findEdit(agentStore.get(), editId);
+  if (!edit || edit.status !== "pending") return;
+  if (hasUnsavedChanges(edit.path)) {
+    agentStore.set((s) => patchEdit(s, editId, { error: `${edit.path} has unsaved changes in the editor. Save or revert them, then apply again.` }));
+    return;
+  }
+  agentStore.set((s) => patchEdit(s, editId, { status: "applying", error: undefined }));
+  try {
+    const applied = await agentBridge.applyEdit(editId);
+    agentStore.set((s) => patchEdit(s, editId, { status: "applied", error: undefined, stale: false }));
+    for (const l of [...appliedListeners]) l(applied);
+    void refreshTree();
+  } catch (e) {
+    const text = message(e);
+    agentStore.set((s) => patchEdit(s, editId, { status: "pending", error: text, stale: /changed since/.test(text) }));
+  }
+}
+
+export async function rejectEdit(editId: string): Promise<void> {
+  const edit = findEdit(agentStore.get(), editId);
+  if (!edit || edit.status === "applied" || edit.status === "applying") return;
+  try {
+    await agentBridge.rejectEdit(editId);
+  } catch {
+    // Already gone on the Rust side (superseded or reset): the card still closes.
+  }
+  agentStore.set((s) => patchEdit(s, editId, { status: "rejected", error: undefined }));
+}
+
+export function useEdit(id: string): EditItem | undefined {
+  return useStore(agentStore, (s) => findEdit(s, id));
+}
+
+/** Test helper. */
+export function resetAgentState(): void {
+  agentStore.set(initialState());
+  draftStore.set("");
+}

@@ -1,0 +1,4 @@
+# SOURCE FIXTURE, not captured output. Message text from: librelane/steps/checker.py, classes MaxSlewViolations and MaxCapViolations (message built in TimingViolations).
+# Example values were filled in for the placeholders.
+Max Slew violations found in the following corners:
+* nom_tt_025C_1v80

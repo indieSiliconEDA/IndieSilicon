@@ -1,0 +1,12 @@
+%Warning-WIDTHEXPAND: /mnt/f/proj/rtl/counter.v:14:28: Operator ADD expects 8 bits on the RHS, but RHS's CONST '1'h1' generates 1 bits.
+                                                    : ... note: In instance 'counter'
+   14 |             count <= count + 1'b1;
+      |                            ^
+                     ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
+                     ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Error: /mnt/f/proj/rtl/counter.v:15:9: syntax error, unexpected end
+   15 |         end
+      |         ^~~
+%Error-UNDRIVEN: /mnt/f/proj/rtl/counter.v:6:24: Signal is not driven: 'busy'
+%Error: Cannot continue
+%Error: Exiting due to 2 error(s)

@@ -1,0 +1,160 @@
+{
+  "learning_note": "Predictive PDK, not manufacturable",
+  "pdk_class": "learning",
+  "stages": [
+    {
+      "checks": [
+        {
+          "finished_at": null,
+          "id": "sources",
+          "label": "Source files",
+          "run": null,
+          "state": "ok"
+        },
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "lint",
+          "label": "Lint",
+          "run": "lint/20261126-100000",
+          "state": "ok"
+        }
+      ],
+      "stage": "design",
+      "state": "ok",
+      "summary": "3 source files; lint ok"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "lint",
+          "label": "Lint",
+          "run": "lint/20261126-100000",
+          "state": "ok"
+        },
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "sim",
+          "label": "Simulation",
+          "run": "sim/20261126-100000",
+          "state": "ok"
+        },
+        {
+          "finished_at": null,
+          "id": "test",
+          "label": "Tests",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "formal",
+          "label": "Formal",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "equiv",
+          "label": "Equivalence",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "gls",
+          "label": "Gate-level sim",
+          "run": null,
+          "state": "not_run"
+        },
+        {
+          "finished_at": null,
+          "id": "coverage",
+          "label": "Coverage",
+          "run": null,
+          "state": "not_run"
+        }
+      ],
+      "stage": "verify",
+      "state": "ok",
+      "summary": "lint ok; sim passed"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "synth",
+          "label": "Synthesis",
+          "run": "synth/20261126-100000",
+          "state": "ok"
+        },
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "sta",
+          "label": "Timing (pre-layout)",
+          "run": "sta/20261126-100000",
+          "state": "ok"
+        }
+      ],
+      "stage": "synthesize",
+      "state": "ok",
+      "summary": "synth passed; sta passed"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "flow",
+          "label": "Flow",
+          "run": "flow/20261126-110000",
+          "state": "ok"
+        }
+      ],
+      "stage": "implement",
+      "state": "ok",
+      "summary": "flow finished"
+    },
+    {
+      "checks": [
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "signoff.sta",
+          "label": "timing (STA)",
+          "run": "flow/20261126-110000",
+          "state": "ok"
+        },
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "signoff.drc",
+          "label": "DRC",
+          "run": "flow/20261126-110000",
+          "state": "ok"
+        },
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "signoff.lvs",
+          "label": "LVS",
+          "run": "flow/20261126-110000",
+          "state": "ok"
+        },
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "signoff.antenna",
+          "label": "antenna",
+          "run": "flow/20261126-110000",
+          "state": "ok"
+        },
+        {
+          "finished_at": "2026-11-26T10:00:01+00:00",
+          "id": "signoff.max_slew_cap_fanout",
+          "label": "max slew/cap/fanout",
+          "run": "flow/20261126-110000",
+          "state": "ok"
+        }
+      ],
+      "stage": "analyze",
+      "state": "ok",
+      "summary": "all signoff checks pass"
+    }
+  ]
+}

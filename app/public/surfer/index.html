@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- IndieSilicon Studio's host page for the unmodified Surfer WebAssembly build (see NOTICE.md).
+     It starts Surfer, starts Surfer's WCP server, and relays messages with the parent window:
+
+       parent -> here   {ns: "indie-surfer", kind: "hello"}   (answered with "ready")
+                        {ns: "indie-surfer", kind: "wcp",    payload: <WCP command object>}
+                        {ns: "indie-surfer", kind: "inject", payload: <Surfer Message as a JSON string>}
+                        {ns: "indie-surfer", kind: "load",   url: "<waveform URL>", keep: "Clear" | "KeepAll"}
+       here -> parent   {ns: "indie-surfer", kind: "ready"}
+                        {ns: "indie-surfer", kind: "wcp",    payload: <WCP server message>}
+                        {ns: "indie-surfer", kind: "error",  message}
+
+     Only app/src/features/waveform/surferHost.ts speaks this. Surfer's WCP and `inject_message`
+     APIs are unstable, so every use of them is in this file or in wcp.ts. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Surfer</title>
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #404040; }
+      canvas { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+      #error { display: none; position: absolute; inset: 0; padding: 1em; overflow: auto; background: #000; color: #fff;
+               font: 13px/1.4 system-ui, sans-serif; }
+      #error pre { white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <!-- Surfer finds this canvas by id when the WebAssembly module starts. -->
+    <canvas id="the_canvas_id"></canvas>
+    <div id="error"><h3>The waveform viewer stopped</h3><pre id="error_message"></pre></div>
+
+    <script>
+      var NS = "indie-surfer";
+      function post(msg) {
+        if (window.parent && window.parent !== window) window.parent.postMessage(Object.assign({ ns: NS }, msg), "*");
+      }
+      // Functions the WebAssembly module calls by global name.
+      window.on_surfer_error = function (msg) {
+        document.getElementById("error_message").textContent = msg;
+        document.getElementById("error").style.display = "block";
+        post({ kind: "error", message: String(msg) });
+      };
+      window.surfer_notify_host = function () {};
+      window.vscode_show_open_dialog = function () {};
+    </script>
+
+    <script type="module">
+      import init, { inject_message, start_wcp, handle_wcp_cs_message, next_wcp_sc_message } from "./surfer.js";
+
+      const NS = "indie-surfer";
+      const post = (msg) => window.parent !== window && window.parent.postMessage({ ns: NS, ...msg }, "*");
+
+      try {
+        // `init` also runs Surfer's `main`, which starts the app on the canvas above.
+        await init({ module_or_path: "./surfer_bg.wasm" });
+        await start_wcp();
+      } catch (e) {
+        window.on_surfer_error(String(e && e.stack ? e.stack : e));
+        throw e;
+      }
+
+      // Server -> client: Surfer queues WCP messages; forward each to the parent.
+      (async () => {
+        for (;;) {
+          const text = await next_wcp_sc_message();
+          if (text === undefined || text === null) return;
+          post({ kind: "wcp", payload: JSON.parse(text) });
+        }
+      })().catch((e) => post({ kind: "error", message: "WCP channel closed: " + e }));
+
+      // `keep` is Surfer's LoadOptions: "Clear" (new file, empty view), "KeepAvailable" or "KeepAll"
+      // (a reload that keeps the signals already shown). Completion is reported by Surfer's WCP
+      // `waveforms_loaded` event, which the parent receives as a normal "wcp" message.
+      const KEEP = ["Clear", "KeepAvailable", "KeepAll"];
+      function load(url, keep) {
+        inject_message(JSON.stringify({ LoadWaveformFileFromUrl: [url, KEEP.includes(keep) ? keep : "Clear"] }));
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== window.parent) return;
+        const m = event.data;
+        if (!m || m.ns !== NS) return;
+        try {
+          if (m.kind === "hello") post({ kind: "ready" });
+          else if (m.kind === "wcp") handle_wcp_cs_message(JSON.stringify(m.payload)).catch((e) => post({ kind: "error", message: String(e) }));
+          else if (m.kind === "inject") inject_message(m.payload);
+          else if (m.kind === "load") load(String(m.url), m.keep);
+        } catch (e) {
+          post({ kind: "error", message: String(e) });
+        }
+      });
+
+      post({ kind: "ready" });
+    </script>
+  </body>
+</html>

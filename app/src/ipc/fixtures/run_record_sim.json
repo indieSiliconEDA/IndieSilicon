@@ -1,0 +1,43 @@
+{
+  "artifacts": [
+    "C:/proj/runs/sim/20261126-100000/log.txt"
+  ],
+  "commands": [
+    {
+      "argv": [
+        "iverilog",
+        "-o",
+        "sim.vvp"
+      ],
+      "backend": "native",
+      "cancelled": false,
+      "duration_ms": 120,
+      "exit_code": 0,
+      "timed_out": false,
+      "tool": "iverilog"
+    },
+    {
+      "argv": [
+        "vvp",
+        "sim.vvp"
+      ],
+      "backend": "native",
+      "cancelled": false,
+      "duration_ms": 290,
+      "exit_code": 0,
+      "timed_out": false,
+      "tool": "vvp"
+    }
+  ],
+  "diagnostics": [],
+  "duration_ms": 412,
+  "metrics": {
+    "sim_time_ns": 1200,
+    "verdict": "pass"
+  },
+  "ok": true,
+  "op": "sim",
+  "run_dir": "C:/proj/runs/sim/20261126-100000",
+  "started": "2026-11-26T10:00:00+00:00",
+  "summary": "PASS (icarus)"
+}

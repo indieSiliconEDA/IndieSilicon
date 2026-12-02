@@ -1,0 +1,16 @@
+{
+  "event": {
+    "sources": [
+      {
+        "heading": "indie sim",
+        "score": 7.5,
+        "source": "reference/cli.md",
+        "text": "`indie sim` runs the testbench with Icarus.",
+        "url_or_path": "reference/cli.md#indie-sim"
+      }
+    ],
+    "type": "guide_sources"
+  },
+  "ts_ms": 100,
+  "turn": 1
+}

@@ -1,0 +1,39 @@
+{
+  "name": "indiesilicon-website",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Static download and info site for IndieSilicon. Layout and effects adapted from Dan-Duran/hak3r (MIT).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && npm run check:links",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src scripts vite.config.ts",
+    "test": "vitest run",
+    "check:links": "node scripts/check-links.mjs",
+    "sync:release": "node scripts/sync-release.mjs",
+    "check:browser": "node scripts/browser-check.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "lucide-react": "1.84.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "6.3.0",
+    "autoprefixer": "10.7.1",
+    "axe-core": "4.11.4",
+    "oxlint": "1.96.0",
+    "postcss": "8.5.34",
+    "tailwindcss": "3.4.19",
+    "typescript": "6.0.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

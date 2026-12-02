@@ -1,0 +1,23 @@
+[package]
+name = "indie-toolhost"
+description = "The allowlisted tool contract shared by the IndieSilicon agent, MCP server and apps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+# FakeHost for testing clients (agent, MCP) without the real tool layer.
+test-util = []
+
+[dependencies]
+indie-exec.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+dunce.workspace = true
+similar = "2"
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile.workspace = true

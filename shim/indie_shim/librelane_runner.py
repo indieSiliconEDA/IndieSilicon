@@ -1,0 +1,682 @@
+"""Drives LibreLane 3.x through its Python API and reports progress as FlowEvent JSON lines.
+
+Design (ADR-015):
+
+* The flow, its steps, gating, `from`/`to`/`skip` and the run directory layout all come from
+  LibreLane itself: the shim builds `librelane.flows.Classic` and calls `Flow.start`.
+* Per-step events come from wrapping `Step.start` (the one method every step goes through) and
+  from a logging handler on LibreLane's logger. Nothing is scraped from the CLI's output.
+* "Run from step X" starts the flow with the state that the step before X wrote in an earlier
+  run (`--resume-from`), because `Flow.start(frm=X)` alone would use the *last* state of a
+  run.
+* Metrics are sent raw (LibreLane's own names) under `metrics.extra`; the Rust side owns the
+  one mapping table (`indie_flow::LIBRELANE_METRICS`).
+
+The module imports nothing from LibreLane at import time, so the tests can run it against a
+fake `librelane` package.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import re
+import signal
+import sys
+import threading
+import time
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+from . import PROTOCOL_VERSION
+from .env import prepare_environment
+from .events import EventWriter, jsonable
+
+FLOW_NAME = "Classic"
+LOG_TAIL_LINES = 40
+MAX_TOOL_DIAGNOSTICS_PER_STEP = 50
+MAX_LIBRELANE_DIAGNOSTICS_PER_STEP = 200
+MAX_LOG_LINE = 2000
+
+# LibreLane design format id -> the artifact kinds of `indie_flow::artifact_kind`.
+ARTIFACT_KINDS = {
+    "nl": "netlist",
+    "pnl": "netlist",
+    "logical_nl": "netlist",
+    "def": "def",
+    "odb": "odb",
+    "sdc": "sdc",
+    "lef": "lef",
+    "spef": "spef",
+    "gds": "gds",
+    "klayout_gds": "gds",
+}
+
+class ShimError(Exception):
+    """The shim could not do its job (not a failing design)."""
+
+
+# --------------------------------------------------------------------------- request
+
+
+class Request:
+    def __init__(self, raw: Dict[str, Any]):
+        version = raw.get("version", PROTOCOL_VERSION)
+        if version != PROTOCOL_VERSION:
+            raise ShimError(f"request version {version} is not supported (shim speaks {PROTOCOL_VERSION})")
+        try:
+            self.config: str = raw["config"]
+            self.design_dir: str = raw["design_dir"]
+            self.pdk: str = raw["pdk"]
+            self.pdk_root: str = raw["pdk_root"]
+            self.run_dir: str = raw["run_dir"]
+        except KeyError as e:
+            raise ShimError(f"request lacks '{e.args[0]}'") from None
+        self.std_cell_lib: Optional[str] = raw.get("std_cell_lib") or None
+        self.from_step: Optional[str] = raw.get("from") or None
+        self.to_step: Optional[str] = raw.get("to") or None
+        self.skip: List[str] = list(raw.get("skip") or [])
+        self.resume_from: Optional[str] = raw.get("resume_from") or None
+        self.flow: str = raw.get("flow") or FLOW_NAME
+
+
+def load_request(path: str) -> Request:
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, ValueError) as e:
+        raise ShimError(f"cannot read request {path}: {e}") from None
+    if not isinstance(raw, dict):
+        raise ShimError(f"request {path} is not a JSON object")
+    return Request(raw)
+
+
+# --------------------------------------------------------------------------- LibreLane
+
+
+def import_librelane():
+    """Imports what the shim needs; raises ShimError with advice when LibreLane is missing."""
+    try:
+        import librelane  # noqa: F401
+        from librelane.flows import Flow
+        from librelane.state import State
+        from librelane.steps import Step
+    except ImportError as e:
+        raise ShimError(
+            f"LibreLane is not installed for {sys.executable} ({e}). Use the IndieSilicon "
+            "engine image or a Linux install with `pip install librelane`."
+        ) from None
+    return Flow, State, Step
+
+
+def slugify(value: str) -> str:
+    """LibreLane's directory naming for a step id (`librelane.common.slugify`)."""
+    value = re.sub(r"[^\w\s\-\.]", "", value).strip().lower()
+    return re.sub(r"[\s\.]+", "-", value)
+
+
+def first_paragraph(doc: Optional[str]) -> str:
+    if not doc:
+        return ""
+    lines = []
+    for line in doc.strip().splitlines():
+        if not line.strip():
+            if lines:
+                break
+            continue
+        lines.append(line.strip())
+    return " ".join(lines)
+
+
+def gated_step_ids(flow_cls: Any) -> set:
+    """Ids of the steps a `RUN_*` variable can switch off. Those are the optional ones."""
+    import fnmatch
+
+    ids = [s.id for s in flow_cls.Steps]
+    gated = set()
+    for pattern in getattr(flow_cls, "gating_config_vars", {}) or {}:
+        for sid in ids:
+            if sid == pattern or fnmatch.fnmatch(sid.lower(), pattern.lower()):
+                gated.add(sid)
+    return gated
+
+
+def describe_steps(flow_cls: Any) -> List[Dict[str, Any]]:
+    gated = gated_step_ids(flow_cls)
+    out = []
+    for cls in flow_cls.Steps:
+        out.append(
+            {
+                "id": cls.id,
+                "name": str(getattr(cls, "name", None) or cls.id),
+                "optional": cls.id in gated,
+                "description": first_paragraph(cls.__doc__),
+            }
+        )
+    return out
+
+
+def find_flow_class(Flow: Any, name: str) -> Any:
+    cls = Flow.factory.get(name)
+    if cls is None:
+        raise ShimError(f"LibreLane has no flow named '{name}' (known: {', '.join(Flow.factory.list())})")
+    return cls
+
+
+def state_before(
+    resume_dir: str, step_ids: List[str], from_id: str, State: Any
+) -> Tuple[Any, str]:
+    """The state the step before `from_id` wrote in the run `resume_dir`.
+
+    Walks backwards from `from_id` through the flow order to the nearest step that has a
+    directory with a `state_out.json` there (steps gated off in that run have none). Returns
+    the state and the id of the step it came from.
+    """
+    index = step_ids.index(from_id)
+    try:
+        entries = os.listdir(resume_dir)
+    except OSError as e:
+        raise ShimError(f"cannot read the earlier run {resume_dir}: {e}") from None
+    dirs: Dict[str, str] = {}
+    for entry in entries:
+        m = re.match(r"^\d+-(.+)$", entry)
+        if m and os.path.isfile(os.path.join(resume_dir, entry, "state_out.json")):
+            dirs[m.group(1)] = os.path.join(resume_dir, entry)
+    for sid in reversed(step_ids[:index]):
+        path = dirs.get(slugify(sid))
+        if path:
+            with open(os.path.join(path, "state_out.json"), encoding="utf-8") as f:
+                return State.loads(f.read()), sid
+    raise ShimError(
+        f"the earlier run {resume_dir} has no results for any step before '{from_id}'. "
+        "Resume from a run that contains those steps (for example the last full run)."
+    )
+
+
+# --------------------------------------------------------------------------- observer
+
+TOOL_LINE = re.compile(r"^\s*\[(WARNING|ERROR|WARN)(?:\s+([A-Z]{2,5}-\d{1,5}))?\]\s*(.*)$")
+TOOL_CODE = re.compile(r"^\[([A-Z]{2,5}-\d{1,5})\]\s*(.*)$")
+YOSYS_LINE = re.compile(r"^\s*(Warning|ERROR|Error):\s*(.*)$")
+VERILATOR_LINE = re.compile(r"^%(Warning|Error)(?:-([A-Z0-9_]+))?:\s*(.+?):(\d+)(?::(\d+))?:\s*(.*)$")
+
+
+def tool_name(step_id: str) -> str:
+    return step_id.split(".", 1)[0].lower()
+
+
+class Observer:
+    """Turns what happens inside LibreLane into events.
+
+    One step runs at a time in a Classic flow, so a single "current step" is enough; the
+    flow never starts steps in parallel (`start_step_async` is not used by `SequentialFlow`).
+    """
+
+    def __init__(self, writer: EventWriter, steps: List[Dict[str, Any]], initial_metrics: Dict[str, Any]):
+        self.w = writer
+        self.order = [s["id"] for s in steps]
+        self.order_set = set(self.order)
+        self.reported: set = set()
+        self.current: Optional[str] = None
+        self.tool_diags = 0
+        self.librelane_diags = 0
+        self.warnings = 0
+        self.metrics_seen: Dict[str, Any] = dict(initial_metrics)
+        self.failed: Optional[str] = None
+        self.deferred: List[str] = []
+        self._lock = threading.Lock()
+
+    # -- steps -------------------------------------------------------------------------
+
+    def is_top_level(self, step: Any) -> bool:
+        return self.current is None and step.id in self.order_set
+
+    def skip_before(self, step_id: str, reason: str = "") -> None:
+        """Reports every step before `step_id` that never started as skipped."""
+        for sid in self.order:
+            if sid == step_id:
+                return
+            if sid not in self.reported:
+                self.reported.add(sid)
+                self.w.step_finished(sid, "skipped", 0)
+
+    def skip_rest(self) -> None:
+        for sid in self.order:
+            if sid not in self.reported:
+                self.reported.add(sid)
+                self.w.step_finished(sid, "skipped", 0)
+
+    def begin(self, step: Any) -> None:
+        with self._lock:
+            self.skip_before(step.id)
+            self.current = step.id
+            self.tool_diags = 0
+            self.librelane_diags = 0
+            self.warnings = 0
+            self.reported.add(step.id)
+            self.w.step_started(step.id)
+
+    def end(self, step: Any, state_out: Any, state_in: Any, started: float) -> None:
+        with self._lock:
+            metrics = {k: jsonable(v) for k, v in dict(state_out.metrics).items()}
+            delta = {k: v for k, v in metrics.items() if k not in self.metrics_seen or self.metrics_seen[k] != v}
+            self.metrics_seen = metrics
+            self.emit_artifacts(step, state_out, state_in)
+            outcome = "warn" if self.warnings else "ok"
+            self.w.step_finished(
+                step.id,
+                outcome,
+                int((time.time() - started) * 1000),
+                {"extra": delta} if delta else None,
+            )
+            self.current = None
+
+    def fail(self, step: Any, error: BaseException, started: float) -> None:
+        with self._lock:
+            deferred = type(error).__name__ == "DeferredStepError"
+            message = str(error) or type(error).__name__
+            log_path = self.excerpt_source(step)
+            excerpt = tail(log_path, LOG_TAIL_LINES) if log_path else ""
+            text = message
+            if deferred:
+                text += " (a deferred error: the flow continues, the run fails at the end)"
+            if excerpt:
+                text += f"\n--- last lines of {log_path} ---\n{excerpt}"
+            diag: Dict[str, Any] = {
+                "severity": "error",
+                "tool": tool_name(step.id),
+                "code": step.id,
+                "message": text,
+            }
+            if log_path:
+                diag["file"] = log_path
+            self.w.diagnostic(step.id, diag)
+            if log_path:
+                self.w.artifact(step.id, "log", log_path)
+            if self.failed is None:
+                self.failed = step.id
+            if deferred:
+                self.deferred.append(step.id)
+            self.w.step_finished(step.id, "fail", int((time.time() - started) * 1000))
+            self.current = None
+
+    @classmethod
+    def excerpt_source(cls, step: Any) -> Optional[str]:
+        """The file to quote when a step fails: its own log, or, for steps that start no process
+        (the checkers: setup violations, DRC counts), the run's `error.log`, which LibreLane
+        fills with error messages."""
+        own = cls.log_path(step)
+        if own and os.path.isfile(own):
+            return own
+        step_dir = getattr(step, "step_dir", None)
+        if step_dir:
+            for name in ("error.log", "flow.log"):
+                path = os.path.join(os.path.dirname(step_dir), name)
+                if os.path.isfile(path) and os.path.getsize(path) > 0:
+                    return path
+        return None
+
+    @staticmethod
+    def log_path(step: Any) -> Optional[str]:
+        step_dir = getattr(step, "step_dir", None)
+        if not step_dir:
+            return None
+        return os.path.join(step_dir, f"{slugify(step.id)}.log")
+
+    # -- artifacts ---------------------------------------------------------------------
+
+    def emit_artifacts(self, step: Any, state_out: Any, state_in: Any) -> None:
+        before = dict(state_in) if state_in is not None else {}
+        for key, value in dict(state_out).items():
+            if value is None or before.get(key) == value:
+                continue
+            kind = ARTIFACT_KINDS.get(key)
+            if kind is None:
+                continue
+            for path in flatten_paths(value):
+                self.w.artifact(step.id, kind, path)
+        log_path = self.log_path(step)
+        if log_path and os.path.isfile(log_path):
+            self.w.artifact(step.id, "log", log_path)
+        step_dir = getattr(step, "step_dir", None)
+        if step_dir:
+            for kind, path in find_reports(step.id, step_dir):
+                self.w.artifact(step.id, kind, path)
+
+    # -- logging -----------------------------------------------------------------------
+
+    def log_record(self, record: logging.LogRecord) -> None:
+        step_id = self.current
+        if step_id is None:
+            return
+        try:
+            text = record.getMessage()
+        except Exception:  # a broken format string must not kill the flow
+            text = str(record.msg)
+        level = record.levelname
+        for line in text.splitlines() or [""]:
+            line = line[:MAX_LOG_LINE]
+            self.w.step_log(step_id, line)
+            self.diagnose(step_id, level, line)
+
+    def diagnose(self, step_id: str, level: str, line: str) -> None:
+        if level in ("WARNING", "ERROR", "CRITICAL"):
+            severity = "warning" if level == "WARNING" else "error"
+            coded = TOOL_CODE.match(line)
+            if coded:
+                # A tool's warning that LibreLane re-logged ("[STA-1171] ..."): report it for
+                # the tool, but do not let pad-library noise turn every step yellow.
+                diag = {"severity": severity, "tool": tool_name(step_id), "code": coded.group(1), "message": coded.group(2)}
+            else:
+                if level == "WARNING":
+                    self.warnings += 1
+                diag = {"severity": severity, "tool": "librelane", "message": line}
+            if self.librelane_diags < MAX_LIBRELANE_DIAGNOSTICS_PER_STEP:
+                self.librelane_diags += 1
+                self.w.diagnostic(step_id, diag)
+            return
+        if level != "SUBPROCESS" or self.tool_diags >= MAX_TOOL_DIAGNOSTICS_PER_STEP:
+            return
+        diag = parse_tool_line(step_id, line)
+        if diag:
+            self.tool_diags += 1
+            self.w.diagnostic(step_id, diag)
+
+
+def flatten_paths(value: Any) -> Iterable[str]:
+    if isinstance(value, dict):
+        for v in value.values():
+            yield from flatten_paths(v)
+    elif isinstance(value, (list, tuple)):
+        for v in value:
+            yield from flatten_paths(v)
+    elif value is not None:
+        yield str(value)
+
+
+def parse_tool_line(step_id: str, line: str) -> Optional[Dict[str, Any]]:
+    m = VERILATOR_LINE.match(line)
+    if m:
+        sev, code, path, lno, col, msg = m.groups()
+        d: Dict[str, Any] = {
+            "severity": "warning" if sev == "Warning" else "error",
+            "tool": "verilator",
+            "file": path,
+            "line": int(lno),
+            "message": msg,
+        }
+        if col:
+            d["column"] = int(col)
+        if code:
+            d["code"] = code
+        return d
+    m = TOOL_LINE.match(line)
+    if m:
+        sev, code, msg = m.groups()
+        d = {
+            "severity": "error" if sev == "ERROR" else "warning",
+            "tool": tool_name(step_id),
+            "message": msg,
+        }
+        if code:
+            d["code"] = code
+        return d
+    m = YOSYS_LINE.match(line)
+    if m:
+        sev, msg = m.groups()
+        return {
+            "severity": "warning" if sev == "Warning" else "error",
+            "tool": tool_name(step_id),
+            "message": msg,
+        }
+    return None
+
+
+def tail(path: Optional[str], n: int) -> str:
+    if not path:
+        return ""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return ""
+    return "\n".join(line[:MAX_LOG_LINE] for line in lines[-n:])
+
+
+def find_reports(step_id: str, step_dir: str) -> List[Tuple[str, str]]:
+    """Report files of a finished step as (artifact kind, path)."""
+    found: List[Tuple[str, str]] = []
+    for root, _dirs, files in os.walk(step_dir):
+        for name in sorted(files):
+            path = os.path.join(root, name)
+            kind = report_kind(step_id, os.path.relpath(path, step_dir).replace(os.sep, "/"))
+            if kind:
+                found.append((kind, path))
+    return found
+
+
+def report_kind(step_id: str, rel: str) -> Optional[str]:
+    """The `indie_flow::artifact_kind` of a file in a step directory, or None.
+
+    Names are those of LibreLane 3.1.0.dev6 on sky130 (docs/status/6A-librelane.md lists the
+    files each one comes from). Only the files signoff and the UI open are reported: an STA
+    step writes about 15 files per corner.
+    """
+    name = rel.rsplit("/", 1)[-1]
+    if step_id.startswith("OpenROAD.STA"):
+        if name in ("summary.rpt", "max.rpt", "min.rpt"):
+            return "report_sta"
+        if name == "power.rpt" and step_id == "OpenROAD.STAPostPNR":
+            return "report_power"
+        return None
+    if name in ("antenna.rpt", "antenna_summary.rpt"):
+        return "report_antenna"
+    if name.startswith("drc.") and name.endswith((".rpt", ".lyrdb", ".json")):
+        return "report_drc"
+    if name.startswith("lvs.") and name.endswith((".rpt", ".json")):
+        return "report_lvs"
+    if name == "irdrop.rpt":
+        return "report_ir"
+    if name == "manufacturability.rpt":
+        return "report_manufacturability"
+    if name == "stat.rpt" and step_id == "Yosys.Synthesis":
+        return "report_synth"
+    if name.endswith(".png") and step_id == "KLayout.Render":
+        return "render"
+    return None
+
+
+class StepHandler(logging.Handler):
+    def __init__(self, observer: Observer):
+        super().__init__(level=1)
+        self.observer = observer
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            self.observer.log_record(record)
+        except Exception:
+            pass  # reporting must never break the flow
+
+
+# --------------------------------------------------------------------------- run
+
+
+def install_step_hook(Step: Any, observer: Observer) -> Any:
+    original = Step.start
+
+    def start(step: Any, *args: Any, **kwargs: Any) -> Any:
+        if not observer.is_top_level(step):
+            # A CompositeStep (OpenROAD.RepairAntennas, ...) runs its parts through the same
+            # method. They are not steps of the flow: their output belongs to the open step.
+            return original(step, *args, **kwargs)
+        observer.begin(step)
+        started = time.time()
+        try:
+            state_in = step.state_in.result()
+        except Exception:
+            state_in = None
+        try:
+            state = original(step, *args, **kwargs)
+        except BaseException as e:
+            observer.fail(step, e, started)
+            raise
+        observer.end(step, state, state_in, started)
+        return state
+
+    Step.start = start
+    return original
+
+
+def terminate_children() -> None:
+    try:
+        import psutil
+
+        for child in psutil.Process().children(recursive=True):
+            try:
+                child.terminate()
+            except psutil.Error:
+                pass
+    except Exception:
+        pass
+
+
+def run(req: Request, writer: EventWriter) -> int:
+    Flow, State, Step = import_librelane()
+    flow_cls = find_flow_class(Flow, req.flow)
+    steps = describe_steps(flow_cls)
+    ids = [s["id"] for s in steps]
+
+    writer.flow_started(req.flow.lower(), req.run_dir, steps)
+
+    def finish(ok: bool, summary: str, cancelled: bool = False) -> int:
+        writer.flow_finished(ok, cancelled, summary)
+        return 0
+
+    for what, sid in [("from", req.from_step), ("to", req.to_step), *[("skip", s) for s in req.skip]]:
+        if sid is not None and sid not in ids:
+            raise ShimError(f"{what}: LibreLane's {req.flow} flow has no step '{sid}'")
+
+    initial_state = State()
+    if req.from_step and ids.index(req.from_step) > 0:
+        if not req.resume_from:
+            raise ShimError(f"starting at '{req.from_step}' needs an earlier run (resume_from)")
+        initial_state, came_from = state_before(req.resume_from, ids, req.from_step, State)
+        sys.stderr.write(f"[indie] resuming with the state of '{came_from}' from {req.resume_from}\n")
+
+    cancelled = threading.Event()
+
+    def on_signal(signum: int, _frame: Any) -> None:
+        cancelled.set()
+        terminate_children()
+        writer.flow_finished(False, True, "cancelled")
+        os._exit(0)
+
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            signal.signal(sig, on_signal)
+        except (ValueError, OSError):
+            pass
+
+    try:
+        from librelane.logging import options as ll_options
+        from librelane.logging import register_additional_handler
+
+        ll_options.set_show_progress_bar(False)
+    except ImportError as e:
+        raise ShimError(f"this LibreLane lacks the logging API the shim needs: {e}") from None
+
+    observer = Observer(writer, steps, dict(initial_state.metrics) if initial_state else {})
+    # Our handler replaces the rich console handlers: nothing of LibreLane reaches stdout.
+    ll_logger = logging.getLogger("__librelane__")
+    for handler in list(ll_logger.handlers):
+        ll_logger.removeHandler(handler)
+    register_additional_handler(StepHandler(observer))
+
+    try:
+        flow = flow_cls(
+            req.config,
+            pdk=req.pdk,
+            pdk_root=req.pdk_root,
+            scl=req.std_cell_lib,
+            design_dir=req.design_dir,
+        )
+    except Exception as e:  # InvalidConfig, unknown PDK, ...
+        observer.skip_rest()
+        writer.diagnostic(
+            "",
+            {"severity": "error", "tool": "librelane", "message": f"{type(e).__name__}: {e}"},
+        )
+        return finish(False, f"LibreLane rejected the configuration: {e}")
+
+    install_step_hook(Step, observer)
+
+    runs_root = os.path.join(os.path.abspath(req.design_dir), "runs")
+    run_dir = os.path.abspath(req.run_dir)
+    kwargs: Dict[str, Any] = {}
+    if run_dir.startswith(runs_root + os.sep):
+        kwargs["tag"] = os.path.relpath(run_dir, runs_root).replace(os.sep, "/")
+    else:
+        kwargs["_force_run_dir"] = run_dir
+
+    error: Optional[BaseException] = None
+    try:
+        flow.start(
+            with_initial_state=initial_state,
+            frm=req.from_step,
+            to=req.to_step,
+            skip=req.skip or None,
+            **kwargs,
+        )
+    except BaseException as e:  # FlowError and friends: the failing step was already reported
+        error = e
+
+    observer.skip_rest()
+    if error is None:
+        return finish(True, "flow complete")
+    if observer.failed is None:
+        writer.diagnostic(
+            "",
+            {"severity": "error", "tool": "librelane", "message": f"{type(error).__name__}: {error}"},
+        )
+        return finish(False, f"the flow stopped: {error}")
+    summary = f"step {observer.failed} failed"
+    if len(observer.deferred) > 1:
+        summary = f"{len(observer.deferred)} checks failed (first: {observer.failed})"
+    return finish(False, summary)
+
+
+def list_steps(flow_name: str) -> int:
+    Flow, _State, _Step = import_librelane()
+    flow_cls = find_flow_class(Flow, flow_name)
+    try:
+        from librelane.__version__ import __version__ as version
+    except ImportError:
+        version = "unknown"
+    json.dump(
+        {"flow": flow_name, "librelane": version, "steps": describe_steps(flow_cls)},
+        sys.stdout,
+        indent=2,
+    )
+    sys.stdout.write("\n")
+    return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(prog="run_librelane.py", description=__doc__.split("\n")[0])
+    parser.add_argument("--request", help="request JSON written by indie-flow")
+    parser.add_argument("--list-steps", action="store_true", help="print the flow's steps as JSON and exit")
+    parser.add_argument("--flow", default=FLOW_NAME, help="with --list-steps: the flow (default Classic)")
+    args = parser.parse_args(argv)
+    try:
+        prepare_environment()
+        if args.list_steps:
+            return list_steps(args.flow)
+        if not args.request:
+            parser.error("--request is required")
+        req = load_request(args.request)
+        writer = EventWriter.claim_stdout()
+        return run(req, writer)
+    except ShimError as e:
+        sys.stderr.write(f"indie-shim: {e}\n")
+        return 3

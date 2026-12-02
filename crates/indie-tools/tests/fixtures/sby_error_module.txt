@@ -1,0 +1,13 @@
+SBY 18:47:32 [notop_bmc] Removing directory 'C:\proj\runs\formal\r1\notop_bmc'.
+SBY 18:47:32 [notop_bmc] Copy 'C:\proj\runs\formal\r1\..\..\..\rtl2\ok.v' to 'C:\proj\runs\formal\r1\notop_bmc\src\rtl\ok.v'.
+SBY 18:47:32 [notop_bmc] engine_0: smtbmc z3
+SBY 18:47:32 [notop_bmc] base: starting process "cd notop_bmc/src& yosys -ql ../model/design.log ../model/design.ys"
+SBY 18:47:34 [notop_bmc] base: ERROR: Module `nothing' not found!
+SBY 18:47:34 [notop_bmc] base: finished (returncode=1)
+SBY 18:47:34 [notop_bmc] base: task failed. ERROR.
+SBY 18:47:34 [notop_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:02 (2)
+SBY 18:47:34 [notop_bmc] summary: Elapsed process time unvailable on Windows
+SBY 18:47:34 [notop_bmc] summary: engine_0 (smtbmc z3) did not return a status
+SBY 18:47:34 [notop_bmc] summary: engine_0 did not produce any traces
+SBY 18:47:34 [notop_bmc] DONE (ERROR, rc=16)
+SBY 18:47:34 The following tasks failed: ['bmc']

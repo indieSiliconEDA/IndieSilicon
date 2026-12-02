@@ -1,0 +1,138 @@
+/* First-run wizard. Tokens only (styles/theme.css); steps are a list on the left, one kit Card on the right. */
+
+.wiz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-4) var(--space-6) var(--space-8);
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--surface-1);
+}
+.wiz__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.wiz__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+.wiz__body {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  max-width: 1000px;
+}
+.wiz__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiz__step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wiz__step:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.wiz__step[aria-current="step"] {
+  border-color: var(--teal-strong);
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.wiz__step:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.wiz__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.wiz__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.wiz__running {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.wiz__group {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.wiz__group legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+.wiz__row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.wiz__pdks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wiz__pdks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.wiz__output,
+.wiz__path {
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .wiz__body {
+    grid-template-columns: 1fr;
+  }
+  .wiz__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wiz__main .doc-backends {
+  margin-top: var(--space-3);
+}

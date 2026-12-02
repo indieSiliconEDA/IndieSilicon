@@ -1,0 +1,37 @@
+{
+  "hits": [
+    {
+      "decl": {
+        "column": 25,
+        "end_column": 26,
+        "end_line": 4,
+        "file": "rtl/leaf.v",
+        "line": 4
+      },
+      "direction": "out",
+      "instance": "top.u_mid.u_a",
+      "kind": "variable",
+      "module": "leaf",
+      "name": "q",
+      "path": "top.u_mid.u_a.q",
+      "type": "reg[3:0]"
+    },
+    {
+      "decl": {
+        "column": 25,
+        "end_column": 26,
+        "end_line": 4,
+        "file": "rtl/leaf.v",
+        "line": 4
+      },
+      "direction": "out",
+      "instance": "top.u_mid.u_b",
+      "kind": "variable",
+      "module": "leaf",
+      "name": "q",
+      "path": "top.u_mid.u_b.q",
+      "type": "reg[3:0]"
+    }
+  ],
+  "scoped": true
+}

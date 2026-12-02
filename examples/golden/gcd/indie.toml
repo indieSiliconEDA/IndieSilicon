@@ -1,0 +1,27 @@
+# Golden design: gcd, a small iterative greatest-common-divisor unit (about 250 cells).
+# Written for IndieSilicon (see NOTICE).
+[project]
+name = "gcd"
+top = "gcd"
+
+[sources]
+rtl = ["rtl/*.v"]
+
+[sim]
+simulator = "icarus"
+testbench = ["tb/*.v"]
+top = "gcd_tb"
+
+[pdk]
+name = "sky130A"
+std_cell_lib = "sky130_fd_sc_hd"
+
+[constraints]
+clock_port = "clk"
+clock_period_ns = 10.0
+
+[flow]
+engine = "librelane"
+
+[flow.config]
+FP_CORE_UTIL = 40

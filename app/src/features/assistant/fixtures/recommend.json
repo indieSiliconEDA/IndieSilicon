@@ -1,0 +1,63 @@
+{
+  "hardware": {
+    "free_ram_bytes": 8000000000,
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "gpu_vram_mib": 4096,
+    "total_ram_bytes": 16500000000
+  },
+  "recommendation": {
+    "alternatives": [
+      {
+        "fits": true,
+        "licence_class": "permissive",
+        "licence_label": "Apache-2.0",
+        "name": "Qwen2.5-Coder 0.5B",
+        "size_bytes": 398000000,
+        "tag": "qwen2.5-coder:0.5b"
+      },
+      {
+        "fits": true,
+        "licence_class": "permissive",
+        "licence_label": "Apache-2.0",
+        "name": "Qwen2.5-Coder 1.5B",
+        "size_bytes": 986000000,
+        "tag": "qwen2.5-coder:1.5b"
+      },
+      {
+        "fits": true,
+        "licence_class": "non-commercial",
+        "licence_label": "Qwen-Research licence: non-commercial",
+        "name": "Qwen2.5-Coder 3B",
+        "size_bytes": 1900000000,
+        "tag": "qwen2.5-coder:3b"
+      },
+      {
+        "fits": false,
+        "licence_class": "permissive",
+        "licence_label": "Apache-2.0",
+        "name": "Qwen2.5-Coder 14B",
+        "size_bytes": 9000000000,
+        "tag": "qwen2.5-coder:14b"
+      },
+      {
+        "fits": false,
+        "licence_class": "permissive",
+        "licence_label": "Apache-2.0",
+        "name": "Qwen2.5-Coder 32B",
+        "size_bytes": 20000000000,
+        "tag": "qwen2.5-coder:32b"
+      },
+      {
+        "fits": true,
+        "licence_class": "permissive",
+        "licence_label": "Apache-2.0",
+        "name": "Qwen3 4B",
+        "size_bytes": 2500000000,
+        "tag": "qwen3:4b"
+      }
+    ],
+    "name": "Qwen2.5-Coder 7B",
+    "reason": "Qwen2.5-Coder 7B (Apache-2.0) suits it: this machine has 15.4 GiB of RAM.",
+    "tag": "qwen2.5-coder:7b"
+  }
+}

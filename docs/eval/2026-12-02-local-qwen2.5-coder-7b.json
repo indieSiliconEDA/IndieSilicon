@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-02",
+  "design": {
+    "budget": {
+      "max_model_secs": 1200,
+      "max_repairs": 3,
+      "max_steps": 30,
+      "max_tokens": 400000
+    },
+    "flow": null,
+    "lint_tool": "icarus",
+    "passed": 0,
+    "summaries": [
+      {
+        "design": "uart_tx",
+        "failures": [
+          "try 1: golden simulation: FAIL (127 problem(s)) (FAIL: byte 55 bit slot 1 (cycle 10): tx=0 expected 1)",
+          "try 2: golden simulation: iverilog compile failed (1 problem(s)) (golden_tb.v:11: parameter `CLKS_PER_BIT` not found in `tb_golden.dut`.)",
+          "try 3: golden simulation: FAIL (53 problem(s)) (FAIL: not idle after reset (tx=0 busy=1))"
+        ],
+        "mean_model_calls": 3.0,
+        "mean_wall_s": 410.46577243333337,
+        "passed": 0,
+        "tokens": 52039,
+        "tries": 3
+      }
+    ],
+    "synth": true,
+    "total": 3,
+    "tries": [
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": false,
+          "repair_calls": 3,
+          "stop": "the sim step still fails after 3 repair rounds ([agent] autopilot_max_repairs)"
+        },
+        "design": "uart_tx",
+        "dir": "F:/IndieSilicon-downloads/eval-work\\uart_tx-try1",
+        "failure": "golden simulation: FAIL (127 problem(s)) (FAIL: byte 55 bit slot 1 (cycle 10): tx=0 expected 1)",
+        "files": [
+          "rtl/uart_tx.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 23383,
+        "lint": {
+          "errors": [],
+          "ok": true,
+          "summary": "iverilog clean: 1 file(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 385.752,
+        "n": 1,
+        "output_tokens": 2320,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "FAIL: byte 55 bit slot 1 (cycle 10): tx=0 expected 1",
+            "FAIL: byte 55 busy low during bit slot 1",
+            "FAIL: byte 55 bit slot 2 (cycle 18): tx=1 expected 0"
+          ],
+          "ok": false,
+          "summary": "FAIL (127 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [],
+          "ok": false,
+          "summary": "could not run: yosys not found (looked in: native, wsl:Ubuntu, docker:). Run `indie doctor` for details.",
+          "timed_out": false
+        },
+        "wall_s": 388.3239452
+      },
+      {
+        "autopilot": {
+          "model_calls": 4,
+          "outcome": "failed",
+          "own_tests_passed": true,
+          "repair_calls": 2,
+          "stop": "the synth step could not run: yosys not found (looked in: native, wsl:Ubuntu, docker:). Run `indie doctor` for details."
+        },
+        "design": "uart_tx",
+        "dir": "F:/IndieSilicon-downloads/eval-work\\uart_tx-try2",
+        "failure": "golden simulation: iverilog compile failed (1 problem(s)) (golden_tb.v:11: parameter `CLKS_PER_BIT` not found in `tb_golden.dut`.)",
+        "files": [
+          "rtl/uart_tx.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 17700,
+        "lint": {
+          "errors": [],
+          "ok": true,
+          "summary": "iverilog clean: 1 file(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 720.272,
+        "n": 2,
+        "output_tokens": 3008,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "golden_tb.v:11: parameter `CLKS_PER_BIT` not found in `tb_golden.dut`."
+          ],
+          "ok": false,
+          "summary": "iverilog compile failed (1 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [],
+          "ok": false,
+          "summary": "could not run: yosys not found (looked in: native, wsl:Ubuntu, docker:). Run `indie doctor` for details.",
+          "timed_out": false
+        },
+        "wall_s": 721.9686546
+      },
+      {
+        "autopilot": {
+          "model_calls": 1,
+          "outcome": "failed",
+          "own_tests_passed": true,
+          "repair_calls": 0,
+          "stop": "the synth step could not run: yosys not found (looked in: native, wsl:Ubuntu, docker:). Run `indie doctor` for details."
+        },
+        "design": "uart_tx",
+        "dir": "F:/IndieSilicon-downloads/eval-work\\uart_tx-try3",
+        "failure": "golden simulation: FAIL (53 problem(s)) (FAIL: not idle after reset (tx=0 busy=1))",
+        "files": [
+          "rtl/uart_tx.v"
+        ],
+        "flow_ok": null,
+        "input_tokens": 4849,
+        "lint": {
+          "errors": [],
+          "ok": true,
+          "summary": "iverilog clean: 1 file(s), 0 warning(s)",
+          "timed_out": false
+        },
+        "model_s": 119.711,
+        "n": 3,
+        "output_tokens": 779,
+        "passed": false,
+        "sim": {
+          "errors": [
+            "FAIL: not idle after reset (tx=0 busy=1)",
+            "FAIL: byte 55 bit slot 1 (cycle 10): tx=0 expected 1",
+            "FAIL: byte 55 bit slot 1 (cycle 14): tx=0 expected 1"
+          ],
+          "ok": false,
+          "summary": "FAIL (53 problem(s))",
+          "timed_out": false
+        },
+        "synth": {
+          "errors": [],
+          "ok": false,
+          "summary": "could not run: yosys not found (looked in: native, wsl:Ubuntu, docker:). Run `indie doctor` for details.",
+          "timed_out": false
+        },
+        "wall_s": 121.1047175
+      }
+    ],
+    "tries_per_design": 3
+  },
+  "meta": {
+    "docs_hash": "de1e51653171",
+    "hardware": "RTX 3050 Ti 4 GB, 15.4 GB RAM",
+    "indie_version": "0.1.0",
+    "num_ctx": 16384
+  },
+  "model": "qwen2.5-coder:7b",
+  "provider": "local"
+}

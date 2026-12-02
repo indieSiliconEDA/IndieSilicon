@@ -1,0 +1,22 @@
+[
+  {
+    "name": "uart_tx",
+    "top": "uart_tx",
+    "spec": "A UART transmitter, 8 data bits, no parity, 1 stop bit (8N1), least significant bit first. The module is called uart_tx. Parameter: CLKS_PER_BIT (default 8), the number of clock cycles of one bit. Ports: input clk; input rst_n (reset, active low); input [7:0] data; input start; output tx; output busy. While idle, tx is 1 and busy is 0. When start is 1 at a rising clock edge while busy is 0, the byte on data is sent: one start bit (tx = 0), the 8 data bits with bit 0 first, then one stop bit (tx = 1), each lasting exactly CLKS_PER_BIT clock cycles. busy is 1 from the clock edge that accepts start until the stop bit has finished, then busy returns to 0 and tx stays 1. start is ignored while busy is 1."
+  },
+  {
+    "name": "spi_master",
+    "top": "spi_master",
+    "spec": "An SPI master, mode 0 (clock idles low, data is sampled on the rising edge of sclk, outputs change on the falling edge), 8 bits per transfer, most significant bit first. The module is called spi_master. Parameter: CLKS_PER_HALF (default 2), the number of clk cycles in half a period of sclk. Ports: input clk; input rst_n (reset, active low); input start; input [7:0] tx_data; output [7:0] rx_data; output done; output sclk; output mosi; input miso; output cs_n. While idle, cs_n is 1 and sclk is 0. When start is 1 at a rising clk edge while idle, cs_n goes low, tx_data is shifted out on mosi (the first bit is already on mosi before the first rising edge of sclk), exactly 8 sclk pulses are produced, and miso is sampled on each rising edge of sclk into rx_data, most significant bit first. After the 8th pulse cs_n goes high again and done is 1 for exactly one clk cycle; rx_data holds the received byte when done is 1."
+  },
+  {
+    "name": "sync_fifo",
+    "top": "sync_fifo",
+    "spec": "A synchronous FIFO with one clock. The module is called sync_fifo. Parameters: WIDTH (default 8), DEPTH (default 4). Ports: input clk; input rst_n (reset, active low, empties the FIFO); input wr_en; input [WIDTH-1:0] din; input rd_en; output [WIDTH-1:0] dout; output full; output empty. A write is accepted at a rising clock edge when wr_en is 1 and full is 0; a read is accepted when rd_en is 1 and empty is 0; both may happen at the same edge. Words come out in the order they went in. dout always shows the oldest word while empty is 0 (first-word-fall-through): a read only removes it. full is 1 when the FIFO holds DEPTH words, empty is 1 when it holds none. A write while full and a read while empty are ignored."
+  },
+  {
+    "name": "counter_en",
+    "top": "counter",
+    "spec": "A binary up counter with an enable. The module is called counter. Parameter: WIDTH (default 8). Ports: input clk; input rst_n (reset, active low, sets the count to 0); input en; output [WIDTH-1:0] count. At each rising clock edge, if en is 1 the count increases by one and wraps to 0 after its largest value; if en is 0 the count keeps its value."
+  }
+]

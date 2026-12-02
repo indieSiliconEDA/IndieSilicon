@@ -1,0 +1,26 @@
+{
+  "allow_remote": false,
+  "claude_configured": true,
+  "claude_model": "claude-sonnet-5-5",
+  "local": {
+    "base_url": "http://127.0.0.1:11434",
+    "configured_model": "qwen2.5-coder:7b",
+    "models": [],
+    "next_step": {
+      "action": "start_ollama",
+      "message": "Ollama is installed but not running. Open Ollama from the Start menu (it runs in the tray), or run `ollama serve` in a terminal."
+    },
+    "ollama_installed": true,
+    "ollama_path": "C:\\Users\\me\\AppData\\Local\\Programs\\Ollama\\ollama.exe",
+    "running": false,
+    "state": "ollama_not_running",
+    "store": {
+      "free_bytes": 54100000000,
+      "path": "F:\\Qwen2.5\\Models",
+      "source": "OLLAMA_MODELS",
+      "total_bytes": 785000000000
+    }
+  },
+  "model": "qwen2.5-coder:7b",
+  "provider": "local"
+}

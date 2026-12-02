@@ -1,0 +1,47 @@
+[package]
+name = "indie-app"
+description = "IndieSilicon Studio: Tauri desktop shell around indie-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "indie_app_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+indie-core.workspace = true
+indie-project.workspace = true
+indie-toolhost.workspace = true
+indie-agent.workspace = true
+indie-model.workspace = true
+indie-wave.workspace = true
+indie-lsp.workspace = true
+indie-exec.workspace = true
+indie-flow.workspace = true
+indie-pdk.workspace = true
+indie-signoff.workspace = true
+indie-layout.workspace = true
+indie-setup.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+dunce.workspace = true
+chrono.workspace = true
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-updater = "2"
+portable-pty = "0.9"
+tokio = { version = "1", features = ["rt", "macros", "sync", "time"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+indie-tools.workspace = true
+indie-flow = { workspace = true, features = ["test-util"] }
+indie-agent = { workspace = true, features = ["test-util"] }
+indie-toolhost = { workspace = true, features = ["test-util"] }
+indie-layout = { workspace = true, features = ["test-util"] }

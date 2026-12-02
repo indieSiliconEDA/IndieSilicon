@@ -1,0 +1,33 @@
+# Pinned tool bundles installed by `indie setup` (CLAUDE.md rule 8: never "latest").
+# Hashes are the SHA-256 of the release asset. They come from the `digest` field GitHub
+# publishes for each asset of https://github.com/YosysHQ/oss-cad-suite-build/releases/tag/2026-11-26
+# and the Windows one was re-computed locally from the downloaded file.
+
+[oss-cad-suite]
+version = "2026-11-26"
+description = "OSS CAD Suite (Yosys, SBY, EQY, Icarus, Verilator, solvers, ...)"
+
+[oss-cad-suite.platforms.windows-x64]
+url = "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-11-26/oss-cad-suite-windows-x64-20261126.tgz"
+sha256 = "7121ec44c77fe583916f505f5ccf0c7b72e8c21a7fbb22d5bb18753727f0a30f"
+size = 609669239
+
+[oss-cad-suite.platforms.linux-x64]
+url = "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-11-26/oss-cad-suite-linux-x64-20261126.tgz"
+sha256 = "77016d83b35ee44be9854abb4e96a89719c123d1e0b6a124a63cdf7a731d82d5"
+size = 754636443
+
+[oss-cad-suite.platforms.linux-arm64]
+url = "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-11-26/oss-cad-suite-linux-arm64-20261126.tgz"
+sha256 = "6c2bd3acde85d6d4e629ce22efc7877f84fa71e3d823b7fc9c08280e302ca43d"
+size = 691807002
+
+[oss-cad-suite.platforms.darwin-x64]
+url = "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-11-26/oss-cad-suite-darwin-x64-20261126.tgz"
+sha256 = "63ff0302bc94a8b916ffded456cd214975b49ad09d6fd7989235dc5dab127451"
+size = 511743778
+
+[oss-cad-suite.platforms.darwin-arm64]
+url = "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-11-26/oss-cad-suite-darwin-arm64-20261126.tgz"
+sha256 = "4eebf57f71b739924d0402ed72debacf664323b31d08016c27e353ff40b7b0f7"
+size = 545886714

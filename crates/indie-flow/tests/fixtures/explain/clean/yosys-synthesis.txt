@@ -1,0 +1,1185 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
+
+1. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
+Imported 428 cell types from liberty file.
+
+2. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+3. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+4. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+5. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+6. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz
+Imported 1 cell types from liberty file.
+
+7. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz
+Imported 2 cell types from liberty file.
+
+8. Executing Liberty frontend: /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz
+Imported 5 cell types from liberty file.
+[INFO] Using SDC file '/work/runs/flow/20261130-111347/06-yosys-synthesis/synthesis.abc.sdc' for ABC…
+
+9. Executing Verilog-2005 frontend: /work/rtl/spm.v
+Parsing SystemVerilog input from `/work/rtl/spm.v' to AST representation.
+Storing AST representation for module `$abstract\spm'.
+Storing AST representation for module `$abstract\delayed_serial_adder'.
+Successfully finished Verilog frontend.
+
+10. Executing HIERARCHY pass (managing design hierarchy).
+
+11. Executing AST frontend in derive mode using pre-parsed AST for module `\spm'.
+Generating RTLIL representation for module `\spm'.
+
+11.1. Analyzing design hierarchy..
+Top module:  \spm
+
+11.2. Executing AST frontend in derive mode using pre-parsed AST for module `\delayed_serial_adder'.
+Generating RTLIL representation for module `\delayed_serial_adder'.
+
+11.3. Analyzing design hierarchy..
+Top module:  \spm
+Used module:     \delayed_serial_adder
+
+11.4. Analyzing design hierarchy..
+Top module:  \spm
+Used module:     \delayed_serial_adder
+Removing unused module `$abstract\delayed_serial_adder'.
+Removing unused module `$abstract\spm'.
+Removed 2 unused modules.
+Renaming module spm to spm.
+
+12. Executing ATTRMAP pass (move or copy attributes).
+
+13. Executing TRIBUF pass.
+
+14. Executing HIERARCHY pass (managing design hierarchy).
+
+14.1. Analyzing design hierarchy..
+Top module:  \spm
+Used module:     \delayed_serial_adder
+
+14.2. Analyzing design hierarchy..
+Top module:  \spm
+Used module:     \delayed_serial_adder
+Removed 0 unused modules.
+
+15. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+16. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $/work/rtl/spm.v:64$proc$1097 in module delayed_serial_adder.
+Removed a total of 0 dead cases.
+
+17. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 2 redundant assignments.
+Promoted 0 assignments to connections.
+
+18. Executing PROC_INIT pass (extract init attributes).
+
+19. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst in `\delayed_serial_adder.$/work/rtl/spm.v:64$proc$1097'.
+
+20. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+21. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\delayed_serial_adder.$/work/rtl/spm.v:64$proc$1097'.
+     1/2: $0\y_out[0:0]
+     2/2: $0\last_carry[0:0]
+
+22. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+23. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\delayed_serial_adder.\y_out' using process `\delayed_serial_adder.$/work/rtl/spm.v:64$proc$1097'.
+  created $adff cell `$procdff$1103' with positive edge clock and positive level reset.
+Creating register for signal `\delayed_serial_adder.\last_carry' using process `\delayed_serial_adder.$/work/rtl/spm.v:64$proc$1097'.
+  created $adff cell `$procdff$1108' with positive edge clock and positive level reset.
+
+24. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+25. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `delayed_serial_adder.$/work/rtl/spm.v:64$proc$1097'.
+Cleaned up 0 empty switches.
+
+26. Executing CHECK pass (checking for obvious problems).
+Checking module spm...
+Checking module delayed_serial_adder...
+Found and reported 0 problems.
+
+27. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+Optimizing module delayed_serial_adder.
+<suppressed ~4 debug messages>
+
+28. Executing FLATTEN pass (flatten design).
+Deleting now unused module delayed_serial_adder.
+<suppressed ~32 debug messages>
+
+29. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+<suppressed ~1 debug messages>
+
+30. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+Removed 96 unused cells and 289 unused wires.
+<suppressed ~98 debug messages>
+
+31. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+32. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 191 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+33. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+34. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spm.
+Performed a total of 0 changes.
+
+35. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 191 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+36. Executing OPT_DFF pass (perform DFF optimizations).
+
+37. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+38. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+39. Executing FSM pass (extract and optimize FSM).
+
+39.1. Executing FSM_DETECT pass (finding FSMs in design).
+
+39.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+39.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+39.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+39.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+39.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+39.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+39.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+40. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+41. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 191 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+42. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+43. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spm.
+Performed a total of 0 changes.
+
+44. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 191 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+45. Executing OPT_DFF pass (perform DFF optimizations).
+
+46. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+47. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+48. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 2) from port A of cell spm.$flatten\dsa[0].$/work/rtl/spm.v:62$add$1096 ($add).
+
+49. Executing PEEPOPT pass (run peephole optimizers).
+
+50. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+51. Executing BOOTH pass (map to Booth multipliers).
+Mapped 0 multipliers.
+
+52. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module spm:
+  creating $macc model for $flatten\dsa[0].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[10].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[10].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[11].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[11].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[12].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[12].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[13].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[13].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[14].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[14].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[15].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[15].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[16].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[16].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[17].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[17].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[18].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[18].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[19].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[19].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[1].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[1].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[20].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[20].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[21].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[21].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[22].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[22].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[23].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[23].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[24].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[24].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[25].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[25].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[26].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[26].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[27].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[27].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[28].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[28].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[29].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[29].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[2].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[2].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[30].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[30].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[31].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[31].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[3].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[3].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[4].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[4].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[5].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[5].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[6].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[6].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[7].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[7].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[8].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[8].$/work/rtl/spm.v:62$add$1096 ($add).
+  creating $macc model for $flatten\dsa[9].$/work/rtl/spm.v:62$add$1095 ($add).
+  creating $macc model for $flatten\dsa[9].$/work/rtl/spm.v:62$add$1096 ($add).
+  merging $macc model for $flatten\dsa[9].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[9].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[8].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[8].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[7].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[7].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[6].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[6].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[5].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[5].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[4].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[4].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[3].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[3].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[31].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[31].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[30].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[30].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[2].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[2].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[29].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[29].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[28].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[28].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[27].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[27].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[26].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[26].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[25].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[25].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[24].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[24].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[23].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[23].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[22].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[22].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[21].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[21].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[20].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[20].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[1].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[1].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[19].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[19].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[18].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[18].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[17].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[17].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[16].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[16].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[15].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[15].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[14].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[14].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[13].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[13].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[12].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[12].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[11].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[11].$/work/rtl/spm.v:62$add$1096.
+  merging $macc model for $flatten\dsa[10].$/work/rtl/spm.v:62$add$1095 into $flatten\dsa[10].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[29].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[23].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[31].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[22].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[27].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[21].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[3].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[20].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[2].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[1].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[4].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[19].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[26].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[18].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[5].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[17].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[28].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[16].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[6].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[15].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[25].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[14].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[7].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[13].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[30].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[12].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[8].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[11].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[24].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[10].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[9].$/work/rtl/spm.v:62$add$1096.
+  creating $alu model for $macc $flatten\dsa[0].$/work/rtl/spm.v:62$add$1096.
+  creating $alu cell for $flatten\dsa[0].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1141
+  creating $alu cell for $flatten\dsa[9].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1144
+  creating $alu cell for $flatten\dsa[10].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1147
+  creating $alu cell for $flatten\dsa[24].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1150
+  creating $alu cell for $flatten\dsa[11].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1153
+  creating $alu cell for $flatten\dsa[8].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1156
+  creating $alu cell for $flatten\dsa[12].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1159
+  creating $alu cell for $flatten\dsa[30].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1162
+  creating $alu cell for $flatten\dsa[13].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1165
+  creating $alu cell for $flatten\dsa[7].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1168
+  creating $alu cell for $flatten\dsa[14].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1171
+  creating $alu cell for $flatten\dsa[25].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1174
+  creating $alu cell for $flatten\dsa[15].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1177
+  creating $alu cell for $flatten\dsa[6].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1180
+  creating $alu cell for $flatten\dsa[16].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1183
+  creating $alu cell for $flatten\dsa[28].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1186
+  creating $alu cell for $flatten\dsa[17].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1189
+  creating $alu cell for $flatten\dsa[5].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1192
+  creating $alu cell for $flatten\dsa[18].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1195
+  creating $alu cell for $flatten\dsa[26].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1198
+  creating $alu cell for $flatten\dsa[19].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1201
+  creating $alu cell for $flatten\dsa[4].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1204
+  creating $alu cell for $flatten\dsa[1].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1207
+  creating $alu cell for $flatten\dsa[2].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1210
+  creating $alu cell for $flatten\dsa[20].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1213
+  creating $alu cell for $flatten\dsa[3].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1216
+  creating $alu cell for $flatten\dsa[21].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1219
+  creating $alu cell for $flatten\dsa[27].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1222
+  creating $alu cell for $flatten\dsa[22].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1225
+  creating $alu cell for $flatten\dsa[31].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1228
+  creating $alu cell for $flatten\dsa[23].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1231
+  creating $alu cell for $flatten\dsa[29].$/work/rtl/spm.v:62$add$1096: $auto$alumacc.cc:578:replace_alu$1234
+  created 32 $alu and 0 $macc cells.
+
+53. Executing ARITH_TREE pass.
+
+54. Executing SHARE pass (SAT-based resource sharing).
+
+55. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+56. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 191 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+57. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+58. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spm.
+Performed a total of 0 changes.
+
+59. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 191 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+60. Executing OPT_DFF pass (perform DFF optimizations).
+
+61. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+Removed 31 unused cells and 31 unused wires.
+<suppressed ~32 debug messages>
+
+62. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+63. Rerunning OPT passes. (Maybe there is more to do…)
+
+64. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+65. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spm.
+Performed a total of 0 changes.
+
+66. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 160 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+67. Executing OPT_DFF pass (perform DFF optimizations).
+
+68. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+69. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+70. Executing MEMORY pass.
+
+70.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+70.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+70.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+70.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+70.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+70.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+70.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+70.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+70.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+70.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+71. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+72. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+73. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 160 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+74. Executing OPT_DFF pass (perform DFF optimizations).
+
+75. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+76. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+77. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+78. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 160 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+79. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+80. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spm.
+Performed a total of 0 changes.
+
+81. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 160 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+82. Executing OPT_SHARE pass.
+
+83. Executing OPT_DFF pass (perform DFF optimizations).
+
+84. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+85. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+86. Executing TECHMAP pass (map to technology primitives).
+
+86.1. Executing Verilog-2005 frontend: /foss/tools/yosys/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/foss/tools/yosys/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+86.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $adff.
+Using template $paramod$1d1e68f77481583066c6d429218f48ea9d5739b3\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $not.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000010 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000010 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $or.
+No more expansions possible.
+<suppressed ~831 debug messages>
+
+87. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+<suppressed ~483 debug messages>
+
+88. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 317 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+89. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $auto$ff.cc:337:slice$1239 ($_DFF_PN0_) from module spm (D = 1'0, Q = \dsa[0].last_carry).
+Setting constant 0-bit at position 0 on $auto$ff.cc:337:slice$2019 ($_DFFE_PN0N_) from module spm.
+
+90. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+Removed 33 unused cells and 1284 unused wires.
+<suppressed ~35 debug messages>
+
+91. Rerunning OPT passes (Removed registers in this run.)
+
+92. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+<suppressed ~1 debug messages>
+
+93. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 282 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+94. Executing OPT_DFF pass (perform DFF optimizations).
+
+95. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+96. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+97. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 282 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+98. Executing OPT_DFF pass (perform DFF optimizations).
+
+99. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+100. Executing ABC pass (technology mapping using ABC).
+
+100.1. Summary of detected clock domains:
+  32 cells in clk={ }, en={ }, arst={ }, srst={ }
+  250 cells in clk=\clk, en={ }, arst=!\rst, srst={ }
+
+100.2. Extracting gate netlist of module `\spm' to `<abc-temp-dir>/input.blif'..
+No matching clock domain found. Not extracting any FF cells.
+
+100.3. Extracting gate netlist of module `\spm' to `<abc-temp-dir>/input.blif'..
+Found matching posedge clock domain: \clk, asynchronously reset by !\rst
+
+100.3.1. Executed ABC.
+Extracted 0 gates and 0 wires to a netlist network with 0 inputs and 0 outputs.
+Don't call ABC as there is nothing to map.
+Removing temp directory.
+
+100.3.1. Executed ABC.
+Extracted 187 gates and 282 wires to a netlist network with 95 inputs and 63 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)
+ABC: abc 01> empty
+ABC: abc 01> source <abc-temp-dir>/abc.script
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+ABC: abc 07> echo YOSYS_ABC_END
+
+100.3.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       32
+ABC RESULTS:              NAND cells:       93
+ABC RESULTS:               XOR cells:       62
+ABC RESULTS:        internal signals:      124
+ABC RESULTS:           input signals:       95
+ABC RESULTS:          output signals:       63
+Removing temp directory.
+Removing global temp directory.
+
+101. Executing OPT pass (performing simple optimizations).
+
+101.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+101.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 282 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+101.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+101.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+Removed 0 unused cells and 282 unused wires.
+<suppressed ~32 debug messages>
+
+101.5. Finished fast OPT passes.
+
+102. Executing HIERARCHY pass (managing design hierarchy).
+
+102.1. Analyzing design hierarchy..
+Top module:  \spm
+
+102.2. Analyzing design hierarchy..
+Top module:  \spm
+Removed 0 unused modules.
+
+103. Executing CHECK pass (checking for obvious problems).
+Checking module spm...
+Found and reported 0 problems.
+
+104. Printing statistics.
+
+=== spm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      419 wires
+      513 wire bits
+      295 public wires
+      389 public wire bits
+        5 ports
+       36 port bits
+      282 cells
+       32   $_AND_
+       63   $_DFF_PN0_
+       93   $_NAND_
+       62   $_XOR_
+       32   $scopeinfo
+
+105. Executing OPT pass (performing simple optimizations).
+
+105.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+105.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 282 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+105.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \spm..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+105.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \spm.
+Performed a total of 0 changes.
+
+105.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\spm'.
+Computing hashes of 282 cells of `\spm'.
+Finding duplicate cells in `\spm'.
+Removed a total of 0 cells.
+
+105.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+105.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+105.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module spm.
+
+105.9. Finished fast OPT passes. (There is nothing left to do.)
+
+106. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+Removed 32 unused cells and 165 unused wires.
+<suppressed ~197 debug messages>
+{
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+   "invocation": "stat -json -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz ",
+   "modules": {
+      "\\spm": {
+         "num_wires":         254,
+         "num_wire_bits":     285,
+         "num_pub_wires":     130,
+         "num_pub_wire_bits": 161,
+         "num_ports":         5,
+         "num_port_bits":     36,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         250,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "$_AND_": 32,
+            "$_DFF_PN0_": 63,
+            "$_NAND_": 93,
+            "$_XOR_": 62
+         }
+      }
+   },
+      "design": {
+         "num_wires":         254,
+         "num_wire_bits":     285,
+         "num_pub_wires":     130,
+         "num_pub_wire_bits": 161,
+         "num_ports":         5,
+         "num_port_bits":     36,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         250,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "$_AND_": 32,
+            "$_DFF_PN0_": 63,
+            "$_NAND_": 93,
+            "$_XOR_": 62
+         }
+      }
+}
+
+107. Printing statistics.
+
+=== spm ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      254 wires
+      285 wire bits
+      130 public wires
+      161 public wire bits
+        5 ports
+       36 port bits
+      250 cells
+       32   $_AND_
+       63   $_DFF_PN0_
+       93   $_NAND_
+       62   $_XOR_
+
+   Area for cell type $_AND_ is unknown!
+   Area for cell type $_DFF_PN0_ is unknown!
+   Area for cell type $_NAND_ is unknown!
+   Area for cell type $_XOR_ is unknown!
+
+[INFO] Applying tri-state buffer mapping from '/foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/tribuff_map.v'…
+
+108. Executing TECHMAP pass (map to technology primitives).
+
+108.1. Executing Verilog-2005 frontend: /foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/tribuff_map.v
+Parsing Verilog input from `/foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/tribuff_map.v' to AST representation.
+Generating RTLIL representation for module `$_TBUF_'.
+Successfully finished Verilog frontend.
+
+108.2. Continuing TECHMAP pass.
+No more expansions possible.
+<suppressed ~3 debug messages>
+
+109. Executing SIMPLEMAP pass (map simple cells to gate primitives).
+[INFO] Applying latch mapping from '/foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/latch_map.v'…
+
+110. Executing TECHMAP pass (map to technology primitives).
+
+110.1. Executing Verilog-2005 frontend: /foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/latch_map.v
+Parsing Verilog input from `/foss/pdks/sky130A/libs.tech/librelane/sky130_fd_sc_hd/latch_map.v' to AST representation.
+Generating RTLIL representation for module `$_DLATCH_P_'.
+Generating RTLIL representation for module `$_DLATCH_N_'.
+Successfully finished Verilog frontend.
+
+110.2. Continuing TECHMAP pass.
+No more expansions possible.
+<suppressed ~4 debug messages>
+
+111. Executing SIMPLEMAP pass (map simple cells to gate primitives).
+
+112. Executing DFFLIBMAP pass (mapping DFF/DLATCH cells to sequential cells from liberty file).
+  cell sky130_fd_sc_hd__dfxtp_1 (noninv, pins=3, area=20.02) is a direct match for cell type $_DFF_P_.
+  cell sky130_fd_sc_hd__dfrtn_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_NN0_.
+  cell sky130_fd_sc_hd__dfrtp_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_PN0_.
+  cell sky130_fd_sc_hd__dfstp_1 (noninv, pins=4, area=26.28) is a direct match for cell type $_DFF_PN1_.
+  cell sky130_fd_sc_hd__edfxtp_1 (noninv, pins=4, area=30.03) is a direct match for cell type $_DFFE_PP_.
+  cell sky130_fd_sc_hd__dfbbn_1 (noninv, pins=6, area=32.53) is a direct match for cell type $_DFFSR_NNN_.
+  cell sky130_fd_sc_hd__dfbbp_1 (noninv, pins=6, area=32.53) is a direct match for cell type $_DFFSR_PNN_.
+  cell sky130_fd_sc_hd__dlxtn_1 (noninv, pins=3, area=15.01) is a direct match for cell type $_DLATCH_N_.
+  cell sky130_fd_sc_hd__dlxtp_1 (noninv, pins=3, area=15.01) is a direct match for cell type $_DLATCH_P_.
+  cell sky130_fd_sc_hd__dlrtn_1 (noninv, pins=4, area=17.52) is a direct match for cell type $_DLATCH_NN0_.
+  cell sky130_fd_sc_hd__dlrtp_1 (noninv, pins=4, area=16.27) is a direct match for cell type $_DLATCH_PN0_.
+  final dff/dlatch cell mappings:
+    unmapped dff/dlatch cell: $_DFF_N_
+    \sky130_fd_sc_hd__dfxtp_1 _DFF_P_ (.CLK( C), .D( D), .Q( Q));
+    \sky130_fd_sc_hd__dfrtn_1 _DFF_NN0_ (.CLK_N( C), .D( D), .Q( Q), .RESET_B( R));
+    unmapped dff/dlatch cell: $_DFF_NN1_
+    unmapped dff/dlatch cell: $_DFF_NP0_
+    unmapped dff/dlatch cell: $_DFF_NP1_
+    \sky130_fd_sc_hd__dfrtp_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
+    \sky130_fd_sc_hd__dfstp_1 _DFF_PN1_ (.CLK( C), .D( D), .Q( Q), .SET_B( R));
+    unmapped dff/dlatch cell: $_DFF_PP0_
+    unmapped dff/dlatch cell: $_DFF_PP1_
+    unmapped dff/dlatch cell: $_DFFE_NN_
+    unmapped dff/dlatch cell: $_DFFE_NP_
+    unmapped dff/dlatch cell: $_DFFE_PN_
+    \sky130_fd_sc_hd__edfxtp_1 _DFFE_PP_ (.CLK( C), .D( D), .DE( E), .Q( Q));
+    \sky130_fd_sc_hd__dfbbn_1 _DFFSR_NNN_ (.CLK_N( C), .D( D), .Q( Q), .Q_N(~Q), .RESET_B( R), .SET_B( S));
+    unmapped dff/dlatch cell: $_DFFSR_NNP_
+    unmapped dff/dlatch cell: $_DFFSR_NPN_
+    unmapped dff/dlatch cell: $_DFFSR_NPP_
+    \sky130_fd_sc_hd__dfbbp_1 _DFFSR_PNN_ (.CLK( C), .D( D), .Q( Q), .Q_N(~Q), .RESET_B( R), .SET_B( S));
+    unmapped dff/dlatch cell: $_DFFSR_PNP_
+    unmapped dff/dlatch cell: $_DFFSR_PPN_
+    unmapped dff/dlatch cell: $_DFFSR_PPP_
+    \sky130_fd_sc_hd__dlxtn_1 _DLATCH_N_ (.D( D), .GATE_N( E), .Q( Q));
+    \sky130_fd_sc_hd__dlxtp_1 _DLATCH_P_ (.D( D), .GATE( E), .Q( Q));
+    \sky130_fd_sc_hd__dlrtn_1 _DLATCH_NN0_ (.D( D), .GATE_N( E), .Q( Q), .RESET_B( R));
+    unmapped dff/dlatch cell: $_DLATCH_NN1_
+    unmapped dff/dlatch cell: $_DLATCH_NP0_
+    unmapped dff/dlatch cell: $_DLATCH_NP1_
+    \sky130_fd_sc_hd__dlrtp_1 _DLATCH_PN0_ (.D( D), .GATE( E), .Q( Q), .RESET_B( R));
+    unmapped dff/dlatch cell: $_DLATCH_PN1_
+    unmapped dff/dlatch cell: $_DLATCH_PP0_
+    unmapped dff/dlatch cell: $_DLATCH_PP1_
+    unmapped dff/dlatch cell: $_DLATCHSR_NNN_
+    unmapped dff/dlatch cell: $_DLATCHSR_NNP_
+    unmapped dff/dlatch cell: $_DLATCHSR_NPN_
+    unmapped dff/dlatch cell: $_DLATCHSR_NPP_
+    unmapped dff/dlatch cell: $_DLATCHSR_PNN_
+    unmapped dff/dlatch cell: $_DLATCHSR_PNP_
+    unmapped dff/dlatch cell: $_DLATCHSR_PPN_
+    unmapped dff/dlatch cell: $_DLATCHSR_PPP_
+
+112.1. Executing DFFLEGALIZE pass (convert FFs and LATCHes to types supported by the target).
+Mapping DFF/DLATCH cells in module `\spm':
+  mapped 63 $_DFF_PN0_ cells to \sky130_fd_sc_hd__dfrtp_1 cells.
+{
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+   "invocation": "stat -json -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz ",
+   "modules": {
+      "\\spm": {
+         "num_wires":         254,
+         "num_wire_bits":     285,
+         "num_pub_wires":     130,
+         "num_pub_wire_bits": 161,
+         "num_ports":         5,
+         "num_port_bits":     36,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         250,
+         "num_submodules":       0,
+         "area":              1576.512000,
+         "sequential_area":    1576.512000,
+         "num_cells_by_type": {
+            "$_AND_": 32,
+            "$_NAND_": 93,
+            "$_XOR_": 62,
+            "sky130_fd_sc_hd__dfrtp_1": 63
+         }
+      }
+   },
+      "design": {
+         "num_wires":         254,
+         "num_wire_bits":     285,
+         "num_pub_wires":     130,
+         "num_pub_wire_bits": 161,
+         "num_ports":         5,
+         "num_port_bits":     36,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         250,
+         "num_submodules":       0,
+         "area":              1576.512000,
+         "sequential_area":    1576.512000,
+         "num_cells_by_type": {
+            "$_AND_": 32,
+            "$_NAND_": 93,
+            "$_XOR_": 62,
+            "sky130_fd_sc_hd__dfrtp_1": 63
+         }
+      }
+}
+
+113. Printing statistics.
+
+=== spm ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      254        - wires
+      285        - wire bits
+      130        - public wires
+      161        - public wire bits
+        5        - ports
+       36        - port bits
+      250 1.58E+03 cells
+       32        -   $_AND_
+       93        -   $_NAND_
+       62        -   $_XOR_
+       63 1.58E+03   sky130_fd_sc_hd__dfrtp_1
+
+   Area for cell type $_AND_ is unknown!
+   Area for cell type $_NAND_ is unknown!
+   Area for cell type $_XOR_ is unknown!
+
+   Chip area for module '\spm': 1576.512000
+     of which used for sequential elements: 1576.512000 (100.00%)
+
+[INFO] Using generated ABC strategy script '/work/runs/flow/20261130-111347/06-yosys-synthesis/DELAY_4.abc'…
+
+114. Executing ABC pass (technology mapping using ABC).
+
+114.1. Summary of detected clock domains:
+  250 cells in clk={ }, en={ }, arst={ }, srst={ }
+
+114.2. Extracting gate netlist of module `\spm' to `/tmp/yosys-abc-EnxmkT/input.blif'..
+No matching clock domain found. Not extracting any FF cells.
+
+114.2.1. Executed ABC.
+Extracted 187 gates and 282 wires to a netlist network with 95 inputs and 63 outputs.
+Running ABC script: /tmp/yosys-abc-EnxmkT/abc.script
+ABC: UC Berkeley, ABC 1.01 (compiled Nov 23 2026 16:10:33)
+ABC: abc 01> empty
+ABC: abc 01> source /tmp/yosys-abc-EnxmkT/abc.script
+ABC: + read_blif /tmp/yosys-abc-EnxmkT/input.blif 
+ABC: + read_scl /tmp/yosys-liberty-scl-cache-1000/yosys_merged_f537c4d5.scl 
+ABC: Warning: Detected 9 multi-output cells (for example, "sky130_fd_sc_hd__fa_1").
+ABC: + read_constr -v /work/runs/flow/20261130-111347/06-yosys-synthesis/synthesis.abc.sdc 
+ABC: Setting driving cell to be "sky130_fd_sc_hd__inv_2".
+ABC: Setting output load to be 33.442001.
+ABC: + source /work/runs/flow/20261130-111347/06-yosys-synthesis/DELAY_4.abc 
+ABC: WireLoad = "Small"  Gates =    191 (  2.1 %)   Cap = 12.8 ff (  9.1 %)   Area =     1217.42 ( 81.7 %)   Delay =   924.72 ps  ( 29.8 %)               
+ABC: WireLoad = "none"  Gates =    191 (  2.1 %)   Cap = 13.2 ff ( 14.4 %)   Area =     1442.63 ( 65.4 %)   Delay =   725.11 ps  ( 28.8 %)               
+ABC: Path  0 --       3 : 0    7 pi                       A =   0.00  Df =  78.2  -42.7 ps  S = 115.7 ps  Cin =  0.0 ff  Cout =  24.1 ff  Cmax =   0.0 ff  G =    0  
+ABC: Path  1 --     204 : 1   10 sky130_fd_sc_hd__buf_6   A =  11.26  Df = 213.2  -47.0 ps  S =  59.7 ps  Cin =  4.6 ff  Cout =  23.8 ff  Cmax = 785.5 ff  G =  501  
+ABC: Path  2 --     205 : 2    2 sky130_fd_sc_hd__nand2_1 A =   3.75  Df = 314.4  -27.3 ps  S = 142.8 ps  Cin =  2.3 ff  Cout =  14.1 ff  Cmax = 166.6 ff  G =  582  
+ABC: Path  3 --     207 : 2    1 sky130_fd_sc_hd__xnor2_2 A =  16.27  Df = 725.1 -172.3 ps  S = 453.2 ps  Cin =  8.5 ff  Cout =  33.4 ff  Cmax = 121.8 ff  G =  394  
+ABC: Start-point = pi2 (\x).  End-point = po15 (\dsa[3].y_out_next).
+ABC: netlist                       : i/o =   95/   63  lat =    0  nd =   191  edge =    411  area =1442.54  delay = 3.00  lev = 3
+ABC: + write_blif /tmp/yosys-abc-EnxmkT/output.blif 
+ABC: 
+ABC: YOSYS_ABC_DONE 
+ABC: abc 05> echo YOSYS_ABC_END
+
+114.2.2. Re-integrating ABC results.
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a31oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__and2_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__buf_2 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__buf_6 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:       61
+ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:       30
+ABC RESULTS:   sky130_fd_sc_hd__nor2_2 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o21ai_2 cells:       30
+ABC RESULTS:   sky130_fd_sc_hd__xnor2_2 cells:       31
+ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:       31
+ABC RESULTS:        internal signals:      124
+ABC RESULTS:           input signals:       95
+ABC RESULTS:          output signals:       63
+Removing temp directory.
+Removing global temp directory.
+
+115. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+Removed 0 unused cells and 282 unused wires.
+<suppressed ~1 debug messages>
+
+116. Executing SETUNDEF pass (replace undef values with defined constants).
+
+117. Executing HILOMAP pass (mapping to constant drivers).
+
+118. Executing SPLITNETS pass (splitting up multi-bit signals).
+
+119. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \spm..
+
+120. Executing INSBUF pass (insert buffer cells for connected wires).
+
+121. Executing CHECK pass (checking for obvious problems).
+Checking module spm...
+Found and reported 0 problems.
+{
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)",
+   "invocation": "stat -json -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vccd_lvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssd_lvc_clamped_pad_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vddio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__vssio_hvc_clamped_pad_tt_025C_1v80_3v30_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__gpiov2_pad_tt_tt_025C_1v80_3v30.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/slices_stubs.lib.gz -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_io/lib/sky130_ef_io__analog_stubs.lib.gz ",
+   "modules": {
+      "\\spm": {
+         "num_wires":         258,
+         "num_wire_bits":     289,
+         "num_pub_wires":     130,
+         "num_pub_wire_bits": 161,
+         "num_ports":         5,
+         "num_port_bits":     36,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         254,
+         "num_submodules":       0,
+         "area":              3019.145600,
+         "sequential_area":    1576.512000,
+         "num_cells_by_type": {
+            "sky130_fd_sc_hd__a21oi_1": 1,
+            "sky130_fd_sc_hd__a31oi_1": 1,
+            "sky130_fd_sc_hd__and2_1": 1,
+            "sky130_fd_sc_hd__buf_2": 1,
+            "sky130_fd_sc_hd__buf_6": 3,
+            "sky130_fd_sc_hd__dfrtp_1": 63,
+            "sky130_fd_sc_hd__nand2_1": 61,
+            "sky130_fd_sc_hd__nor2_1": 30,
+            "sky130_fd_sc_hd__nor2_2": 1,
+            "sky130_fd_sc_hd__o21ai_2": 30,
+            "sky130_fd_sc_hd__xnor2_2": 31,
+            "sky130_fd_sc_hd__xor2_1": 31
+         }
+      }
+   },
+      "design": {
+         "num_wires":         258,
+         "num_wire_bits":     289,
+         "num_pub_wires":     130,
+         "num_pub_wire_bits": 161,
+         "num_ports":         5,
+         "num_port_bits":     36,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         254,
+         "num_submodules":       0,
+         "area":              3019.145600,
+         "sequential_area":    1576.512000,
+         "num_cells_by_type": {
+            "sky130_fd_sc_hd__a21oi_1": 1,
+            "sky130_fd_sc_hd__a31oi_1": 1,
+            "sky130_fd_sc_hd__and2_1": 1,
+            "sky130_fd_sc_hd__buf_2": 1,
+            "sky130_fd_sc_hd__buf_6": 3,
+            "sky130_fd_sc_hd__dfrtp_1": 63,
+            "sky130_fd_sc_hd__nand2_1": 61,
+            "sky130_fd_sc_hd__nor2_1": 30,
+            "sky130_fd_sc_hd__nor2_2": 1,
+            "sky130_fd_sc_hd__o21ai_2": 30,
+            "sky130_fd_sc_hd__xnor2_2": 31,
+            "sky130_fd_sc_hd__xor2_1": 31
+         }
+      }
+}
+
+122. Printing statistics.
+
+=== spm ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      258        - wires
+      289        - wire bits
+      130        - public wires
+      161        - public wire bits
+        5        - ports
+       36        - port bits
+      254 3.02E+03 cells
+        1    5.005   sky130_fd_sc_hd__a21oi_1
+        1    6.256   sky130_fd_sc_hd__a31oi_1
+        1    6.256   sky130_fd_sc_hd__and2_1
+        1    5.005   sky130_fd_sc_hd__buf_2
+        3   33.782   sky130_fd_sc_hd__buf_6
+       63 1.58E+03   sky130_fd_sc_hd__dfrtp_1
+       61   228.97   sky130_fd_sc_hd__nand2_1
+       30  112.608   sky130_fd_sc_hd__nor2_1
+        1    6.256   sky130_fd_sc_hd__nor2_2
+       30  262.752   sky130_fd_sc_hd__o21ai_2
+       31  504.234   sky130_fd_sc_hd__xnor2_2
+       31   271.51   sky130_fd_sc_hd__xor2_1
+
+   Chip area for module '\spm': 3019.145600
+     of which used for sequential elements: 1576.512000 (52.22%)
+
+123. Executing Verilog backend.
+Dumping module `\spm'.
+
+124. Executing JSON backend.
