@@ -1,0 +1,8 @@
+# Netlify builds only the website/ folder.
+[build]
+  base = "website"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
