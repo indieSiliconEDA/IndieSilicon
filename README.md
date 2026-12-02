@@ -8,7 +8,7 @@ project file, one CLI, a desktop app, and a built-in AI agent.
 
 > **Status:** Phases 0 to 9 are mostly done: simulation, formal, synthesis, the RTL-to-GDS flow,
 > signoff checks, a shuttle package builder, a desktop app and an AI agent with MCP. The UI refresh is done; the offline assistant and
-> the installers are in progress. Learning PDKs (asap7, nangate45, gt2n, osu025) are never reported as manufacturable.
+> the installers are in progress (the Windows installer is not signed yet: see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)). Learning PDKs (asap7, nangate45, gt2n, osu025) are never reported as manufacturable.
 
 ## What it does
 

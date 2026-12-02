@@ -99,5 +99,7 @@ jobs:
         env:
           VERSION: ${{ steps.tag.outputs.version }}
         run: |
-          docker tag "$LOCAL_TAG" "$IMAGE:$VERSION"
-          docker push "$IMAGE:$VERSION"
+          # Docker references must be lower case; the organization name is not.
+          IMAGE_LC="${IMAGE,,}"
+          docker tag "$LOCAL_TAG" "$IMAGE_LC:$VERSION"
+          docker push "$IMAGE_LC:$VERSION"
