@@ -1,8 +1,8 @@
 ; Extra steps for the IndieSilicon NSIS installer (Tauri `installerHooks`).
 ;
 ; Install (per user, no administrator): offer to add the `indie` command to the user's PATH.
-;   Only HKCU is written. A PATH longer than 900 characters is left alone (NSIS strings are
-;   cut at a fixed length, and a cut PATH would break the user's setup).
+;   Only HKCU is written, by indie-path.ps1 (PowerShell, so there is no length limit; NSIS strings are
+;   cut at about 1000 characters). The old PATH is saved first to HKCU\Software\IndieSilicon\PathBackup.
 ; Uninstall: remove exactly the entry the installer added, then ask, one question each and
 ;   "No" by default, before removing the downloaded tools, the engine WSL distros (only the
 ;   ones this app created, named indie-engine-*) and the engine Docker images. Projects are
@@ -10,31 +10,24 @@
 ;
 ; Not exercised on the development machine (no installer was run): see docs/status/9E-installers.md.
 
-!include "WordFunc.nsh"
-
 !macro NSIS_HOOK_POSTINSTALL
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Add the indie command-line tool to your PATH, so you can run it from any terminal?$\r$\n$\r$\nOnly your own user account is changed. Uninstalling removes the entry again." /SD IDNO IDNO indie_path_done
+  ; The helper stays in the install folder so the uninstaller can use it too.
+  File "/oname=$INSTDIR\indie-path.ps1" "${__FILEDIR__}\indie-path.ps1"
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Add the indie command-line tool to your PATH, so you can run it from any terminal?$\r$\n$\r$\nOnly your own user account is changed, and your old PATH is saved first. Uninstalling removes the entry again." /SD IDNO IDNO indie_path_done
   Push $0
   Push $1
-  Push $2
-  ReadRegStr $0 HKCU "Environment" "Path"
-  StrLen $1 $0
-  ${If} $1 > 900
-    MessageBox MB_OK|MB_ICONINFORMATION "Your PATH is too long to change safely, so it was left alone.$\r$\n$\r$\nTo use indie from a terminal, add this folder to PATH yourself:$\r$\n$INSTDIR"
-  ${Else}
-    ${WordFind} ";$0;" ";$INSTDIR;" "#" $2
-    ${If} $2 < 2
-      ${If} $0 == ""
-        StrCpy $0 "$INSTDIR"
-      ${Else}
-        StrCpy $0 "$0;$INSTDIR"
-      ${EndIf}
-      WriteRegExpandStr HKCU "Environment" "Path" "$0"
+  nsExec::ExecToStack 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\indie-path.ps1" add "$INSTDIR"'
+  Pop $0
+  Pop $1
+  StrCpy $1 $1 5
+  ${If} $0 = 0
+    ${If} $1 == "added"
       WriteRegDWORD HKCU "Software\IndieSilicon" "PathAdded" 1
       System::Call 'user32::SendMessageTimeoutW(i 0xffff, i 0x1A, i 0, w "Environment", i 2, i 5000, *i .r0)'
     ${EndIf}
+  ${Else}
+    MessageBox MB_OK|MB_ICONINFORMATION "Your PATH could not be changed automatically, so it was left alone.$\r$\n$\r$\nTo use indie from a terminal, add this folder to PATH yourself:$\r$\n$INSTDIR"
   ${EndIf}
-  Pop $2
   Pop $1
   Pop $0
   indie_path_done:
@@ -43,16 +36,17 @@
 !macro NSIS_HOOK_PREUNINSTALL
   Push $0
   Push $1
-  Push $2
   ReadRegDWORD $0 HKCU "Software\IndieSilicon" "PathAdded"
   ${If} $0 = 1
-    ReadRegStr $1 HKCU "Environment" "Path"
-    ${WordReplace} ";$1;" ";$INSTDIR;" ";" "+" $2
-    StrCpy $2 $2 -1
-    StrCpy $2 $2 "" 1
-    WriteRegExpandStr HKCU "Environment" "Path" "$2"
-    DeleteRegValue HKCU "Software\IndieSilicon" "PathAdded"
-    System::Call 'user32::SendMessageTimeoutW(i 0xffff, i 0x1A, i 0, w "Environment", i 2, i 5000, *i .r0)'
+    IfFileExists "$INSTDIR\indie-path.ps1" 0 indie_path_cleanup_done
+    nsExec::ExecToStack 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\indie-path.ps1" remove "$INSTDIR"'
+    Pop $0
+    Pop $1
+    ${If} $0 = 0
+      DeleteRegValue HKCU "Software\IndieSilicon" "PathAdded"
+      System::Call 'user32::SendMessageTimeoutW(i 0xffff, i 0x1A, i 0, w "Environment", i 2, i 5000, *i .r0)'
+    ${EndIf}
+    indie_path_cleanup_done:
   ${EndIf}
 
   IfFileExists "$INSTDIR\indie.exe" 0 indie_cleanup_done
@@ -69,7 +63,6 @@
   Pop $0
   indie_skip_docker:
   indie_cleanup_done:
-  Pop $2
   Pop $1
   Pop $0
 !macroend

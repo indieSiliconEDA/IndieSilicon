@@ -45,13 +45,13 @@ def svg(body, extra="", vb=VB):
 
 FINE = dict()                                   # the original line weight
 MEDIUM = dict(sw=18, rw=20, dw=14)              # app icon at 64 px and up
-BOLD = dict(sw=38, rw=40, dw=30, fade=False, two=True)  # 16 to 48 px
+BOLD = dict(sw=26, rw=34, dw=24, fade=False)  # 16 to 48 px: heavier lines, still three rays
 
 
 def write_svgs():
     (ROOT / "logo-mark.svg").write_text(svg(mark("m")), encoding="utf-8")                      # uses currentColor
     (ROOT / "logo-teal.svg").write_text(svg(mark("t", TEAL, GREY, WHITE)), encoding="utf-8")   # brand colours, for dark surfaces
-    (ROOT / "logo-small.svg").write_text(svg(mark("s", **BOLD)), encoding="utf-8")             # bold, currentColor, favicon sizes
+    (ROOT / "logo-small.svg").write_text(svg(mark("s", **BOLD)), encoding="utf-8")             # heavier lines, three rays, currentColor, favicon sizes
     (ROOT / "favicon.svg").write_text(svg(mark("fv", TEAL, TEAL, WHITE, **BOLD), vb="176 141 900 900"), encoding="utf-8")
 
 

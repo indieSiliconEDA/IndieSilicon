@@ -2,7 +2,7 @@ import { useId } from "react";
 
 // The IndieSilicon mark: three EUV rays falling on a die on a wafer. Geometry is measured from brand/logo-original.png
 // (brand/make_assets.py is the same drawing). Colours come from theme tokens, so it works in dark and light.
-// `small` is the bold two-ray drawing for sizes up to 48 px; the fine drawing is for larger use.
+// `small` is the heavier-line drawing (still three rays) for sizes up to 48 px; the fine drawing is for larger use.
 const BEAMS: [[number, number], [number, number], number][] = [
   [[345, 350], [577.5, 669], 782],
   [[363.6, 296], [631, 660], 808],
@@ -11,10 +11,10 @@ const BEAMS: [[number, number], [number, number], number][] = [
 
 export function Logo({ size = 24, small = size <= 48, title }: { size?: number; small?: boolean; title?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const beams = small ? [BEAMS[0], BEAMS[2]] : BEAMS;
-  const sw = small ? 38 : 8;
-  const rw = small ? 40 : 9;
-  const dw = small ? 30 : 7;
+  const beams = BEAMS;
+  const sw = small ? 26 : 8;
+  const rw = small ? 34 : 9;
+  const dw = small ? 24 : 7;
   return (
     <svg
       viewBox="176 141 900 900"
