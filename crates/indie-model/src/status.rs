@@ -374,6 +374,118 @@ fn parse_num_ctx(parameters: &str) -> Option<u64> {
     })
 }
 
+/// Where Ollama keeps a model's manifest: `qwen2.5-coder:3b` is
+/// `<store>/manifests/registry.ollama.ai/library/qwen2.5-coder/3b`; `user/m` and `host/ns/m` keep
+/// their own path. No tag means `latest`. Lets the app tell, without a running server, whether the
+/// chosen model was downloaded.
+pub fn manifest_path(store: &Path, model: &str) -> Option<PathBuf> {
+    let model = model.trim();
+    if model.is_empty() || model.contains("..") || model.contains('\\') {
+        return None;
+    }
+    let (name, tag) = match model.rsplit_once(':') {
+        Some((n, t)) if !t.contains('/') => (n, t),
+        _ => (model, "latest"),
+    };
+    let parts: Vec<&str> = name.split('/').collect();
+    if parts.iter().any(|p| p.is_empty()) || tag.is_empty() {
+        return None;
+    }
+    let mut path = store.join("manifests");
+    match parts.len() {
+        1 => path.extend(["registry.ollama.ai", "library", parts[0]]),
+        2 => path.extend(["registry.ollama.ai", parts[0], parts[1]]),
+        _ => path.extend(&parts),
+    }
+    Some(path.join(tag))
+}
+
+/// What [`start_ollama`] did.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case", tag = "result", content = "message")]
+pub enum StartResult {
+    /// It was already answering; nothing was started.
+    AlreadyRunning,
+    /// Started, and it answers now.
+    Started,
+    /// Not started, with the reason for the person.
+    NotStarted(String),
+}
+
+/// Starts Ollama on this machine, only when everything for it is already here: Ollama installed,
+/// the address is this machine's default one, and `cfg.model` downloaded. Opens the Ollama app
+/// (tray icon) when there is one, else `ollama serve`, detached: it keeps running after IndieSilicon
+/// closes, as if the person had opened it. Waits up to `wait` for it to answer.
+pub async fn start_ollama(cfg: &LocalConfig, env: &StatusEnv, wait: Duration) -> StartResult {
+    let before = status(cfg, env).await;
+    if before.running {
+        return StartResult::AlreadyRunning;
+    }
+    let Some(exe) = before.ollama_path.clone() else {
+        return StartResult::NotStarted(format!(
+            "Ollama is not installed. Install it from {OLLAMA_DOWNLOAD_URL}."
+        ));
+    };
+    if !is_default_address(&before.base_url) {
+        return StartResult::NotStarted(format!(
+            "The model is set to {}, which is not Ollama's default address, so IndieSilicon does not start it.",
+            before.base_url
+        ));
+    }
+    let store = PathBuf::from(&before.store.path);
+    if !manifest_path(&store, &cfg.model).is_some_and(|p| p.is_file()) {
+        return StartResult::NotStarted(format!(
+            "The model '{}' is not downloaded (looked in {}). Download it in Model, then Ollama starts.",
+            cfg.model.trim(),
+            store.display()
+        ));
+    }
+    if let Err(e) = launch(Path::new(&exe)) {
+        return StartResult::NotStarted(format!("Ollama could not be started: {e}"));
+    }
+    let until = std::time::Instant::now() + wait;
+    while std::time::Instant::now() < until {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        if status(cfg, env).await.running {
+            return StartResult::Started;
+        }
+    }
+    StartResult::NotStarted(format!(
+        "Ollama was started but did not answer within {} seconds. Open it from the Start menu and check again.",
+        wait.as_secs()
+    ))
+}
+
+fn is_default_address(base: &str) -> bool {
+    let b = base.trim().trim_end_matches('/');
+    ["http://127.0.0.1:11434", "http://localhost:11434"].contains(&b)
+}
+
+/// The tray app next to `ollama.exe` on Windows (`ollama app.exe`), else `ollama serve`. Argument
+/// vector, no shell, no console window, no handles inherited.
+fn launch(exe: &Path) -> std::io::Result<()> {
+    use std::process::{Command, Stdio};
+    let tray = exe.with_file_name("ollama app.exe");
+    let mut cmd = if cfg!(windows) && tray.is_file() {
+        Command::new(tray)
+    } else {
+        let mut c = Command::new(exe);
+        c.arg("serve");
+        c
+    };
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        const DETACHED_PROCESS: u32 = 0x0000_0008;
+        cmd.creation_flags(CREATE_NO_WINDOW | DETACHED_PROCESS);
+    }
+    cmd.spawn().map(drop)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -570,5 +682,68 @@ HKEY_CURRENT_USER\Environment
         assert_eq!(s.source, "default");
         assert!(s.path.contains(".ollama"));
         assert!(s.free_bytes.is_some_and(|f| f > 0), "{s:?}");
+    }
+
+    #[test]
+    fn manifest_paths_follow_ollama_layout() {
+        let st = Path::new("S");
+        let m = |n| manifest_path(st, n).map(|p| p.to_string_lossy().replace('\\', "/"));
+        assert_eq!(
+            m("qwen2.5-coder:3b").as_deref(),
+            Some("S/manifests/registry.ollama.ai/library/qwen2.5-coder/3b")
+        );
+        assert_eq!(
+            m("llama3").as_deref(),
+            Some("S/manifests/registry.ollama.ai/library/llama3/latest")
+        );
+        assert_eq!(
+            m("me/tiny:q4").as_deref(),
+            Some("S/manifests/registry.ollama.ai/me/tiny/q4")
+        );
+        assert_eq!(
+            m("hf.co/org/repo:Q4").as_deref(),
+            Some("S/manifests/hf.co/org/repo/Q4")
+        );
+        assert_eq!(m(""), None);
+        assert_eq!(m("../x"), None);
+        assert!(is_default_address("http://127.0.0.1:11434/"));
+        assert!(!is_default_address("http://127.0.0.1:8080"));
+    }
+
+    #[tokio::test]
+    async fn start_refuses_without_ollama_or_the_model() {
+        let d = tempfile::tempdir().unwrap();
+        // Nothing listens on port 1, so Ollama counts as not running.
+        let cfg = LocalConfig {
+            base_url: "http://127.0.0.1:1".into(),
+            model: "m:1".into(),
+            ..LocalConfig::default()
+        };
+        let env = StatusEnv {
+            models_env: Some(d.path().display().to_string()),
+            ..StatusEnv::default()
+        };
+        let r = start_ollama(&cfg, &env, Duration::from_millis(10)).await;
+        assert!(
+            matches!(&r, StartResult::NotStarted(m) if m.contains("not installed")),
+            "{r:?}"
+        );
+    }
+
+    /// Starts the real Ollama on this machine when the model is downloaded.
+    /// `INDIE_LOCAL_MODEL=qwen2.5-coder:3b cargo test -p indie-model real_start -- --ignored`
+    #[tokio::test]
+    #[ignore]
+    async fn real_start() {
+        let cfg = LocalConfig {
+            model: std::env::var("INDIE_LOCAL_MODEL").unwrap(),
+            ..LocalConfig::default()
+        };
+        let r = start_ollama(&cfg, &StatusEnv::from_process(), Duration::from_secs(20)).await;
+        println!("{r:?}");
+        assert!(matches!(
+            r,
+            StartResult::Started | StartResult::AlreadyRunning
+        ));
     }
 }

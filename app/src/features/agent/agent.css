@@ -583,3 +583,11 @@
 .agent-privacy__json {
   max-height: 160px;
 }
+
+/* Model sits right after the title; Clear chat stays on the right. */
+.agent > .pv__head > .pv__title {
+  flex: 0 1 auto;
+}
+.agent > .pv__head > :last-child {
+  margin-left: auto;
+}

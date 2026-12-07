@@ -87,6 +87,7 @@ pub fn run() {
             agent::agent_set_model,
             agent::agent_close,
             assistant::model_status,
+            assistant::model_autostart,
             assistant::model_catalog,
             assistant::model_recommend,
             assistant::model_pull,

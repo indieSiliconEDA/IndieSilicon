@@ -39,12 +39,15 @@ export interface ModelState {
   pull: PullState | null;
   prepare: { busy: boolean; result: PrepareResult | null; error: string | null };
   choiceError: string | null;
+  /** Starting Ollama on app start: "starting", or why it was not started (null: nothing to say). */
+  autostart: { starting: boolean; note: string | null };
 }
 
 const initialModel = (): ModelState => ({
   status: null,
   statusError: null,
   checking: false,
+  autostart: { starting: false, note: null },
   catalog: null,
   recommend: null,
   managerOpen: false,
@@ -113,6 +116,24 @@ export function watchModel(everyMs = 8000): () => void {
     clearInterval(timer);
     window.removeEventListener("focus", quietCheck);
   };
+}
+
+/**
+ * App start: when the assistant uses a local model and Ollama is not running, starts it (only if the
+ * model is downloaded; core decides and says why not), then checks again.
+ */
+export async function autostartModel(): Promise<void> {
+  const st = modelStore.get().status;
+  if (st?.provider !== "local" || st.local.state !== "ollama_not_running") return;
+  modelStore.set((s) => ({ ...s, autostart: { starting: true, note: null } }));
+  let note: string | null;
+  try {
+    note = await assistantBridge.autostart(getProjectRoot());
+  } catch (e) {
+    note = message(e);
+  }
+  modelStore.set((s) => ({ ...s, autostart: { starting: false, note } }));
+  await refreshModel(true);
 }
 
 /** Loads the catalog and the size suggestion once (both are read-only). */

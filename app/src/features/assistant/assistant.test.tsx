@@ -42,6 +42,7 @@ const ROOT = "C:/proj";
 function fakeBridge(over: Partial<AssistantBridge> = {}): AssistantBridge {
   return {
     status: vi.fn(() => Promise.resolve(status("ready"))),
+    autostart: vi.fn(() => Promise.resolve(null)),
     catalog: vi.fn(() => Promise.resolve(parseCatalog(fixture("catalog")))),
     recommend: vi.fn(() => Promise.resolve(parseRecommend(fixture("recommend")))),
     pull: vi.fn(() => Promise.resolve()),
@@ -148,25 +149,35 @@ describe("Rust fixtures parse into the TS types", () => {
   });
 });
 
-describe("the model line (which model answers, always)", () => {
-  const cases: [string, string, RegExp][] = [
-    ["ready", "Ready", /Runs on this machine\. Nothing leaves it\./],
-    ["ollama_missing", "Ollama missing", /Runs on this machine/],
-    ["ollama_not_running", "Ollama not running", /Runs on this machine/],
-    ["model_missing", "Model not downloaded", /Runs on this machine/],
-    ["model_needs_context", "Needs a larger context", /Runs on this machine/],
+describe("the model line (only when something needs attention)", () => {
+  const cases: [string, string | null, RegExp | null][] = [
+    ["ready", null, null],
+    ["claude", null, null],
+    ["ollama_missing", "Ollama missing", null],
+    ["ollama_not_running", "Ollama not running", null],
+    ["model_missing", "Model not downloaded", null],
+    ["model_needs_context", "Needs a larger context", null],
     ["endpoint_not_allowed", "Remote endpoint", /Remote endpoint you allowed: your questions .* are sent to http:\/\/192\.168\.1\.20:11434/],
-    ["claude", "Key found", /go to Anthropic/],
   ];
   it.each(cases)("%s", (name, pill, privacy) => {
     act(() => modelStore.set((s) => ({ ...s, status: status(name) })));
     render(<ModelStatusLine />);
-    const line = screen.getByTestId("asst-model-line");
-    expect(within(line).getByText(pill)).toBeTruthy();
-    expect(line.textContent).toMatch(privacy);
-    expect(line.textContent).toContain(status(name).model);
-    // A cloud endpoint is named by its host; a server on this machine is "Local".
-    expect(line.textContent).toContain(name === "claude" ? "Claude" : name === "endpoint_not_allowed" ? "192.168.1.20" : "Local");
+    const line = screen.queryByTestId("asst-model-line");
+    if (pill === null) {
+      expect(line).toBeNull();
+      return;
+    }
+    expect(within(line!).getByText(pill)).toBeTruthy();
+    if (privacy) expect(line!.textContent).toMatch(privacy);
+  });
+
+  it("says Ollama is starting, then why it was not started", () => {
+    act(() => modelStore.set((s) => ({ ...s, status: status("ollama_not_running"), autostart: { starting: true, note: null } })));
+    render(<ModelStatusLine />);
+    expect(screen.getByText("Starting Ollama...")).toBeTruthy();
+    act(() => modelStore.set((s) => ({ ...s, autostart: { starting: false, note: "The model 'x' is not downloaded." } })));
+    expect(screen.getByText("Ollama not running")).toBeTruthy();
+    expect(screen.getByText(/is not downloaded/)).toBeTruthy();
   });
 
   it("a remote address that is not allowed is never contacted and says so", () => {
@@ -188,8 +199,9 @@ describe("the model line (which model answers, always)", () => {
     quietAgent(false);
     act(() => modelStore.set((m) => ({ ...m, status: { ...status("claude"), claude_configured: false } })));
     render(<AgentPanel />);
-    expect(screen.getByTestId("asst-model-line").textContent).toContain("No model connected");
-    expect(screen.getByTestId("asst-model-line").textContent).not.toContain("Claude");
+    // The no-model state below says it; the model line adds nothing.
+    expect(screen.queryByTestId("asst-model-line")).toBeNull();
+    expect(screen.getByRole("heading", { name: /AI assistant/ }).textContent).not.toContain("Claude");
     fireEvent.click(screen.getByRole("button", { name: "Choose a model" }));
     expect(modelStore.get().managerOpen).toBe(true);
   });
@@ -678,7 +690,7 @@ describe("accessibility (axe in jsdom; colour contrast runs in Edge)", () => {
     quietAgent();
     act(() => modelStore.set((m) => ({ ...m, status: status("ready") })));
     render(<AgentPanel />);
-    await waitFor(() => expect(screen.getByTestId("asst-model-line")).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Model" })).toBeTruthy());
     expect(await violations()).toEqual([]);
   });
 });

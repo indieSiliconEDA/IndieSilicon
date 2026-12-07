@@ -5,7 +5,7 @@ import { Button, ProgressBar, icons } from "../../ui/index.ts";
 import { openModelManager, useModel } from "../assistant/api.ts";
 import type { ModelChoice } from "../assistant/types.ts";
 import { cloudHost } from "../assistant/view.ts";
-import { ModelStatusLine } from "../assistant/ModelStatusLine.tsx";
+import { ModelButton, ModelStatusLine } from "../assistant/ModelStatusLine.tsx";
 import { SourcesUsed } from "../assistant/Sources.tsx";
 import { Notice } from "../panel/Notice.tsx";
 import { useProblems } from "../problems/api.ts";
@@ -300,8 +300,9 @@ export function AgentPanel() {
           AI assistant
           {status?.configured && <span className="agent-model"> · {status.model}</span>}
         </h2>
-        <Button variant="ghost" disabled={!hasItems && !busy} onClick={() => void resetChat()} title="Stop and start this chat over">
-          Start over
+        <ModelButton />
+        <Button variant="ghost" disabled={!hasItems && !busy} onClick={() => void resetChat()} title="Stop the answer and clear this chat's messages">
+          Clear chat
         </Button>
       </div>
       <ChatTabs />

@@ -339,6 +339,25 @@ pub async fn model_status(
     })
 }
 
+/// On app start: when the assistant answers with a local model that is downloaded, starts Ollama if it
+/// is not running. `None`: nothing to do (a cloud model, or Ollama already answers).
+#[tauri::command]
+pub async fn model_autostart(root: Option<String>) -> Result<Option<String>, String> {
+    let (settings, _) = settings_at(root.as_deref());
+    if settings.provider != AgentProvider::Local {
+        return Ok(None);
+    }
+    let env = blocking(|| Ok(StatusEnv::from_process())).await?;
+    Ok(
+        match indie_model::start_ollama(&settings.local, &env, std::time::Duration::from_secs(20))
+            .await
+        {
+            indie_model::StartResult::AlreadyRunning | indie_model::StartResult::Started => None,
+            indie_model::StartResult::NotStarted(why) => Some(why),
+        },
+    )
+}
+
 #[tauri::command]
 pub fn model_catalog() -> CatalogView {
     catalog_view()

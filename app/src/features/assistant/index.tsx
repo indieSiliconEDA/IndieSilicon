@@ -8,7 +8,7 @@ import { inTauri } from "../../ipc/index.ts";
 import { icons } from "../../ui/index.ts";
 import { projectStore } from "../project/api.ts";
 import "./assistant.css";
-import { handleAutopilot, handlePull, openModelManager, refreshModel, watchModel } from "./api.ts";
+import { autostartModel, handleAutopilot, handlePull, openModelManager, refreshModel, watchModel } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
 import { assistantBridge } from "./bridge.ts";
 import { AssistantStatus } from "./StatusItem.tsx";
@@ -41,7 +41,7 @@ registerFeature({
       root = next;
       void refreshModel();
     });
-    void refreshModel();
+    void refreshModel().then(autostartModel);
     const unwatch = watchModel();
     return () => {
       unwatch();

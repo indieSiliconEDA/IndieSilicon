@@ -16,6 +16,8 @@ export interface AssistantBridge {
   setEndpointKey(url: string, key: string): Promise<void>;
   /** Read-only: asks the local server what it has. */
   status(root: string | null, choice: ModelChoice | null): Promise<ModelStatus>;
+  /** Starts Ollama when the local model is downloaded and Ollama is not running. Null: fine; a string: why not. */
+  autostart(root: string | null): Promise<string | null>;
   catalog(): Promise<Catalog>;
   recommend(): Promise<RecommendView>;
   /** Starts a download (only ever from a click). Progress and the result stream through `onPull`. */
@@ -59,6 +61,7 @@ export const tauriAssistantBridge: AssistantBridge = {
     return typeof picked === "string" ? picked : null;
   },
   status: (root, choice) => call("model_status", { root, choice }, parseModelStatus),
+  autostart: (root) => call("model_autostart", { root }, (v) => (typeof v === "string" ? v : null)),
   catalog: () => call("model_catalog", {}, parseCatalog),
   recommend: () => call("model_recommend", {}, parseRecommend),
   pull: (root, tag, acceptLicence) => call("model_pull", { root, tag, acceptLicence }, nothing),
@@ -89,6 +92,7 @@ export function setAssistantBridge(next: AssistantBridge): void {
 /** Delegating handle so importers keep working after `setAssistantBridge`. */
 export const assistantBridge: AssistantBridge = {
   status: (...a) => current.status(...a),
+  autostart: (...a) => current.autostart(...a),
   catalog: () => current.catalog(),
   recommend: () => current.recommend(),
   pull: (...a) => current.pull(...a),

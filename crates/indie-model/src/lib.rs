@@ -22,7 +22,10 @@ pub use catalog::{Catalog, CatalogModel, LicenceClass};
 pub use hardware::{Hardware, Recommendation, probe_hardware, recommend};
 pub use indie_agent::LocalConfig;
 pub use pull::{PrepareResult, PullEvent, PullResult, prepare, pull};
-pub use status::{ContextInfo, MIN_CONTEXT, State, Status, StatusEnv, status};
+pub use status::{
+    ContextInfo, MIN_CONTEXT, StartResult, State, Status, StatusEnv, manifest_path, start_ollama,
+    status,
+};
 
 /// No redirects (a loopback server must not bounce a request elsewhere); timeouts guard connect and
 /// idle gaps only, so a long download is not cut off.
