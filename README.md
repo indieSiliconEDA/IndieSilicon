@@ -6,9 +6,13 @@ Open-source chip design from RTL to GDS, developer first. IndieSilicon drives th
 EDA toolchain (Icarus, Verilator, Yosys, SymbiYosys, OpenROAD, KLayout, ...) through one
 project file, one CLI, a desktop app, and a built-in AI agent.
 
-> **Status:** Phases 0 to 9 are mostly done: simulation, formal, synthesis, the RTL-to-GDS flow,
-> signoff checks, a shuttle package builder, a desktop app and an AI agent with MCP. The UI refresh is done; the offline assistant and
-> the installers are in progress (the Windows installer is not signed yet: see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)). Learning PDKs (asap7, nangate45, gt2n, osu025) are never reported as manufacturable.
+> **Status:** 0.1.0 preview. Simulation, formal, synthesis, the RTL-to-GDS flow, signoff checks, a shuttle
+> package builder, the desktop app, the AI assistant (Claude, local models through Ollama, or any
+> OpenAI-compatible server), Autopilot and MCP are built. On Windows the installer and one-click setup
+> (tools, the engine in WSL2, PDKs) work; the installer is not signed yet (see
+> [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)). Learning PDKs (asap7, nangate45, gt2n, osu025) are never reported as manufacturable.
+>
+> **The whole thing on one page:** [docs/OVERVIEW.md](docs/OVERVIEW.md).
 
 ## What it does
 
@@ -20,8 +24,10 @@ project file, one CLI, a desktop app, and a built-in AI agent.
 | `indie pdk`, `sta`, `gls`, `schematic` | PDKs, static timing, gate-level simulation, schematics |
 | `indie flow`, `signoff`, `tapeout` | RTL to GDS, signoff checks and gate, shuttle package |
 | `indie runs`, `status`, `info` | run history and diffs, project state |
-| `indie ask`, `mcp`, `lsp` | AI agent, MCP server, language server |
-| `indie setup`, `doctor` | install managed tools, show what was found |
+| `indie ask`, `build`, `chats` | AI agent, Autopilot (prompt to signoff), saved chats |
+| `indie model` | local model status, catalogue, download |
+| `indie mcp`, `lsp` | MCP server, language server |
+| `indie setup`, `engine`, `doctor` | install managed tools and the engine, show what was found |
 
 The desktop app (`app/`, Tauri) is a staged workspace over the same operations.
 

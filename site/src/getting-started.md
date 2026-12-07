@@ -50,7 +50,7 @@ You need only enough tools for the stage you want to try:
 |---|---|---|
 | Lint and simulate | Icarus Verilog or Verilator | `indie setup`, or install Icarus yourself |
 | Synthesize, check equivalence, formal | Yosys, EQY, SymbiYosys | `indie setup`, or the engine image |
-| Place and route, check the layout | OpenROAD, LibreLane, KLayout, Magic, Netgen and a PDK | Docker with a Linux image (see below) |
+| Place and route, check the layout | OpenROAD, LibreLane, KLayout, Magic, Netgen and a PDK | Windows: the engine (Option D). Elsewhere: Docker with a Linux image |
 
 ### Option A: `indie setup` (Windows, Linux, macOS)
 
@@ -90,6 +90,15 @@ no PDKs inside.
 If a WSL2 distro has the tools installed (for example Verilator), `indie` finds them
 by itself. Use `INDIE_WSL_DISTRO` to pick a distro.
 
+### Option D: the engine in WSL2 (Windows, one click)
+
+In the desktop app, the setup wizard's **Set up everything** card downloads IndieSilicon's engine: a
+pinned Linux system with the whole layout toolchain, published as a release in SHA-256-checked parts
+(about 2.9 GB, about 10 GB installed). It imports it as its own WSL2 distro (`indie-engine-<version>`)
+on the drive you choose, uses it for every Linux tool, and installs the Fab PDKs you tick into it.
+Your own WSL distros are never used or changed. On the command line: `indie engine status`,
+`indie engine import`, `indie engine rollback`.
+
 ### Check what was found
 
 ```sh
@@ -127,9 +136,10 @@ If that prints `PASS`, the basics work. Continue with the
 
 A PDK (process design kit) describes a manufacturing process: cell libraries, layers, design
 rules. Place and route cannot run without one. `indie pdk list` shows the PDKs IndieSilicon knows
-and their class. `indie pdk install sky130A --lean` is meant to download one into the Linux
-side. **That command has not been run end to end by the authors** (several GB on a slow link),
-so treat it as unverified.
+and their class. On Windows, **Set up everything** installs the Fab PDKs you tick into the engine.
+`indie pdk install sky130A --lean` does the same from the command line; it brings its own pinned
+`ciel` and changes nothing else on the system. **A full PDK install has not been run end to end by
+the authors** (several GB on a slow link), so treat it as unverified.
 
 The tutorials use a Docker image that already contains PDKs under `/foss/pdks`:
 [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS). See

@@ -50,7 +50,7 @@ export const features = [
   { icon: "Crosshair", title: "Cross-probing", body: "Move between the editor, waveform, schematic and layout from a signal, a net or a violation." },
   { icon: "Workflow", title: "Flow graph and run history", body: "Every run is an immutable folder with its log and run.json. indie runs diff compares two runs." },
   { icon: "ShieldCheck", title: "Signoff and a hard gate", body: "A signoff dashboard over the reports. There is no flag that skips the gate, and Learning PDKs are never marked ready." },
-  { icon: "Bot", title: "An assistant on a leash", body: "21 allowlisted tools, no shell, no path outside the project, and every file write is a proposal you approve. Use Claude with your own key, or a local model that runs on your machine." },
+  { icon: "Bot", title: "An assistant on a leash", body: "21 allowlisted tools, no shell, no path outside the project, and every file write is a proposal you approve. Use Claude or another cloud model with your own key, or a local model that runs on your machine." },
   { icon: "Plug", title: "MCP server", body: "indie mcp serves the same tools to Claude Code and other MCP clients, under the same limits." },
   { icon: "Terminal", title: "Everything is a command", body: "Each operation is a CLI command with --json. The desktop app calls the same operations; it adds no logic of its own." },
 ] as const;
@@ -58,11 +58,11 @@ export const features = [
 /** Wrapped tools, from README.md and the engine image. The count on the page is this list's length. */
 export const tools = ["Icarus Verilog", "Verilator", "cocotb", "Yosys", "SymbiYosys", "EQY", "OpenROAD", "LibreLane", "OpenROAD-flow-scripts", "KLayout", "Magic", "Netgen", "Surfer"] as const;
 
-/** Counted from the repo on 2026-12-01: site/src/reference/cli.md (commands), site/src/concepts/agent-security.md (agent tools),
+/** Counted from the repo on 2026-12-08: site/src/reference/cli.md (commands), site/src/concepts/agent-security.md (agent tools),
  *  site/src/concepts/pdk-classes.md (PDKs). */
 export const facts = [
   { value: 5, label: "workflow stages" },
-  { value: 31, label: "CLI commands, all with --json" },
+  { value: 36, label: "CLI commands, all with --json" },
   { value: tools.length, label: "open tools wrapped" },
   { value: 21, label: "allowlisted agent tools" },
   { value: 8, label: "PDKs in the catalogue" },
@@ -104,7 +104,7 @@ export const faq = [
   { q: "Is it really free?", a: "Yes. IndieSilicon is Apache-2.0 and everything the CLI does is free. There is no paid tier on this page and no account. The tools it drives have their own licences and run as separate programs." },
   { q: "Does it work on Windows?", a: "Yes, and Windows is the first target. Simulation and synthesis run natively with the tools that indie setup installs. Place and route needs Linux tools, so it runs in WSL2 or Docker. indie doctor shows what was found. Only the Windows setup was tested end to end; the Linux and macOS tool bundles are pinned by hash but were not run." },
   { q: "Which PDKs can I tape out with?", a: "Only the Fab PDKs: sky130, gf180mcuD and ihp-sg13g2 (icsprout55 is experimental). Even there, a chip is ready only when indie signoff is clean and the shuttle precheck has passed. The Learning PDKs (asap7, nangate45, gt2n, osu025) are predictive, not manufacturable. You can run the full flow on them to learn, but the app shows no tapeout button for them and indie tapeout refuses them." },
-  { q: "Does my design leave my machine?", a: "No, unless you turn the assistant on. The tools run locally. The assistant is opt-in: with Claude it sends your questions and the parts of the project it reads to the API using your own key. The desktop app has a strict content security policy and there is no telemetry. With a local model (run through Ollama) nothing leaves your machine at all." },
+  { q: "Does my design leave my machine?", a: "No, unless you turn the assistant on. The tools run locally. The assistant is opt-in: with Claude or another cloud model it sends your questions and the parts of the project it reads to the API using your own key. The desktop app has a strict content security policy and there is no telemetry. With a local model (run through Ollama) nothing leaves your machine at all." },
   { q: "What tools does it wrap?", a: "Icarus Verilog, Verilator, cocotb, Yosys, SymbiYosys, EQY, OpenROAD, LibreLane, OpenROAD-flow-scripts, KLayout, Magic, Netgen and the Surfer waveform viewer. It does not reimplement any of them. The value is the integration: one project file, pinned versions, Windows support, one diagnostic format, and the agent layer." },
   { q: "Can I use it in CI?", a: "Yes. The repository has a composite GitHub Action that builds indie from source, installs tools and runs commands such as lint, sim and synth with --json, then annotates the pull request. Every command exits 0, 1 (the design failed) or 2 (could not run), so any CI system can use it." },
   { q: "Is the Windows installer signed?", a: "Not yet. Windows shows \"unknown publisher\" in SmartScreen because the build has no code-signing certificate. You can choose More info, then Run anyway. If you want to check the file, \"Verify your download\" shows how." },

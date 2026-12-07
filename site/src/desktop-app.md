@@ -3,13 +3,13 @@
 The desktop app is a window around the same core the command line uses. Anything it does, you
 can do with `indie`. It has no features of its own that the CLI lacks.
 
-> **The look is changing.** The app is being redesigned (a bar of five stages instead of a
-> menu of tools). This guide therefore describes what the app does in words and has no
-> screenshots. Button names and positions will move. The features should stay.
-
 ## How to get it
 
-There is no installer yet. You build and start it from the repository with Rust and Node:
+On Windows, run the installer (`IndieSilicon-<version>-windows-x64-setup.exe`; see `docs/install.md`).
+It is not code-signed yet, so SmartScreen asks once: *More info*, *Run anyway*. The installer holds the
+app and the `indie` command, no tools and no models.
+
+To build it from the repository instead, with Rust and Node:
 
 ```sh
 cd app
@@ -17,10 +17,22 @@ npm install
 npm run tauri dev
 ```
 
-The first start compiles the Rust side and takes a few minutes. The app needs the same tools as
-the CLI (see [Getting started](getting-started.md)). Its Settings page lets you pick the WSL distro,
-the Docker image and extra tool folders, and it passes them to the core the same way the
-`INDIE_*` environment variables do.
+## First start: Set up everything
+
+The setup wizard opens on the first start (later: **File > Set up IndieSilicon**). It checks the computer,
+installs the pinned tools (OSS CAD Suite) and, on Windows, turns on WSL2 if needed (one restart).
+
+The **Set up everything** card installs the rest in one go. You choose the drive and tick the PDKs; it
+downloads the **engine** (IndieSilicon's own Linux system with OpenROAD, KLayout, Magic and Netgen, about
+2.9 GB, about 10 GB installed), checks every part's SHA-256, imports it as its own WSL distro
+(`indie-engine-<version>`) under `<drive>\IndieSilicon`, and installs the PDKs you ticked into it. The
+download can be cancelled and resumes where it stopped. Your own WSL distros (Ubuntu, `docker-desktop`)
+are never used or changed. The WSL2 step saying "done" means only that Windows can run WSL2; the
+engine is a separate download. Lint, simulation, formal and synthesis work without the engine; Implement,
+signoff and tape-out need it.
+
+The Settings page can still point at another WSL distro, a Docker image or extra tool folders, the same
+way the `INDIE_*` environment variables do.
 
 ## What is honestly tested
 
@@ -36,7 +48,7 @@ The app groups its pages by the stages of a design:
 
 | Stage | What you do there |
 |---|---|
-| **Design** | Edit RTL. Files tree and tabbed editor with syntax highlighting, live language-server markers (slang-server), hover, go to definition, and format on save (Verible). The AI assistant panel sits on the right. |
+| **Design** | Edit RTL. Files tree (right-click: new file or folder, rename, delete, set as design or testbench top) and tabbed editor with syntax highlighting, live language-server markers (slang-server), hover, go to definition, and format on save (Verible). The AI assistant panel sits on the right. |
 | **Verify** | Lint, simulate, run cocotb tests from a test explorer, look at waveforms in an embedded Surfer viewer, and see coverage. Click a signal to jump to its source. |
 | **Synthesize** | Run synthesis and see cell statistics. An RTL schematic viewer draws the design and opens the source line of a cell when you click it. |
 | **Implement** | The physical flow as a graph, one node per step with live state. Right-click a node to run to it, rerun from it, or skip it. A drawer shows the step log. A form editor changes flow settings and saves them into `indie.toml` without losing your comments. |
@@ -47,7 +59,9 @@ Across all stages:
 - An Output panel streams the tool output and a Problems list collects diagnostics. Clicking a
   problem opens the file at that line.
 - A run history lists past runs and compares two of them.
-- A terminal tab runs your own shell. **The AI agent has no access to it.**
+- **Run** (F5) on every stage runs that stage's main step; **Lint** sits next to it.
+- A terminal tab runs your own shell (pick the shell when you open one). Ctrl+C copies a selection
+  (with nothing selected it stops the program); Ctrl+V pastes. **The AI agent has no access to it.**
 - A status bar shows the project, the backends and the last run.
 - Light and dark themes.
 
@@ -57,9 +71,20 @@ You type a question and the assistant answers, showing every tool it calls. When
 change to a file, you get a side-by-side diff and Apply or Reject buttons. Nothing is written
 until you press Apply. If the file changed in the meantime, the apply is refused.
 
-By default it uses Claude with your own Anthropic API key, which you store in Settings (it goes to the OS keychain
-and the page can never read it back). It can also run on a model on your own computer; see below. The assistant has
-not been tried with a real model by the authors; see [the agent and MCP security model](concepts/agent-security.md).
+It can use:
+
+- **Claude** with your own Anthropic API key,
+- **a local model** through Ollama, where nothing leaves your computer (see below),
+- **any OpenAI-compatible server** (for example OpenAI, Gemini or OpenRouter) through the **Other** form in the model
+  dialog: an address, a model name and a key.
+
+API keys go to the OS keychain (one per host), and the page can never read them back. See
+[the agent and MCP security model](concepts/agent-security.md).
+
+### Chat tabs
+
+The AI panel has tabs. Each tab is its own conversation with its own model: Claude in one, a local model in
+another. A tab in the background keeps answering. Code blocks in answers have a **Copy** button.
 
 ### Chat history
 
@@ -82,8 +107,10 @@ Claude it points to "What will be sent?". Press **Model** (or the status bar ite
   tick that you accept it. It shows bytes, speed and the free space, can be cancelled, and **Resume** pulls again where
   it stopped. Where the models are stored is shown; to keep them on another drive set `OLLAMA_MODELS` yourself. The app
   never changes it.
-- **Use my own endpoint and model** saves an address and a model name in `indie.toml`. An address that is not on your
-  computer needs an extra tick with a warning, because your code would leave the machine.
+- **Other** saves an address, a model name and (if needed) a key, for any OpenAI-compatible server. Models you saved
+  are listed first, one click to use again. An address that is not on your computer needs an extra tick with a
+  warning, because your code would leave the machine.
+- When the local model is downloaded, the app starts Ollama when it starts, and says why not if it cannot.
 
 When the local model answers questions about the app, it is given excerpts of these docs and of your latest runs, and
 cites them as `[source: page#heading]`. A citation opens the excerpt; **Sources used** at the end of the answer lists
@@ -113,9 +140,8 @@ banner and no tapeout or "manufacturing-ready" controls. See [PDK classes](conce
 
 - The flow page cannot yet start the OpenROAD-flow-scripts engine, and it has no field for a
   custom PDK folder: it needs PDKs installed with `indie pdk install`.
-- Files changed outside the editor (by a run or the agent) do not refresh in an open tab until you
-  reopen it.
-- A menu entry for creating a project is missing in the new stage shell. Use `indie new`.
+- Files changed outside the app (by a run or another program) do not refresh in an open tab until you
+  reopen it. Assistant edits you approve do refresh.
 - The signoff page takes a run folder as text (the default is the latest run).
 - Autopilot approves or rejects a whole batch of files, not single files in it ("Review each" opens every diff first).
 - A citation opens the excerpt the assistant was given in a dialog; there is no published docs site to open yet.

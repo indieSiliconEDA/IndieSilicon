@@ -2,15 +2,17 @@
 
 ## Do I need to pay for anything?
 
-No for IndieSilicon and the tools it runs: they are open source. The AI assistant needs an API
-key for a model provider, and the provider charges for use. Everything else works without it.
+No for IndieSilicon and the tools it runs: they are open source. The AI assistant is optional. With
+a local model (through Ollama) it is free and nothing leaves your computer; with Claude or another
+cloud model you use your own API key, and the provider charges for use.
 A real chip on a shuttle costs money. See the shuttle's own page for prices.
 
 ## Does it work on Windows? On macOS?
 
 The front end (lint, simulate, synthesize, formal) runs natively on Windows, Linux and macOS
 through the OSS CAD Suite. The back end (place and route, signoff) needs Linux, so on Windows it
-runs in WSL2 or Docker, and on macOS in Docker. The authors developed and tested on Windows 11. The
+runs in WSL2 (the app's **Set up everything** installs IndieSilicon's own engine there) or Docker,
+and on macOS in Docker. The authors developed and tested on Windows 11. The
 Linux and macOS paths were not run.
 
 ## What is the difference between `indie sim` and `indie synth`?
@@ -51,6 +53,11 @@ and still not ready, because of slew violations.
 ## Can I tape out a design made with ASAP7?
 
 No. There is no foundry process behind it. `indie tapeout` refuses it and there is no override.
+
+## Do I need Docker on Windows?
+
+No. WSL2 is enough: the engine runs as its own WSL2 distro. Docker is an alternative backend if you
+already use it.
 
 ## Can the AI agent break my project?
 
