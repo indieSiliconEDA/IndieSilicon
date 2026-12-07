@@ -48,6 +48,7 @@ function fakeBridge(over: Partial<AssistantBridge> = {}): AssistantBridge {
     pullCancel: vi.fn(() => Promise.resolve(true)),
     prepare: vi.fn(() => Promise.resolve(parsePrepare(fixture("prepare_result")))),
     use: vi.fn(() => Promise.resolve()),
+    setEndpointKey: vi.fn(() => Promise.resolve()),
     openLink: vi.fn(() => Promise.resolve()),
     guideSearch: vi.fn(() => Promise.resolve(parseGuideSources(fixture("guide_sources")))),
     autopilotStart: vi.fn(() => Promise.resolve(1)),
@@ -111,7 +112,9 @@ afterEach(() => {
 describe("Rust fixtures parse into the TS types", () => {
   it("the status bar names a provider and model only when they can answer", () => {
     expect(barText(status("ready"))).toMatch(/^Assistant: Local /);
-    for (const n of ["ollama_missing", "ollama_not_running", "model_missing", "endpoint_not_allowed"]) expect(barText(status(n)), n).toBe("Assistant: not connected (connect)");
+    for (const n of ["ollama_missing", "ollama_not_running", "model_missing"]) expect(barText(status(n)), n).toBe("Assistant: not connected (connect)");
+    expect(barText(status("endpoint_not_allowed"))).toMatch(/^Assistant: 192\.168\.1\.20 /); // a remote server the user allowed
+    expect(barText({ ...status("endpoint_not_allowed"), allow_remote: false })).toBe("Assistant: not connected (connect)");
     const claude = status("claude");
     expect(barText({ ...claude, claude_configured: false })).toBe("Assistant: not connected (connect)");
     expect(barText({ ...claude, claude_configured: true })).toBe(`Assistant: Claude ${claude.model}`);
@@ -160,7 +163,8 @@ describe("the model line (which model answers, always)", () => {
     expect(within(line).getByText(pill)).toBeTruthy();
     expect(line.textContent).toMatch(privacy);
     expect(line.textContent).toContain(status(name).model);
-    expect(line.textContent).toContain(name === "claude" ? "Claude" : "Local");
+    // A cloud endpoint is named by its host; a server on this machine is "Local".
+    expect(line.textContent).toContain(name === "claude" ? "Claude" : name === "endpoint_not_allowed" ? "192.168.1.20" : "Local");
   });
 
   it("a remote address that is not allowed is never contacted and says so", () => {
@@ -343,6 +347,20 @@ describe("use my own endpoint", () => {
     fireEvent.change(within(form).getByLabelText("Model name"), { target: { value: "my-gguf" } });
     await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Use this endpoint and model" })));
     expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "local", model: "my-gguf", endpoint: "http://localhost:8080/v1", allow_remote: false });
+  });
+
+  it("a provider preset fills the address, needs the cloud box, and saves the key before the choice", async () => {
+    openManager("ready");
+    const form = formOf();
+    fireEvent.click(within(form).getByRole("button", { name: "OpenAI" }));
+    expect((within(form).getByLabelText("Address") as HTMLInputElement).value).toBe("https://api.openai.com/v1");
+    expect(within(form).getByText(/Your questions will leave this machine/)).toBeTruthy();
+    fireEvent.change(within(form).getByLabelText("Model name"), { target: { value: "some-model" } });
+    fireEvent.change(within(form).getByLabelText(/API key/), { target: { value: "sk-test-123" } });
+    await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Use this endpoint and model" })));
+    expect(bridge.setEndpointKey).toHaveBeenCalledWith("https://api.openai.com/v1", "sk-test-123");
+    expect(bridge.use).toHaveBeenLastCalledWith(ROOT, { provider: "local", model: "some-model", endpoint: "https://api.openai.com/v1", allow_remote: true });
+    expect((within(form).getByLabelText(/API key/) as HTMLInputElement).value).toBe("");
   });
 
   it("a remote address needs the box, which shows a warning; core's refusal is shown", async () => {

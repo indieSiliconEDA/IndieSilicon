@@ -84,6 +84,7 @@ pub fn run() {
             assistant::model_pull_cancel,
             assistant::model_prepare,
             assistant::model_use,
+            assistant::endpoint_key_set,
             assistant::assistant_open_link,
             assistant::guide_search,
             assistant::autopilot_start,

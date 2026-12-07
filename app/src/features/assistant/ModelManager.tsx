@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useStore } from "../../core/store.ts";
 import { Button, Dialog, ProgressBar, StatusPill, icons } from "../../ui/index.ts";
 import { Notice } from "../panel/Notice.tsx";
-import { acceptedLicence, cancelPull, chooseModel, closeModelManager, modelStore, openLink, prepareContext, readLicence, refreshModel, startPull, useModel } from "./api.ts";
+import { acceptedLicence, cancelPull, chooseModel, closeModelManager, modelStore, openLink, prepareContext, readLicence, refreshModel, saveEndpointKey, startPull, useModel } from "./api.ts";
 import type { CatalogModel, LocalStatus, ModelStatus } from "./types.ts";
 import { START_COMMANDS, gb, localTone, privacyLine, providerName, speed, stateOf } from "./view.ts";
 
@@ -266,12 +266,26 @@ function Licence({ tag, status }: { tag: string; status: ModelStatus }) {
   );
 }
 
+/** Cloud services that speak the OpenAI chat API, and a local Ollama. Model ids come from the user's own account. */
+const PRESETS: { name: string; url: string; hint: string; cloud: boolean }[] = [
+  { name: "OpenAI", url: "https://api.openai.com/v1", hint: "a GPT or Codex model id from your OpenAI account", cloud: true },
+  { name: "Google Gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/", hint: "a Gemini model id from Google AI Studio", cloud: true },
+  { name: "OpenRouter", url: "https://openrouter.ai/api/v1", hint: "provider/model, as listed on openrouter.ai/models", cloud: true },
+  { name: "Ollama on this machine", url: "http://127.0.0.1:11434", hint: "qwen2.5-coder:7b", cloud: false },
+];
+
 function OwnEndpoint({ status }: { status: ModelStatus }) {
   const err = useModel((s) => s.choiceError);
   const [endpoint, setEndpoint] = useState(status.local.base_url);
   const [model, setModel] = useState(status.local.configured_model);
   const [remote, setRemote] = useState(false);
-  const save = () => void chooseModel({ provider: "local", model: model.trim(), endpoint: endpoint.trim(), allow_remote: remote });
+  const [key, setKey] = useState("");
+  const [hint, setHint] = useState("qwen2.5-coder:7b");
+  const save = () =>
+    void (async () => {
+      if (remote && key.trim() && !(await saveEndpointKey(endpoint.trim(), key))) return;
+      if (await chooseModel({ provider: "local", model: model.trim(), endpoint: endpoint.trim(), allow_remote: remote })) setKey("");
+    })();
   return (
     <form
       className="asst-stack pf"
@@ -281,15 +295,29 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
         save();
       }}
     >
-      <h3 className="asst-h">Use my own endpoint and model</h3>
-      <p className="asst-muted">For a server you already run (Ollama, llama.cpp, LM Studio) or a model you pulled yourself. Saved in this project's indie.toml.</p>
+      <h3 className="asst-h">Connect a model provider</h3>
+      <p className="asst-muted">OpenAI (GPT and Codex models), Google Gemini, OpenRouter, or a server you run yourself (Ollama, llama.cpp, LM Studio, colibri). The address and model are saved in this project's indie.toml; an API key goes to your OS keychain.</p>
+      <div className="asst-actions" role="group" aria-label="Providers">
+        {PRESETS.map((p) => (
+          <Button
+            key={p.name}
+            onClick={() => {
+              setEndpoint(p.url);
+              setRemote(p.cloud);
+              setHint(p.hint);
+            }}
+          >
+            {p.name}
+          </Button>
+        ))}
+      </div>
       <div className="pf-field">
         <label htmlFor="asst-endpoint">Address</label>
         <input id="asst-endpoint" value={endpoint} onChange={(e) => setEndpoint(e.target.value)} placeholder="http://127.0.0.1:11434" spellCheck={false} />
       </div>
       <div className="pf-field">
         <label htmlFor="asst-model">Model name</label>
-        <input id="asst-model" value={model} onChange={(e) => setModel(e.target.value)} placeholder="qwen2.5-coder:7b" spellCheck={false} />
+        <input id="asst-model" value={model} onChange={(e) => setModel(e.target.value)} placeholder={hint} spellCheck={false} />
       </div>
       <label className="asst-check">
         <input type="checkbox" checked={remote} onChange={(e) => setRemote(e.target.checked)} />
@@ -297,8 +325,14 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
       </label>
       {remote && (
         <Notice kind="warn" title="Your questions will leave this machine." role="alert">
-          The assistant sends your questions and the project text it reads to that server. Tick this only for a server you run yourself and trust.
+          The assistant sends your questions and the project text it reads to that server, under your account there (its prices apply). Use it only for a service you trust.
         </Notice>
+      )}
+      {remote && (
+        <div className="pf-field">
+          <label htmlFor="asst-key">API key (stored in your OS keychain, for this address only)</label>
+          <input id="asst-key" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="leave empty to keep the saved key" spellCheck={false} />
+        </div>
       )}
       {err && (
         <Notice kind="error" title="This choice was not saved.">

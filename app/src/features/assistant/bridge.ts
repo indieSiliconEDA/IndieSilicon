@@ -11,6 +11,8 @@ export const PULL_EVENT = "indie:model-pull";
 export const AUTOPILOT_EVENT = "indie:autopilot-event";
 
 export interface AssistantBridge {
+  /** Saves the API key of a cloud endpoint in the OS keychain, for that host only ("" removes it). */
+  setEndpointKey(url: string, key: string): Promise<void>;
   /** Read-only: asks the local server what it has. */
   status(root: string | null): Promise<ModelStatus>;
   catalog(): Promise<Catalog>;
@@ -52,6 +54,7 @@ export const tauriAssistantBridge: AssistantBridge = {
   pullCancel: () => call("model_pull_cancel", {}, yes),
   prepare: (root, tag) => call("model_prepare", { root, tag }, parsePrepare),
   use: (root, choice) => call("model_use", { root, choice }, nothing),
+  setEndpointKey: (url, key) => call("endpoint_key_set", { url, key }, nothing),
   openLink: (url) => call("assistant_open_link", { url }, nothing),
   guideSearch: (root, question) => call("guide_search", { root, question }, parseGuideSources),
   autopilotStart: (root, args) =>
@@ -81,6 +84,7 @@ export const assistantBridge: AssistantBridge = {
   pullCancel: () => current.pullCancel(),
   prepare: (...a) => current.prepare(...a),
   use: (...a) => current.use(...a),
+  setEndpointKey: (...a) => current.setEndpointKey(...a),
   openLink: (...a) => current.openLink(...a),
   guideSearch: (...a) => current.guideSearch(...a),
   autopilotStart: (...a) => current.autopilotStart(...a),

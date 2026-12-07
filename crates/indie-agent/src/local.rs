@@ -121,12 +121,7 @@ impl LocalConfig {
                 "the local server address '{raw}' must be http or https"
             ));
         }
-        let host = url.host_str().unwrap_or_default();
-        let host = host.trim_start_matches('[').trim_end_matches(']');
-        let loopback = host.eq_ignore_ascii_case("localhost")
-            || host
-                .parse::<std::net::IpAddr>()
-                .is_ok_and(|ip| ip.is_loopback());
+        let loopback = is_loopback_host(url.host_str().unwrap_or_default());
         if !loopback && !self.allow_remote {
             return Err(format!(
                 "'{raw}' is not on this machine, and your code would be sent to it. \
@@ -136,10 +131,56 @@ impl LocalConfig {
         let base = raw.trim_end_matches('/');
         Ok(base.strip_suffix("/v1").unwrap_or(base).to_string())
     }
+
+    /// Where the OpenAI-compatible API lives: the address as given when it already names a
+    /// version (`.../v1`, Gemini's `.../v1beta/openai`), otherwise the server root plus `/v1`.
+    pub fn openai_base(&self) -> Result<String, String> {
+        let root = self.checked_base()?;
+        let raw = self.base_url.trim().trim_end_matches('/');
+        Ok(if raw.ends_with("/v1") || raw.contains("/openai") {
+            raw.to_string()
+        } else {
+            format!("{root}/v1")
+        })
+    }
+
+    /// The host of a server that is not on this machine (`None` for a loopback address).
+    pub fn remote_host(&self) -> Option<String> {
+        let url = reqwest::Url::parse(self.base_url.trim()).ok()?;
+        let host = url.host_str()?;
+        (!is_loopback_host(host)).then(|| host.to_ascii_lowercase())
+    }
+}
+
+fn is_loopback_host(host: &str) -> bool {
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    host.eq_ignore_ascii_case("localhost")
+        || host
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|ip| ip.is_loopback())
+}
+
+/// The bearer key: `INDIE_LOCAL_API_KEY`, else, for a server that is not on this machine, the key
+/// saved in the OS keychain for exactly that host (so a key never goes to another server).
+fn api_key_for(cfg: &LocalConfig) -> Option<ApiKey> {
+    if let Some(k) = std::env::var(API_KEY_ENV)
+        .ok()
+        .filter(|k| !k.trim().is_empty())
+    {
+        return Some(ApiKey::new(k));
+    }
+    use crate::keys::KeyStore as _;
+    let host = cfg.remote_host()?;
+    crate::keys::EndpointKeyStore::for_host(&host)
+        .get()
+        .ok()
+        .flatten()
 }
 
 pub struct LocalProvider {
     base: String,
+    /// Where `/chat/completions` and `/models` live (see [`LocalConfig::openai_base`]).
+    openai: String,
     model: String,
     num_ctx: u32,
     api_key: Option<ApiKey>,
@@ -160,15 +201,15 @@ fn client(connect: Duration, read: Duration) -> reqwest::Client {
 }
 
 impl LocalProvider {
-    /// Refuses a non-loopback base URL unless `cfg.allow_remote`. Reads `INDIE_LOCAL_API_KEY`.
+    /// Refuses a non-loopback base URL unless `cfg.allow_remote`. The key: `INDIE_LOCAL_API_KEY`,
+    /// or the one saved in the OS keychain for a remote host.
     pub fn new(cfg: &LocalConfig) -> Result<Self, ProviderError> {
         let base = cfg.checked_base().map_err(ProviderError::Config)?;
-        let api_key = std::env::var(API_KEY_ENV)
-            .ok()
-            .filter(|k| !k.trim().is_empty())
-            .map(ApiKey::new);
+        let openai = cfg.openai_base().map_err(ProviderError::Config)?;
+        let api_key = api_key_for(cfg);
         Ok(Self {
             base,
+            openai,
             model: cfg.model.trim().to_string(),
             num_ctx: cfg.num_ctx,
             api_key,
@@ -188,7 +229,7 @@ impl LocalProvider {
         if self.ollama.get() == Some(&false) {
             return json!({
                 "method": "POST",
-                "url": format!("{}/v1/chat/completions", self.base),
+                "url": format!("{}/chat/completions", self.openai),
                 "body": build_request_body(&self.model, req),
             });
         }
@@ -221,8 +262,8 @@ impl LocalProvider {
             .await
     }
 
-    async fn send(&self, path: &str, body: &Value) -> Result<reqwest::Response, ProviderError> {
-        let mut rb = self.client.post(format!("{}{path}", self.base)).json(body);
+    async fn send(&self, url: String, body: &Value) -> Result<reqwest::Response, ProviderError> {
+        let mut rb = self.client.post(url).json(body);
         if let Some(k) = &self.api_key {
             rb = rb.bearer_auth(k.expose());
         }
@@ -259,7 +300,7 @@ impl LocalProvider {
         tx: mpsc::UnboundedSender<ProviderStreamEvent>,
     ) -> Result<(), ProviderError> {
         let body = build_native_body(&self.model, self.num_ctx, &request);
-        let response = self.send("/api/chat", &body).await?;
+        let response = self.send(format!("{}/api/chat", self.base), &body).await?;
         let mut turn = Turn::new(request.tools, tx);
         let mut stream = response.bytes_stream();
         let mut buf: Vec<u8> = Vec::new();
@@ -284,7 +325,9 @@ impl LocalProvider {
         tx: mpsc::UnboundedSender<ProviderStreamEvent>,
     ) -> Result<(), ProviderError> {
         let body = build_request_body(&self.model, &request);
-        let response = self.send("/v1/chat/completions", &body).await?;
+        let response = self
+            .send(format!("{}/chat/completions", self.openai), &body)
+            .await?;
         let mut turn = Turn::new(request.tools, tx);
 
         let mut stream = response.bytes_stream().eventsource();
@@ -956,13 +999,24 @@ impl LocalProvider {
             }
         };
         let http = client(Duration::from_secs(3), Duration::from_secs(10));
+        let openai = cfg.openai_base().unwrap_or_else(|_| format!("{base}/v1"));
+        let key = api_key_for(cfg);
 
         let listed = match http.get(format!("{base}/api/tags")).send().await {
             Ok(r) if r.status().is_success() => {
                 p.server = Some("ollama");
                 names(r.json().await.ok(), "/models", "name")
             }
-            Ok(_) => match http.get(format!("{base}/v1/models")).send().await {
+            Ok(_) => match {
+                let rb = http.get(format!("{openai}/models"));
+                match &key {
+                    Some(k) => rb.bearer_auth(k.expose()),
+                    None => rb,
+                }
+            }
+            .send()
+            .await
+            {
                 Ok(r) if r.status().is_success() => {
                     p.server = Some("openai-compatible");
                     names(r.json().await.ok(), "/data", "id")

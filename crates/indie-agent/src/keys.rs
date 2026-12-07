@@ -60,28 +60,78 @@ impl KeyringStore {
 
 impl KeyStore for KeyringStore {
     fn get(&self) -> Result<Option<ApiKey>, KeyError> {
-        match Self::entry()?.get_password() {
-            Ok(k) if k.trim().is_empty() => Ok(None),
-            Ok(k) => Ok(Some(ApiKey::new(k))),
-            Err(keyring::Error::NoEntry) => Ok(None),
-            Err(e) => Err(KeyError::Keychain(e.to_string())),
-        }
+        read(Self::entry()?)
     }
 
     fn set(&self, key: &ApiKey) -> Result<(), KeyError> {
-        if key.expose().trim().is_empty() {
-            return Err(KeyError::Empty);
-        }
-        Self::entry()?
-            .set_password(key.expose())
-            .map_err(|e| KeyError::Keychain(e.to_string()))
+        write(Self::entry()?, key)
     }
 
     fn clear(&self) -> Result<(), KeyError> {
-        match Self::entry()?.delete_credential() {
-            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-            Err(e) => Err(KeyError::Keychain(e.to_string())),
+        delete(Self::entry()?)
+    }
+}
+
+/// The API key of an OpenAI-compatible endpoint (OpenAI, Gemini, OpenRouter, ...): one keychain
+/// entry per host (account `endpoint:<host>`), so a key is only ever sent to the server it was saved for.
+#[derive(Debug, Clone)]
+pub struct EndpointKeyStore {
+    account: String,
+}
+
+impl EndpointKeyStore {
+    pub fn for_host(host: &str) -> Self {
+        Self {
+            account: format!("endpoint:{}", host.trim().to_ascii_lowercase()),
         }
+    }
+
+    pub fn account(&self) -> &str {
+        &self.account
+    }
+
+    fn entry(&self) -> Result<keyring::Entry, KeyError> {
+        keyring::Entry::new(KEYCHAIN_SERVICE, &self.account)
+            .map_err(|e| KeyError::Keychain(e.to_string()))
+    }
+}
+
+impl KeyStore for EndpointKeyStore {
+    fn get(&self) -> Result<Option<ApiKey>, KeyError> {
+        read(self.entry()?)
+    }
+
+    fn set(&self, key: &ApiKey) -> Result<(), KeyError> {
+        write(self.entry()?, key)
+    }
+
+    fn clear(&self) -> Result<(), KeyError> {
+        delete(self.entry()?)
+    }
+}
+
+fn read(entry: keyring::Entry) -> Result<Option<ApiKey>, KeyError> {
+    match entry.get_password() {
+        Ok(k) if k.trim().is_empty() => Ok(None),
+        Ok(k) => Ok(Some(ApiKey::new(k))),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(e) => Err(KeyError::Keychain(e.to_string())),
+    }
+}
+
+fn write(entry: keyring::Entry, key: &ApiKey) -> Result<(), KeyError> {
+    if key.expose().trim().is_empty() {
+        return Err(KeyError::Empty);
+    }
+    entry
+        .set_password(key.expose())
+        .map_err(|e| KeyError::Keychain(e.to_string()))
+}
+
+fn delete(entry: keyring::Entry) -> Result<(), KeyError> {
+    match entry.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(KeyError::Keychain(e.to_string())),
     }
 }
 

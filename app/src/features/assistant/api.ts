@@ -115,6 +115,17 @@ export function onModelChosen(cb: () => void): () => void {
 }
 
 /** Saves "answer with this" in the project's indie.toml, then re-reads the status. */
+/** Stores the key of a cloud endpoint (OS keychain, that host only). The error, if any, shows in the form. */
+export async function saveEndpointKey(url: string, key: string): Promise<boolean> {
+  try {
+    await assistantBridge.setEndpointKey(url, key);
+    return true;
+  } catch (e) {
+    modelStore.set((s) => ({ ...s, choiceError: `The API key was not saved: ${message(e)}` }));
+    return false;
+  }
+}
+
 export async function chooseModel(choice: ModelChoice): Promise<boolean> {
   const root = getProjectRoot();
   if (!root) {

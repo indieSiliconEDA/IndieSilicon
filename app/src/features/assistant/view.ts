@@ -13,7 +13,17 @@ export function speed(bytesPerSec: number): string {
   return `${(bytesPerSec / 1e6).toFixed(bytesPerSec >= 10e6 ? 0 : 1)} MB/s`;
 }
 
-export const providerName = (s: ModelStatus): string => (s.provider === "claude" ? "Claude" : "Local");
+/** The host of an address that is not on this machine, or null. */
+export function cloudHost(url: string): string | null {
+  try {
+    const h = new URL(url).hostname.replace(/^\[|\]$/g, "");
+    return h === "localhost" || h === "::1" || h.startsWith("127.") ? null : h;
+  } catch {
+    return null;
+  }
+}
+
+export const providerName = (s: ModelStatus): string => (s.provider === "claude" ? "Claude" : (cloudHost(s.local.base_url) ?? "Local"));
 
 /** The state of the local setup, as a pill: the icon and the words carry it. */
 export function localTone(state: ModelState, allowRemote: boolean): { tone: Status; text: string } {
@@ -29,7 +39,7 @@ export function localTone(state: ModelState, allowRemote: boolean): { tone: Stat
     case "model_needs_context":
       return { tone: "warn", text: "Needs a larger context" };
     case "endpoint_not_allowed":
-      return allowRemote ? { tone: "warn", text: "Remote endpoint" } : { tone: "error", text: "Endpoint not allowed" };
+      return allowRemote ? { tone: "ok", text: "Remote endpoint" } : { tone: "error", text: "Endpoint not allowed" };
   }
 }
 

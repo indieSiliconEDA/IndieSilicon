@@ -357,6 +357,32 @@ pub async fn model_use(root: String, choice: ModelChoice) -> Result<(), String> 
     .await
 }
 
+/// Saves the API key of the cloud endpoint at `url` (OpenAI, Gemini, OpenRouter, ...) in the OS
+/// keychain, under that host only, so it is never sent to another server. An empty key removes it.
+#[tauri::command]
+pub async fn endpoint_key_set(url: String, key: String) -> Result<(), String> {
+    use indie_agent::keys::{ApiKey, EndpointKeyStore, KeyStore};
+    let cfg = indie_agent::LocalConfig {
+        base_url: url,
+        allow_remote: true,
+        ..Default::default()
+    };
+    let host = cfg
+        .remote_host()
+        .ok_or("a server on this machine needs no API key")?;
+    let store = EndpointKeyStore::for_host(&host);
+    blocking(move || {
+        let key = key.trim().to_string();
+        if key.is_empty() {
+            store.clear()
+        } else {
+            store.set(&ApiKey::new(key))
+        }
+        .map_err(|e| e.to_string())
+    })
+    .await
+}
+
 /// Is `url` one of the few addresses the assistant screens may open: the Ollama download page and
 /// the licence pages of the catalog models.
 pub fn allowed_link(url: &str) -> bool {

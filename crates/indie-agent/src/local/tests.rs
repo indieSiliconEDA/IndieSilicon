@@ -970,3 +970,59 @@ fn a_repair_that_does_not_fit_the_schema_stays_text() {
         assert!(tool_calls_from_text(bad, &tools).is_empty(), "{bad}");
     }
 }
+
+// ---- cloud endpoints (OpenAI, Gemini, OpenRouter): where the API lives and which key is used
+
+fn at(base: &str, remote: bool) -> LocalConfig {
+    LocalConfig {
+        base_url: base.to_string(),
+        allow_remote: remote,
+        ..LocalConfig::default()
+    }
+}
+
+#[test]
+fn openai_base_keeps_a_versioned_path_and_adds_v1_otherwise() {
+    let b = |u: &str| at(u, true).openai_base().unwrap();
+    assert_eq!(b("https://api.openai.com/v1"), "https://api.openai.com/v1");
+    assert_eq!(b("https://api.openai.com"), "https://api.openai.com/v1");
+    assert_eq!(
+        b("https://openrouter.ai/api/v1/"),
+        "https://openrouter.ai/api/v1"
+    );
+    assert_eq!(
+        b("https://generativelanguage.googleapis.com/v1beta/openai/"),
+        "https://generativelanguage.googleapis.com/v1beta/openai"
+    );
+    assert_eq!(b("http://127.0.0.1:11434"), "http://127.0.0.1:11434/v1");
+}
+
+#[test]
+fn only_remote_hosts_have_a_keychain_host_and_need_allow_remote() {
+    assert_eq!(at("http://127.0.0.1:11434", false).remote_host(), None);
+    assert_eq!(at("http://localhost:8000/v1", false).remote_host(), None);
+    assert_eq!(
+        at("https://API.OpenAI.com/v1", true)
+            .remote_host()
+            .as_deref(),
+        Some("api.openai.com")
+    );
+    assert!(
+        at("https://api.openai.com/v1", false)
+            .openai_base()
+            .is_err()
+    );
+}
+
+#[test]
+fn endpoint_keys_are_stored_per_host() {
+    use crate::keys::EndpointKeyStore;
+    assert_eq!(
+        EndpointKeyStore::for_host("API.openai.com").account(),
+        "endpoint:api.openai.com"
+    );
+    assert_ne!(
+        EndpointKeyStore::for_host("api.openai.com").account(),
+        EndpointKeyStore::for_host("openrouter.ai").account()
+    );
+}
