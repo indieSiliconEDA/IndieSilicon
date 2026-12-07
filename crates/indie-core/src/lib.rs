@@ -2,6 +2,7 @@
 //! these; none of them reimplement an operation (ADR-001).
 
 pub mod autopilot;
+pub mod chats;
 pub mod diagnostics;
 pub mod doctor;
 pub mod equiv;

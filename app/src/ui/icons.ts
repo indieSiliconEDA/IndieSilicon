@@ -44,3 +44,5 @@ export type { LucideIcon as IconType } from "lucide-react";
 export { Circle, CircleSlash, LoaderCircle, Network, RotateCcw, ShieldCheck, SkipForward } from "lucide-react";
 // Q4 (assistant screens).
 export { Sparkles } from "lucide-react";
+// Saved chats (ADR-019).
+export { History, Trash2 } from "lucide-react";

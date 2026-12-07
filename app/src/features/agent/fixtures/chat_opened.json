@@ -1,0 +1,78 @@
+{
+  "chat": {
+    "created_ms": 1765000000000,
+    "id": "chat-1765000000000-ab12",
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "<project_context>\nsim failed\n</project_context>",
+            "type": "text"
+          },
+          {
+            "text": "Why does sim fail?",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "text": "Let me look.",
+            "type": "text"
+          },
+          {
+            "id": "t1",
+            "input": {
+              "path": "rtl/counter.v"
+            },
+            "name": "read_file",
+            "type": "tool_use"
+          },
+          {
+            "id": "t2",
+            "input": {
+              "content": "x",
+              "path": "rtl/counter.v",
+              "rationale": "Step by one"
+            },
+            "name": "propose_edit",
+            "type": "tool_use"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "content": "module counter",
+            "tool_use_id": "t1",
+            "type": "tool_result"
+          },
+          {
+            "content": "proposed",
+            "is_error": true,
+            "tool_use_id": "t2",
+            "type": "tool_result"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "text": "The counter steps by 2.",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      }
+    ],
+    "model": "qwen2.5-coder:3b",
+    "title": "Why does sim fail?",
+    "updated_ms": 1765000100000,
+    "version": 1
+  },
+  "kind": "opened"
+}

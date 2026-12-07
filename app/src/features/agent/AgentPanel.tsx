@@ -11,7 +11,7 @@ import { SourcesUsed } from "../assistant/Sources.tsx";
 import { Notice } from "../panel/Notice.tsx";
 import { useProblems } from "../problems/api.ts";
 import { useProjectRoot } from "../project/api.ts";
-import { closeTab, newTab, setTabModel, switchTab, useChatTabs } from "./api.ts";
+import { closeTab, deleteSavedChat, newTab, openSavedChat, refreshChatHistory, setTabModel, showChatHistory, switchTab, useChatHistory, useChatTabs } from "./api.ts";
 import { draftStore, explainProblem, explainRun, refreshStatus, resetChat, sendDraft, sendMessage, stopTurn, useAgent, useDraft, useFailedRun } from "./api.ts";
 import type { ChatItem } from "./chat.ts";
 import { EditCard } from "./EditCard.tsx";
@@ -285,6 +285,62 @@ function Messages() {
   );
 }
 
+function savedWhen(ms: number): string {
+  const d = new Date(ms);
+  const sameDay = d.toDateString() === new Date().toDateString();
+  return sameDay ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString();
+}
+
+/** The project's saved chats (ADR-019): open one to continue it, or delete it. */
+function ChatHistory() {
+  const h = useChatHistory();
+  const root = useProjectRoot();
+  const [confirm, setConfirm] = useState<string | null>(null);
+  useEffect(() => {
+    void refreshChatHistory();
+  }, [root]);
+  return (
+    <div className="agent-history" data-testid="chat-history">
+      {h.error && <Notice kind="error" title={h.error} />}
+      {h.list === null ? (
+        <p className="agent-muted">Loading saved chats...</p>
+      ) : h.list.length === 0 ? (
+        <p className="agent-muted">No saved chats yet. Each chat is saved in this project after every answer.</p>
+      ) : (
+        <ul className="agent-history__list">
+          {h.list.map((c) => (
+            <li key={c.id} className="agent-history__row">
+              {confirm === c.id ? (
+                <>
+                  <span className="agent-history__ask">Delete this chat?</span>
+                  <Button variant="primary" onClick={() => void deleteSavedChat(c.id).then(() => setConfirm(null))}>
+                    Delete
+                  </Button>
+                  <Button variant="ghost" onClick={() => setConfirm(null)}>
+                    Cancel
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="agent-history__open" onClick={() => void openSavedChat(c.id)} title="Continue this chat">
+                    <span className="agent-history__title">{c.title}</span>
+                    <span className="agent-muted">
+                      {savedWhen(c.updated_ms)} · {c.model}
+                    </span>
+                  </button>
+                  <Button variant="icon" label={`Delete chat: ${c.title}`} onClick={() => setConfirm(c.id)}>
+                    <icons.Trash2 size={14} aria-hidden="true" />
+                  </Button>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** The AI side panel (secondary side bar). */
 export function AgentPanel() {
   const status = useAgent((s) => s.status);
@@ -292,6 +348,7 @@ export function AgentPanel() {
   const hasItems = useAgent((s) => s.items.length > 0);
   const root = useProjectRoot();
   const usage = useAgent((s) => s.usage);
+  const historyOpen = useChatHistory().open;
 
   useEffect(() => {
     void refreshStatus();
@@ -306,12 +363,17 @@ export function AgentPanel() {
           {status?.configured && <span className="agent-model"> · {status.model}</span>}
         </h2>
         <ModelButton />
+        <Button variant="icon" label="Chat history" aria-pressed={historyOpen} onClick={() => showChatHistory(!historyOpen)}>
+          <icons.History size={16} aria-hidden="true" />
+        </Button>
         <Button variant="ghost" disabled={!hasItems && !busy} onClick={() => void resetChat()} title="Stop the answer and clear this chat's messages">
           Clear
         </Button>
       </div>
       <ModelStatusLine />
-      {status === null ? (
+      {historyOpen ? (
+        <ChatHistory />
+      ) : status === null ? (
         <div className="pv__pad">
           <ProgressBar label="Checking the assistant setup" />
           <p className="agent-muted">Checking the assistant setup...</p>

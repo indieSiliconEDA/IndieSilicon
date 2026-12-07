@@ -9,6 +9,7 @@ mod agent;
 mod ask;
 mod auth;
 mod build;
+mod chats;
 mod ci;
 mod diagnostics;
 mod docs;
@@ -119,6 +120,8 @@ pub enum Command {
     Tapeout(tapeout::Args),
     /// List and compare past runs.
     Runs(runs::Args),
+    /// List, show or delete the assistant chats saved in this project.
+    Chats(chats::Args),
     Hierarchy(hierarchy::Args),
     Ci(ci::Args),
     /// Show the state of the five workflow stages.
@@ -164,6 +167,7 @@ pub fn run(ctx: &Ctx, command: &Command) -> Result<bool> {
         Command::Signoff(a) => signoff::run(ctx, a),
         Command::Tapeout(a) => tapeout::run(ctx, a),
         Command::Runs(a) => runs::run(ctx, a),
+        Command::Chats(a) => chats::run(ctx, a),
         Command::Hierarchy(a) => hierarchy::run(ctx, a),
         Command::Ci(a) => ci::run(ctx, a),
         Command::Status(a) => status::run(ctx, a),

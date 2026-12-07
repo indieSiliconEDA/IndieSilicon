@@ -2,7 +2,7 @@
 // fails loudly here (and in the fixture test) instead of rendering `undefined`.
 
 import { parseGuideSources } from "../assistant/parse.ts";
-import type { AgentEvent, AgentPayload, AgentStatus, AppliedEdit, RequestPreview, TokenUsage } from "./types.ts";
+import type { AgentEvent, AgentPayload, AgentStatus, AppliedEdit, ChatSummary, OpenedChat, RequestPreview, SavedChat, TokenUsage } from "./types.ts";
 
 type Obj = Record<string, unknown>;
 
@@ -129,4 +129,26 @@ export function parsePreview(v: unknown): RequestPreview {
     context: typeof o["context"] === "string" ? o["context"] : null,
     history_messages: num(o, "history_messages", "preview"),
   };
+}
+
+function chatHead(o: Obj, at: string): Omit<ChatSummary, "messages"> {
+  return { id: str(o, "id", at), title: str(o, "title", at), created_ms: num(o, "created_ms", at), updated_ms: num(o, "updated_ms", at), model: str(o, "model", at) };
+}
+
+export function parseChats(v: unknown): ChatSummary[] {
+  if (!Array.isArray(v)) throw new Error("chats: expected an array");
+  return v.map((x, i) => {
+    const o = obj(x, `chats[${i}]`);
+    return { ...chatHead(o, `chats[${i}]`), messages: num(o, "messages", `chats[${i}]`) };
+  });
+}
+
+export function parseOpenedChat(v: unknown): OpenedChat {
+  const o = obj(v, "opened");
+  if (o["kind"] === "already_open") return { kind: "already_open", session: str(o, "session", "opened") };
+  if (o["kind"] !== "opened") throw new Error(`opened.kind: expected "opened" | "already_open"`);
+  const c = obj(o["chat"], "opened.chat");
+  if (!Array.isArray(c["messages"])) throw new Error("opened.chat.messages: expected an array");
+  const chat: SavedChat = { ...chatHead(c, "opened.chat"), messages: c["messages"] };
+  return { kind: "opened", chat };
 }

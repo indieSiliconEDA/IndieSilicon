@@ -24,7 +24,7 @@ use indie_agent::{
     AgentEvent, AgentSettings, ContentBlock, LocalProvider, Message, Orchestrator,
     OrchestratorConfig, Provider, ProviderRequest,
 };
-use indie_core::{CancelToken, Workspace};
+use indie_core::{CancelToken, Workspace, chats};
 use indie_project::AgentProvider;
 use indie_toolhost::paths::resolve_within_root;
 use indie_toolhost::{ProposedEdit, ToolHost};
@@ -108,8 +108,16 @@ pub struct AgentCore {
     /// This tab's own model; `None` follows the project's or the app-wide choice.
     choice: Mutex<Option<indie_project::AgentSection>>,
     session: Mutex<Session>,
+    /// The saved chat this conversation writes to (ADR-019); `None` until its first turn completes.
+    chat: Mutex<Option<ChatBinding>>,
     next_turn: AtomicU64,
     next_edit: AtomicU64,
+}
+
+#[derive(Clone)]
+struct ChatBinding {
+    id: String,
+    created_ms: u64,
 }
 
 impl Default for AgentCore {
@@ -118,6 +126,7 @@ impl Default for AgentCore {
             history: tokio::sync::Mutex::new(Vec::new()),
             choice: Mutex::new(None),
             session: Mutex::new(Session::default()),
+            chat: Mutex::new(None),
             next_turn: AtomicU64::new(1),
             next_edit: AtomicU64::new(1),
         }
@@ -155,9 +164,11 @@ impl AgentCore {
         s.notes.clear();
         s.workspace = Some((root.to_path_buf(), ws.clone()));
         drop(s);
-        // A conversation about another project makes no sense; drop it when idle.
+        // A conversation about another project makes no sense; drop it when idle. Its saved
+        // chat stays in the old project's history.
         if let Ok(mut h) = self.history.try_lock() {
             h.clear();
+            *lock(&self.chat) = None;
         }
         Ok(ws)
     }
@@ -222,7 +233,7 @@ impl AgentCore {
                 );
             }
             let (tx, rx) = mpsc::unbounded_channel();
-            let consumer = tokio::spawn(consume(core.clone(), turn, root, rx, emit));
+            let consumer = tokio::spawn(consume(core.clone(), turn, root.clone(), rx, emit));
             let host: Arc<dyn ToolHost> = Arc::new(indie_core::toolhost::IndieToolHost::shared(ws));
             let config = OrchestratorConfig {
                 max_iterations: settings.max_iterations,
@@ -230,10 +241,22 @@ impl AgentCore {
                 ..Default::default()
             };
             let orch = Orchestrator::with_config(provider, host, config);
+            let notices = tx.clone();
             let outcome = {
                 let mut history = core.history.lock().await;
-                orch.run_turn(&mut history, message, context, cancel, tx)
-                    .await
+                let outcome = orch
+                    .run_turn(&mut history, message, context, cancel, tx)
+                    .await;
+                // Only a completed turn is saved, so a saved chat never has a tool call
+                // without its result.
+                if outcome.is_ok()
+                    && let Err(e) = core.save_chat(&root, &settings, &history)
+                {
+                    let _ = notices.send(AgentEvent::Notice {
+                        message: format!("This chat could not be saved to the history: {e:#}"),
+                    });
+                }
+                outcome
             };
             if outcome.is_err() {
                 // The turn left no trace in the history, so the model never saw these notes.
@@ -259,12 +282,70 @@ impl AgentCore {
         }
     }
 
+    /// Writes the conversation to its saved chat, making the chat on the first save.
+    fn save_chat(
+        &self,
+        root: &Path,
+        settings: &AgentSettings,
+        history: &[Message],
+    ) -> anyhow::Result<()> {
+        let binding = lock(&self.chat)
+            .get_or_insert_with(|| ChatBinding {
+                id: chats::new_id(),
+                created_ms: chats::now_ms(),
+            })
+            .clone();
+        let model = if settings.provider == AgentProvider::Local {
+            settings.local.model.clone()
+        } else {
+            settings.model.clone()
+        };
+        let messages = history
+            .iter()
+            .map(serde_json::to_value)
+            .collect::<Result<Vec<_>, _>>()?;
+        chats::save(
+            root,
+            &chats::record(&binding.id, Some(binding.created_ms), &model, messages),
+        )
+    }
+
+    /// The saved chat this conversation writes to.
+    fn chat_id(&self) -> Option<String> {
+        lock(&self.chat).as_ref().map(|c| c.id.clone())
+    }
+
+    /// Continues saved chat `chat`: its messages become this conversation, and later turns
+    /// write to the same file. Pending proposals and notes of the old conversation are dropped.
+    async fn open_chat(&self, chat: &chats::Chat) -> Result<(), String> {
+        let messages = chat
+            .messages
+            .iter()
+            .map(|m| serde_json::from_value::<Message>(m.clone()))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| format!("the saved chat could not be read: {e}"))?;
+        if lock(&self.session).running.is_some() {
+            return Err("the assistant is still answering in this tab; stop it first".into());
+        }
+        *self.history.lock().await = messages;
+        let mut s = lock(&self.session);
+        s.edits.clear();
+        s.notes.clear();
+        *lock(&self.chat) = Some(ChatBinding {
+            id: chat.id.clone(),
+            created_ms: chat.created_ms,
+        });
+        Ok(())
+    }
+
     /// Stops any running turn and forgets the conversation and every pending proposal.
-    /// Returns the lowest turn id that can still belong to the new conversation.
+    /// Returns the lowest turn id that can still belong to the new conversation. The saved chat
+    /// stays in the history; the next turn starts a new one.
     pub async fn reset(&self) -> u64 {
         self.cancel();
         let mut history = self.history.lock().await;
         history.clear();
+        *lock(&self.chat) = None;
         let mut s = lock(&self.session);
         s.edits.clear();
         s.notes.clear();
@@ -649,6 +730,65 @@ pub async fn agent_apply_edit(
     blocking(move || core.apply_edit(&edit_id)).await
 }
 
+/// Saved chats of the project, newest first (ADR-019).
+#[tauri::command]
+pub async fn agent_chats(root: String) -> Result<Vec<chats::ChatSummary>, String> {
+    blocking(move || chats::list(Path::new(&root)).map_err(|e| format!("{e:#}"))).await
+}
+
+/// What `agent_open_chat` returns: the chat now in `session`, or the tab that already has it.
+#[derive(Debug, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum OpenedChat {
+    Opened { chat: chats::Chat },
+    AlreadyOpen { session: String },
+}
+
+/// Continues saved chat `id` in tab `session`. A chat already open in another tab is not
+/// opened twice (two tabs would overwrite each other's file); that tab is returned instead.
+#[tauri::command]
+pub async fn agent_open_chat(
+    agent: State<'_, AgentState>,
+    root: String,
+    session: String,
+    id: String,
+) -> Result<OpenedChat, String> {
+    let other = lock(&agent.0)
+        .iter()
+        .find(|(k, c)| **k != session && c.chat_id().as_deref() == Some(id.as_str()))
+        .map(|(k, _)| k.clone());
+    if let Some(session) = other {
+        return Ok(OpenedChat::AlreadyOpen { session });
+    }
+    let core = agent.core(Some(&session));
+    open_workspace(&core, root.clone()).await?;
+    let chat =
+        blocking(move || chats::load(Path::new(&root), &id).map_err(|e| format!("{e:#}"))).await?;
+    core.open_chat(&chat).await?;
+    Ok(OpenedChat::Opened { chat })
+}
+
+/// Deletes saved chat `id`. A tab that has it open keeps its messages but stops writing it.
+#[tauri::command]
+pub async fn agent_delete_chat(
+    agent: State<'_, AgentState>,
+    root: String,
+    id: String,
+) -> Result<(), String> {
+    for core in lock(&agent.0).values() {
+        let mut c = lock(&core.chat);
+        if c.as_ref().is_some_and(|b| b.id == id) {
+            *c = None;
+        }
+    }
+    blocking(move || {
+        chats::delete(Path::new(&root), &id)
+            .map(|_| ())
+            .map_err(|e| format!("{e:#}"))
+    })
+    .await
+}
+
 #[tauri::command]
 pub fn agent_reject_edit(
     agent: State<'_, AgentState>,
@@ -936,6 +1076,67 @@ mod tests {
         assert!(core.apply_edit(&id).unwrap_err().contains("no longer"));
     }
 
+    /// Runs one scripted turn to its end, including the save after it.
+    async fn turn(core: &Arc<AgentCore>, ws: &Arc<Workspace>, step: Step, message: &str) {
+        let (emit, seen) = collector();
+        core.start_turn(
+            ws.clone(),
+            Arc::new(ScriptedProvider::new(vec![step])),
+            AgentSettings::default(),
+            message.into(),
+            emit,
+        )
+        .unwrap();
+        wait_for_end(&seen).await;
+        for _ in 0..200 {
+            if lock(&core.session).running.is_none() {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        panic!("the turn did not finish");
+    }
+
+    #[tokio::test]
+    async fn completed_turns_are_saved_clear_starts_a_new_chat_and_a_saved_chat_continues() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("p");
+        let ws = project(&dir);
+        let core = Arc::new(AgentCore::default());
+
+        // A failed turn leaves no trace, so nothing is saved.
+        turn(&core, &ws, Step::error("boom"), "lost").await;
+        assert!(chats::list(&dir).unwrap().is_empty());
+
+        turn(&core, &ws, Step::text("one"), "first question").await;
+        turn(&core, &ws, Step::text("two"), "second question").await;
+        let list = chats::list(&dir).unwrap();
+        assert_eq!(list.len(), 1, "both turns go to one chat");
+        assert_eq!(list[0].title, "first question");
+        assert_eq!(list[0].messages, 4);
+        let first = list[0].id.clone();
+        assert!(dir.join(".indie/chats/.gitignore").is_file());
+
+        // Clear keeps the saved chat and the next turn starts another.
+        core.reset().await;
+        turn(&core, &ws, Step::text("three"), "new topic").await;
+        let list = chats::list(&dir).unwrap();
+        assert_eq!(list.len(), 2);
+        assert!(list.iter().any(|c| c.id == first && c.messages == 4));
+
+        // Another tab continues the first chat with the model's memory, writing the same file.
+        let other = Arc::new(AgentCore::default());
+        other.workspace_for(&dir).unwrap();
+        other
+            .open_chat(&chats::load(&dir, &first).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(other.history.lock().await.len(), 4);
+        turn(&other, &ws, Step::text("four"), "and then?").await;
+        assert_eq!(chats::load(&dir, &first).unwrap().messages.len(), 6);
+        assert_eq!(chats::list(&dir).unwrap().len(), 2);
+    }
+
     #[tokio::test]
     async fn a_failing_provider_reports_an_error_event_and_frees_the_slot() {
         let tmp = tempfile::tempdir().unwrap();
@@ -1135,6 +1336,61 @@ mod tests {
                         "text": "`indie sim` runs the testbench with Icarus.",
                         "source": "reference/cli.md", "heading": "indie sim",
                         "url_or_path": "reference/cli.md#indie-sim", "score": 7.5}]}}),
+            ),
+        ]);
+        // A saved chat (ADR-019): built from real `Message`s, as `save_chat` writes them.
+        use indie_agent::ContentBlock as B;
+        let messages: Vec<Value> = [
+            Message::user(vec![
+                B::Text { text: "<project_context>
+sim failed
+</project_context>".into() },
+                B::Text { text: "Why does sim fail?".into() },
+            ]),
+            Message::assistant(vec![
+                B::Text { text: "Let me look.".into() },
+                B::ToolUse { id: "t1".into(), name: "read_file".into(), input: json!({"path": "rtl/counter.v"}) },
+                B::ToolUse { id: "t2".into(), name: "propose_edit".into(), input: json!({"path": "rtl/counter.v", "content": "x", "rationale": "Step by one"}) },
+            ]),
+            Message::user(vec![
+                B::ToolResult { tool_use_id: "t1".into(), content: "module counter".into(), is_error: None },
+                B::ToolResult { tool_use_id: "t2".into(), content: "proposed".into(), is_error: Some(true) },
+            ]),
+            Message::assistant(vec![B::Text { text: "The counter steps by 2.".into() }]),
+        ]
+        .iter()
+        .map(|m| serde_json::to_value(m).unwrap())
+        .collect();
+        let mut chat = chats::record(
+            "chat-1765000000000-ab12",
+            Some(1_765_000_000_000),
+            "qwen2.5-coder:3b",
+            messages,
+        );
+        chat.updated_ms = 1_765_000_100_000;
+        samples.extend([
+            (
+                "chats",
+                serde_json::to_value(vec![chats::ChatSummary {
+                    id: chat.id.clone(),
+                    title: chat.title.clone(),
+                    created_ms: chat.created_ms,
+                    updated_ms: chat.updated_ms,
+                    model: chat.model.clone(),
+                    messages: chat.messages.len(),
+                }])
+                .unwrap(),
+            ),
+            (
+                "chat_opened",
+                serde_json::to_value(OpenedChat::Opened { chat }).unwrap(),
+            ),
+            (
+                "chat_already_open",
+                serde_json::to_value(OpenedChat::AlreadyOpen {
+                    session: "chat-2".into(),
+                })
+                .unwrap(),
             ),
         ]);
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/features/agent/fixtures");

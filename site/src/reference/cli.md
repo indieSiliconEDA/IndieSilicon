@@ -44,6 +44,7 @@ Every command accepts the global options below. Exit codes: 0 success, 1 the ope
 - [`indie signoff`](#indie-signoff)
 - [`indie tapeout`](#indie-tapeout)
 - [`indie runs`](#indie-runs)
+- [`indie chats`](#indie-chats)
 - [`indie hierarchy`](#indie-hierarchy)
 - [`indie status`](#indie-status)
 - [`indie info`](#indie-info)
@@ -781,6 +782,46 @@ indie runs prune [OPTIONS] --keep <KEEP>
 | `--dry-run` | Show what would be deleted and stop. |
 | `-y, --yes` | Do not ask for confirmation. |
 | `--wsl-mirrors` | Also list the WSL mirror folders (`~/.indie/work/<hash>`) unused for 14 days; with `--yes` and without `--dry-run`, delete them. Never touches anything else in WSL. |
+
+## `indie chats`
+
+List, show or delete the assistant chats saved in this project
+
+```text
+indie chats [OPTIONS] [COMMAND]
+```
+
+### `indie chats list`
+
+List the saved chats, newest first (the default)
+
+```text
+indie chats list [OPTIONS]
+```
+
+### `indie chats show`
+
+Print one chat: what was asked and answered, and the tools it called
+
+```text
+indie chats show [OPTIONS] <ID>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) | The chat id, as `indie chats` lists it. |
+
+### `indie chats delete`
+
+Delete one saved chat
+
+```text
+indie chats delete [OPTIONS] <ID>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) | The chat id, as `indie chats` lists it. |
 
 ## `indie hierarchy`
 

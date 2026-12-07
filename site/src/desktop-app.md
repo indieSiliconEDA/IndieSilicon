@@ -61,6 +61,15 @@ By default it uses Claude with your own Anthropic API key, which you store in Se
 and the page can never read it back). It can also run on a model on your own computer; see below. The assistant has
 not been tried with a real model by the authors; see [the agent and MCP security model](concepts/agent-security.md).
 
+### Chat history
+
+Every chat is saved in the project, in `.indie/chats/`, after each answer. That folder has its own `.gitignore`, so
+chats are not committed. The history button (the clock next to **Model**) lists them, newest first. Click one to
+continue it: it opens in the current tab when that tab is empty, otherwise in a new tab, and the model remembers the
+whole conversation. Past edit proposals show as finished tool calls, not as something to apply again. The bin icon
+deletes a chat, after asking. **Clear** starts a new chat; the old one stays in the history. On the command line:
+`indie chats`, `indie chats show <id>`, `indie chats delete <id>`.
+
 ### Which model answers
 
 The top of the AI panel and the status bar ("Assistant: Local qwen2.5-coder:7b") always say which model answers and

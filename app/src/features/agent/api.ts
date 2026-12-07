@@ -16,11 +16,11 @@ import { getProjectRoot, refreshTree } from "../project/api.ts";
 import { runsStore } from "../runs/api.ts";
 import { addSources, clearSources, setStatusChoice } from "../assistant/api.ts";
 import { agentBridge } from "./bridge.ts";
-import { initialState, patchEdit, findEdit, nextItemId, reduceEvent } from "./chat.ts";
+import { initialState, itemsFromMessages, patchEdit, findEdit, nextItemId, reduceEvent } from "./chat.ts";
 import type { AgentState, EditItem } from "./chat.ts";
 import { explainProblemMessage, explainRunMessage } from "./explain.ts";
 import type { ModelChoice } from "../assistant/types.ts";
-import type { AgentPayload, AppliedEdit, RequestPreview } from "./types.ts";
+import type { AgentPayload, AppliedEdit, ChatSummary, RequestPreview } from "./types.ts";
 
 export const ACTIVITY_ID = "agent";
 
@@ -108,6 +108,81 @@ export async function setTabModel(choice: ModelChoice | null): Promise<void> {
     await refreshStatus();
   } catch (e) {
     addNotice("error", message(e));
+  }
+}
+
+// ---- saved chats (ADR-019) ----
+// Rust saves each chat in the project's `.indie/chats/` after every completed turn.
+
+interface ChatHistory {
+  /** The history list replaces the chat while it is shown. */
+  open: boolean;
+  /** Null while loading. */
+  list: ChatSummary[] | null;
+  error: string | null;
+}
+
+export const chatHistoryStore = createStore<ChatHistory>({ open: false, list: null, error: null });
+
+export function useChatHistory(): ChatHistory {
+  return useStore(chatHistoryStore);
+}
+
+export async function refreshChatHistory(): Promise<void> {
+  const root = getProjectRoot();
+  if (!root) {
+    chatHistoryStore.set((h) => ({ ...h, list: [], error: null }));
+    return;
+  }
+  try {
+    const list = await agentBridge.chats(root);
+    chatHistoryStore.set((h) => ({ ...h, list, error: null }));
+  } catch (e) {
+    chatHistoryStore.set((h) => ({ ...h, list: h.list ?? [], error: message(e) }));
+  }
+}
+
+export function showChatHistory(open: boolean): void {
+  chatHistoryStore.set((h) => ({ ...h, open, error: null }));
+  if (open) void refreshChatHistory();
+}
+
+/** Continues a saved chat: in this tab when it is empty, else in a new tab. A chat already open
+ * in a tab is shown there instead (two tabs must not write one file). */
+export async function openSavedChat(id: string): Promise<void> {
+  const root = getProjectRoot();
+  if (!root) return;
+  const t = chatTabsStore.get();
+  const cur = agentStore.get();
+  const here = cur.items.length === 0 && !cur.busy;
+  const session = here ? t.active : `chat-${nextTab++}`;
+  try {
+    const r = await agentBridge.openChat(root, session, id);
+    if (r.kind === "already_open") {
+      if (t.tabs.some((x) => x.id === r.session)) switchTab(r.session);
+    } else {
+      const items = itemsFromMessages(r.chat.messages);
+      if (!here) {
+        chatTabsStore.set((s) => ({ ...s, tabs: [...s.tabs, { id: session, choice: null }] }));
+        switchTab(session);
+      }
+      agentStore.set((s) => ({ ...s, items }));
+    }
+    chatHistoryStore.set((h) => ({ ...h, open: false }));
+  } catch (e) {
+    chatHistoryStore.set((h) => ({ ...h, error: message(e) }));
+  }
+}
+
+/** Deletes a saved chat. A tab that has it open keeps its messages but no longer saves them. */
+export async function deleteSavedChat(id: string): Promise<void> {
+  const root = getProjectRoot();
+  if (!root) return;
+  try {
+    await agentBridge.deleteChat(root, id);
+    chatHistoryStore.set((h) => ({ ...h, list: (h.list ?? []).filter((c) => c.id !== id) }));
+  } catch (e) {
+    chatHistoryStore.set((h) => ({ ...h, error: message(e) }));
   }
 }
 
@@ -309,4 +384,5 @@ export function resetAgentState(): void {
   draftStore.set("");
   chatTabsStore.set({ tabs: [{ id: FIRST_TAB, choice: null }], active: FIRST_TAB, saved: {} });
   nextTab = 2;
+  chatHistoryStore.set({ open: false, list: null, error: null });
 }

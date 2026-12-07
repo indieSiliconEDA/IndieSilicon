@@ -71,3 +71,28 @@ export interface RequestPreview {
   context: string | null;
   history_messages: number;
 }
+
+/** One saved chat in the history list (`indie_core::chats::ChatSummary`, ADR-019). */
+export interface ChatSummary {
+  id: string;
+  title: string;
+  created_ms: number;
+  updated_ms: number;
+  /** The model that answered last. */
+  model: string;
+  /** Model messages (each turn has at least two). */
+  messages: number;
+}
+
+/** A saved chat: the model conversation as `indie_agent::Message` JSON. */
+export interface SavedChat {
+  id: string;
+  title: string;
+  created_ms: number;
+  updated_ms: number;
+  model: string;
+  messages: unknown[];
+}
+
+/** `agent_open_chat`: the chat now in the tab, or the tab that already has it open. */
+export type OpenedChat = { kind: "opened"; chat: SavedChat } | { kind: "already_open"; session: string };

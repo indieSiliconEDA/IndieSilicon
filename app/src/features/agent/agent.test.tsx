@@ -17,12 +17,12 @@ import { parseModelStatus } from "../assistant/parse.ts";
 import { AgentPanel } from "./AgentPanel.tsx";
 import { setAgentBridge } from "./bridge.ts";
 import type { AgentBridge } from "./bridge.ts";
-import { initialState, reduceEvent } from "./chat.ts";
+import { initialState, itemsFromMessages, reduceEvent } from "./chat.ts";
 import type { EditItem, ToolItem } from "./chat.ts";
 import { explainProblemMessage, explainRunMessage, runIdOf } from "./explain.ts";
 import { parseMarkdown } from "./markdown.ts";
 import { Markdown } from "./markdown.tsx";
-import { parseAgentEvent, parseAgentPayload, parseAgentStatus, parseApplied, parsePreview } from "./parse.ts";
+import { parseAgentEvent, parseAgentPayload, parseAgentStatus, parseApplied, parseChats, parseOpenedChat, parsePreview } from "./parse.ts";
 import type { AgentEvent, AgentPayload, AgentStatus, RequestPreview } from "./types.ts";
 import {
   agentStore,
@@ -38,6 +38,8 @@ import {
   resetChat,
   sendDraft,
   sendMessage,
+  chatTabsStore,
+  switchTab,
 } from "./api.ts";
 
 // Monaco cannot run in jsdom. The diff view is replaced by a stub that shows both sides.
@@ -77,6 +79,9 @@ function fakeBridge(over: Partial<AgentBridge> = {}): AgentBridge {
     rejectEdit: vi.fn(() => Promise.resolve()),
     setModel: vi.fn(() => Promise.resolve()),
     close: vi.fn(() => Promise.resolve()),
+    chats: vi.fn(() => Promise.resolve(parseChats(fixture("chats")))),
+    openChat: vi.fn(() => Promise.resolve(parseOpenedChat(fixture("chat_opened")))),
+    deleteChat: vi.fn(() => Promise.resolve()),
     onEvent: vi.fn(() => Promise.resolve(() => undefined)),
     ...over,
   };
@@ -302,6 +307,65 @@ describe("markdown", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
     expect(container.textContent).toContain("<img");
+  });
+});
+
+describe("saved chats (ADR-019)", () => {
+  it("the Rust shapes parse, and a saved chat shows what was typed, the answers and finished tool cards", () => {
+    expect(parseChats(fixture("chats"))[0]).toMatchObject({ title: "Why does sim fail?", model: "qwen2.5-coder:3b", messages: 4 });
+    expect(parseOpenedChat(fixture("chat_already_open"))).toEqual({ kind: "already_open", session: "chat-2" });
+    const opened = parseOpenedChat(fixture("chat_opened"));
+    if (opened.kind !== "opened") throw new Error("expected an opened chat");
+    const items = itemsFromMessages(opened.chat.messages);
+    expect(items.map((i) => i.kind)).toEqual(["user", "assistant", "tool", "tool", "assistant"]);
+    // The project context sent with the question is not shown as the question.
+    expect(items[0]).toMatchObject({ text: "Why does sim fail?" });
+    expect(items[2]).toMatchObject({ name: "read_file", status: "ok", output: "module counter" });
+    // A past edit proposal is history: a finished card, never an Apply button.
+    expect(items[3]).toMatchObject({ name: "propose_edit", status: "error" });
+    expect(items.some((i) => i.kind === "edit")).toBe(false);
+  });
+
+  it("History lists the saved chats; opening one continues it in the empty tab", async () => {
+    render(<AgentPanel />);
+    fireEvent.click(screen.getByRole("button", { name: "Chat history" }));
+    const row = await screen.findByRole("button", { name: /^Why does sim fail\?/ });
+    await act(async () => fireEvent.click(row));
+    expect(bridge.openChat).toHaveBeenCalledWith(ROOT, "main", "chat-1765000000000-ab12");
+    expect(screen.queryByTestId("chat-history")).toBeNull();
+    expect(screen.getByText("The counter steps by 2.")).toBeTruthy();
+    expect(chatTabsStore.get().tabs).toHaveLength(1);
+  });
+
+  it("a chat is opened in a new tab when this one has messages, and an open chat is not opened twice", async () => {
+    agentStore.set((s) => ({ ...s, items: [{ kind: "user", id: "u0", text: "busy here" }] }));
+    render(<AgentPanel />);
+    fireEvent.click(screen.getByRole("button", { name: "Chat history" }));
+    await act(async () => fireEvent.click(await screen.findByRole("button", { name: /^Why does sim fail\?/ })));
+    expect(bridge.openChat).toHaveBeenCalledWith(ROOT, "chat-2", "chat-1765000000000-ab12");
+    expect(chatTabsStore.get()).toMatchObject({ active: "chat-2" });
+    expect(chatTabsStore.get().tabs).toHaveLength(2);
+
+    act(() => switchTab("main"));
+    vi.mocked(bridge.openChat).mockResolvedValueOnce({ kind: "already_open", session: "chat-2" });
+    fireEvent.click(screen.getByRole("button", { name: "Chat history" }));
+    await act(async () => fireEvent.click(await screen.findByRole("button", { name: /^Why does sim fail\?/ })));
+    expect(chatTabsStore.get()).toMatchObject({ active: "chat-2" });
+    expect(chatTabsStore.get().tabs).toHaveLength(2);
+  });
+
+  it("deleting a chat asks first, then removes it", async () => {
+    render(<AgentPanel />);
+    fireEvent.click(screen.getByRole("button", { name: "Chat history" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Delete chat: Why does sim fail/ }));
+    expect(bridge.deleteChat).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: /^Why does sim fail\?/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Delete chat: Why does sim fail/ }));
+    expect(screen.getByText("Delete this chat?")).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
+    expect(bridge.deleteChat).toHaveBeenCalledWith(ROOT, "chat-1765000000000-ab12");
+    expect(screen.getByText(/No saved chats yet/)).toBeTruthy();
   });
 });
 

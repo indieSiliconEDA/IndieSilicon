@@ -226,3 +226,52 @@ export function patchEdit(state: AgentState, id: string, patch: Partial<EditItem
 export function findEdit(state: AgentState, id: string): EditItem | undefined {
   return state.items.find((i): i is EditItem => i.kind === "edit" && i.id === id);
 }
+
+/**
+ * The panel's view of a saved chat (ADR-019), rebuilt from the model messages: what the person
+ * typed (a user message's last text block; the project context before it is not shown), the
+ * answers, and each tool call as a finished card with its result. Past edit proposals stay tool
+ * cards: they are history, never something to apply again.
+ */
+export function itemsFromMessages(messages: unknown[]): ChatItem[] {
+  const items: ChatItem[] = [];
+  const blocksOf = (m: unknown): Record<string, unknown>[] => {
+    const c = (m as { content?: unknown } | null)?.content;
+    return Array.isArray(c) ? c.filter((b): b is Record<string, unknown> => typeof b === "object" && b !== null) : [];
+  };
+  for (const m of messages) {
+    const role = (m as { role?: unknown } | null)?.role;
+    const blocks = blocksOf(m);
+    if (role === "user") {
+      const texts = blocks.filter((b) => b["type"] === "text" && typeof b["text"] === "string");
+      const typed = texts[texts.length - 1];
+      if (typed) items.push({ kind: "user", id: nextItemId("u"), text: String(typed["text"]) });
+      for (const b of blocks) {
+        if (b["type"] !== "tool_result") continue;
+        const content = typeof b["content"] === "string" ? b["content"] : "";
+        let data: unknown = null;
+        try {
+          data = JSON.parse(content);
+        } catch {
+          // Plain text output.
+        }
+        const status: ToolStatus = b["is_error"] === true ? "error" : reportsFailure(data) ? "failed" : "ok";
+        const id = String(b["tool_use_id"]);
+        for (let i = 0; i < items.length; i++) {
+          const t = items[i]!;
+          if (t.kind === "tool" && t.id === id) items[i] = { ...t, status, output: content };
+        }
+      }
+    } else if (role === "assistant") {
+      for (const b of blocks) {
+        if (b["type"] === "text" && typeof b["text"] === "string" && b["text"].trim() !== "") {
+          items.push({ kind: "assistant", id: nextItemId("a"), text: b["text"], streaming: false });
+        } else if (b["type"] === "tool_use") {
+          // No result saved (should not happen: only completed turns are saved) reads as stopped.
+          items.push({ kind: "tool", id: String(b["id"]), name: String(b["name"]), input: b["input"], status: "cancelled", startedMs: 0 });
+        }
+      }
+    }
+  }
+  return items;
+}

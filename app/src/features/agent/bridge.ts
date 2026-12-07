@@ -7,9 +7,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
-import { parseAgentPayload, parseAgentStatus, parseApplied, parsePreview } from "./parse.ts";
+import { parseAgentPayload, parseAgentStatus, parseApplied, parseChats, parseOpenedChat, parsePreview } from "./parse.ts";
 import type { ModelChoice } from "../assistant/types.ts";
-import type { AgentPayload, AgentStatus, AppliedEdit, RequestPreview } from "./types.ts";
+import type { AgentPayload, AgentStatus, AppliedEdit, ChatSummary, OpenedChat, RequestPreview } from "./types.ts";
 
 export const AGENT_EVENT = "indie:agent-event";
 
@@ -29,6 +29,11 @@ export interface AgentBridge {
   setModel(session: string, choice: ModelChoice | null): Promise<void>;
   /** Stops and forgets a tab's conversation. */
   close(session: string): Promise<void>;
+  /** The project's saved chats, newest first (ADR-019). */
+  chats(root: string): Promise<ChatSummary[]>;
+  /** Continues saved chat `id` in tab `session` (or names the tab that already has it). */
+  openChat(root: string, session: string, id: string): Promise<OpenedChat>;
+  deleteChat(root: string, id: string): Promise<void>;
   onEvent(cb: (payload: AgentPayload) => void): Promise<() => void>;
 }
 
@@ -61,6 +66,9 @@ export const tauriAgentBridge: AgentBridge = {
   rejectEdit: (editId, session) => call("agent_reject_edit", { editId, session }, () => undefined),
   setModel: (session, choice) => call("agent_set_model", { session, choice }, () => undefined),
   close: (session) => call("agent_close", { session }, () => undefined),
+  chats: (root) => call("agent_chats", { root }, parseChats),
+  openChat: (root, session, id) => call("agent_open_chat", { root, session, id }, parseOpenedChat),
+  deleteChat: (root, id) => call("agent_delete_chat", { root, id }, () => undefined),
   onEvent: (cb) => listen<unknown>(AGENT_EVENT, (e) => cb(parseAgentPayload(e.payload))),
 };
 
@@ -82,5 +90,8 @@ export const agentBridge: AgentBridge = {
   rejectEdit: (...a) => current.rejectEdit(...a),
   setModel: (...a) => current.setModel(...a),
   close: (...a) => current.close(...a),
+  chats: (...a) => current.chats(...a),
+  openChat: (...a) => current.openChat(...a),
+  deleteChat: (...a) => current.deleteChat(...a),
   onEvent: (...a) => current.onEvent(...a),
 };
