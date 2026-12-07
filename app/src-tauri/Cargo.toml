@@ -16,6 +16,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 indie-core.workspace = true
 indie-project.workspace = true
+toml.workspace = true
 indie-toolhost.workspace = true
 indie-agent.workspace = true
 indie-model.workspace = true

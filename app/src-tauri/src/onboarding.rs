@@ -387,6 +387,121 @@ pub async fn onboarding_engine_rollback() -> Result<Engine, String> {
     blocking(|| engine::rollback(&SystemRunner, &tools_dir()?).map_err(|e| e.0)).await
 }
 
+// ---------------------------------------------------------------- set up everything
+
+#[derive(Debug, Serialize)]
+pub struct EverythingReport {
+    pub engine: String,
+    pub pdks: Vec<String>,
+}
+
+/// One click: downloads the pinned engine (if it is not the current one yet), imports it as
+/// IndieSilicon's own WSL distro, makes it the distro every backend uses, then installs every Fab
+/// PDK into it. Each part is checked against its sha256 before use. The user's own distros are
+/// never touched.
+#[tauri::command]
+pub async fn onboarding_setup_everything(
+    app: AppHandle,
+    state: State<'_, OnboardingState>,
+) -> Result<EverythingReport, String> {
+    let cfg = config_dir(&app)?;
+    step(&state, move |cancel| {
+        let lock = indie_setup::engine_release::pinned()
+            .ok_or("this build has no engine release pinned yet")?;
+        let tools = tools_dir()?;
+        let current = engine::load_record(&tools).current;
+        let engine_name = match current.filter(|e| e.version == lock.version) {
+            Some(e) => e.name,
+            None => {
+                let dl = tools.join("downloads");
+                let mut last = 0u8;
+                let archive = indie_setup::engine_release::fetch(
+                    &lock,
+                    &dl,
+                    &Default::default(),
+                    &mut |p| {
+                        use indie_setup::engine_release::FetchProgress as F;
+                        let (text, done, total) = match p {
+                            F::Downloading { done, total } => {
+                                ("Downloading the engine", done, total)
+                            }
+                            F::Checking { done, total } => {
+                                ("Checking the engine download", done, total)
+                            }
+                        };
+                        let pct = (done * 100 / total.max(1)) as u8;
+                        if pct != last {
+                            last = pct;
+                            emit(&app, "everything", text, Some(done), Some(total));
+                        }
+                    },
+                    &|| cancel.is_cancelled(),
+                )
+                .map_err(|e| e.to_string())?;
+                emit(
+                    &app,
+                    "everything",
+                    "Installing the engine into WSL2 (a few minutes)",
+                    None,
+                    None,
+                );
+                let report =
+                    engine::import_wsl(&SystemRunner, &tools, &archive, &lock.version, &cancel)
+                        .map_err(|e| e.0)?;
+                let _ = std::fs::remove_file(&archive);
+                report.engine.name
+            }
+        };
+        // Every backend (flows, PDKs, terminal) now uses the engine.
+        let (mut settings, _) = crate::settings::load_from(&cfg);
+        settings.wsl_distro = engine_name.clone();
+        let settings = crate::settings::save_to(&cfg, settings)?;
+        crate::settings::apply_env(&settings);
+
+        let toolchain = indie_exec::Toolchain::detect(Default::default());
+        let m = PdkManager::open(
+            &toolchain,
+            &OpenOptions {
+                backend: Some(BackendKind::Wsl),
+                docker_dir: None,
+            },
+        )
+        .map_err(|e| e.to_string())?;
+        let opts = indie_pdk::InstallOptions {
+            lean: true,
+            ..Default::default()
+        };
+        let mut pdks = Vec::new();
+        for p in onboarding_pdk_list() {
+            if cancel.is_cancelled() {
+                return Err("cancelled".into());
+            }
+            emit(
+                &app,
+                "everything",
+                format!("Installing the {} PDK", p.title),
+                None,
+                None,
+            );
+            if p.installed != Some(true) {
+                m.install(&p.name, &opts, &cancel, &|e: &PdkEvent| match e {
+                    PdkEvent::Step { title } => emit(&app, "everything", title.clone(), None, None),
+                    PdkEvent::Line { text, .. } => {
+                        emit(&app, "everything", text.clone(), None, None)
+                    }
+                })
+                .map_err(|e| format!("{}: {e}", p.title))?;
+            }
+            pdks.push(p.name);
+        }
+        Ok(EverythingReport {
+            engine: engine_name,
+            pdks,
+        })
+    })
+    .await
+}
+
 // ---------------------------------------------------------------------------------- PDKs
 
 /// The Fab PDKs the wizard offers. Learning PDKs are not listed here: they need no wizard step

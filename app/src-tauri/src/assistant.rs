@@ -122,18 +122,68 @@ impl AssistantState {
 // Settings
 // ---------------------------------------------------------------------------------------
 
-/// The `[agent]` settings of the project at `root`, or the environment's alone without one.
+/// The app-wide assistant choice (`<config>/agent.toml`, an `[agent]` table like indie.toml's).
+/// It answers for every project that does not pick a provider itself, and with no project open.
+static APP_AGENT_FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Called once at start-up with the app's config directory.
+pub fn init_app_agent(config_dir: &Path) {
+    let _ = APP_AGENT_FILE.set(config_dir.join("agent.toml"));
+}
+
+#[derive(serde::Deserialize, Default)]
+struct AppAgentFile {
+    #[serde(default)]
+    agent: Option<indie_project::AgentSection>,
+}
+
+fn app_agent_section(file: &Path) -> Option<indie_project::AgentSection> {
+    let text = std::fs::read_to_string(file).ok()?;
+    toml::from_str::<AppAgentFile>(&text).ok()?.agent
+}
+
+/// The project's `[agent]` when it picks a provider; otherwise the project's limits with the
+/// app-wide provider and model laid over them.
+pub fn effective_section(
+    project: Option<&indie_project::AgentSection>,
+    app: Option<indie_project::AgentSection>,
+) -> Option<indie_project::AgentSection> {
+    if project.is_some_and(|p| p.provider.is_some()) {
+        return project.cloned();
+    }
+    let Some(app) = app else {
+        return project.cloned();
+    };
+    let mut out = project.cloned().unwrap_or_default();
+    out.provider = app.provider;
+    out.local_base_url = app.local_base_url.or(out.local_base_url);
+    out.local_model = app.local_model.or(out.local_model);
+    out.local_num_ctx = app.local_num_ctx.or(out.local_num_ctx);
+    out.allow_remote = app.allow_remote.or(out.allow_remote);
+    out.model = app.model.or(out.model);
+    Some(out)
+}
+
+/// [`effective_section`] with the app-wide file read from disk.
+pub fn agent_settings(project: Option<&indie_project::AgentSection>) -> AgentSettings {
+    let app = APP_AGENT_FILE.get().and_then(|f| app_agent_section(f));
+    AgentSettings::from_env(effective_section(project, app).as_ref())
+}
+
+/// The settings that answer for `root` (or for no project), and the file a new choice is saved
+/// in: the project's indie.toml when it picks its own provider, else the app-wide file.
 fn settings_at(root: Option<&str>) -> (AgentSettings, Option<PathBuf>) {
     let project = root
         .filter(|r| !r.trim().is_empty())
         .and_then(|r| indie_project::Project::discover(Path::new(r)).ok());
-    match project {
-        Some(p) => (
-            AgentSettings::from_env(p.manifest.agent.as_ref()),
-            Some(p.root().join(indie_project::MANIFEST_FILE)),
-        ),
-        None => (AgentSettings::from_env(None), None),
-    }
+    let section = project.as_ref().and_then(|p| p.manifest.agent.as_ref());
+    let target = match &project {
+        Some(p) if section.is_some_and(|s| s.provider.is_some()) => {
+            Some(p.root().join(indie_project::MANIFEST_FILE))
+        }
+        _ => APP_AGENT_FILE.get().cloned(),
+    };
+    (agent_settings(section), target)
 }
 
 async fn blocking<T, F>(f: F) -> Result<T, String>
@@ -147,7 +197,7 @@ where
 }
 
 fn manifest_or_err(manifest: Option<PathBuf>) -> Result<PathBuf, String> {
-    manifest.ok_or_else(|| "open a project first: the choice is saved in its indie.toml".into())
+    manifest.ok_or_else(|| "no place to save the choice (no config directory)".into())
 }
 
 // ---------------------------------------------------------------------------------------
@@ -335,12 +385,23 @@ pub struct ModelChoice {
     pub allow_remote: bool,
 }
 
-/// Saves the choice in the project's `indie.toml` (`[agent]`). Refuses a remote endpoint unless
+/// Saves the choice where [`settings_at`] reads it (`[agent]` of the project or of the app file). Refuses a remote endpoint unless
 /// `allow_remote` is set.
 #[tauri::command]
-pub async fn model_use(root: String, choice: ModelChoice) -> Result<(), String> {
-    let (_, manifest) = settings_at(Some(&root));
+pub async fn model_use(root: Option<String>, choice: ModelChoice) -> Result<(), String> {
+    let (_, manifest) = settings_at(root.as_deref());
     let manifest = manifest_or_err(manifest)?;
+    if !manifest.exists() {
+        if let Some(dir) = manifest.parent() {
+            std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        }
+        std::fs::write(
+            &manifest,
+            "# IndieSilicon: the assistant model for projects that do not choose their own.
+",
+        )
+        .map_err(|e| format!("{}: {e}", manifest.display()))?;
+    }
     blocking(move || {
         match choice.provider.as_str() {
             "claude" => indie_model::config::use_claude(&manifest),
@@ -497,7 +558,7 @@ fn prepare_run(
         autopilot::override_sources(&mut ws, &args.rtl, &args.tb).map_err(|e| format!("{e:#}"))?;
     }
     let budget = Budget::from_section(ws.project.manifest.agent.as_ref());
-    let settings = AgentSettings::from_env(ws.project.manifest.agent.as_ref());
+    let settings = agent_settings(ws.project.manifest.agent.as_ref());
     let mut req = Request::new(prompt.map(str::to_string));
     req.repair = args.repair;
     req.approve_all = args.approve_all;
@@ -643,3 +704,36 @@ pub fn autopilot_cancel(state: State<'_, AssistantState>) -> bool {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod app_agent_tests {
+    use super::effective_section;
+    use indie_project::{AgentProvider, AgentSection};
+
+    fn local(model: &str) -> AgentSection {
+        AgentSection {
+            provider: Some(AgentProvider::Local),
+            local_model: Some(model.into()),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_project_that_picks_a_provider_wins_otherwise_the_app_choice_applies() {
+        let own = local("project-model");
+        let app = local("app-model");
+        assert_eq!(effective_section(Some(&own), Some(app.clone())), Some(own));
+
+        let limits = AgentSection {
+            max_iterations: Some(7),
+            ..Default::default()
+        };
+        let got = effective_section(Some(&limits), Some(app.clone())).unwrap();
+        assert_eq!(got.local_model.as_deref(), Some("app-model"));
+        assert_eq!(got.provider, Some(AgentProvider::Local));
+        assert_eq!(got.max_iterations, Some(7), "the project's limits stay");
+
+        assert_eq!(effective_section(None, Some(app.clone())), Some(app));
+        assert_eq!(effective_section(None, None), None);
+    }
+}

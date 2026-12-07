@@ -127,13 +127,9 @@ export async function saveEndpointKey(url: string, key: string): Promise<boolean
 }
 
 export async function chooseModel(choice: ModelChoice): Promise<boolean> {
-  const root = getProjectRoot();
-  if (!root) {
-    modelStore.set((s) => ({ ...s, choiceError: "Open a project first: the choice is saved in its indie.toml." }));
-    return false;
-  }
   try {
-    await assistantBridge.use(root, choice);
+    // No project, or a project without its own provider: the choice is saved app-wide.
+    await assistantBridge.use(getProjectRoot(), choice);
     modelStore.set((s) => ({ ...s, choiceError: null }));
     await refreshModel();
     for (const cb of [...chosen]) cb();
@@ -176,7 +172,8 @@ export function handlePull(p: PullPayload): void {
     }
     return { ...s, pull: { tag: p.tag, running: false, event: s.pull?.event ?? null, result: p.result, error: null } };
   });
-  if (p.type === "result" && p.result.result === "done") void refreshModel();
+  // A finished download is used right away.
+  if (p.type === "result" && p.result.result === "done") void chooseModel({ provider: "local", model: p.tag });
 }
 
 /** "Prepare context": makes `<tag>-indie` with a larger context window. Only from the button. */

@@ -318,10 +318,10 @@ describe("the guided download", () => {
     expect(bridge.pull).toHaveBeenCalledWith(ROOT, "qwen2.5-coder:7b", "Apache-2.0");
   });
 
-  it("a finished download offers Use, and a refusal shows core's message", async () => {
+  it("a finished download is used right away, and a refusal shows core's message", async () => {
     openManager("model_missing");
-    act(() => handlePull(parsePullPayload(fixture("pull_done"))));
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use qwen2.5-coder:7b" })));
+    await act(async () => handlePull(parsePullPayload(fixture("pull_done"))));
+    expect(screen.getByText(/is downloaded and in use/)).toBeTruthy();
     expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "local", model: "qwen2.5-coder:7b" });
     act(() => handlePull(parsePullPayload(fixture("pull_disk"))));
     expect(screen.getByRole("alert").textContent).toMatch(/Not enough free space/);
@@ -379,12 +379,11 @@ describe("use my own endpoint", () => {
     expect(bridge.use).toHaveBeenLastCalledWith(ROOT, expect.objectContaining({ allow_remote: true, endpoint: "http://example.com:1" }));
   });
 
-  it("without a project the choice buttons are off and the person is told why", () => {
+  it("without a project the choice is saved app-wide", async () => {
     projectStore.set({ info: null, tree: [], loading: false, error: null });
     openManager("ready");
-    expect((screen.getByRole("button", { name: "Use Anthropic Claude" }) as HTMLButtonElement).disabled).toBe(true);
-    for (const b of screen.queryAllByRole("button", { name: "Use this model" })) expect((b as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getAllByText(/Open or create a project first/).length).toBeGreaterThan(0);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use Anthropic Claude" })));
+    expect(bridge.use).toHaveBeenCalledWith(null, { provider: "claude" });
   });
 });
 

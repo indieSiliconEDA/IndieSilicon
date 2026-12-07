@@ -192,6 +192,18 @@ export function parseEnable(v: unknown): EnableOutcome {
   return { ok: bool(o, "ok", w), needs_reboot: bool(o, "needs_reboot", w), needs_admin: bool(o, "needs_admin", w), output: str(o, "output", w) };
 }
 
+export interface EverythingReport {
+  engine: string;
+  pdks: string[];
+}
+
+export function parseEverything(v: unknown): EverythingReport {
+  const o = obj(v, "EverythingReport");
+  const pdks = o["pdks"];
+  if (typeof o["engine"] !== "string" || !Array.isArray(pdks) || !pdks.every((p) => typeof p === "string")) throw new Error("EverythingReport: bad shape");
+  return { engine: o["engine"], pdks };
+}
+
 export function parseChange(v: unknown): ChangeReport {
   const o = obj(v, "ChangeReport");
   return { engine: parseEngine(o["engine"], "ChangeReport.engine"), dropped: optEngine(o, "dropped", "ChangeReport") };

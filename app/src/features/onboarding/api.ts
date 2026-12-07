@@ -18,7 +18,7 @@ export interface WizardUi {
   detect: Detect | null;
   detecting: boolean;
   /** The step whose action is running. */
-  busy: StepId | null;
+  busy: StepId | "everything" | null;
   progress: Progress | null;
   /** The last lines of progress text of the running step. */
   log: string[];
@@ -75,7 +75,7 @@ export async function markStep(id: StepId, status: "done" | "skipped" | "failed"
 }
 
 /** Runs one action as the active step: progress events show while it runs, a failure is recorded. */
-async function runStep<T>(id: StepId, work: () => Promise<T>, onOk: (r: T) => Promise<void> | void): Promise<void> {
+async function runStep<T>(id: StepId | "everything", work: () => Promise<T>, onOk: (r: T) => Promise<void> | void): Promise<void> {
   if (wizardStore.get().busy) return;
   patch({ busy: id, progress: null, log: [], error: null });
   const off = await onboardingBridge().onProgress((p) => {
@@ -122,6 +122,16 @@ async function useEngine(kind: "wsl" | "docker", name: string): Promise<void> {
   const s = getSettings();
   await saveSettings(kind === "wsl" ? { ...s, wsl_distro: name } : { ...s, docker_image: name });
 }
+
+/** One click: the pinned engine and every Fab PDK. Marks the engine and PDK steps done. */
+export const setupEverything = (): Promise<void> =>
+  runStep("everything", () => onboardingBridge().setupEverything(), async (r) => {
+    await useEngine("wsl", r.engine);
+    await markStep("engine", "done", r.engine);
+    await markStep("pdk", "done", r.pdks.join(", "));
+    await loadPdks();
+    await refreshDetect();
+  });
 
 export const importEngine = (rootfs: string, version: string): Promise<void> =>
   runStep("engine", () => onboardingBridge().engineImport(rootfs, version), async (r) => {

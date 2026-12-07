@@ -10,6 +10,7 @@
 pub mod bundles;
 pub mod download;
 pub mod engine;
+pub mod engine_release;
 pub mod error;
 pub mod extract;
 pub mod install;

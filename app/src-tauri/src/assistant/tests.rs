@@ -133,10 +133,24 @@ fn a_run_request_is_checked_before_anything_starts() {
 }
 
 #[test]
-fn use_needs_a_project_and_keeps_the_choice_in_indie_toml() {
+fn a_project_that_picks_a_provider_keeps_the_choice_in_indie_toml() {
     let d = tempfile::tempdir().unwrap();
     project(d.path());
-    let root = d.path().to_str().unwrap().to_string();
+    // A project with its own provider keeps later choices in its indie.toml (projects without one
+    // follow the app-wide choice, which this test process has no file for).
+    let toml = d.path().join("indie.toml");
+    let text = std::fs::read_to_string(&toml).unwrap();
+    std::fs::write(
+        &toml,
+        format!(
+            "{text}
+[agent]
+provider = \"claude\"
+"
+        ),
+    )
+    .unwrap();
+    let root = Some(d.path().to_str().unwrap().to_string());
     let choice = |p: &str, m: Option<&str>, e: Option<&str>, r: bool| ModelChoice {
         provider: p.into(),
         model: m.map(str::to_string),
@@ -169,11 +183,11 @@ fn use_needs_a_project_and_keeps_the_choice_in_indie_toml() {
     );
     let e = rt
         .block_on(model_use(
-            d.path().join("none").to_str().unwrap().into(),
+            Some(d.path().join("none").to_str().unwrap().into()),
             choice("claude", None, None, false),
         ))
         .unwrap_err();
-    assert!(e.contains("open a project"), "{e}");
+    assert!(e.contains("no place to save"), "{e}");
 }
 
 // ---- fixtures ----

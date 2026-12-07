@@ -35,6 +35,9 @@ pub fn run() {
         // The updater needs the public signing key, which only the release workflow adds to the
         // config (docs/install.md), so development builds run without it.
         .setup(|app| {
+            if let Ok(dir) = settings::config_dir(app.handle()) {
+                assistant::init_app_agent(&dir);
+            }
             if onboarding::updater_configured(app.handle()) {
                 app.handle()
                     .plugin(tauri_plugin_updater::Builder::new().build())?;
@@ -106,6 +109,7 @@ pub fn run() {
             onboarding::onboarding_tools_install,
             onboarding::onboarding_wsl_enable,
             onboarding::onboarding_engine_import,
+            onboarding::onboarding_setup_everything,
             onboarding::onboarding_engine_pull,
             onboarding::onboarding_engine_rollback,
             onboarding::onboarding_pdk_list,

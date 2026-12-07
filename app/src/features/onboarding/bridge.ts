@@ -5,8 +5,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open } from "@tauri-apps/plugin-dialog";
 
-import { parseChange, parseDetect, parseDiag, parseEnable, parsePdks, parseProgress, parseState, parseUpdate } from "./model.ts";
-import type { ChangeReport, Detect, DiagSummary, EnableOutcome, PdkInfo, Progress, UpdateInfo, WizardState } from "./model.ts";
+import { parseChange, parseDetect, parseEverything, parseDiag, parseEnable, parsePdks, parseProgress, parseState, parseUpdate } from "./model.ts";
+import type { ChangeReport, Detect, EverythingReport, DiagSummary, EnableOutcome, PdkInfo, Progress, UpdateInfo, WizardState } from "./model.ts";
 
 export interface OnboardingBridge {
   loadState(): Promise<WizardState>;
@@ -18,6 +18,8 @@ export interface OnboardingBridge {
   enginePull(image: string): Promise<ChangeReport>;
   pdkList(): Promise<PdkInfo[]>;
   pdkInstall(name: string): Promise<void>;
+  /** Downloads and imports the pinned engine, then installs every Fab PDK into it. */
+  setupEverything(): Promise<EverythingReport>;
   cancel(): Promise<void>;
   diagnostics(includeSources: boolean, project: string | null): Promise<DiagSummary>;
   updateCheck(): Promise<UpdateInfo>;
@@ -50,6 +52,7 @@ export const tauriOnboardingBridge: OnboardingBridge = {
   enginePull: (image) => call("onboarding_engine_pull", { image }, parseChange),
   pdkList: () => call("onboarding_pdk_list", {}, parsePdks),
   pdkInstall: (name) => call("onboarding_pdk_install", { name }, nothing),
+  setupEverything: () => call("onboarding_setup_everything", {}, parseEverything),
   cancel: () => call("onboarding_cancel", {}, nothing),
   diagnostics: (includeSources, project) => call("onboarding_diagnostics", { includeSources, project }, parseDiag),
   updateCheck: () => call("update_check", {}, parseUpdate),

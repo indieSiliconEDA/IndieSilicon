@@ -18,6 +18,7 @@ import {
   loadWizard,
   markStep,
   pickRootfs,
+  setupEverything,
   pullEngine,
   refreshDetect,
   saveDiagnostics,
@@ -41,6 +42,30 @@ function Running({ ui, label }: { ui: WizardUi; label: string }) {
       <p className="pf-hint">{ui.progress?.text ?? "Starting..."}</p>
       <Button onClick={() => void cancelStep()}>Cancel</Button>
     </div>
+  );
+}
+
+/** One click for the engine and every Fab PDK, shown until both are set up. */
+function EverythingCard({ ui, d }: { ui: WizardUi; d: Detect }) {
+  const done = (id: StepId) => ui.state.steps[id]?.status === "done";
+  if (!isWindows(d.os) || (done("engine") && done("pdk"))) return null;
+  const wslReady = d.wsl === "ready";
+  return (
+    <Card title="Set up everything (recommended)">
+      <p>
+        One click installs IndieSilicon's own Linux engine (all the chip tools, one tested version) and the four manufacturable PDKs: SkyWater SKY130, GlobalFoundries GF180MCU, IHP SG13G2 and ICsprout 55. Your own Linux distros are not touched. It downloads about 16 GB and needs about 30 GB of free disk; it can be cancelled and resumed.
+      </p>
+      {ui.busy === "everything" ? (
+        <Running ui={ui} label="Setting up everything" />
+      ) : (
+        <div className="wiz__actions">
+          <Button variant="primary" disabled={ui.busy !== null || !wslReady} onClick={() => void setupEverything()}>
+            Set up everything
+          </Button>
+          {!wslReady && <span className="pf-hint">Turn on WSL2 first (the step on the left).</span>}
+        </div>
+      )}
+    </Card>
   );
 }
 
@@ -363,6 +388,7 @@ export function WizardView() {
           </ol>
         </nav>
         <div className="wiz__main">
+          {d && <EverythingCard ui={ui} d={d} />}
           {panel}
           <Diagnostics ui={ui} />
         </div>

@@ -21,7 +21,8 @@ export interface AssistantBridge {
   pull(root: string | null, tag: string, acceptLicence: string): Promise<void>;
   pullCancel(): Promise<boolean>;
   prepare(root: string | null, tag: string): Promise<PrepareResult>;
-  use(root: string, choice: ModelChoice): Promise<void>;
+  /** `root` null: the app-wide choice (also used by projects that do not pick a provider). */
+  use(root: string | null, choice: ModelChoice): Promise<void>;
   /** Opens one allow-listed page (the Ollama download page, a licence) in the browser. */
   openLink(url: string): Promise<void>;
   guideSearch(root: string | null, question: string): Promise<GuideSource[]>;

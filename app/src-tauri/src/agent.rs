@@ -484,7 +484,7 @@ fn status_for(
 }
 
 fn settings_for(ws: Option<&Workspace>) -> AgentSettings {
-    AgentSettings::from_env(ws.and_then(|w| w.project.manifest.agent.as_ref()))
+    crate::assistant::agent_settings(ws.and_then(|w| w.project.manifest.agent.as_ref()))
 }
 
 // ---------------------------------------------------------------------------------------

@@ -69,6 +69,7 @@ function fake(d: Detect, state: WizardState = FRESH_STATE): Fake {
     enginePull: (i) => act1(`enginePull ${i}`, async () => parseChange(fx["change"])),
     pdkList: async () => parsePdks(fx["pdks"]),
     pdkInstall: (n) => act1(`pdkInstall ${n}`, async () => undefined),
+    setupEverything: () => act1("setupEverything", async () => ({ engine: "indie-engine-1", pdks: ["sky130A"] })),
     cancel: async () => void f.calls.push("cancel"),
     diagnostics: async (inc) => (f.calls.push(`diagnostics ${inc}`), parseDiag(fx["diagnostics"])),
     updateCheck: async () => parseUpdate({ configured: false, available: false, version: null, notes: null }),
@@ -287,6 +288,22 @@ describe("the wizard", () => {
     await click("Import");
     expect(f.calls).toContain("engineImport C:/engine.tar.gz 2026.12.01-1");
     expect(f.disk.steps.engine?.status).toBe("done");
+  });
+
+  it("one click sets up the engine and the Fab PDKs, then the card goes away", async () => {
+    const f = fake(detect({ wsl: "ready", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
+    await open(f);
+    await click("Set up everything");
+    expect(f.calls).toContain("setupEverything");
+    expect(f.disk.steps.engine?.status).toBe("done");
+    expect(f.disk.steps.pdk?.status).toBe("done");
+    expect(screen.queryByRole("button", { name: "Set up everything" })).toBeNull();
+  });
+
+  it("one click needs WSL2 on first", async () => {
+    const f = fake(detect({ wsl: "not_installed", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
+    await open(f);
+    expect((screen.getByRole("button", { name: "Set up everything" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("pulling an image needs a running Docker", async () => {
