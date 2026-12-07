@@ -182,12 +182,13 @@ describe("the model line (which model answers, always)", () => {
     expect(modelStore.get().managerOpen).toBe(true);
   });
 
-  it("shows up in the AI panel, and the key-less state offers a local model", () => {
+  it("shows up in the AI panel; with no model connected it names no provider and offers the choice", () => {
     quietAgent(false);
-    act(() => modelStore.set((m) => ({ ...m, status: status("claude") })));
+    act(() => modelStore.set((m) => ({ ...m, status: { ...status("claude"), claude_configured: false } })));
     render(<AgentPanel />);
-    expect(screen.getByTestId("asst-model-line")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Use a local model instead" }));
+    expect(screen.getByTestId("asst-model-line").textContent).toContain("No model connected");
+    expect(screen.getByTestId("asst-model-line").textContent).not.toContain("Claude");
+    fireEvent.click(screen.getByRole("button", { name: "Choose a model" }));
     expect(modelStore.get().managerOpen).toBe(true);
   });
 });
@@ -236,7 +237,7 @@ describe("the model manager: every state shows its next step", () => {
 
   it("ready: Claude can be chosen, and the choice is saved through core", async () => {
     openManager("ready");
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use Claude" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use Anthropic Claude" })));
     expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "claude" });
   });
 
@@ -371,19 +372,19 @@ describe("use my own endpoint", () => {
     expect(within(form).queryByText(/Your questions will leave this machine/)).toBeNull();
     fireEvent.change(within(form).getByLabelText("Address"), { target: { value: "http://example.com:1" } });
     await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Use this endpoint and model" })));
-    expect(within(form).getByText(/This choice was not saved/)).toBeTruthy();
+    expect(screen.getByText(/This choice was not saved/)).toBeTruthy();
     fireEvent.click(within(form).getByRole("checkbox", { name: /Allow an address that is not on this machine/ }));
     expect(within(form).getByText(/Your questions will leave this machine/)).toBeTruthy();
     await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Use this endpoint and model" })));
     expect(bridge.use).toHaveBeenLastCalledWith(ROOT, expect.objectContaining({ allow_remote: true, endpoint: "http://example.com:1" }));
   });
 
-  it("without a project nothing is saved and the person is told why", async () => {
+  it("without a project the choice buttons are off and the person is told why", () => {
     projectStore.set({ info: null, tree: [], loading: false, error: null });
     openManager("ready");
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use Claude" })));
-    expect(bridge.use).not.toHaveBeenCalled();
-    expect(screen.getAllByText(/Open a project first/).length).toBeGreaterThan(0);
+    expect((screen.getByRole("button", { name: "Use Anthropic Claude" }) as HTMLButtonElement).disabled).toBe(true);
+    for (const b of screen.queryAllByRole("button", { name: "Use this model" })) expect((b as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getAllByText(/Open or create a project first/).length).toBeGreaterThan(0);
   });
 });
 

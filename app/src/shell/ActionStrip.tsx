@@ -18,19 +18,19 @@ function ActionButton({ action }: { action: ToolbarAction }) {
   );
 }
 
-/** The actions of the current stage (what the old top toolbar held), and the stage's summary. */
+/** The current stage's summary, then its actions on the right of the stage row. */
 export function ActionStrip() {
   const stage = useStage();
   const actions = useContributions("toolbar").filter((a) => inStage(a, stage));
   const summary = useProjectStatus().stages.find((s) => s.stage === stage)?.summary;
   return (
     <div className="actionstrip" role="toolbar" aria-label="Stage actions">
+      {summary && <span className="actionstrip__summary">{summary}</span>}
       {actions.map((a, i) => (
         <span key={a.id} className={`actionstrip__item${i > 0 && actions[i - 1]?.group !== a.group ? " actionstrip__item--sep" : ""}`}>
           <ActionButton action={a} />
         </span>
       ))}
-      {summary && <span className="actionstrip__summary">{summary}</span>}
     </div>
   );
 }

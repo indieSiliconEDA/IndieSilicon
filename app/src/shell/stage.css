@@ -58,18 +58,18 @@
   min-width: 0;
 }
 .stage-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  min-width: 128px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-3) 0 var(--space-1);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--surface-2);
+  background: transparent;
   color: var(--fg-muted);
   font: inherit;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: background var(--motion), border-color var(--motion), color var(--motion);
 }
@@ -92,19 +92,38 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-.stage-btn__head {
+/* State box behind the stage icon: grey not run, green passing, amber warnings, red failing. */
+.stage-btn__icon {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  background: var(--surface-3);
+  color: var(--fg-muted);
+}
+.stage-btn__icon[data-state="ok"] {
+  background: var(--state-ok-bg);
+  color: var(--state-ok);
+}
+.stage-btn__icon[data-state="warn"] {
+  background: var(--state-warn-bg);
+  color: var(--state-warn);
+}
+.stage-btn__icon[data-state="fail"] {
+  background: var(--state-error-bg);
+  color: var(--state-error);
 }
 
+/* The stage's actions sit on the stage row, pushed to the right. */
 .actionstrip {
   display: flex;
+  flex: 1;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
-  min-height: 36px;
-  padding: var(--space-1) var(--space-3);
-  border-top: 1px solid var(--line);
+  min-width: 0;
 }
 .actionstrip__item {
   display: inline-flex;
@@ -119,7 +138,7 @@
   color: var(--teal-strong);
 }
 .actionstrip__summary {
-  margin-left: auto;
+  margin-right: auto;
   color: var(--fg-muted);
   font-size: var(--text-sm);
   white-space: nowrap;

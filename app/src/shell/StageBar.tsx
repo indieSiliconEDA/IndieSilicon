@@ -1,25 +1,18 @@
-import { Fragment } from "react";
-
 import { setStage, useStage } from "../core/layout.ts";
 import { openDialog } from "../core/dialogs.ts";
 import { STAGES } from "../core/stages.ts";
 import type { Stage } from "../core/stages.ts";
 import { useProjectStatus } from "../features/stages/api.ts";
 import type { StageState } from "../features/stages/types.ts";
-import { Button, StatusPill, icons } from "../ui/index.ts";
-import type { Status } from "../ui/index.ts";
+import { Button, icons } from "../ui/index.ts";
+import { ActionStrip } from "./ActionStrip.tsx";
 
 const ICON: Record<Stage, icons.IconType> = { design: icons.Pencil, verify: icons.FlaskConical, synthesize: icons.Cpu, implement: icons.Layers, analyze: icons.ChartLine };
 
-// The pill carries the state as an icon shape and a word; colour only adds to it.
-const STATE: Record<StageState, { status: Status; text: string }> = {
-  not_run: { status: "neutral", text: "Not run" },
-  ok: { status: "ok", text: "Passing" },
-  warn: { status: "warn", text: "Warnings" },
-  fail: { status: "error", text: "Failing" },
-};
+// The box behind the icon is coloured by state; the word is in the tooltip and read by screen readers.
+const STATE: Record<StageState, string> = { not_run: "Not run", ok: "Passing", warn: "Warnings", fail: "Failing" };
 
-/** The five stages in flow order. Each shows the state the core reports for it. */
+/** The five stages in flow order, each showing the state the core reports, then the stage's actions on the right. */
 export function StageBar() {
   const stage = useStage();
   const status = useProjectStatus();
@@ -28,29 +21,29 @@ export function StageBar() {
       <nav className="stagebar__stages" aria-label="Stages">
         {STAGES.map((s, i) => {
           const st = status.stages.find((x) => x.stage === s.id);
-          const state = STATE[st?.state ?? "not_run"];
+          const key = st?.state ?? "not_run";
+          const state = STATE[key];
           const Icon = ICON[s.id];
           return (
-            <Fragment key={s.id}>
-
-              <button
-                type="button"
-                className="stage-btn"
-                aria-current={stage === s.id ? "step" : undefined}
-                aria-keyshortcuts={`Alt+${i + 1}`}
-                title={`${st?.summary ? `${st.summary}. ` : ""}Alt+${i + 1}`}
-                onClick={() => setStage(s.id)}
-              >
-                <span className="stage-btn__head">
-                  <Icon size={16} aria-hidden="true" />
-                  {s.label}
-                </span>
-                <StatusPill status={state.status}>{state.text}</StatusPill>
-              </button>
-            </Fragment>
+            <button
+              key={s.id}
+              type="button"
+              className="stage-btn"
+              aria-current={stage === s.id ? "step" : undefined}
+              aria-keyshortcuts={`Alt+${i + 1}`}
+              title={`${s.label}: ${st?.summary ?? state}. Alt+${i + 1}`}
+              onClick={() => setStage(s.id)}
+            >
+              <span className="stage-btn__icon" data-state={key}>
+                <Icon size={16} aria-hidden="true" />
+              </span>
+              {s.label}
+              <span className="sr-only">, {state}</span>
+            </button>
           );
         })}
       </nav>
+      <ActionStrip />
       <Button variant="icon" label="Command palette (Ctrl+K)" onClick={() => openDialog("palette")}>
         <icons.Search size={16} aria-hidden="true" />
       </Button>

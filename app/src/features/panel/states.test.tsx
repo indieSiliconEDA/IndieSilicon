@@ -225,9 +225,10 @@ describe("Settings", () => {
 });
 
 describe("AI assistant", () => {
-  it("tells you how to connect a key, with Settings as the next action", () => {
+  it("asks you to choose a model, with Settings for an Anthropic key", () => {
     render(<NoKeyState />);
-    expect(screen.getByRole("button", { name: "Open Settings" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Choose a model" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Anthropic key" })).toBeTruthy();
     expect(screen.getByTestId("agent-no-key").textContent).toContain("indie auth login");
   });
 

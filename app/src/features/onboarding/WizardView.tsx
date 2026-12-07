@@ -224,7 +224,7 @@ function PdkStep({ ui }: { ui: WizardUi }) {
               <StatusPill status="ok">installed</StatusPill>
             ) : (
               <Button disabled={ui.busy !== null} onClick={() => void installPdk(p.name)}>
-                Install {p.name}
+                Install<span className="sr-only"> {p.name}</span>
               </Button>
             )}
           </li>

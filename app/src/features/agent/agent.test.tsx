@@ -267,14 +267,14 @@ describe("markdown", () => {
 });
 
 describe("the panel", () => {
-  it("shows how to log in when no key is configured, and re-checks on demand", async () => {
+  it("offers every kind of model when none is connected, and re-checks on demand", async () => {
     agentStore.set((s) => ({ ...s, status: MISSING }));
     const status = vi.fn().mockResolvedValueOnce(MISSING).mockResolvedValueOnce(CONFIGURED);
     setAgentBridge(fakeBridge({ status }));
     render(<AgentPanel />);
     const empty = await screen.findByTestId("agent-no-key");
     expect(empty.textContent).toContain("indie auth login");
-    expect(empty.textContent).toContain("ANTHROPIC_API_KEY");
+    for (const kind of ["On this computer", "A cloud provider", "Anthropic Claude"]) expect(empty.textContent).toContain(kind);
     expect(screen.queryByLabelText("Message to the assistant")).toBeNull();
     // Still missing after the first check; the second finds the key.
     fireEvent.click(screen.getByRole("button", { name: "Check again" }));

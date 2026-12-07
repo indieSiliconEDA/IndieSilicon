@@ -1,6 +1,6 @@
 import { Button, StatusPill, icons } from "../../ui/index.ts";
 import { openModelManager, useModel } from "./api.ts";
-import { privacyLine, providerName, stateOf } from "./view.ts";
+import { notConnected, privacyLine, providerName, stateOf } from "./view.ts";
 
 /** Which model answers, whether it is reachable, and where the questions go. Always visible in the AI panel. */
 export function ModelStatusLine() {
@@ -21,7 +21,7 @@ export function ModelStatusLine() {
     <div className="asst-line" data-testid="asst-model-line">
       <div className="asst-line__row">
         <span className="asst-line__who">
-          <strong>{providerName(status)}</strong> <span className="asst-mono">{status.model || "(no model chosen)"}</span>
+          <strong>{providerName(status)}</strong> {!notConnected(status) && <span className="asst-mono">{status.model || "(no model chosen)"}</span>}
         </span>
         <StatusPill status={state.tone}>{state.text}</StatusPill>
         <Button variant="ghost" onClick={openModelManager} title="Choose the model, download one, or check the setup">

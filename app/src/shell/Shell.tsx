@@ -8,7 +8,6 @@ import { EditorArea } from "./EditorArea.tsx";
 import { Splitter } from "./Splitter.tsx";
 import { StatusBar } from "./StatusBar.tsx";
 import { useContributions } from "../core/registry.ts";
-import { ActionStrip } from "./ActionStrip.tsx";
 import { LearningStrip } from "./LearningStrip.tsx";
 import { MenuBar } from "./MenuBar.tsx";
 import { ShellDialogs } from "./ShellDialogs.tsx";
@@ -40,7 +39,6 @@ export function Shell() {
           <MenuBar />
         </div>
         <StageBar />
-        <ActionStrip />
         <LearningStrip />
       </header>
       <div className="shell__body">

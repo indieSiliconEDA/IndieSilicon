@@ -23,7 +23,10 @@ export function cloudHost(url: string): string | null {
   }
 }
 
-export const providerName = (s: ModelStatus): string => (s.provider === "claude" ? "Claude" : (cloudHost(s.local.base_url) ?? "Local"));
+/** No provider can answer yet: the default (Claude) has no key. Shown as "not connected", without naming a provider. */
+export const notConnected = (s: ModelStatus): boolean => s.provider === "claude" && !s.claude_configured;
+
+export const providerName = (s: ModelStatus): string => (notConnected(s) ? "No model connected" : s.provider === "claude" ? "Claude" : (cloudHost(s.local.base_url) ?? "Local"));
 
 /** The state of the local setup, as a pill: the icon and the words carry it. */
 export function localTone(state: ModelState, allowRemote: boolean): { tone: Status; text: string } {
@@ -45,12 +48,14 @@ export function localTone(state: ModelState, allowRemote: boolean): { tone: Stat
 
 /** The state of the model that answers. */
 export function stateOf(s: ModelStatus): { tone: Status; text: string } {
-  if (s.provider === "claude") return s.claude_configured ? { tone: "ok", text: "Key found" } : { tone: "warn", text: "No API key" };
+  if (notConnected(s)) return { tone: "neutral", text: "Not connected" };
+  if (s.provider === "claude") return { tone: "ok", text: "Key found" };
   return localTone(s.local.state, s.allow_remote);
 }
 
 /** Where the questions go. For a loopback local model it says so plainly (nothing leaves the machine). */
 export function privacyLine(s: ModelStatus): string {
+  if (notConnected(s)) return "Choose a model: one that runs on this computer, or a cloud provider with your own API key.";
   if (s.provider === "claude") return "Your questions go to Anthropic, with your own API key. 'What will be sent?' shows the exact request.";
   if (s.local.state !== "endpoint_not_allowed") return "Runs on this machine. Nothing leaves it.";
   return s.allow_remote ? `Remote endpoint you allowed: your questions and the project text the assistant reads are sent to ${s.local.base_url}.` : `Not contacted: ${s.local.base_url} is not on this machine, and remote servers are off.`;

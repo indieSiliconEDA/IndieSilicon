@@ -3,9 +3,10 @@ import { useState } from "react";
 import { useStore } from "../../core/store.ts";
 import { Button, Dialog, ProgressBar, StatusPill, icons } from "../../ui/index.ts";
 import { Notice } from "../panel/Notice.tsx";
+import { useProjectRoot } from "../project/api.ts";
 import { acceptedLicence, cancelPull, chooseModel, closeModelManager, modelStore, openLink, prepareContext, readLicence, refreshModel, saveEndpointKey, startPull, useModel } from "./api.ts";
 import type { CatalogModel, LocalStatus, ModelStatus } from "./types.ts";
-import { START_COMMANDS, gb, localTone, privacyLine, providerName, speed, stateOf } from "./view.ts";
+import { START_COMMANDS, gb, localTone, notConnected, privacyLine, providerName, speed, stateOf } from "./view.ts";
 
 function copy(text: string): void {
   try {
@@ -162,6 +163,7 @@ function DownloadCard() {
 }
 
 function Row({ m, status, recommended, fits }: { m: CatalogModel; status: ModelStatus; recommended: boolean; fits: boolean | null }) {
+  const hasProject = useProjectRoot() !== null;
   const installed = status.local.models.includes(m.tag);
   const active = installed && status.provider === "local" && status.model === m.tag;
   const pulling = useModel((s) => s.pull?.running === true);
@@ -182,7 +184,7 @@ function Row({ m, status, recommended, fits }: { m: CatalogModel; status: ModelS
       </div>
       <div className="asst-model__act">
         {installed ? (
-          <Button disabled={active} onClick={() => void chooseModel({ provider: "local", model: m.tag })}>
+          <Button disabled={active || !hasProject} title={hasProject ? undefined : "Open or create a project first: the choice is saved in its indie.toml"} onClick={() => void chooseModel({ provider: "local", model: m.tag })}>
             Use this model
           </Button>
         ) : (
@@ -275,7 +277,6 @@ const PRESETS: { name: string; url: string; hint: string; cloud: boolean }[] = [
 ];
 
 function OwnEndpoint({ status }: { status: ModelStatus }) {
-  const err = useModel((s) => s.choiceError);
   const [endpoint, setEndpoint] = useState(status.local.base_url);
   const [model, setModel] = useState(status.local.configured_model);
   const [remote, setRemote] = useState(false);
@@ -334,11 +335,6 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
           <input id="asst-key" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="leave empty to keep the saved key" spellCheck={false} />
         </div>
       )}
-      {err && (
-        <Notice kind="error" title="This choice was not saved.">
-          {err}
-        </Notice>
-      )}
       <div className="asst-actions">
         <Button variant="primary" disabled={!endpoint.trim() || !model.trim()} onClick={save}>
           Use this endpoint and model
@@ -350,6 +346,8 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
 
 function Body({ status }: { status: ModelStatus }) {
   const licenceFor = useModel((s) => s.licenceFor);
+  const err = useModel((s) => s.choiceError);
+  const hasProject = useProjectRoot() !== null;
   if (licenceFor) return <Licence tag={licenceFor} status={status} />;
   const pill = stateOf(status);
   return (
@@ -357,7 +355,7 @@ function Body({ status }: { status: ModelStatus }) {
       <section className="asst-stack" aria-label="Which model answers">
         <div className="asst-line__row">
           <span>
-            Answering now: <strong>{providerName(status)}</strong> <span className="asst-mono">{status.model || "(no model chosen)"}</span>
+            Answering now: <strong>{providerName(status)}</strong> {!notConnected(status) && <span className="asst-mono">{status.model || "(no model chosen)"}</span>}
           </span>
           <StatusPill status={pill.tone}>{pill.text}</StatusPill>
         </div>
@@ -365,14 +363,15 @@ function Body({ status }: { status: ModelStatus }) {
           <icons.ShieldCheck size={12} aria-hidden="true" />
           {privacyLine(status)}
         </p>
+        {!hasProject && <Notice kind="info" title="Open or create a project first.">The model choice is saved in the project's indie.toml. You can download models now.</Notice>}
         <div className="asst-actions">
-          <Button disabled={status.provider === "claude"} onClick={() => void chooseModel({ provider: "claude" })}>
-            Use Claude
-          </Button>
-          <Button disabled={status.provider === "local" || !status.local.configured_model} onClick={() => void chooseModel({ provider: "local", model: status.local.configured_model })}>
+          <Button disabled={!hasProject || status.provider === "local" || !status.local.configured_model} onClick={() => void chooseModel({ provider: "local", model: status.local.configured_model })}>
             Use the local model
           </Button>
-          {status.provider === "claude" && !status.claude_configured && <span className="asst-muted">Claude needs your API key (Settings).</span>}
+          <Button disabled={!hasProject || (status.provider === "claude" && status.claude_configured)} onClick={() => void chooseModel({ provider: "claude" })}>
+            Use Anthropic Claude
+          </Button>
+          {status.provider === "claude" && status.claude_configured === false && !notConnected(status) && <span className="asst-muted">Claude needs your API key (Settings).</span>}
         </div>
       </section>
       <section className="asst-stack" aria-label="The local model">
@@ -382,6 +381,11 @@ function Body({ status }: { status: ModelStatus }) {
       </section>
       <DownloadCard />
       <Catalog status={status} />
+      {err && (
+        <Notice kind="error" title="This choice was not saved.">
+          {err}
+        </Notice>
+      )}
       <OwnEndpoint status={status} />
     </div>
   );

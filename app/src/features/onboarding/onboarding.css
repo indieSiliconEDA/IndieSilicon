@@ -116,6 +116,13 @@
   justify-content: space-between;
   gap: var(--space-3);
 }
+/* Every row's button is the same width and never wraps, so the buttons line up. */
+.wiz__pdks li > :last-child {
+  flex-shrink: 0;
+  min-width: 96px;
+  justify-content: center;
+  white-space: nowrap;
+}
 .wiz__output,
 .wiz__path {
   font-family: var(--font-code);

@@ -56,7 +56,7 @@ const stageButtons = () => within(screen.getByRole("navigation", { name: "Stages
 describe("stage bar", () => {
   it("shows the five stages in order with the current one marked", () => {
     render(<Shell />);
-    expect(stageButtons().map((b) => b.textContent!.replace(/(Not run|Passing|Warnings|Failing)$/, ""))).toEqual(STAGES.map((s) => s.label));
+    expect(stageButtons().map((b) => b.textContent!.replace(/, (Not run|Passing|Warnings|Failing)$/, ""))).toEqual(STAGES.map((s) => s.label));
     expect(stageButton("Design").getAttribute("aria-current")).toBe("step");
     expect(stageButton("Verify").getAttribute("aria-current")).toBeNull();
   });
@@ -121,7 +121,7 @@ describe("state dots", () => {
   it.each(cases)("%s: every stage says its state in words", (_name, status, words) => {
     setStatus(status);
     render(<Shell />);
-    expect(stageButtons().map((b, i) => b.textContent!.replace(STAGES[i]!.label, ""))).toEqual(words);
+    expect(stageButtons().map((b, i) => b.textContent!.replace(`${STAGES[i]!.label}, `, ""))).toEqual(words);
   });
 
   it("shows the stage summary from the core in the action strip", () => {

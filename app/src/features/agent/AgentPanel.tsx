@@ -20,31 +20,41 @@ const SUGGESTIONS = ["Why did the last run fail?", "Review my top module for bug
 
 const NOTICE_ICON = { info: icons.Info, error: icons.CircleX } as const;
 
+/** No model can answer yet. Every kind of provider is offered on equal terms; none is preselected. */
 export function NoKeyState() {
   const statusError = useAgent((s) => s.statusError);
   const status = useAgent((s) => s.status);
   return (
     <div className="agent-empty agent-nokey" data-testid="agent-no-key">
       <icons.Bot size={28} aria-hidden="true" className="agent-empty__icon" />
-      <h3>Connect an API key</h3>
-      <p>The assistant uses your own Anthropic API key. It is stored in your operating system's keychain and never leaves the app backend.</p>
-      <p>Save it under Settings, Anthropic API key, or open a terminal and run:</p>
-      <pre className="agent-tool__pre">indie auth login</pre>
-      <p className="agent-muted">
-        You can also set the <span className="agent-mono">ANTHROPIC_API_KEY</span> environment variable before starting the app.
-      </p>
+      <h3>Connect a model</h3>
+      <p>The assistant needs a model to answer. Choose one:</p>
+      <ul className="agent-nokey__list">
+        <li>
+          <strong>On this computer</strong>: a free model through Ollama. Nothing leaves your machine.
+        </li>
+        <li>
+          <strong>A cloud provider</strong>: OpenAI, Google Gemini or OpenRouter, with your own API key.
+        </li>
+        <li>
+          <strong>Anthropic Claude</strong>: with your own API key, saved under Settings or with <span className="agent-mono">indie auth login</span>.
+        </li>
+      </ul>
+      <p className="agent-muted">API keys are stored in your operating system's keychain.</p>
       {(statusError || status?.error) && (
-        <Notice kind="error" title="The key status could not be read." next="Check the key, then check again.">
+        <Notice kind="error" title="The assistant status could not be read." next="Check the setup, then check again.">
           {statusError ?? status?.error}
         </Notice>
       )}
       <div className="agent-nokey__actions">
-        <Button variant="primary" onClick={() => void runCommand("settings.open")}>
+        <Button variant="primary" onClick={openModelManager}>
+          Choose a model
+        </Button>
+        <Button onClick={() => void runCommand("settings.open")}>
           <icons.Settings size={14} aria-hidden="true" />
-          Open Settings
+          Anthropic key
         </Button>
         <Button onClick={() => void refreshStatus()}>Check again</Button>
-        <Button onClick={openModelManager}>Use a local model instead</Button>
       </div>
     </div>
   );
@@ -244,8 +254,8 @@ export function AgentPanel() {
       <ModelStatusLine />
       {status === null ? (
         <div className="pv__pad">
-          <ProgressBar label="Checking for an API key" />
-          <p className="agent-muted">Checking for an API key...</p>
+          <ProgressBar label="Checking the assistant setup" />
+          <p className="agent-muted">Checking the assistant setup...</p>
         </div>
       ) : !status.configured ? (
         <NoKeyState />
