@@ -1,5 +1,7 @@
 ; Extra steps for the IndieSilicon NSIS installer (Tauri `installerHooks`).
 ;
+; Before install: an earlier build in the install folder is uninstalled quietly (update mode), so
+;   old and new files never mix.
 ; Install (per user, no administrator): offer to add the `indie` command to the user's PATH.
 ;   Only HKCU is written, by indie-path.ps1 (PowerShell, so there is no length limit; NSIS strings are
 ;   cut at about 1000 characters). The old PATH is saved first to HKCU\Software\IndieSilicon\PathBackup.
@@ -13,9 +15,41 @@
 ; Evaluated here, while this file is being included (inside a macro __FILEDIR__ would be the generated installer folder).
 !define INDIE_HOOKS_DIR "${__FILEDIR__}"
 
+!macro NSIS_HOOK_PREINSTALL
+  ; An earlier build in this folder is uninstalled first, quietly and in update mode: its files go,
+  ; while shortcuts, the PATH entry, downloaded tools, the engine and settings stay.
+  ; The app must be closed first (the template checks only after this hook).
+  !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
+  Push $0
+  Push $1
+  ; Where the earlier build is (registry, written quoted), else this install folder.
+  ReadRegStr $0 SHCTX "${UNINSTKEY}" "InstallLocation"
+  StrCpy $1 $0 1
+  ${If} $1 == '"'
+    StrCpy $0 $0 "" 1
+    StrCpy $0 $0 -1
+  ${EndIf}
+  ${If} $0 == ""
+    StrCpy $0 $INSTDIR
+  ${EndIf}
+  IfFileExists "$0\uninstall.exe" 0 indie_preinstall_done
+  ExecWait '"$0\uninstall.exe" /S /UPDATE _?=$0'
+  indie_preinstall_done:
+  Pop $1
+  Pop $0
+!macroend
+
 !macro NSIS_HOOK_POSTINSTALL
   ; The helper stays in the install folder so the uninstaller can use it too.
   File "/oname=$INSTDIR\indie-path.ps1" "${INDIE_HOOKS_DIR}\indie-path.ps1"
+  ; Already on PATH from an earlier build: do not ask again.
+  Push $0
+  ReadRegDWORD $0 HKCU "Software\IndieSilicon" "PathAdded"
+  ${If} $0 = 1
+    Pop $0
+    Goto indie_path_done
+  ${EndIf}
+  Pop $0
   MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Add the indie command-line tool to your PATH, so you can run it from any terminal?$\r$\n$\r$\nOnly your own user account is changed, and your old PATH is saved first. Uninstalling removes the entry again." /SD IDNO IDNO indie_path_done
   Push $0
   Push $1
@@ -39,6 +73,10 @@
 !macro NSIS_HOOK_PREUNINSTALL
   Push $0
   Push $1
+  ; Replaced by a newer build (/UPDATE): keep the PATH entry and every download; ask nothing.
+  ${If} $UpdateMode = 1
+    Goto indie_cleanup_done
+  ${EndIf}
   ReadRegDWORD $0 HKCU "Software\IndieSilicon" "PathAdded"
   ${If} $0 = 1
     IfFileExists "$INSTDIR\indie-path.ps1" 0 indie_path_cleanup_done

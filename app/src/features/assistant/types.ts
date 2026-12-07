@@ -25,7 +25,7 @@ export interface StoreInfo {
 
 export interface ContextInfo {
   tokens: number;
-  source: "loaded" | "modelfile" | "env" | "assumed_default";
+  source: "requested" | "loaded" | "modelfile" | "env" | "assumed_default";
   sufficient: boolean;
   model_max?: number | null;
 }

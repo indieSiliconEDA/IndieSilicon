@@ -5,6 +5,12 @@
   "local": {
     "base_url": "http://127.0.0.1:11434",
     "configured_model": "qwen2.5-coder:7b",
+    "context": {
+      "model_max": 32768,
+      "source": "requested",
+      "sufficient": true,
+      "tokens": 16384
+    },
     "models": [
       "qwen2.5-coder:7b"
     ],

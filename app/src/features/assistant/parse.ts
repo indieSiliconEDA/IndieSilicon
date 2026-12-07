@@ -118,7 +118,7 @@ function parseContext(v: unknown): ContextInfo {
   const o = obj(v, "context");
   return {
     tokens: num(o, "tokens", "context"),
-    source: oneOf(o, "source", ["loaded", "modelfile", "env", "assumed_default"], "context"),
+    source: oneOf(o, "source", ["requested", "loaded", "modelfile", "env", "assumed_default"], "context"),
     sufficient: bool(o, "sufficient", "context"),
     model_max: optNum(o, "model_max"),
   };

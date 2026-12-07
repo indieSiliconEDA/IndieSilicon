@@ -126,6 +126,7 @@ describe("Rust fixtures parse into the TS types", () => {
   it("status, catalog, recommendation, download, prepare and sources", () => {
     for (const n of ["ready", "ollama_missing", "ollama_not_running", "model_missing", "model_needs_context", "endpoint_not_allowed", "claude"]) expect(() => status(n), n).not.toThrow();
     expect(status("model_needs_context").local.context).toMatchObject({ tokens: 4096, sufficient: false, source: "assumed_default" });
+    expect(status("ready").local.context).toMatchObject({ tokens: 16384, source: "requested" });
     const catalog = parseCatalog(fixture("catalog"));
     expect(catalog.models.find((m) => m.tag === "qwen2.5-coder:3b")?.licence_label).toBe("Qwen-Research licence: non-commercial");
     expect(parseRecommend(fixture("recommend")).recommendation.tag).toBe("qwen2.5-coder:7b");
