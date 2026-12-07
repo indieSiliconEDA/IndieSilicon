@@ -516,7 +516,7 @@ fn preflight_refuses_bad_stores_low_space_and_missing_tools() {
         )
         .unwrap();
 
-    // ciel missing in the backend.
+    // Neither ciel nor python3 in the backend: no private ciel can be set up.
     let mut w = base_world();
     w.tools = vec!["git"];
     let err = manager(&Fake::new(w))
@@ -528,7 +528,7 @@ fn preflight_refuses_bad_stores_low_space_and_missing_tools() {
         )
         .unwrap_err();
     assert!(
-        matches!(&err, PdkError::ToolMissing { tool, .. } if tool == "ciel"),
+        matches!(&err, PdkError::ToolMissing { tool, .. } if tool == "python3"),
         "{err}"
     );
 }

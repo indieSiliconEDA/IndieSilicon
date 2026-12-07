@@ -35,6 +35,16 @@ pub type EventSink<'a> = &'a (dyn Fn(&PdkEvent) + Sync);
 /// removes what it had unpacked, so retrying is safe). Same number as all_free_pdks.
 const CIEL_ATTEMPTS: u32 = 3;
 
+/// A host without ciel (a plain WSL distro: often no pip, no ensurepip, no curl) gets a private,
+/// pinned ciel in `<PDK_ROOT>/.indie-tools`, set up with the Python standard library and a pinned
+/// pip wheel. Nothing system-wide changes. The ciel pin matches the engine image (engine/versions.lock).
+const CIEL_PIN: &str = "ciel==3.3.0";
+const PIP_WHEEL_URL: &str = "https://files.pythonhosted.org/packages/44/3c/d717024885424591d5376220b5e836c2d5293ce2011523c9de23ff7bf068/pip-25.3-py3-none-any.whl";
+const PIP_WHEEL_SHA256: &str = "9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd";
+/// Downloads a file with the Python standard library (no curl), checks its sha256 and moves it
+/// into place. argv: <url> <sha256> <dest>
+const FETCH_PY: &str = "import hashlib,os,sys,urllib.request as u;url,want,dest=sys.argv[1:4];b=u.urlopen(url,timeout=300).read();h=hashlib.sha256(b).hexdigest();h==want or sys.exit('the download does not match its checksum: '+h);os.makedirs(os.path.dirname(dest),exist_ok=True);open(dest+'.part','wb').write(b);os.replace(dest+'.part',dest)";
+
 #[derive(Debug, Clone, Default)]
 pub struct InstallOptions {
     /// Install only ciel's default libraries (no effect on PDKs without optional libraries).
@@ -440,10 +450,12 @@ impl PdkManager {
             }
         }
 
+        // Without ciel, python3 is enough: `ciel_path` sets up a private ciel.
         let need: &[(&str, &str)] = match pdk.installer {
+            InstallerKind::Ciel if self.host.which("ciel").is_some() => &[],
             InstallerKind::Ciel => &[(
-                "ciel",
-                "The engine image ships ciel; for a plain distro run `pip install ciel`.",
+                "python3",
+                "ciel is not installed, and setting up a private copy needs Python 3. Install python3, or use the engine (Docker image), which ships ciel.",
             )],
             InstallerKind::Git => &[
                 ("git", "Install git 2.25 or newer (sparse checkout)."),
@@ -474,14 +486,7 @@ impl PdkManager {
             .ciel
             .as_ref()
             .expect("validated: ciel PDKs have a [pdk.ciel] table");
-        let ciel = self
-            .host
-            .which("ciel")
-            .ok_or_else(|| PdkError::ToolMissing {
-                tool: "ciel".into(),
-                host: self.host.label(),
-                hint: String::new(),
-            })?;
+        let ciel = self.ciel_path(lay, cancel, sink)?;
         let argv = ciel_enable_argv(&ciel, &lay.root, spec, opts.lean);
         for attempt in 1..=CIEL_ATTEMPTS {
             sink(&PdkEvent::Step {
@@ -505,6 +510,73 @@ impl PdkManager {
             }
         }
         Ok(())
+    }
+
+    /// The host's ciel, or a private pinned one under `<PDK_ROOT>/.indie-tools` (set up once).
+    fn ciel_path(
+        &self,
+        lay: &Layout,
+        cancel: &CancelToken,
+        sink: EventSink<'_>,
+    ) -> Result<String, PdkError> {
+        if let Some(c) = self.host.which("ciel") {
+            return Ok(c);
+        }
+        let tools = format!("{}/.indie-tools", lay.root);
+        let venv = format!("{tools}/ciel-venv");
+        let ciel = format!("{venv}/bin/ciel");
+        if self.query(s(&["test", "-x", &ciel]), cancel)?.success() {
+            return Ok(ciel);
+        }
+        let python = self
+            .host
+            .which("python3")
+            .ok_or_else(|| PdkError::ToolMissing {
+                tool: "python3".into(),
+                host: self.host.label(),
+                hint: "Install python3, or use the engine (Docker image), which ships ciel.".into(),
+            })?;
+        sink(&PdkEvent::Step {
+            title: format!("Setting up {CIEL_PIN} in the PDK folder (once)"),
+        });
+        let wheel = format!(
+            "{tools}/{}",
+            PIP_WHEEL_URL.rsplit('/').next().unwrap_or("pip.whl")
+        );
+        if !self.query(s(&["test", "-f", &wheel]), cancel)?.success() {
+            let out = self.run(
+                s(&[
+                    &python,
+                    "-c",
+                    FETCH_PY,
+                    PIP_WHEEL_URL,
+                    PIP_WHEEL_SHA256,
+                    &wheel,
+                ]),
+                cancel,
+                Some(sink),
+                Some(Duration::from_secs(600)),
+            )?;
+            Self::require_ok("downloading pip (to set up ciel)", &out)?;
+        }
+        let out = self.query(s(&[&python, "-m", "venv", "--without-pip", &venv]), cancel)?;
+        Self::require_ok("creating the ciel environment", &out)?;
+        // pip runs straight from its wheel; it installs ciel into the venv only.
+        let out = self.run(
+            s(&[
+                &format!("{venv}/bin/python"),
+                &format!("{wheel}/pip"),
+                "install",
+                "--quiet",
+                "--disable-pip-version-check",
+                CIEL_PIN,
+            ]),
+            cancel,
+            Some(sink),
+            Some(Duration::from_secs(900)),
+        )?;
+        Self::require_ok("installing ciel", &out)?;
+        Ok(ciel)
     }
 
     fn install_git(
