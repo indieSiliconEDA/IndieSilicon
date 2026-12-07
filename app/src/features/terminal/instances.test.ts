@@ -55,7 +55,7 @@ const { created, FakeTerminal } = vi.hoisted(() => {
 vi.mock("@xterm/xterm", () => ({ Terminal: FakeTerminal }));
 vi.mock("@xterm/addon-fit", () => ({ FitAddon: class { fit() {} } }));
 
-import { allTermKeys, attachTerm, disposeTerm, ensureTerm, setTermOptions } from "./instances.ts";
+import { allTermKeys, attachTerm, disposeTerm, ensureTerm, setTermOptions, terminalKey } from "./instances.ts";
 
 const options = { fontFamily: "Consolas", fontSize: 14, theme: {} };
 
@@ -88,6 +88,21 @@ describe("terminal instances", () => {
     attachTerm("a", two);
     expect(created[0]!.opened).toBe(1);
     expect(el.parentElement).toBe(two);
+  });
+
+  it("Ctrl+C copies a selection, otherwise goes to the shell; Ctrl+V pastes", () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    let selected = "hello";
+    const term = { hasSelection: () => selected !== "", getSelection: () => selected, clearSelection: () => (selected = "") };
+    const key = (k: string, more: Partial<KeyboardEvent> = {}) => ({ type: "keydown", key: k, ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, preventDefault: vi.fn(), ...more }) as unknown as KeyboardEvent;
+    expect(terminalKey(term, key("c"))).toBe(false);
+    expect(writeText).toHaveBeenCalledWith("hello");
+    expect(selected).toBe("");
+    expect(terminalKey(term, key("c"))).toBe(true); // nothing selected: ^C reaches the program
+    expect(terminalKey(term, key("v"))).toBe(false);
+    expect(terminalKey(term, key("`"))).toBe(false);
+    expect(terminalKey(term, key("a"))).toBe(true);
   });
 
   it("updates fonts and disposes", () => {

@@ -32,6 +32,26 @@ export function hasTerm(key: string): boolean {
   return instances.has(key);
 }
 
+/**
+ * Keys the terminal does not pass to the shell (false = not handled by xterm):
+ * - the app's shortcuts (terminal toggle, settings);
+ * - Ctrl+C with text selected copies it, as in Windows Terminal (no selection: Ctrl+C stops the program);
+ * - Ctrl+V and Ctrl+Shift+C/V: the browser pastes, which xterm sends to the shell.
+ */
+export function terminalKey(term: Pick<Terminal, "hasSelection" | "getSelection" | "clearSelection">, e: KeyboardEvent): boolean {
+  if (e.type !== "keydown" || !(e.ctrlKey || e.metaKey) || e.altKey) return true;
+  const key = e.key.toLowerCase();
+  if (key === "`" || key === "~" || key === ",") return false;
+  if (key === "c" && (e.shiftKey || term.hasSelection())) {
+    if (term.hasSelection()) void navigator.clipboard?.writeText(term.getSelection()).catch(() => undefined);
+    term.clearSelection();
+    e.preventDefault();
+    return false;
+  }
+  if (key === "v") return false;
+  return true;
+}
+
 /** Creates the terminal for `key` (or returns the existing one). */
 export function ensureTerm(key: string, options: TermOptions, callbacks: TermCallbacks): void {
   if (instances.has(key)) return;
@@ -44,8 +64,7 @@ export function ensureTerm(key: string, options: TermOptions, callbacks: TermCal
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
-  // Shortcuts the app owns (terminal toggle, settings) go to the window, not to the shell.
-  term.attachCustomKeyEventHandler((e) => !(e.type === "keydown" && (e.ctrlKey || e.metaKey) && (e.key === "`" || e.key === "~" || e.key === ",")));
+  term.attachCustomKeyEventHandler((e) => terminalKey(term, e));
   term.onData(callbacks.onData);
   term.onResize((e) => callbacks.onResize(e.cols, e.rows));
   instances.set(key, { term, fit, opened: false });
