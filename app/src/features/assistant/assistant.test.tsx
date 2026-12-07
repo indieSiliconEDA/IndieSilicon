@@ -414,6 +414,10 @@ describe("use my own endpoint", () => {
     expect(bridge.setEndpointKey).toHaveBeenCalledWith("https://api.openai.com/v1", "sk-test-123");
     expect(bridge.use).toHaveBeenLastCalledWith(ROOT, { provider: "local", model: "some-model", endpoint: "https://api.openai.com/v1", allow_remote: true });
     expect((within(form).getByLabelText(/API key/) as HTMLInputElement).value).toBe("");
+    expect(within(form).getByText("Saved. The assistant now answers with some-model.")).toBeTruthy();
+    const recent = screen.getByRole("list", { name: "Your endpoint models" });
+    expect(within(recent).getAllByRole("listitem")[0]!.textContent).toContain("some-model");
+    expect(recent.textContent).toContain("https://api.openai.com/v1");
   });
 
   it("a remote address needs the box, which shows a warning; core's refusal is shown", async () => {
@@ -424,7 +428,7 @@ describe("use my own endpoint", () => {
     expect(within(form).queryByText(/Your questions will leave this machine/)).toBeNull();
     fireEvent.change(within(form).getByLabelText("Address"), { target: { value: "http://example.com:1" } });
     await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Use this endpoint and model" })));
-    expect(screen.getByText(/This choice was not saved/)).toBeTruthy();
+    expect(within(form).getByText(/This choice was not saved/)).toBeTruthy();
     fireEvent.click(within(form).getByRole("checkbox", { name: /Allow an address that is not on this machine/ }));
     expect(within(form).getByText(/Your questions will leave this machine/)).toBeTruthy();
     await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Use this endpoint and model" })));

@@ -4,7 +4,7 @@ import { runCommand } from "../../core/registry.ts";
 import { useStore } from "../../core/store.ts";
 import { Button, Dialog, ProgressBar, StatusPill, icons } from "../../ui/index.ts";
 import { Notice } from "../panel/Notice.tsx";
-import { acceptedLicence, cancelPull, changeModelStore, chooseModel, closeModelManager, modelStore, openLink, prepareContext, readLicence, refreshModel, saveEndpointKey, startPull, useModel } from "./api.ts";
+import { acceptedLicence, cancelPull, changeModelStore, chooseModel, closeModelManager, modelStore, openLink, prepareContext, readLicence, recentEndpointsStore, refreshModel, saveEndpointKey, startPull, useModel } from "./api.ts";
 import type { CatalogModel, LocalStatus, ModelStatus } from "./types.ts";
 import { START_COMMANDS, gb, localTone, notConnected, privacyLine, providerName, speed, stateOf } from "./view.ts";
 
@@ -216,6 +216,7 @@ function Catalog({ status }: { status: ModelStatus }) {
           {recommend.recommendation.reason} {hw ? `GPU: ${hw.gpu_name ?? "none found"}.` : ""}
         </p>
       )}
+      <RecentEndpoints status={status} />
       <ul className="asst-models" aria-label="Models you can download">
         {catalog.models.map((m) => (
           <Row key={m.tag} m={m} status={status} recommended={recommend?.recommendation.tag === m.tag} fits={recommend?.recommendation.tag === m.tag ? true : fit(m.tag)} />
@@ -223,6 +224,33 @@ function Catalog({ status }: { status: ModelStatus }) {
       </ul>
       <p className="asst-muted">Nothing is downloaded until you press Download and accept the licence. The model list was checked on {catalog.checked}.</p>
     </div>
+  );
+}
+
+/** Endpoint models saved through Other, newest first, one click to use again. */
+function RecentEndpoints({ status }: { status: ModelStatus }) {
+  const recent = useStore(recentEndpointsStore);
+  if (!recent.length) return null;
+  return (
+    <ul className="asst-models" aria-label="Your endpoint models">
+      {recent.map((r) => {
+        const inUse = status.provider === "local" && status.local.base_url === r.endpoint && status.local.configured_model === r.model;
+        return (
+          <li key={`${r.endpoint} ${r.model}`} className="asst-model">
+            <div className="asst-model__main">
+              <strong className="asst-mono">{r.model}</strong>
+              <div className="asst-pills">{inUse && <StatusPill status="ok">In use</StatusPill>}</div>
+              <p className="asst-muted asst-mono">{r.endpoint}</p>
+            </div>
+            <div className="asst-model__act">
+              <Button disabled={inUse} onClick={() => void chooseModel({ provider: "local", model: r.model, endpoint: r.endpoint, allow_remote: r.allow_remote })}>
+                Use this model
+              </Button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -277,10 +305,26 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
   const [model, setModel] = useState(status.local.configured_model);
   const [remote, setRemote] = useState(false);
   const [key, setKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const save = () =>
     void (async () => {
-      if (remote && key.trim() && !(await saveEndpointKey(endpoint.trim(), key))) return;
-      if (await chooseModel({ provider: "local", model: model.trim(), endpoint: endpoint.trim(), allow_remote: remote })) setKey("");
+      setBusy(true);
+      setDone(null);
+      setErr(null);
+      try {
+        const ok = (!remote || !key.trim() || (await saveEndpointKey(endpoint.trim(), key))) && (await chooseModel({ provider: "local", model: model.trim(), endpoint: endpoint.trim(), allow_remote: remote }));
+        if (ok) {
+          setKey("");
+          setDone(`Saved. The assistant now answers with ${model.trim()}.`);
+        } else {
+          setErr(modelStore.get().choiceError);
+          modelStore.set((s) => ({ ...s, choiceError: null }));
+        }
+      } finally {
+        setBusy(false);
+      }
     })();
   return (
     <form
@@ -317,10 +361,16 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
         </div>
       )}
       <div className="asst-actions">
-        <Button variant="primary" disabled={!endpoint.trim() || !model.trim()} onClick={save}>
-          Use this endpoint and model
+        <Button variant="primary" disabled={busy || !endpoint.trim() || !model.trim()} onClick={save}>
+          {busy ? "Saving..." : "Use this endpoint and model"}
         </Button>
       </div>
+      {err && !busy && (
+        <Notice kind="error" title="This choice was not saved." role="alert">
+          {err}
+        </Notice>
+      )}
+      {done && !err && !busy && <Notice kind="ok" title={done} role="status" />}
     </form>
   );
 }

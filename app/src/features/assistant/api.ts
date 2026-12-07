@@ -3,7 +3,7 @@
 // without a click: no download, no preparation, no run.
 
 import { showActivity } from "../../core/layout.ts";
-import { createStore, useStore } from "../../core/store.ts";
+import { createStore, safeStorage, useStore } from "../../core/store.ts";
 import { getProjectRoot } from "../project/api.ts";
 import { assistantBridge } from "./bridge.ts";
 import { idleRun, reduceRun, startingRun } from "./run.ts";
@@ -191,10 +191,33 @@ export async function saveEndpointKey(url: string, key: string): Promise<boolean
   }
 }
 
+/** Endpoint models the person saved, newest first (the key stays in the keychain, never here). */
+export interface RecentEndpoint {
+  endpoint: string;
+  model: string;
+  allow_remote: boolean;
+}
+const RECENT_KEY = "indie.recentEndpoints";
+function readRecent(): RecentEndpoint[] {
+  try {
+    const v: unknown = JSON.parse(safeStorage.get(RECENT_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is RecentEndpoint => typeof x?.endpoint === "string" && typeof x?.model === "string").map((x) => ({ ...x, allow_remote: x.allow_remote === true })) : [];
+  } catch {
+    return [];
+  }
+}
+export const recentEndpointsStore = createStore<RecentEndpoint[]>(readRecent());
+function rememberEndpoint(e: RecentEndpoint): void {
+  const next = [e, ...recentEndpointsStore.get().filter((x) => x.endpoint !== e.endpoint || x.model !== e.model)].slice(0, 8);
+  recentEndpointsStore.set(next);
+  safeStorage.set(RECENT_KEY, JSON.stringify(next));
+}
+
 export async function chooseModel(choice: ModelChoice): Promise<boolean> {
   try {
     // No project, or a project without its own provider: the choice is saved app-wide.
     await assistantBridge.use(getProjectRoot(), choice);
+    if (choice.endpoint && choice.model) rememberEndpoint({ endpoint: choice.endpoint, model: choice.model, allow_remote: choice.allow_remote === true });
     modelStore.set((s) => ({ ...s, choiceError: null }));
     await refreshModel();
     for (const cb of [...chosen]) cb();
