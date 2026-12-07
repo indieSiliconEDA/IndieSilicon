@@ -2,9 +2,10 @@ import { useEffect } from "react";
 
 import { openDialog } from "../core/dialogs.ts";
 import { setStage } from "../core/layout.ts";
+import { runCommand } from "../core/registry.ts";
 import { STAGES } from "../core/stages.ts";
 
-/** Ctrl+K opens the palette; Alt+1..5 switch stage. */
+/** Ctrl+K opens the palette; Alt+1..5 switch stage; F5 runs the simulation. */
 export function useShortcuts(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -15,6 +16,11 @@ export function useShortcuts(): void {
         if (target?.closest(".xterm")) return; // Ctrl+K belongs to the shell in the terminal
         e.preventDefault();
         openDialog("palette");
+        return;
+      }
+      if (e.key === "F5" && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+        e.preventDefault(); // F5 would otherwise reload the window
+        void runCommand("run.sim");
         return;
       }
       const digit = /^Digit([1-5])$/.exec(e.code)?.[1];

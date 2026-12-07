@@ -45,10 +45,29 @@ export function Shell() {
       </header>
       <div className="shell__body">
         <ActivityBar side="left" />
-        {leftOpen && (
+        {(leftOpen || inspectors.length > 0) && (
           <>
-            <div className="shell__side" style={{ width: layout.leftWidth }}>
-              <SideBar side="left" />
+            {/* The left column: the side bar on top and the details of the selection (file, cell, check...) below it. */}
+            <div className="shell__side shell__side--left" style={{ width: layout.leftWidth }}>
+              {leftOpen && (
+                <div className="shell__side-top">
+                  <SideBar side="left" />
+                </div>
+              )}
+              {inspectors.length > 0 && (
+                <>
+                  {leftOpen && (
+                    <Splitter orientation="horizontal" size={layout.inspectorHeight} direction={-1} onResize={(v) => setSize("inspectorHeight", v)} label="Resize details" {...LIMITS.inspector} />
+                  )}
+                  <aside className="shell__inspector" aria-label="Inspector" style={leftOpen ? { height: layout.inspectorHeight } : undefined}>
+                    {inspectors.map((i) => (
+                      <section key={i.id} aria-label={i.label}>
+                        <i.component />
+                      </section>
+                    ))}
+                  </aside>
+                </>
+              )}
             </div>
             <Splitter orientation="vertical" size={layout.leftWidth} direction={1} onResize={(v) => setSize("leftWidth", v)} label="Resize side bar" {...LIMITS.side} />
           </>
@@ -64,15 +83,6 @@ export function Shell() {
             <BottomPanel />
           </div>
         </main>
-        {inspectors.length > 0 && (
-          <aside className="shell__inspector" aria-label="Inspector">
-            {inspectors.map((i) => (
-              <section key={i.id} aria-label={i.label}>
-                <i.component />
-              </section>
-            ))}
-          </aside>
-        )}
         {rightOpen && (
           <>
             <Splitter orientation="vertical" size={layout.rightWidth} direction={-1} onResize={(v) => setSize("rightWidth", v)} label="Resize secondary side bar" {...LIMITS.side} />

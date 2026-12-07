@@ -54,7 +54,8 @@
   outline-offset: 1px;
 }
 .logs__input {
-  width: 160px;
+  width: 100%;
+  min-width: 0;
   height: 24px;
   border: none;
   background: transparent;
@@ -75,8 +76,22 @@
   color: var(--teal-strong);
 }
 .logs__bar .ui-btn,
-.runs__bar .ui-btn {
+.runs__bar .ui-btn,
+.msg__bar .ui-btn {
   height: 24px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* Dock toolbars wrap onto a second row on narrow docks instead of pushing buttons out of the bar. */
+.logs__bar,
+.runs__bar,
+.msg__bar {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+.logs__find {
+  flex: 0 1 220px;
+  min-width: 120px;
 }
 .logs__note {
   flex-shrink: 0;

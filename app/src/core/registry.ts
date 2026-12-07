@@ -67,6 +67,8 @@ export interface ToolbarAction {
   group?: string;
   /** A React hook, called on every render of the toolbar. */
   useStatus?: () => ActionStatus;
+  /** The main action of the strip, drawn as the primary (filled) button. */
+  primary?: boolean;
   run: () => void | Promise<void>;
 }
 

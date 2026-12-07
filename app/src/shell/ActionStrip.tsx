@@ -11,7 +11,7 @@ function ActionButton({ action }: { action: ToolbarAction }) {
   const status = action.useStatus?.() ?? { enabled: true };
   if (status.hidden) return null;
   return (
-    <Button variant="secondary" className="action-btn" data-active={status.active ? "true" : undefined} title={action.title ?? action.label} disabled={!status.enabled} onClick={() => void action.run()}>
+    <Button variant={action.primary ? "primary" : "secondary"} className="action-btn" data-active={status.active ? "true" : undefined} title={action.title ?? action.label} disabled={!status.enabled} onClick={() => void action.run()}>
       {action.icon}
       {action.label}
     </Button>

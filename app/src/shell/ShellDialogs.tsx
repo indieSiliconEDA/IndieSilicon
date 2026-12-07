@@ -7,6 +7,7 @@ const SHORTCUTS: [string, string][] = [
   ["Ctrl+K", "Command palette (inside the code editor Monaco keeps its own Ctrl+K chords; use the search button there)"],
   ["Alt+1 to Alt+5", "Go to Design, Verify, Synthesize, Implement, Analyze"],
   ["Ctrl+S", "Save the active file"],
+  ["F5", "Run the simulation (the Run button)"],
   ["Escape", "Close a dialog or menu"],
 ];
 

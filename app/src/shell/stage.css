@@ -54,12 +54,8 @@
 .stagebar__stages {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   min-width: 0;
-}
-.stagebar__arrow {
-  flex-shrink: 0;
-  color: var(--fg-subtle);
 }
 .stage-btn {
   display: flex;
@@ -153,13 +149,22 @@
 .shell__side {
   min-width: 160px;
 }
+.shell__side--left {
+  flex-direction: column;
+}
+.shell__side-top {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
 .shell__inspector {
-  flex-shrink: 1;
-  min-width: 180px;
-  width: 280px;
+  flex: 1 0 auto;
+  min-height: 0;
   overflow: auto;
   background: var(--surface-1);
-  border-left: 1px solid var(--line);
+}
+.shell__side-top + .splitter + .shell__inspector {
+  flex: 0 0 auto;
 }
 .activity-bar {
   background: var(--surface-1);

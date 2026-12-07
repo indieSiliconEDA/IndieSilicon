@@ -32,7 +32,7 @@ export function StageBar() {
           const Icon = ICON[s.id];
           return (
             <Fragment key={s.id}>
-              {i > 0 && <icons.ChevronRight className="stagebar__arrow" size={16} aria-hidden="true" />}
+
               <button
                 type="button"
                 className="stage-btn"

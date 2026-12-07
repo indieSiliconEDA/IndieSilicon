@@ -19,7 +19,7 @@ registerFeature({
   ],
   toolbar: [
     { id: "run.lint", label: "Lint", title: "Lint the design sources", icon: <icons.Hammer size={14} />, order: 10, stages: ["verify"], group: "run", useStatus: opStatus("lint"), run: () => startOp("lint") },
-    { id: "run.sim", label: "Sim", title: "Compile and run the testbench", icon: <icons.Play size={14} />, order: 20, stages: ["verify"], group: "run", useStatus: opStatus("sim"), run: () => startOp("sim") },
+    { id: "run.sim", label: "Run", title: "Run the simulation: compile and run the testbench (F5)", icon: <icons.Play size={14} />, order: 20, stages: ALL_STAGES, group: "run", primary: true, useStatus: opStatus("sim"), run: () => startOp("sim") },
     { id: "run.synth", label: "Synth", title: "Run generic Yosys synthesis", icon: <icons.AudioWaveform size={14} />, order: 30, stages: ["synthesize"], group: "run", useStatus: opStatus("synth"), run: () => startOp("synth") },
     { id: "run.cancel", label: "Cancel", title: "Stop the running operation", icon: <icons.Square size={14} />, order: 40, stages: ALL_STAGES, group: "run", useStatus: useCancelStatus, run: () => cancelCurrent() },
   ],

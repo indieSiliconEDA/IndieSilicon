@@ -315,6 +315,11 @@ h3 {
   min-height: 0;
   display: flex;
 }
+/* Every dock panel (Runs, Logs, Messages, Terminal, Trace) fills the dock; without this a panel shrinks to its content. */
+.bottom__body > * {
+  flex: 1;
+  min-width: 0;
+}
 
 .badge {
   font-size: 11px;

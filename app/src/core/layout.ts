@@ -17,6 +17,8 @@ export interface LayoutState {
   leftWidth: number;
   rightWidth: number;
   bottomHeight: number;
+  /** Height of the details section (file, cell, check...) at the bottom of the left column. */
+  inspectorHeight: number;
 }
 
 export type StageLayouts = Record<Stage, LayoutState>;
@@ -27,6 +29,7 @@ const KEY = "indie.layout.v2";
 export const LIMITS = {
   side: { min: 160, max: 640 },
   bottom: { min: 80, max: 700 },
+  inspector: { min: 80, max: 700 },
 };
 
 /** Dock tabs renamed by U4 (Output is Logs, Problems is Messages). Saved layouts, presets and callers may still use the old ids. */
@@ -44,6 +47,7 @@ const DEFAULTS: LayoutState = {
   leftWidth: 260,
   rightWidth: 340,
   bottomHeight: 240,
+  inspectorHeight: 260,
 };
 
 /** The side bar a stage opens first (null: no activity of that stage has a side bar view). */
@@ -172,7 +176,7 @@ export function toggleMaximised(): void {
   layoutStore.set((s) => (saved ? { ...s, ...saved } : { ...s, bottomOpen: false, rightActivity: null }));
 }
 
-export function setSize(key: "leftWidth" | "rightWidth" | "bottomHeight", value: number): void {
-  const lim = key === "bottomHeight" ? LIMITS.bottom : LIMITS.side;
+export function setSize(key: "leftWidth" | "rightWidth" | "bottomHeight" | "inspectorHeight", value: number): void {
+  const lim = key === "bottomHeight" ? LIMITS.bottom : key === "inspectorHeight" ? LIMITS.inspector : LIMITS.side;
   layoutStore.set((s) => ({ ...s, [key]: clamp(Math.round(value), lim.min, lim.max) }));
 }

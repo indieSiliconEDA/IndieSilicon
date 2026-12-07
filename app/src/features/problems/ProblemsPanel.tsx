@@ -93,9 +93,9 @@ export function ProblemsPanel() {
         <Button variant="ghost" aria-pressed={grouped} onClick={() => setGrouped((g) => !g)}>
           Group by file
         </Button>
-        <button type="button" className="link-btn" onClick={clearRecords} disabled={problems.length === 0}>
+        <Button variant="ghost" onClick={clearRecords} disabled={problems.length === 0}>
           Clear
-        </button>
+        </Button>
       </div>
       <div className="problems__list">
         {problems.length === 0 && <div className="empty-hint">No messages. Run Lint, Sim or Synth to check the design.</div>}
