@@ -1,8 +1,19 @@
 {
   "repo": "indieSiliconEDA/IndieSilicon",
-  "tag": "",
-  "version": "",
-  "sha256": "",
-  "size": 0,
-  "parts": []
+  "tag": "engine-2026.12.07-3",
+  "version": "2026.12.07-3",
+  "sha256": "62645ed60bdc8b255d908e93e600f65e7f77534c379b31157610f8342d9b1675",
+  "size": 2868714800,
+  "parts": [
+    {
+      "name": "indie-engine-2026.12.07-3.tar.gz.part00",
+      "size": 1992294400,
+      "sha256": "77330aca523b09273995709d1fbc58f56ee675922e22d54f20675e52456ca2e0"
+    },
+    {
+      "name": "indie-engine-2026.12.07-3.tar.gz.part01",
+      "size": 876420400,
+      "sha256": "f1729eede2f9b9163b929ddddcf9b150231b472a0312bb20982d84d9b227fbfc"
+    }
+  ]
 }
