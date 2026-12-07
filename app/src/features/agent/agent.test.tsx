@@ -1,4 +1,4 @@
-﻿// The AI panel against a fake bridge (no Tauri, no Monaco, no network). The fixtures are the
+// The AI panel against a fake bridge (no Tauri, no Monaco, no network). The fixtures are the
 // JSON that the Rust side writes (`agent.rs` checks them), so the parsers cannot drift.
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
