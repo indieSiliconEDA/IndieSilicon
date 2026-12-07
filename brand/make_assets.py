@@ -118,7 +118,7 @@ def write_pngs():
         f'<body><div style="width:2560px;height:1440px;background:radial-gradient(1400px 800px at 50% 50%,#0f2a29 0%,{BG} 70%);'
         'display:flex;align-items:center;justify-content:center;gap:48px">'
         + svg(mark("b", TEAL, GREY, WHITE, **MEDIUM), ' width="400" height="400"')
-        + wordmark(112, "Real chips. Free tools. Your laptop.", 30) + "</div></body>"
+        + wordmark(112, "The VLSI suite for every engineer.", 30) + "</div></body>"
     )
     shot(bn, ROOT / "youtube-banner.png", 2560, 1440)
 
