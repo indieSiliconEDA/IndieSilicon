@@ -88,7 +88,7 @@ async function runStep<T>(id: StepId | "everything", work: () => Promise<T>, onO
   } catch (e) {
     const m = msg(e);
     patch({ busy: null, error: m === "cancelled" ? "Cancelled. Nothing needs undoing; you can start the step again." : m });
-    // A failed one-click setup leaves the engine step open, so the manual options stay offered.
+    // A failed one-click setup leaves the engine open, so the "Set up everything" card stays offered.
     await markStep(id === "everything" ? "engine" : id, "failed", m.slice(0, 300));
   } finally {
     off();
@@ -116,12 +116,9 @@ export const enableWsl = (): Promise<void> =>
     await persist({ ...setStep(wizardStore.get().state, "wsl", "failed", "Restart Windows to finish"), wsl_reboot_pending: r.needs_reboot });
   });
 
-export const pickRootfs = (): Promise<string | null> => onboardingBridge().pickRootfs();
-
 /** The new engine becomes the one the backends use (the same setting as Settings, Tools and backends). */
-async function useEngine(kind: "wsl" | "docker", name: string): Promise<void> {
-  const s = getSettings();
-  await saveSettings(kind === "wsl" ? { ...s, wsl_distro: name } : { ...s, docker_image: name });
+async function useEngine(name: string): Promise<void> {
+  await saveSettings({ ...getSettings(), wsl_distro: name });
 }
 
 /** One click: the pinned engine and every Fab PDK. Marks the engine and PDK steps done. */
@@ -129,24 +126,10 @@ export const loadDrives = (): Promise<Drive[]> => onboardingBridge().drives();
 
 export const setupEverything = (drive: string | null, pdks: string[]): Promise<void> =>
   runStep("everything", () => onboardingBridge().setupEverything(drive, pdks), async (r) => {
-    await useEngine("wsl", r.engine);
+    await useEngine(r.engine);
     await markStep("engine", "done", r.engine);
     if (r.pdks.length > 0) await markStep("pdk", "done", r.pdks.join(", "));
     await loadPdks();
-    await refreshDetect();
-  });
-
-export const importEngine = (rootfs: string, version: string): Promise<void> =>
-  runStep("engine", () => onboardingBridge().engineImport(rootfs, version), async (r) => {
-    await useEngine("wsl", r.engine.name);
-    await markStep("engine", "done", r.engine.name);
-    await refreshDetect();
-  });
-
-export const pullEngine = (image: string): Promise<void> =>
-  runStep("engine", () => onboardingBridge().enginePull(image), async (r) => {
-    await useEngine("docker", r.engine.name);
-    await markStep("engine", "done", r.engine.name);
     await refreshDetect();
   });
 

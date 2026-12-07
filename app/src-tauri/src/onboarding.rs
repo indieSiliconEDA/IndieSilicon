@@ -22,7 +22,7 @@ use indie_core::CancelToken;
 use indie_core::diagnostics::{self, Options, Redactor};
 use indie_exec::runner::{Runner, SystemRunner};
 use indie_pdk::{BackendKind, Catalog, OpenOptions, PdkClass, PdkEvent, PdkManager, PdkStatus};
-use indie_setup::engine::{self, ChangeReport, EnableOutcome, Engine, Record, WslState};
+use indie_setup::engine::{self, EnableOutcome, Record, WslState};
 use indie_setup::{DEFAULT_BUNDLE, InstallOptions, Installer, Progress};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
@@ -334,57 +334,6 @@ pub async fn onboarding_wsl_enable(
         engine::wsl_enable(&SystemRunner, &cancel).map_err(|e| e.0)
     })
     .await
-}
-
-#[tauri::command]
-pub async fn onboarding_engine_import(
-    app: AppHandle,
-    state: State<'_, OnboardingState>,
-    rootfs: String,
-    version: String,
-) -> Result<ChangeReport, String> {
-    step(&state, move |cancel| {
-        emit(
-            &app,
-            "engine",
-            "Importing the engine into WSL2 (a few minutes)",
-            None,
-            None,
-        );
-        engine::import_wsl(
-            &SystemRunner,
-            &tools_dir()?,
-            Path::new(&rootfs),
-            &version,
-            &cancel,
-        )
-        .map_err(|e| e.0)
-    })
-    .await
-}
-
-#[tauri::command]
-pub async fn onboarding_engine_pull(
-    app: AppHandle,
-    state: State<'_, OnboardingState>,
-    image: String,
-) -> Result<ChangeReport, String> {
-    step(&state, move |cancel| {
-        emit(
-            &app,
-            "engine",
-            "Pulling the engine image (several GB)",
-            None,
-            None,
-        );
-        engine::pull_docker(&SystemRunner, &tools_dir()?, &image, &cancel).map_err(|e| e.0)
-    })
-    .await
-}
-
-#[tauri::command]
-pub async fn onboarding_engine_rollback() -> Result<Engine, String> {
-    blocking(|| engine::rollback(&SystemRunner, &tools_dir()?).map_err(|e| e.0)).await
 }
 
 // ---------------------------------------------------------------- set up everything
@@ -845,7 +794,7 @@ mod tests {
             },
         );
         state.wsl_reboot_pending = true;
-        let engine = Engine {
+        let engine = engine::Engine {
             kind: EngineKind::Wsl,
             name: "indie-engine-2026.12.01-1".into(),
             version: "2026.12.01-1".into(),
@@ -904,7 +853,6 @@ mod tests {
             "detect": detect,
             "pdks": [pdk],
             "enable": EnableOutcome { ok: true, needs_reboot: true, needs_admin: false, output: "Restart".into() },
-            "change": ChangeReport { engine, dropped: None },
             "diagnostics": diagnostics::Summary { path: "C:/Users/me/AppData/Roaming/dev.indiesilicon.studio/diagnostics/d.zip".into(), entries: vec!["README.txt".into()], bytes: 2048, sources_included: false },
             "update": UpdateInfo { configured: true, available: true, version: Some("0.2.0".into()), notes: None },
             "progress": ProgressPayload { step: "tools".into(), text: "Downloading".into(), done: Some(5), total: Some(10) },

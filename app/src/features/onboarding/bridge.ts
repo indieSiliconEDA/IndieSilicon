@@ -3,10 +3,9 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { open } from "@tauri-apps/plugin-dialog";
 
-import { parseChange, parseDetect, parseDrives, parseEverything, parseDiag, parseEnable, parsePdks, parseProgress, parseState, parseUpdate } from "./model.ts";
-import type { ChangeReport, Detect, Drive, EverythingReport, DiagSummary, EnableOutcome, PdkInfo, Progress, UpdateInfo, WizardState } from "./model.ts";
+import { parseDetect, parseDrives, parseEverything, parseDiag, parseEnable, parsePdks, parseProgress, parseState, parseUpdate } from "./model.ts";
+import type { Detect, Drive, EverythingReport, DiagSummary, EnableOutcome, PdkInfo, Progress, UpdateInfo, WizardState } from "./model.ts";
 
 export interface OnboardingBridge {
   loadState(): Promise<WizardState>;
@@ -14,8 +13,6 @@ export interface OnboardingBridge {
   detect(root: string | null): Promise<Detect>;
   toolsInstall(): Promise<void>;
   wslEnable(): Promise<EnableOutcome>;
-  engineImport(rootfs: string, version: string): Promise<ChangeReport>;
-  enginePull(image: string): Promise<ChangeReport>;
   pdkList(): Promise<PdkInfo[]>;
   pdkInstall(name: string): Promise<void>;
   /** Downloads and imports the pinned engine on `drive` (null: the tools folder), then installs `pdks` into it. */
@@ -26,8 +23,6 @@ export interface OnboardingBridge {
   diagnostics(includeSources: boolean, project: string | null): Promise<DiagSummary>;
   updateCheck(): Promise<UpdateInfo>;
   updateInstall(): Promise<void>;
-  /** The native file picker for the engine rootfs. Null when cancelled. */
-  pickRootfs(): Promise<string | null>;
   onProgress(cb: (p: Progress) => void): Promise<() => void>;
 }
 
@@ -50,8 +45,6 @@ export const tauriOnboardingBridge: OnboardingBridge = {
   detect: (root) => call("onboarding_detect", { root }, parseDetect),
   toolsInstall: () => call("onboarding_tools_install", {}, nothing),
   wslEnable: () => call("onboarding_wsl_enable", {}, parseEnable),
-  engineImport: (rootfs, version) => call("onboarding_engine_import", { rootfs, version }, parseChange),
-  enginePull: (image) => call("onboarding_engine_pull", { image }, parseChange),
   pdkList: () => call("onboarding_pdk_list", {}, parsePdks),
   pdkInstall: (name) => call("onboarding_pdk_install", { name }, nothing),
   setupEverything: (drive, pdks) => call("onboarding_setup_everything", { drive, pdks }, parseEverything),
@@ -60,10 +53,6 @@ export const tauriOnboardingBridge: OnboardingBridge = {
   diagnostics: (includeSources, project) => call("onboarding_diagnostics", { includeSources, project }, parseDiag),
   updateCheck: () => call("update_check", {}, parseUpdate),
   updateInstall: () => call("update_install", {}, nothing),
-  pickRootfs: async () => {
-    const picked = await open({ multiple: false, title: "Choose the engine rootfs archive", filters: [{ name: "Rootfs archive", extensions: ["gz", "tgz", "tar", "xz"] }] });
-    return typeof picked === "string" ? picked : null;
-  },
   onProgress: (cb) => listen<unknown>("onboarding://progress", (e) => cb(parseProgress(e.payload))),
 };
 

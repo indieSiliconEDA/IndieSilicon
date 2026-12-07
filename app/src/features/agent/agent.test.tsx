@@ -282,6 +282,9 @@ describe("markdown", () => {
 
   it("a line with a pipe but no separator row stays a paragraph", () => {
     expect(parseMarkdown("a | b\nc").map((b) => b.type)).toEqual(["paragraph"]);
+    expect(parseMarkdown("a | b\n---").map((b) => b.type)).not.toContain("table");
+    // Short GFM separators (small models write them) still make a table.
+    expect(parseMarkdown("|a|b|\n|-|:-|\n|1|2|")[0]).toMatchObject({ type: "table", head: ["a", "b"], align: [null, "left"], rows: [["1", "2"]] });
   });
 
   it("renders an unfinished code fence as code while streaming", () => {

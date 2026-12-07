@@ -92,11 +92,15 @@ It opens by itself until you finish it or press *Not now*; open it again from th
    --no-distribution`; Windows may ask for administrator permission, and if it refuses the wizard shows
    the exact command to run in an administrator terminal). After the restart, open IndieSilicon again:
    the wizard remembers where it was, sees that WSL2 is on and continues.
-4. **Add the engine** (optional). Import an engine rootfs archive as a WSL2 distro named
-   `indie-engine-<version>`, or pull the engine Docker image (pinned tag, never `latest`). The previous
-   engine stays installed for `indie engine rollback`. Projects are never touched (ADR-008).
-5. **Choose a PDK** (optional). Fab PDKs only, installed into the engine.
-6. **Create a project.** Opens New Project with the counter sample.
+4. **Choose a PDK** (optional). Fab PDKs only, installed into the engine.
+5. **Create a project.** Opens New Project with the counter sample.
+
+The engine (IndieSilicon's own Linux system with the chip-layout tools) has no step of its own: on
+Windows the *Set up everything (recommended)* card, shown beside the steps until the engine is there,
+downloads the pinned engine, imports it as a WSL2 distro and installs the PDKs you tick. Only the
+chip flow (Implement, signoff, tape-out) needs it. Importing your own rootfs, pulling a Docker image
+and rolling back are on the command line (`indie engine import|pull|rollback`). Projects are never
+touched (ADR-008).
 
 The wizard's state is `onboarding.json` in the app's config folder. It says nothing about a local AI
 assistant except "set up later in the Assistant panel": that model is a separate, user-started download.

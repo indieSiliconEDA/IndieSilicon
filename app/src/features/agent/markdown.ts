@@ -16,7 +16,8 @@ const HEADING = /^(#{1,4})\s+(.*)$/;
 const BULLET = /^\s*[-*+]\s+(.*)$/;
 const NUMBERED = /^\s*\d+[.)]\s+(.*)$/;
 const QUOTE = /^\s*>\s?(.*)$/;
-const TABLE_SEP = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+// GFM: any number of dashes per column; a pipe is required so a lone "---" stays text.
+const TABLE_SEP = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 
 /** The cells of a `| a | b |` row. `\|` is a literal pipe. shortcut: a pipe inside `code` still
  * splits the cell; write it as `\|` (GitHub has the same rule). */
@@ -82,7 +83,7 @@ export function parseMarkdown(source: string): Block[] {
       blocks.push({ type: "list", ordered, items });
       continue;
     }
-    if (line.includes("|") && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1]!)) {
+    if (line.includes("|") && i + 1 < lines.length && lines[i + 1]!.includes("|") && TABLE_SEP.test(lines[i + 1]!)) {
       flush();
       const head = cells(line);
       const align: Align[] = cells(lines[i + 1]!).map((c) =>

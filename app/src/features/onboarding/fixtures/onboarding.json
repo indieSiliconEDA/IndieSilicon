@@ -1,13 +1,4 @@
 {
-  "change": {
-    "dropped": null,
-    "engine": {
-      "dir": "C:/Users/me/AppData/Local/indie/wsl/indie-engine-2026.12.01-1",
-      "kind": "wsl",
-      "name": "indie-engine-2026.12.01-1",
-      "version": "2026.12.01-1"
-    }
-  },
   "detect": {
     "arch": "x86_64",
     "docker": null,

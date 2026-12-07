@@ -4,23 +4,19 @@ import { useStore } from "../../core/store.ts";
 import { Button, Card, KeyValueList, Logo, ProgressBar, StatusPill, icons } from "../../ui/index.ts";
 import { BackendList } from "../doctor/ToolTable.tsx";
 import { Notice } from "../panel/Notice.tsx";
-import { getSettings } from "../settings/api.ts";
 import {
   cancelStep,
   checkUpdates,
   enableWsl,
   finishWizard,
-  importEngine,
   installPdk,
   installTools,
   installUpdate,
   loadPdks,
   loadWizard,
   markStep,
-  pickRootfs,
   loadDrives,
   setupEverything,
-  pullEngine,
   refreshDetect,
   saveDiagnostics,
   startProject,
@@ -166,9 +162,6 @@ function ToolsStep({ ui, d }: { ui: WizardUi; d: Detect }) {
           <Button variant="primary" disabled={ui.busy !== null} onClick={() => void installTools()}>
             <icons.ArrowDownToLine size={14} aria-hidden="true" /> {d.tools?.current ? "Reinstall tools" : "Install tools"}
           </Button>
-          {d.tools?.up_to_date && (
-            <Button onClick={() => void markStep("tools", "done", `Version ${d.tools?.pinned_version ?? ""}`)}>Continue</Button>
-          )}
           <SkipButton id="tools" disabled={ui.busy !== null} />
         </div>
       )}
@@ -220,63 +213,6 @@ function WslStep({ ui, d }: { ui: WizardUi; d: Detect }) {
   );
 }
 
-function EngineStep({ ui, d }: { ui: WizardUi; d: Detect }) {
-  const [rootfs, setRootfs] = useState("");
-  const [version, setVersion] = useState("");
-  const [image, setImage] = useState(getSettings().docker_image);
-  const rid = useId();
-  const vid = useId();
-  const iid = useId();
-  const busy = ui.busy === "engine";
-  const wslOk = isWindows(d.os) && d.wsl === "ready";
-  return (
-    <Card title={STEP_TITLES.engine}>
-      <p>
-        The engine is the Linux toolbox for the chip flow. It is optional: simulating and synthesizing work without it. Add it from a rootfs archive (WSL2) or from a Docker image. Your projects are never touched when the engine changes, and the previous engine is kept so you can roll back.
-      </p>
-      {d.engine.current && <p>Current engine: {d.engine.current.name}.</p>}
-      {busy ? (
-        <Running ui={ui} label="Adding the engine" />
-      ) : (
-        <>
-          {wslOk && (
-            <fieldset className="wiz__group">
-              <legend>From a rootfs archive (WSL2)</legend>
-              <div className="wiz__row">
-                <label htmlFor={rid}>Archive</label>
-                <input id={rid} value={rootfs} readOnly placeholder="No file chosen" />
-                <Button onClick={() => void pickRootfs().then((p) => p && setRootfs(p))}>Choose file</Button>
-              </div>
-              <div className="wiz__row">
-                <label htmlFor={vid}>Version name</label>
-                <input id={vid} value={version} onChange={(e) => setVersion(e.target.value)} placeholder="2026.12.01-1" />
-                <Button variant="primary" disabled={ui.busy !== null || !rootfs || !version.trim()} onClick={() => void importEngine(rootfs, version.trim())}>
-                  Import
-                </Button>
-              </div>
-            </fieldset>
-          )}
-          <fieldset className="wiz__group">
-            <legend>From a Docker image</legend>
-            <div className="wiz__row">
-              <label htmlFor={iid}>Image</label>
-              <input id={iid} value={image} onChange={(e) => setImage(e.target.value)} placeholder="registry/name:tag (pin a tag, not latest)" />
-              <Button variant="primary" disabled={ui.busy !== null || !d.docker || !image.trim()} onClick={() => void pullEngine(image.trim())}>
-                Pull
-              </Button>
-            </div>
-            {!d.docker && <p className="pf-hint">Docker is not running, so this option is off.</p>}
-          </fieldset>
-          <div className="wiz__actions">
-            {d.engine.current && <Button onClick={() => void markStep("engine", "done", d.engine.current?.name ?? null)}>Continue</Button>}
-            <SkipButton id="engine" disabled={ui.busy !== null} />
-          </div>
-        </>
-      )}
-    </Card>
-  );
-}
-
 function PdkStep({ ui }: { ui: WizardUi }) {
   useEffect(() => {
     if (wizardStore.get().pdks.length === 0) void loadPdks();
@@ -284,7 +220,7 @@ function PdkStep({ ui }: { ui: WizardUi }) {
   const busy = ui.busy === "pdk";
   return (
     <Card title={STEP_TITLES.pdk}>
-      <p>A PDK is the foundry data a chip design is built on. They are large and optional; you can add one later with <code>indie pdk install</code>. Installing needs the engine from the previous step.</p>
+      <p>A PDK is the foundry data a chip design is built on. They are large and optional; you can add one later with <code>indie pdk install</code>. Installing needs the engine (Set up everything).</p>
       {busy && <Running ui={ui} label="Installing the PDK" />}
       <ul className="wiz__pdks">
         {ui.pdks.map((p) => (
@@ -395,9 +331,6 @@ export function WizardView() {
         break;
       case "wsl":
         panel = <WslStep ui={ui} d={d} />;
-        break;
-      case "engine":
-        panel = <EngineStep ui={ui} d={d} />;
         break;
       case "pdk":
         panel = <PdkStep ui={ui} />;

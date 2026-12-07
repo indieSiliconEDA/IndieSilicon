@@ -75,10 +75,6 @@ export interface EnableOutcome {
   needs_admin: boolean;
   output: string;
 }
-export interface ChangeReport {
-  engine: Engine;
-  dropped: Engine | null;
-}
 export interface PdkInfo {
   name: string;
   title: string;
@@ -219,11 +215,6 @@ export function parseEverything(v: unknown): EverythingReport {
   return { engine: o["engine"], pdks };
 }
 
-export function parseChange(v: unknown): ChangeReport {
-  const o = obj(v, "ChangeReport");
-  return { engine: parseEngine(o["engine"], "ChangeReport.engine"), dropped: optEngine(o, "dropped", "ChangeReport") };
-}
-
 export function parsePdks(v: unknown): PdkInfo[] {
   if (!Array.isArray(v)) throw new Error("PdkStatus[]: expected an array");
   return v.map((x, i) => {
@@ -266,7 +257,8 @@ export const isWindows = (os: string): boolean => os === "windows";
 
 /** The WSL step only exists on Windows. */
 export function visibleSteps(os: string): StepId[] {
-  return STEP_IDS.filter((s) => s !== "wsl" || isWindows(os));
+  // "engine" is a state, not a page: "Set up everything" installs it (the CLI has `indie engine`).
+  return STEP_IDS.filter((s) => s !== "engine" && (s !== "wsl" || isWindows(os)));
 }
 
 export function setStep(state: WizardState, id: StepId, status: StepStatus, message: string | null = null): WizardState {

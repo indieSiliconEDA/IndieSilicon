@@ -18,7 +18,6 @@ import {
   FRESH_STATE,
   applyDetect,
   currentStep,
-  parseChange,
   parseDetect,
   parseDiag,
   parseEnable,
@@ -65,8 +64,6 @@ function fake(d: Detect, state: WizardState = FRESH_STATE): Fake {
     detect: async () => f.detectNow,
     toolsInstall: () => act1("toolsInstall", async () => undefined),
     wslEnable: () => act1("wslEnable", async () => parseEnable(fx["enable"])),
-    engineImport: (r, v) => act1(`engineImport ${r} ${v}`, async () => parseChange(fx["change"])),
-    enginePull: (i) => act1(`enginePull ${i}`, async () => parseChange(fx["change"])),
     pdkList: async () => parsePdks(fx["pdks"]),
     pdkInstall: (n) => act1(`pdkInstall ${n}`, async () => undefined),
     setupEverything: (drive, pdks) => act1(`setupEverything ${drive} ${pdks.join(",")}`, async () => ({ engine: "indie-engine-1", pdks })),
@@ -75,7 +72,6 @@ function fake(d: Detect, state: WizardState = FRESH_STATE): Fake {
     diagnostics: async (inc) => (f.calls.push(`diagnostics ${inc}`), parseDiag(fx["diagnostics"])),
     updateCheck: async () => parseUpdate({ configured: false, available: false, version: null, notes: null }),
     updateInstall: async () => undefined,
-    pickRootfs: async () => "C:/engine.tar.gz",
     onProgress: async (cb) => ((listener = cb), () => (listener = null)),
   };
   async function act1<T>(name: string, run: () => Promise<T>): Promise<T> {
@@ -115,7 +111,6 @@ describe("parsers (JSON written by the Rust test)", () => {
     expect(parseDetect(fx["detect"]).wsl).toBe("not_installed");
     expect(parseDetect(fx["detect"]).engine.current?.kind).toBe("wsl");
     expect(parseEnable(fx["enable"]).needs_reboot).toBe(true);
-    expect(parseChange(fx["change"]).engine.name).toMatch(/^indie-engine-/);
     expect(parsePdks(fx["pdks"])[0]?.class_label).toBe("Fab");
     expect(parseDiag(fx["diagnostics"]).sources_included).toBe(false);
     expect(parseUpdate(fx["update"]).available).toBe(true);
@@ -140,7 +135,8 @@ describe("the rules", () => {
     expect(currentStep(s, "windows")).toBe("tools");
     s = setStep(setStep(s, "tools", "skipped"), "wsl", "failed", "restart");
     expect(currentStep(s, "windows")).toBe("wsl");
-    expect(currentStep(s, "linux")).toBe("engine");
+    // The engine has no page of its own ("Set up everything" installs it).
+    expect(currentStep(s, "linux")).toBe("pdk");
   });
   it("a failed step is shown again", () => {
     expect(currentStep(setStep(FRESH_STATE, "check", "failed", "boom"), "linux")).toBe("check");
@@ -179,7 +175,7 @@ const click = async (name: RegExp | string) => {
 };
 
 describe("the wizard", () => {
-  it("walks the steps on Windows: check, tools, WSL, engine, PDK, project, done", async () => {
+  it("walks the steps on Windows: check, tools, WSL, PDK, project, done", async () => {
     const f = fake(WINDOWS_FRESH);
     await open(f);
     expect(screen.getByRole("heading", { name: "Check this computer" })).toBeTruthy();
@@ -191,8 +187,7 @@ describe("the wizard", () => {
     // After the install the machine reports the tools; the next step is WSL.
     expect(await screen.findByRole("heading", { name: "WSL2, Linux on Windows" })).toBeTruthy();
     await click("Skip for now");
-    expect(await screen.findByRole("heading", { name: "Add the engine" })).toBeTruthy();
-    await click("Skip for now");
+    expect(screen.queryByRole("heading", { name: "Add the engine" })).toBeNull();
     expect(await screen.findByRole("heading", { name: "Choose a PDK" })).toBeTruthy();
     expect(screen.getAllByText(/SkyWater 130 nm/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/asap7|nangate45|gt2n|osu025/)).toBeNull();
@@ -277,20 +272,6 @@ describe("the wizard", () => {
     await act(async () => f.hold["toolsInstall"]?.());
   });
 
-  it("imports a rootfs only with a file and a version, and makes the new distro the engine", async () => {
-    const f = fake(detect({ wsl: "ready", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
-    await open(f);
-    expect(screen.getByRole("heading", { name: "Add the engine" })).toBeTruthy();
-    const importBtn = screen.getByRole("button", { name: "Import" }) as HTMLButtonElement;
-    expect(importBtn.disabled).toBe(true);
-    await click("Choose file");
-    fireEvent.change(screen.getByLabelText("Version name"), { target: { value: "2026.12.01-1" } });
-    expect((screen.getByRole("button", { name: "Import" }) as HTMLButtonElement).disabled).toBe(false);
-    await click("Import");
-    expect(f.calls).toContain("engineImport C:/engine.tar.gz 2026.12.01-1");
-    expect(f.disk.steps.engine?.status).toBe("done");
-  });
-
   it("one click sets up the engine and the Fab PDKs, then the card goes away", async () => {
     const f = fake(detect({ wsl: "ready", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
     await open(f);
@@ -312,13 +293,6 @@ describe("the wizard", () => {
     const f = fake(detect({ wsl: "not_installed", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
     await open(f);
     expect((screen.getByRole("button", { name: "Set up everything" }) as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  it("pulling an image needs a running Docker", async () => {
-    const f = fake(detect({ wsl: "ready", tools: tools(true), engine: NO_ENGINE, docker: null }), setStep(FRESH_STATE, "check", "done"));
-    await open(f);
-    expect((screen.getByRole("button", { name: "Pull" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/Docker is not running/)).toBeTruthy();
   });
 
   it("saves diagnostics with or without sources and shows where the zip is", async () => {
@@ -349,7 +323,7 @@ describe("the wizard", () => {
       expect(r.violations.map((v) => `${label}: ${v.id} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
     };
     await check("check");
-    for (const name of ["Continue", "Skip for now", "Skip for now", "Skip for now", "Continue"]) {
+    for (const name of ["Continue", "Skip for now", "Skip for now", "Continue"]) {
       await check(name);
       await click(name);
     }
