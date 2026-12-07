@@ -46,10 +46,11 @@ export function privacyLine(s: ModelStatus): string {
   return s.allow_remote ? `Remote endpoint you allowed: your questions and the project text the assistant reads are sent to ${s.local.base_url}.` : `Not contacted: ${s.local.base_url} is not on this machine, and remote servers are off.`;
 }
 
-/** The status bar text: who answers right now. */
+/** The status bar text: who answers right now. Provider and model show only when they can answer; otherwise it asks to connect. */
 export function barText(s: ModelStatus | null): string {
   if (!s) return "Assistant: checking";
-  return `Assistant: ${providerName(s)} ${s.model || "(no model chosen)"}`;
+  if (stateOf(s).tone !== "ok" || !s.model) return "Assistant: not connected (connect)";
+  return `Assistant: ${providerName(s)} ${s.model}`;
 }
 
 /** Commands that start Ollama, for the copy buttons. */

@@ -15,6 +15,7 @@ import { tabsStore } from "../../core/tabs.ts";
 import { projectStore } from "../project/api.ts";
 import { statusStore } from "../stages/api.ts";
 import { LEARNING_PROJECT } from "../stages/fixtures.ts";
+import { barText } from "./view.ts";
 import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, resetAssistantState, runStore } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
 import { setAssistantBridge } from "./bridge.ts";
@@ -108,6 +109,14 @@ afterEach(() => {
 });
 
 describe("Rust fixtures parse into the TS types", () => {
+  it("the status bar names a provider and model only when they can answer", () => {
+    expect(barText(status("ready"))).toMatch(/^Assistant: Local /);
+    for (const n of ["ollama_missing", "ollama_not_running", "model_missing", "endpoint_not_allowed"]) expect(barText(status(n)), n).toBe("Assistant: not connected (connect)");
+    const claude = status("claude");
+    expect(barText({ ...claude, claude_configured: false })).toBe("Assistant: not connected (connect)");
+    expect(barText({ ...claude, claude_configured: true })).toBe(`Assistant: Claude ${claude.model}`);
+  });
+
   it("status, catalog, recommendation, download, prepare and sources", () => {
     for (const n of ["ready", "ollama_missing", "ollama_not_running", "model_missing", "model_needs_context", "endpoint_not_allowed", "claude"]) expect(() => status(n), n).not.toThrow();
     expect(status("model_needs_context").local.context).toMatchObject({ tokens: 4096, sufficient: false, source: "assumed_default" });
