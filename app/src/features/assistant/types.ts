@@ -231,4 +231,6 @@ export interface AutopilotArgs {
   until?: Step;
   formal?: boolean;
   approve_all?: boolean;
+  /** The active chat tab's own model; left out, the run uses the default model. */
+  choice?: ModelChoice;
 }

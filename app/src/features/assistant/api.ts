@@ -336,7 +336,8 @@ export async function startRun(args: AutopilotArgs): Promise<void> {
   runError.set(null);
   runStore.set(startingRun());
   try {
-    await assistantBridge.autopilotStart(root, args);
+    // The model the chat shows (and the readiness check above the Run button used).
+    await assistantBridge.autopilotStart(root, statusChoice ? { ...args, choice: statusChoice } : args);
   } catch (e) {
     runStore.set(idleRun());
     runError.set(message(e));

@@ -152,6 +152,7 @@ fn args(prompt: Option<&str>, rtl: &[&str]) -> AutopilotArgs {
         until: None,
         formal: None,
         approve_all: false,
+        choice: None,
     }
 }
 
@@ -176,6 +177,34 @@ fn a_run_request_is_checked_before_anything_starts() {
     // Own RTL: no model is built, so no key or server is needed.
     let (_, req, _, author) = prepare_run(root, &args(None, &["rtl/a.v"])).unwrap();
     assert!(author.is_none() && req.prompt.is_none());
+}
+
+#[test]
+fn a_run_uses_the_chat_tabs_model_over_the_default() {
+    let d = tempfile::tempdir().unwrap();
+    project(d.path());
+    let root = d.path().to_str().unwrap();
+    let mut a = args(Some("a fifo"), &[]);
+    a.choice = Some(ModelChoice {
+        provider: "local".into(),
+        model: Some("the-chat-model".into()),
+        endpoint: None,
+        allow_remote: false,
+    });
+    let (_, req, _, author) = prepare_run(root, &a).unwrap();
+    assert!(author.is_some());
+    assert_eq!(
+        (req.provider.as_str(), req.model.as_str()),
+        ("local", "the-chat-model")
+    );
+    // A remote address still needs the user's permission.
+    a.choice = Some(ModelChoice {
+        provider: "local".into(),
+        model: Some("m".into()),
+        endpoint: Some("https://example.com/v1".into()),
+        allow_remote: false,
+    });
+    assert!(prepare_run(root, &a).is_err());
 }
 
 #[test]

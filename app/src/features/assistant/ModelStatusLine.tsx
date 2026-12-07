@@ -1,4 +1,4 @@
-import { Button, StatusPill, icons } from "../../ui/index.ts";
+import { Button, StatusPill } from "../../ui/index.ts";
 import { openModelManager, useModel } from "./api.ts";
 import { notConnected, privacyLine, stateOf } from "./view.ts";
 
@@ -12,9 +12,9 @@ export function ModelButton() {
 }
 
 /**
- * The AI panel's model line, only when something needs attention: the model cannot answer yet, Ollama is
- * being started, or questions go to a remote server. When the model is ready it takes no space (the header
- * names the model).
+ * The AI panel's model line, only when something needs attention: the model cannot answer yet, or Ollama is
+ * being started. When the model is ready it takes no space (the header names the model; a remote server the
+ * user allowed is shown in the model manager).
  */
 export function ModelStatusLine() {
   const status = useModel((s) => s.status);
@@ -28,28 +28,22 @@ export function ModelStatusLine() {
     ) : null;
   }
   const state = stateOf(status);
-  const remote = status.provider === "local" && status.local.state === "endpoint_not_allowed";
   const starting = autostart.starting && status.local.state === "ollama_not_running";
-  const note = state.tone !== "ok" ? autostart.note : null;
   // No model at all: the AI panel shows its own "Choose a model" state.
-  if ((state.tone === "ok" && !remote) || notConnected(status)) return null;
+  if (state.tone === "ok" || notConnected(status)) return null;
+  // A remote address the user has not allowed: say that it is not contacted.
+  const note = status.local.state === "endpoint_not_allowed" ? privacyLine(status) : autostart.note;
   return (
     <div className="asst-line" data-testid="asst-model-line">
       <div className="asst-line__row">
         <StatusPill status={starting ? "info" : state.tone}>{starting ? "Starting Ollama..." : state.text}</StatusPill>
-        {!starting && state.tone !== "ok" && (
+        {!starting && (
           <Button variant="ghost" onClick={openModelManager}>
             Fix
           </Button>
         )}
       </div>
       {note && <p className="asst-line__privacy">{note}</p>}
-      {remote && (
-        <p className="asst-line__privacy">
-          <icons.ShieldCheck size={12} aria-hidden="true" />
-          {privacyLine(status)}
-        </p>
-      )}
     </div>
   );
 }

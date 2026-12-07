@@ -204,7 +204,7 @@ export function nextAction(reason: StopReason, step: Step | null): string {
     case "cancelled":
       return "Stopped. Files you approved earlier stay on disk; nothing else was written.";
     case "model_error":
-      return "The model did not answer. Check the assistant status (model picker), then run again.";
+      return "The model did not answer. If the message says the model is gone or unknown, choose another one in the model picker; then run again.";
     case "apply_failed":
     case "step_error":
     case "setup":

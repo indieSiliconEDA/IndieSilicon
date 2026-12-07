@@ -16,7 +16,7 @@ import { projectStore } from "../project/api.ts";
 import { statusStore } from "../stages/api.ts";
 import { LEARNING_PROJECT } from "../stages/fixtures.ts";
 import { barText } from "./view.ts";
-import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, refreshModel, rememberEndpoint, resetAssistantState, runStore, watchModel } from "./api.ts";
+import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, refreshModel, rememberEndpoint, resetAssistantState, runStore, setStatusChoice, watchModel } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
 import { setAssistantBridge } from "./bridge.ts";
 import type { AssistantBridge } from "./bridge.ts";
@@ -162,7 +162,7 @@ describe("the model line (only when something needs attention)", () => {
     ["ollama_not_running", "Ollama not running", null],
     ["model_missing", "Model not downloaded", null],
     ["model_needs_context", "Needs a larger context", null],
-    ["endpoint_not_allowed", "Remote endpoint", /Remote endpoint you allowed: your questions .* are sent to http:\/\/192\.168\.1\.20:11434/],
+    ["endpoint_not_allowed", null, null], // a remote server the user allowed: the model manager says where questions go
   ];
   it.each(cases)("%s", (name, pill, privacy) => {
     act(() => modelStore.set((s) => ({ ...s, status: status(name) })));
@@ -551,6 +551,19 @@ describe("the autopilot panel", () => {
     fireEvent.click(screen.getAllByRole("checkbox", { name: "rtl/counter.v" })[0]!);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Run autopilot" })));
     expect(bridge.autopilotStart).toHaveBeenLastCalledWith(ROOT, { rtl: ["rtl/counter.v"], tb: undefined, repair: false, approve_all: false });
+  });
+
+  it("a run uses the model the active chat tab uses", async () => {
+    const choice = { provider: "local" as const, model: "nvidia/x", endpoint: "https://integrate.api.nvidia.com/v1", allow_remote: true };
+    setStatusChoice(choice);
+    try {
+      render(<AutopilotPanel />);
+      fireEvent.change(screen.getByLabelText("Describe the block you want"), { target: { value: "a fifo" } });
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Run autopilot" })));
+      expect(bridge.autopilotStart).toHaveBeenCalledWith(ROOT, { prompt: "a fifo", approve_all: false, choice });
+    } finally {
+      setStatusChoice(null);
+    }
   });
 
   it("the automatic-approval toggle is off by default, shows a warning and is sent", async () => {

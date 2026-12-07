@@ -700,6 +700,9 @@ pub struct AutopilotArgs {
     pub formal: Option<bool>,
     #[serde(default)]
     pub approve_all: bool,
+    /// The active chat tab's own model, so a run uses the model the chat shows (None: the default).
+    #[serde(default)]
+    pub choice: Option<ModelChoice>,
 }
 
 fn make_provider(settings: &AgentSettings) -> Result<Arc<dyn Provider>, String> {
@@ -736,7 +739,11 @@ fn prepare_run(
         autopilot::override_sources(&mut ws, &args.rtl, &args.tb).map_err(|e| format!("{e:#}"))?;
     }
     let budget = Budget::from_section(ws.project.manifest.agent.as_ref());
-    let settings = agent_settings(ws.project.manifest.agent.as_ref());
+    let project = ws.project.manifest.agent.as_ref();
+    let settings = match args.choice.clone() {
+        Some(choice) => AgentSettings::from_env(Some(&overlay(project, section_for(choice)?))),
+        None => agent_settings(project),
+    };
     let mut req = Request::new(prompt.map(str::to_string));
     req.repair = args.repair;
     req.approve_all = args.approve_all;
