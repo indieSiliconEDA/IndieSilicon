@@ -268,7 +268,7 @@ function Messages() {
       {items.length === 0 && (
         <div className="agent-empty">
           <icons.MessageSquare size={28} aria-hidden="true" className="agent-empty__icon" />
-          <p className="agent-muted">Ask about your design. The assistant can read your files, run lint, sim and synth, and propose edits that you approve here.</p>
+          <p className="agent-muted">Ask about your design. The assistant can read your files, run lint, sim and synth, and propose edits that you approve here. To build a whole design, type /autopilot and describe it.</p>
           <div className="agent-suggest">
             {SUGGESTIONS.map((s) => (
               <Button key={s} disabled={busy} onClick={() => void sendMessage(s)}>

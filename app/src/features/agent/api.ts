@@ -14,7 +14,7 @@ import { tabIdFor } from "../editor/api.ts";
 import type { Problem } from "../problems/api.ts";
 import { getProjectRoot, refreshTree } from "../project/api.ts";
 import { runsStore } from "../runs/api.ts";
-import { addSources, clearSources, setStatusChoice } from "../assistant/api.ts";
+import { addSources, clearSources, runAutopilotFromChat, setStatusChoice } from "../assistant/api.ts";
 import { agentBridge } from "./bridge.ts";
 import { initialState, itemsFromMessages, patchEdit, findEdit, nextItemId, reduceEvent } from "./chat.ts";
 import type { AgentState, EditItem } from "./chat.ts";
@@ -241,6 +241,8 @@ export async function sendMessage(text: string): Promise<void> {
     addNotice("error", "Open a project first: the assistant works on the files of the open project.");
     return;
   }
+  const autopilot = /^\/autopilot(?:\s+|$)/i.exec(trimmed);
+  if (autopilot) return startAutopilot(trimmed, trimmed.slice(autopilot[0].length).trim());
   agentStore.set((s) => ({
     ...s,
     busy: true,
@@ -255,6 +257,18 @@ export async function sendMessage(text: string): Promise<void> {
     addNotice("error", message(e));
     void refreshStatus();
   }
+}
+
+/** `/autopilot <what to build>` (ADR-020): starts an Autopilot run; nothing goes to the chat model. */
+async function startAutopilot(text: string, prompt: string): Promise<void> {
+  if (!prompt) {
+    addNotice("error", "Write what to build after /autopilot, for example: /autopilot a UART transmitter, 8N1.");
+    return;
+  }
+  agentStore.set((s) => ({ ...s, items: [...s.items, { kind: "user", id: nextItemId("u"), text }] }));
+  const why = await runAutopilotFromChat(prompt);
+  if (why) addNotice("error", `Autopilot did not start: ${why}`);
+  else addNotice("info", "Autopilot started in the Autopilot tab. You approve each file it writes.");
 }
 
 /** Sends from the message box. */

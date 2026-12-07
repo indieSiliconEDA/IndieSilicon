@@ -100,6 +100,10 @@ approve. "Approve all automatically for this run" is off by default, shows a war
 **Stop** cancels the run. A run that stops (a repair limit, a budget, a failed flow) says what was tried and what to
 do next. See [Autopilot](concepts/autopilot.md) and [Local assistant setup](local-assistant.md).
 
+You can also start a run from the assistant chat: type `/autopilot` followed by what to build. The text goes to
+Autopilot, not to the chat, and the run uses the chat tab's model. Only a message that starts with `/autopilot` does
+this; everything else is a normal chat question.
+
 ## Learning PDKs
 
 For ASAP7, Nangate45, GT2N and OSU025 the app shows a "Predictive PDK, not manufacturable"

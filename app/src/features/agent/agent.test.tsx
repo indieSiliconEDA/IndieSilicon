@@ -12,7 +12,9 @@ import { resetEditorState } from "../editor/api.ts";
 import { collectProblems } from "../problems/api.ts";
 import { projectStore } from "../project/api.ts";
 import { runsStore } from "../runs/api.ts";
-import { forgetEndpoint, modelStore, rememberEndpoint } from "../assistant/api.ts";
+import { forgetEndpoint, modelStore, rememberEndpoint, resetAssistantState, runStore } from "../assistant/api.ts";
+import { setAssistantBridge } from "../assistant/bridge.ts";
+import type { AssistantBridge } from "../assistant/bridge.ts";
 import { parseModelStatus } from "../assistant/parse.ts";
 import { AgentPanel } from "./AgentPanel.tsx";
 import { setAgentBridge } from "./bridge.ts";
@@ -307,6 +309,39 @@ describe("markdown", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
     expect(container.textContent).toContain("<img");
+  });
+});
+
+describe("/autopilot in the chat (ADR-020)", () => {
+  let autopilotStart: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    resetAssistantState();
+    autopilotStart = vi.fn(() => Promise.resolve(1));
+    setAssistantBridge({ autopilotStart } as unknown as AssistantBridge);
+  });
+
+  it("starts an Autopilot run with the text after the command and opens the Autopilot tab; the chat model gets nothing", async () => {
+    await act(() => sendMessage("/autopilot  a SHA-256 core\nwith a testbench"));
+    expect(autopilotStart).toHaveBeenCalledWith(ROOT, { prompt: "a SHA-256 core\nwith a testbench", approve_all: false });
+    expect(bridge.send).not.toHaveBeenCalled();
+    expect(tabsStore.get().activeId).toBe("autopilot");
+    expect(agentStore.get().busy).toBe(false);
+    expect(agentStore.get().items.at(-1)).toMatchObject({ kind: "notice", level: "info", text: /Autopilot started/ });
+  });
+
+  it("asks what to build when nothing follows, and never starts a second run", async () => {
+    await act(() => sendMessage("/autopilot"));
+    expect(agentStore.get().items.at(-1)).toMatchObject({ kind: "notice", level: "error", text: /Write what to build/ });
+    runStore.set((s) => ({ ...s, phase: "running" }));
+    await act(() => sendMessage("/autopilot a fifo"));
+    expect(agentStore.get().items.at(-1)).toMatchObject({ kind: "notice", level: "error", text: /already going/ });
+    expect(autopilotStart).not.toHaveBeenCalled();
+  });
+
+  it("a message that only mentions autopilot goes to the chat model", async () => {
+    await act(() => sendMessage("what does /autopilotx do? and /autopilot later"));
+    expect(bridge.send).toHaveBeenCalled();
+    expect(autopilotStart).not.toHaveBeenCalled();
   });
 });
 

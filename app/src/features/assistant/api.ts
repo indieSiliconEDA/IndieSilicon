@@ -4,6 +4,7 @@
 
 import { showActivity } from "../../core/layout.ts";
 import { createStore, safeStorage, useStore } from "../../core/store.ts";
+import { openTab } from "../../core/tabs.ts";
 import { getProjectRoot } from "../project/api.ts";
 import { assistantBridge } from "./bridge.ts";
 import { idleRun, reduceRun, startingRun } from "./run.ts";
@@ -325,6 +326,23 @@ export function handleAutopilot(p: AutopilotPayload): void {
 }
 
 export const runError = createStore<string | null>(null);
+
+export const AUTOPILOT_TAB_KIND = "autopilot";
+
+/** Opens the autopilot in the editor area, where the diffs and the timeline have room. */
+export function openAutopilot(): void {
+  openTab({ id: "autopilot", kind: AUTOPILOT_TAB_KIND, title: "Autopilot" });
+}
+
+/** `/autopilot <prompt>` in the chat (ADR-020): the same run as the tab's Run button, files waiting for
+ * approval, shown in the Autopilot tab. Returns why it did not start, or null. */
+export async function runAutopilotFromChat(prompt: string): Promise<string | null> {
+  const { phase } = runStore.get();
+  if (phase !== "idle" && phase !== "finished") return "an autopilot run is already going. Stop it or wait for it, then try again.";
+  openAutopilot();
+  await startRun({ prompt, approve_all: false });
+  return runError.get();
+}
 
 /** Starts a run (the "Run" button). One run at a time; Rust refuses a second one. */
 export async function startRun(args: AutopilotArgs): Promise<void> {

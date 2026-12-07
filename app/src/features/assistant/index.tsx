@@ -2,23 +2,15 @@
 // the guide's citations and the autopilot panel. All thin clients of core through `bridge.ts` (hard rule 3).
 // The AI panel itself (features/agent) shows the model line and the "Sources used" items.
 
-import { openTab } from "../../core/tabs.ts";
 import { registerFeature } from "../../core/registry.ts";
 import { inTauri } from "../../ipc/index.ts";
 import { icons } from "../../ui/index.ts";
 import { projectStore } from "../project/api.ts";
 import "./assistant.css";
-import { autostartModel, handleAutopilot, handlePull, openModelManager, refreshModel, watchModel } from "./api.ts";
+import { AUTOPILOT_TAB_KIND, autostartModel, handleAutopilot, handlePull, openAutopilot, openModelManager, refreshModel, watchModel } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
 import { assistantBridge } from "./bridge.ts";
 import { AssistantStatus } from "./StatusItem.tsx";
-
-export const AUTOPILOT_TAB_KIND = "autopilot";
-
-/** Opens the autopilot in the editor area, where the diffs and the timeline have room. */
-export function openAutopilot(): void {
-  openTab({ id: "autopilot", kind: AUTOPILOT_TAB_KIND, title: "Autopilot" });
-}
 
 registerFeature({
   id: "assistant",
