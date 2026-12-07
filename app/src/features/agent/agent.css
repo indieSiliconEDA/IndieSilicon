@@ -261,6 +261,25 @@
   color: var(--teal-strong);
   text-decoration: underline dotted;
 }
+.md-table-wrap {
+  margin: 0 0 var(--space-2);
+  overflow-x: auto;
+}
+.md-table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.md-table th,
+.md-table td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.md-table th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
 
 /* ---- tool cards ---- */
 .agent-tool {
@@ -584,10 +603,14 @@
   max-height: 160px;
 }
 
-/* Model sits right after the title; Clear chat stays on the right. */
+/* Model sits right after the title; Clear stays on the right. */
 .agent > .pv__head > .pv__title {
   flex: 0 1 auto;
 }
 .agent > .pv__head > :last-child {
   margin-left: auto;
+}
+.agent > .pv__head > button {
+  flex-shrink: 0;
+  white-space: nowrap;
 }

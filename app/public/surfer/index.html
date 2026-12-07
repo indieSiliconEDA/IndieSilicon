@@ -60,6 +60,29 @@
       const NS = "indie-surfer";
       const post = (msg) => window.parent !== window && window.parent.postMessage({ ns: NS, ...msg }, "*");
 
+      // egui sizes Surfer's side panel from the frame's width at start and keeps it. Started in a
+      // hidden or narrow frame, the panel stays at its minimum and the Variables filter covers its
+      // heading. So start once the frame is wide, or has kept a non-zero width for a second.
+      // The canvas is what egui measures (in a hidden frame `innerWidth` is not 0, the canvas is).
+      await new Promise((resolve) => {
+        const canvas = document.getElementById("the_canvas_id");
+        let timer;
+        const seen = new ResizeObserver(check);
+        function done() {
+          clearTimeout(timer);
+          seen.disconnect();
+          resolve();
+        }
+        function check() {
+          const w = canvas.getBoundingClientRect().width;
+          clearTimeout(timer);
+          if (w >= 480) done();
+          else if (w > 0) timer = setTimeout(done, 1000);
+        }
+        seen.observe(canvas);
+        check();
+      });
+
       try {
         // `init` also runs Surfer's `main`, which starts the app on the canvas above.
         await init({ module_or_path: "./surfer_bg.wasm" });

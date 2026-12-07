@@ -226,16 +226,22 @@ impl LocalProvider {
     /// after the first request, so until then the Ollama form is shown; an OpenAI-compatible
     /// server gets the `/v1` form.
     pub fn request_preview(&self, req: &ProviderRequest) -> Value {
+        let mut headers = json!({"content-type": "application/json"});
+        if self.api_key.is_some() {
+            headers["authorization"] = json!("Bearer <redacted>");
+        }
         if self.ollama.get() == Some(&false) {
             return json!({
                 "method": "POST",
                 "url": format!("{}/chat/completions", self.openai),
+                "headers": headers,
                 "body": build_request_body(&self.model, req),
             });
         }
         json!({
             "method": "POST",
             "url": format!("{}/api/chat", self.base),
+            "headers": headers,
             "body": build_native_body(&self.model, self.num_ctx, req),
             "note": "Ollama form; another OpenAI-compatible server gets /v1/chat/completions",
         })

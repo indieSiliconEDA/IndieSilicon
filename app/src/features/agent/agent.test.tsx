@@ -22,7 +22,7 @@ import type { EditItem, ToolItem } from "./chat.ts";
 import { explainProblemMessage, explainRunMessage, runIdOf } from "./explain.ts";
 import { parseMarkdown } from "./markdown.ts";
 import { Markdown } from "./markdown.tsx";
-import { parseAgentEvent, parseAgentPayload, parseAgentStatus, parseApplied } from "./parse.ts";
+import { parseAgentEvent, parseAgentPayload, parseAgentStatus, parseApplied, parsePreview } from "./parse.ts";
 import type { AgentEvent, AgentPayload, AgentStatus, RequestPreview } from "./types.ts";
 import {
   agentStore,
@@ -269,6 +269,21 @@ describe("markdown", () => {
     expect(screen.getByText("Copied")).toBeTruthy();
   });
 
+  it("renders a table as a table, not as one run-on paragraph", () => {
+    const md = ["Results", "| Check | Status |", "|-------|:------:|", "| **Simulation** | ok \\| fine |", "| Lint |", "", "After."].join("\n");
+    const blocks = parseMarkdown(md);
+    expect(blocks.map((b) => b.type)).toEqual(["paragraph", "table", "paragraph"]);
+    expect(blocks[1]).toMatchObject({ head: ["Check", "Status"], align: [null, "center"], rows: [["**Simulation**", "ok | fine"], ["Lint", ""]] });
+    const { container } = render(<Markdown text={md} />);
+    expect([...container.querySelectorAll("th")].map((c) => c.textContent)).toEqual(["Check", "Status"]);
+    expect(container.querySelector("td strong")?.textContent).toBe("Simulation");
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(2);
+  });
+
+  it("a line with a pipe but no separator row stays a paragraph", () => {
+    expect(parseMarkdown("a | b\nc").map((b) => b.type)).toEqual(["paragraph"]);
+  });
+
   it("renders an unfinished code fence as code while streaming", () => {
     const blocks = parseMarkdown("Here:\n```\nassign a =");
     expect(blocks[1]).toMatchObject({ type: "code", open: true, text: "assign a =" });
@@ -284,6 +299,14 @@ describe("markdown", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
     expect(container.textContent).toContain("<img");
+  });
+});
+
+describe("the request preview", () => {
+  it("a preview without headers (an older local model build) still parses; a preview error is shown as itself", () => {
+    const local = { request: { method: "POST", url: "http://127.0.0.1:11434/api/chat", body: {} }, context: null, history_messages: 0 };
+    expect(parsePreview(local).request.headers).toEqual({});
+    expect(() => parsePreview({ request: { error: "Endpoint not allowed" }, context: null, history_messages: 0 })).toThrow("Endpoint not allowed");
   });
 });
 

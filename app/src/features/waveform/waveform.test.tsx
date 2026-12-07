@@ -440,6 +440,24 @@ describe("WaveformTab", () => {
     expect(waveformsStore.get().views[tab.id]).toBeTruthy();
   });
 
+  it("a waveform tab opened in the background starts the viewer only once it is shown", async () => {
+    // Surfer started in a hidden (zero-width) frame keeps a squeezed side panel for good.
+    act(() => tabsStore.set({ tabs: [], activeId: "some-other-tab", dirty: {} }));
+    const bridge = bridgeFor();
+    setWaveformBridge(bridge);
+    render(<WaveformTab tab={tab} />);
+    await waitFor(() => expect(bridge.open).toHaveBeenCalled());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(screen.queryByTitle("Waveform viewer")).toBeNull();
+    act(() => tabsStore.set({ tabs: [], activeId: tab.id, dirty: {} }));
+    expect(await screen.findByTitle("Waveform viewer")).toBeTruthy();
+    // Shown once, it stays: switching away hides the tab but keeps the running viewer.
+    act(() => tabsStore.set({ tabs: [], activeId: "some-other-tab", dirty: {} }));
+    expect(screen.getByTitle("Waveform viewer")).toBeTruthy();
+  });
+
   /** Plays the host page for a mounted viewer; returns what the app posted. */
   function playHost(frame: HTMLIFrameElement): ToHost[] {
     const posted: ToHost[] = [];

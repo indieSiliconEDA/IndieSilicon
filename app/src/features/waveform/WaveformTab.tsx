@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { maximisedStore, toggleMaximised } from "../../core/layout.ts";
+import { tabsStore } from "../../core/tabs.ts";
 import { runCommand } from "../../core/registry.ts";
 import { useStore } from "../../core/store.ts";
 import type { TabDescriptor } from "../../core/registry.ts";
@@ -30,6 +31,13 @@ export function WaveformTab({ tab }: { tab: TabDescriptor }) {
   const [attempt, setAttempt] = useState(0);
   const maximised = useStore(maximisedStore) !== null;
   const notice = useWaveforms((s) => (s.notice?.tabId === tab.id ? s.notice : null));
+  // A background tab is kept mounted but hidden. Surfer started at width 0 keeps a squeezed side
+  // panel for good, so the viewer starts the first time this tab is shown.
+  const hidden = useStore(tabsStore, (s) => s.activeId !== null && s.activeId !== tab.id);
+  const [shown, setShown] = useState(!hidden);
+  useEffect(() => {
+    if (!hidden) setShown(true);
+  }, [hidden]);
 
   // 1. Is the viewer installed, and may we serve this file?
   useEffect(() => {
@@ -67,7 +75,7 @@ export function WaveformTab({ tab }: { tab: TabDescriptor }) {
   }, [view]);
 
   // 2. Once the iframe exists: connect the control, publish it, load the file.
-  const file = phase.kind === "ready" ? phase.file : null;
+  const file = phase.kind === "ready" && shown ? phase.file : null;
   useEffect(() => {
     const el = iframe.current;
     if (!file || !el) return;
@@ -237,7 +245,7 @@ export function WaveformTab({ tab }: { tab: TabDescriptor }) {
           {notice ? notice.text : phase.kind === "checking" ? "Starting the viewer..." : "Loading the waveform..."}
         </div>
       )}
-      {phase.kind === "ready" && <iframe ref={iframe} className="wf__frame" title="Waveform viewer" src={VIEWER_URL} />}
+      {phase.kind === "ready" && shown && <iframe ref={iframe} className="wf__frame" title="Waveform viewer" src={VIEWER_URL} />}
     </div>
   );
 }

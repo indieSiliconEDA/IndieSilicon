@@ -117,7 +117,8 @@ export function parseApplied(v: unknown): AppliedEdit {
 export function parsePreview(v: unknown): RequestPreview {
   const o = obj(v, "preview");
   const request = obj(o["request"], "preview.request");
-  const headers = obj(request["headers"], "preview.request.headers");
+  if (typeof request["error"] === "string") throw new Error(request["error"]);
+  const headers = request["headers"] == null ? {} : obj(request["headers"], "preview.request.headers");
   return {
     request: {
       method: str(request, "method", "preview.request"),

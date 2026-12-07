@@ -1027,3 +1027,12 @@ fn endpoint_keys_are_stored_per_host() {
         EndpointKeyStore::for_host("openrouter.ai").account()
     );
 }
+
+#[test]
+fn the_preview_has_headers_like_the_claude_preview() {
+    // The app's "What will be sent?" panel requires `headers`; without it the local preview failed.
+    let p = LocalProvider::new(&cfg("http://127.0.0.1:11434")).unwrap();
+    let v = p.request_preview(&request(vec![]));
+    assert_eq!(v["headers"]["content-type"], "application/json");
+    assert_eq!(v["url"], "http://127.0.0.1:11434/api/chat");
+}

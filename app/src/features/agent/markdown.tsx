@@ -1,6 +1,6 @@
 // A small, safe Markdown renderer for streamed assistant text. It builds React elements (no
 // `dangerouslySetInnerHTML`), so model output can never inject markup. Supported: paragraphs,
-// headings, fenced code, bullet and numbered lists, block quotes, `code`, **bold**, *italic*
+// headings, fenced code, bullet and numbered lists, block quotes, tables, `code`, **bold**, *italic*
 // and links (shown as text; the webview must never navigate away, so they are not clickable).
 // An unterminated code fence renders as code, so text looks right while it streams.
 
@@ -98,6 +98,33 @@ export function Markdown({ text }: { text: string }) {
           }
           case "quote":
             return <blockquote key={key}>{renderInline(b.text, key)}</blockquote>;
+          case "table":
+            return (
+              <div key={key} className="md-table-wrap">
+                <table className="md-table">
+                  <thead>
+                    <tr>
+                      {b.head.map((c, j) => (
+                        <th key={j} style={{ textAlign: b.align[j] ?? undefined }}>
+                          {renderInline(c, `${key}-h${j}-`)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {b.rows.map((r, ri) => (
+                      <tr key={ri}>
+                        {r.map((c, j) => (
+                          <td key={j} style={{ textAlign: b.align[j] ?? undefined }}>
+                            {renderInline(c, `${key}-${ri}-${j}-`)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
         }
       })}
     </div>

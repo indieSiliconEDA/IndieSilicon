@@ -307,7 +307,7 @@ export function AgentPanel() {
         </h2>
         <ModelButton />
         <Button variant="ghost" disabled={!hasItems && !busy} onClick={() => void resetChat()} title="Stop the answer and clear this chat's messages">
-          Clear chat
+          Clear
         </Button>
       </div>
       <ModelStatusLine />
