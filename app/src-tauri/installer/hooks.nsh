@@ -10,9 +10,12 @@
 ;
 ; Not exercised on the development machine (no installer was run): see docs/status/9E-installers.md.
 
+; Evaluated here, while this file is being included (inside a macro __FILEDIR__ would be the generated installer folder).
+!define INDIE_HOOKS_DIR "${__FILEDIR__}"
+
 !macro NSIS_HOOK_POSTINSTALL
   ; The helper stays in the install folder so the uninstaller can use it too.
-  File "/oname=$INSTDIR\indie-path.ps1" "${__FILEDIR__}\indie-path.ps1"
+  File "/oname=$INSTDIR\indie-path.ps1" "${INDIE_HOOKS_DIR}\indie-path.ps1"
   MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Add the indie command-line tool to your PATH, so you can run it from any terminal?$\r$\n$\r$\nOnly your own user account is changed, and your old PATH is saved first. Uninstalling removes the entry again." /SD IDNO IDNO indie_path_done
   Push $0
   Push $1
