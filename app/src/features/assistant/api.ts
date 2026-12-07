@@ -80,17 +80,39 @@ export function setStatusChoice(choice: ModelChoice | null): void {
   void refreshModel();
 }
 
-export async function refreshModel(): Promise<void> {
+/** `quiet`: a background re-check, which does not show "checking" or disable the buttons. */
+export async function refreshModel(quiet = false): Promise<void> {
   // Checks can finish out of order (one asks Ollama, one does not); only the newest one counts,
   // or an answer for "no project" could overwrite the open project's model.
   const check = ++lastCheck;
-  modelStore.set((s) => ({ ...s, checking: true }));
+  if (!quiet) modelStore.set((s) => ({ ...s, checking: true }));
   try {
     const status = await assistantBridge.status(getProjectRoot(), statusChoice);
     if (check === lastCheck) modelStore.set((s) => ({ ...s, status, statusError: null, checking: false }));
   } catch (e) {
     if (check === lastCheck) modelStore.set((s) => ({ ...s, statusError: message(e), checking: false }));
   }
+}
+
+/**
+ * Ollama started (or a model pulled) after the last check is noticed without "Check again":
+ * re-checks when the window gets focus, and every few seconds while the local model is not ready.
+ * Returns the stop function.
+ */
+export function watchModel(everyMs = 8000): () => void {
+  const quietCheck = () => {
+    const s = modelStore.get();
+    if (!s.checking && !document.hidden) void refreshModel(true);
+  };
+  const timer = setInterval(() => {
+    const st = modelStore.get().status;
+    if (st?.provider === "local" && st.local.state !== "ready") quietCheck();
+  }, everyMs);
+  window.addEventListener("focus", quietCheck);
+  return () => {
+    clearInterval(timer);
+    window.removeEventListener("focus", quietCheck);
+  };
 }
 
 /** Loads the catalog and the size suggestion once (both are read-only). */

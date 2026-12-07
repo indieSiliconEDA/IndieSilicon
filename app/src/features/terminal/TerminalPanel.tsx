@@ -72,6 +72,9 @@ export function TerminalPanel() {
             </div>
           ))}
         </div>
+        <button type="button" className="icon-btn terminal__new" aria-label="New terminal" title="New terminal (same shell)" onClick={() => void newTerminal()}>
+          +
+        </button>
         {/* Picking a shell opens a terminal with it; + opens another of the same shell. */}
         <select
           aria-label="Terminal profile"
@@ -88,9 +91,6 @@ export function TerminalPanel() {
             </option>
           ))}
         </select>
-        <button type="button" className="icon-btn" aria-label="New terminal" title="New terminal" onClick={() => void newTerminal()}>
-          +
-        </button>
       </div>
       <div className="terminal__body">
         {tabs.map((t) => (

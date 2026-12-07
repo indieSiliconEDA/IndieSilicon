@@ -19,7 +19,7 @@
 
 .terminal__tabs {
   display: flex;
-  flex: 1;
+  flex: 0 1 auto;
   gap: 2px;
   min-width: 0;
   overflow-x: auto;
@@ -74,4 +74,9 @@
 /* xterm.css paints the viewport black; the terminal theme background is --surface-0 in both modes. */
 .terminal .xterm-viewport {
   background-color: var(--surface-0) !important;
+}
+
+/* + sits right after the tabs (as in the AI chat); the shell picker stays on the right. */
+.terminal__new {
+  margin-right: auto;
 }

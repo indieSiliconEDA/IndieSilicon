@@ -16,7 +16,7 @@ import { projectStore } from "../project/api.ts";
 import { statusStore } from "../stages/api.ts";
 import { LEARNING_PROJECT } from "../stages/fixtures.ts";
 import { barText } from "./view.ts";
-import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, refreshModel, resetAssistantState, runStore } from "./api.ts";
+import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, refreshModel, resetAssistantState, runStore, watchModel } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
 import { setAssistantBridge } from "./bridge.ts";
 import type { AssistantBridge } from "./bridge.ts";
@@ -207,6 +207,25 @@ describe("status checks", () => {
     releaseOld({ ...status("claude"), claude_configured: false });
     await first;
     expect(modelStore.get().status?.provider).toBe("local");
+  });
+
+  it("re-checks on its own while Ollama is not running, and stops once it is ready", async () => {
+    vi.useFakeTimers();
+    try {
+      const status_ = vi.fn().mockResolvedValue(status("ready"));
+      bridge = fakeBridge({ status: status_ });
+      setAssistantBridge(bridge);
+      modelStore.set((m) => ({ ...m, checking: false, status: status("ollama_not_running") }));
+      const stop = watchModel(1000);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(status_).toHaveBeenCalledTimes(1);
+      expect(modelStore.get().status?.local.state).toBe("ready");
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(status_).toHaveBeenCalledTimes(1);
+      stop();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

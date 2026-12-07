@@ -111,7 +111,7 @@ export async function newTerminal(profileId?: string): Promise<string> {
       void ptyBridge.kill(spawned.id).catch(() => undefined);
       return key;
     }
-    update(key, { sessionId: spawned.id, title: spawned.title, status: "running" });
+    update(key, { sessionId: spawned.id, title: uniqueTitle(spawned.title, key), status: "running" });
     // The tab may have been resized while the session started.
     const now = getTermSize(key);
     if (now && (now.cols !== size.cols || now.rows !== size.rows)) void ptyBridge.resize(spawned.id, now.cols, now.rows).catch(() => undefined);
@@ -126,6 +126,15 @@ export async function newTerminal(profileId?: string): Promise<string> {
     writeToTerm(key, `\x1b[31mCould not start the terminal: ${message}\x1b[0m\r\n`);
   }
   return key;
+}
+
+/** "powershell", then "powershell 2", "powershell 3": tabs of the same shell can be told apart. */
+function uniqueTitle(base: string, key: string): string {
+  const taken = new Set(terminalStore.get().tabs.filter((t) => t.key !== key).map((t) => t.title));
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base} ${n}`)) n++;
+  return `${base} ${n}`;
 }
 
 function handleExitFor(key: string, code: number | null): void {

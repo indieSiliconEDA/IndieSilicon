@@ -119,6 +119,14 @@ describe("terminal sessions", () => {
     expect(written[key]).toEqual(["hello"]);
   });
 
+  it("numbers a second and third tab of the same shell", async () => {
+    setPtyBridge(fakeBridge());
+    await newTerminal();
+    await newTerminal();
+    await newTerminal();
+    expect(terminalStore.get().tabs.map((t) => t.title)).toEqual(["powershell", "powershell 2", "powershell 3"]);
+  });
+
   it("opens a WSL terminal from the profile", async () => {
     const bridge = fakeBridge();
     setPtyBridge(bridge);
