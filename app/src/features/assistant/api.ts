@@ -7,6 +7,7 @@ import { createStore, safeStorage, useStore } from "../../core/store.ts";
 import { getProjectRoot } from "../project/api.ts";
 import { assistantBridge } from "./bridge.ts";
 import { idleRun, reduceRun, startingRun } from "./run.ts";
+import { here } from "./view.ts";
 import type { RunState } from "./run.ts";
 import type { AutopilotArgs, AutopilotPayload, Catalog, GuideSource, ModelChoice, ModelStatus, PrepareResult, PullEvent, PullPayload, PullResult, RecommendView } from "./types.ts";
 
@@ -124,7 +125,7 @@ export function watchModel(everyMs = 8000): () => void {
  */
 export async function autostartModel(): Promise<void> {
   const st = modelStore.get().status;
-  if (st?.provider !== "local" || st.local.state !== "ollama_not_running") return;
+  if (st?.provider !== "local" || here(st).state !== "ollama_not_running") return;
   modelStore.set((s) => ({ ...s, autostart: { starting: true, note: null } }));
   let note: string | null;
   try {
@@ -207,8 +208,15 @@ function readRecent(): RecentEndpoint[] {
   }
 }
 export const recentEndpointsStore = createStore<RecentEndpoint[]>(readRecent());
-function rememberEndpoint(e: RecentEndpoint): void {
+export function rememberEndpoint(e: RecentEndpoint): void {
   const next = [e, ...recentEndpointsStore.get().filter((x) => x.endpoint !== e.endpoint || x.model !== e.model)].slice(0, 8);
+  recentEndpointsStore.set(next);
+  safeStorage.set(RECENT_KEY, JSON.stringify(next));
+}
+
+/** Drops a saved endpoint model from the list (the API key for its address stays). */
+export function forgetEndpoint(endpoint: string, model: string): void {
+  const next = recentEndpointsStore.get().filter((x) => x.endpoint !== endpoint || x.model !== model);
   recentEndpointsStore.set(next);
   safeStorage.set(RECENT_KEY, JSON.stringify(next));
 }
@@ -217,7 +225,6 @@ export async function chooseModel(choice: ModelChoice): Promise<boolean> {
   try {
     // No project, or a project without its own provider: the choice is saved app-wide.
     await assistantBridge.use(getProjectRoot(), choice);
-    if (choice.endpoint && choice.model) rememberEndpoint({ endpoint: choice.endpoint, model: choice.model, allow_remote: choice.allow_remote === true });
     modelStore.set((s) => ({ ...s, choiceError: null }));
     await refreshModel();
     for (const cb of [...chosen]) cb();

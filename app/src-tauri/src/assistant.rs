@@ -167,6 +167,19 @@ pub fn overlay(
     out.local_num_ctx = choice.local_num_ctx.or(out.local_num_ctx);
     out.allow_remote = choice.allow_remote.or(out.allow_remote);
     out.model = choice.model.or(out.model);
+    // A chat on this computer's model never inherits the default's remote address.
+    if out.allow_remote != Some(true)
+        && out.local_base_url.as_deref().is_some_and(|u| {
+            indie_agent::LocalConfig {
+                base_url: u.to_string(),
+                ..Default::default()
+            }
+            .remote_host()
+            .is_some()
+        })
+    {
+        out.local_base_url = None;
+    }
     out
 }
 
@@ -258,6 +271,10 @@ pub struct ModelStatusView {
     pub claude_configured: bool,
     pub allow_remote: bool,
     pub local: indie_model::Status,
+    /// The Ollama on this computer, when the model that answers is on a remote server (so the
+    /// Ollama section and the chat model list still show it).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ollama: Option<indie_model::Status>,
 }
 
 /// The catalog entry plus the label the picker shows.
@@ -319,6 +336,10 @@ pub async fn model_status(
     }
     let env = blocking(|| Ok(StatusEnv::from_process())).await?;
     let local = indie_model::status(&settings.local, &env).await;
+    let ollama = match this_computer(&settings.local).await {
+        Some(cfg) => Some(indie_model::status(&cfg, &env).await),
+        None => None,
+    };
     let claude_configured = blocking(|| {
         Ok(indie_agent::keys::resolve_api_key_with(
             std::env::var(indie_agent::keys::API_KEY_ENV).ok(),
@@ -336,6 +357,7 @@ pub async fn model_status(
         claude_configured,
         allow_remote: settings.local.allow_remote,
         local,
+        ollama,
     })
 }
 
@@ -348,14 +370,30 @@ pub async fn model_autostart(root: Option<String>) -> Result<Option<String>, Str
         return Ok(None);
     }
     let env = blocking(|| Ok(StatusEnv::from_process())).await?;
+    let cfg = this_computer(&settings.local)
+        .await
+        .unwrap_or(settings.local);
     Ok(
-        match indie_model::start_ollama(&settings.local, &env, std::time::Duration::from_secs(20))
-            .await
-        {
+        match indie_model::start_ollama(&cfg, &env, std::time::Duration::from_secs(20)).await {
             indie_model::StartResult::AlreadyRunning | indie_model::StartResult::Started => None,
             indie_model::StartResult::NotStarted(why) => Some(why),
         },
     )
+}
+
+/// Ollama's default address with the recommended model, when `local` points at a remote server;
+/// `None` when it is already this computer.
+async fn this_computer(local: &indie_agent::LocalConfig) -> Option<indie_agent::LocalConfig> {
+    local.remote_host()?;
+    let model = blocking(|| {
+        Ok(indie_model::recommend(&indie_model::probe_hardware(), Catalog::builtin()).tag)
+    })
+    .await
+    .ok()?;
+    Some(indie_agent::LocalConfig {
+        model,
+        ..Default::default()
+    })
 }
 
 #[tauri::command]

@@ -151,6 +151,7 @@ export function parseModelStatus(v: unknown): ModelStatus {
     claude_configured: bool(o, "claude_configured", "status"),
     allow_remote: bool(o, "allow_remote", "status"),
     local: parseLocal(o["local"]),
+    ...(o["ollama"] != null && { ollama: parseLocal(o["ollama"]) }),
   };
 }
 

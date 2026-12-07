@@ -1,7 +1,7 @@
 // Words for the model status. Pure display helpers: what is true comes from core (`indie_model::status`).
 
 import type { Status } from "../../ui/index.ts";
-import type { ModelState, ModelStatus } from "./types.ts";
+import type { LocalStatus, ModelState, ModelStatus } from "./types.ts";
 
 /** `4.7 GB`. */
 export function gb(bytes: number): string {
@@ -45,6 +45,9 @@ export function localTone(state: ModelState, allowRemote: boolean): { tone: Stat
       return allowRemote ? { tone: "ok", text: "Remote endpoint" } : { tone: "error", text: "Endpoint not allowed" };
   }
 }
+
+/** This computer's Ollama: `local`, unless the model that answers is on a remote server. */
+export const here = (s: ModelStatus): LocalStatus => s.ollama ?? s.local;
 
 /** The state of the model that answers. */
 export function stateOf(s: ModelStatus): { tone: Status; text: string } {

@@ -51,6 +51,8 @@ export interface ModelStatus {
   claude_configured: boolean;
   allow_remote: boolean;
   local: LocalStatus;
+  /** This computer's Ollama, when `local` is a remote server. */
+  ollama?: LocalStatus;
 }
 
 // ---- catalog and recommendation (indie_model::catalog, hardware) ----

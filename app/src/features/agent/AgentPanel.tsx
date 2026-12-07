@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { relativeTo } from "../../core/paths.ts";
+import { useStore } from "../../core/store.ts";
 import { Button, ProgressBar, icons } from "../../ui/index.ts";
-import { openModelManager, useModel } from "../assistant/api.ts";
+import { openModelManager, recentEndpointsStore, useModel } from "../assistant/api.ts";
 import type { ModelChoice } from "../assistant/types.ts";
-import { cloudHost } from "../assistant/view.ts";
+import { cloudHost, here } from "../assistant/view.ts";
 import { ModelButton, ModelStatusLine } from "../assistant/ModelStatusLine.tsx";
 import { SourcesUsed } from "../assistant/Sources.tsx";
 import { Notice } from "../panel/Notice.tsx";
@@ -91,16 +92,19 @@ function TabModel() {
   const { tabs, active } = useChatTabs();
   const choice = tabs.find((t) => t.id === active)?.choice ?? null;
   const ms = useModel((s) => s.status);
+  const recent = useStore(recentEndpointsStore);
   const options: { label: string; choice: ModelChoice | null }[] = [
     { label: "Default model", choice: null },
     { label: "Anthropic Claude", choice: { provider: "claude" } },
-    ...(ms?.local.models ?? []).map((m) => ({ label: `${m} (local)`, choice: { provider: "local" as const, model: m } })),
+    ...(ms ? here(ms).models : []).map((m) => ({ label: `${m} (local)`, choice: { provider: "local" as const, model: m } })),
+    ...recent.filter((r) => r.allow_remote).map((r) => ({ label: `${r.model} (${cloudHost(r.endpoint) ?? r.endpoint})`, choice: { provider: "local" as const, model: r.model, endpoint: r.endpoint, allow_remote: true } })),
   ];
   const host = ms ? cloudHost(ms.local.base_url) : null;
-  if (ms && host && ms.local.configured_model) options.push({ label: `${ms.local.configured_model} (${host})`, choice: { provider: "local", model: ms.local.configured_model, endpoint: ms.local.base_url, allow_remote: true } });
+  if (ms && host && ms.local.configured_model && !options.some((o) => o.choice?.endpoint && o.choice.model === ms.local.configured_model)) options.push({ label: `${ms.local.configured_model} (${host})`, choice: { provider: "local", model: ms.local.configured_model, endpoint: ms.local.base_url, allow_remote: true } });
   if (!options.some((o) => keyOf(o.choice) === keyOf(choice))) options.push({ label: choice?.model ?? "Custom", choice });
   return (
     <div className="agent-tabmodel">
+      <label htmlFor="agent-tab-model">Model for this chat</label>
       <select id="agent-tab-model" aria-label="Model for this chat" title="Model for this chat" value={keyOf(choice)} onChange={(e) => void setTabModel(options.find((o) => keyOf(o.choice) === e.target.value)?.choice ?? null)}>
         {options.map((o) => (
           <option key={keyOf(o.choice)} value={keyOf(o.choice)}>
@@ -224,7 +228,6 @@ function Composer() {
           <input type="checkbox" checked={showPrivacy} onChange={(e) => setShowPrivacy(e.target.checked)} />
           What will be sent?
         </label>
-        <TabModel />
         {busy ? (
           <Button className="agent-stop" onClick={() => void stopTurn()}>
             <icons.Square size={12} aria-hidden="true" /> Stop
@@ -306,6 +309,7 @@ export function AgentPanel() {
         </Button>
       </div>
       <ChatTabs />
+      <TabModel />
       <ModelStatusLine />
       {status === null ? (
         <div className="pv__pad">

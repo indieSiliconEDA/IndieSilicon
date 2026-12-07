@@ -69,6 +69,25 @@ fn nothing_is_decided_without_a_run_and_a_typo_is_an_error() {
 }
 
 #[test]
+fn a_chat_on_this_computer_does_not_inherit_a_remote_default() {
+    let default = indie_project::AgentSection {
+        local_base_url: Some("https://integrate.api.nvidia.com/v1".into()),
+        allow_remote: Some(true),
+        ..Default::default()
+    };
+    let chat = ModelChoice {
+        provider: "local".into(),
+        model: Some("qwen2.5-coder:7b".into()),
+        endpoint: None,
+        allow_remote: false,
+    };
+    let merged = overlay(Some(&default), section_for(chat).unwrap());
+    assert_eq!(merged.local_base_url, None);
+    let cfg = indie_agent::LocalConfig::resolve(Some(&merged), None, None);
+    assert!(cfg.checked_base().is_ok(), "{cfg:?}");
+}
+
+#[test]
 fn only_known_pages_are_opened() {
     assert!(allowed_link("https://ollama.com/download"));
     for m in &Catalog::builtin().models {
@@ -219,12 +238,21 @@ fn status_view(provider: &'static str, state: State, step: NextStep, models: &[&
             free_bytes: Some(54_100_000_000),
             total_bytes: Some(785_000_000_000),
         },
-        context: (state == State::ModelNeedsContext).then_some(ContextInfo {
-            tokens: 4096,
-            source: ContextSource::AssumedDefault,
-            sufficient: false,
-            model_max: Some(32768),
-        }),
+        context: match state {
+            State::ModelNeedsContext => Some(ContextInfo {
+                tokens: 4096,
+                source: ContextSource::AssumedDefault,
+                sufficient: false,
+                model_max: Some(32768),
+            }),
+            State::Ready if provider == "local" => Some(ContextInfo {
+                tokens: 16384,
+                source: ContextSource::Requested,
+                sufficient: true,
+                model_max: Some(32768),
+            }),
+            _ => None,
+        },
         next_step: step,
     };
     let view = ModelStatusView {
@@ -238,6 +266,7 @@ fn status_view(provider: &'static str, state: State, step: NextStep, models: &[&
         claude_configured: true,
         allow_remote: state == State::EndpointNotAllowed,
         local,
+        ollama: None,
     };
     serde_json::to_value(view).unwrap()
 }

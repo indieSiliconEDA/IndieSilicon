@@ -4,9 +4,9 @@ import { runCommand } from "../../core/registry.ts";
 import { useStore } from "../../core/store.ts";
 import { Button, Dialog, ProgressBar, StatusPill, icons } from "../../ui/index.ts";
 import { Notice } from "../panel/Notice.tsx";
-import { acceptedLicence, cancelPull, changeModelStore, chooseModel, closeModelManager, modelStore, openLink, prepareContext, readLicence, recentEndpointsStore, refreshModel, saveEndpointKey, startPull, useModel } from "./api.ts";
+import { acceptedLicence, cancelPull, changeModelStore, chooseModel, closeModelManager, forgetEndpoint, rememberEndpoint, modelStore, openLink, prepareContext, readLicence, recentEndpointsStore, refreshModel, saveEndpointKey, startPull, useModel } from "./api.ts";
 import type { CatalogModel, LocalStatus, ModelStatus } from "./types.ts";
-import { START_COMMANDS, gb, localTone, notConnected, privacyLine, providerName, speed, stateOf } from "./view.ts";
+import { START_COMMANDS, gb, here, localTone, notConnected, privacyLine, providerName, speed, stateOf } from "./view.ts";
 
 function copy(text: string): void {
   try {
@@ -168,7 +168,7 @@ function DownloadCard() {
 }
 
 function Row({ m, status, recommended, fits }: { m: CatalogModel; status: ModelStatus; recommended: boolean; fits: boolean | null }) {
-  const installed = status.local.models.includes(m.tag);
+  const installed = here(status).models.includes(m.tag);
   const active = installed && status.provider === "local" && status.model === m.tag;
   const pulling = useModel((s) => s.pull?.running === true);
   return (
@@ -188,11 +188,11 @@ function Row({ m, status, recommended, fits }: { m: CatalogModel; status: ModelS
       </div>
       <div className="asst-model__act">
         {installed ? (
-          <Button disabled={active} onClick={() => void chooseModel({ provider: "local", model: m.tag })}>
+          <Button disabled={active} onClick={() => void chooseModel({ provider: "local", model: m.tag, endpoint: here(status).base_url })}>
             Use this model
           </Button>
         ) : (
-          <Button disabled={!status.local.running || pulling} onClick={() => readLicence(m.tag)} title={status.local.running ? undefined : "Ollama must be running to download a model"}>
+          <Button disabled={!here(status).running || pulling} onClick={() => readLicence(m.tag)} title={here(status).running ? undefined : "Ollama must be running to download a model"}>
             <icons.ArrowDownToLine size={14} aria-hidden="true" />
             Download
           </Button>
@@ -246,6 +246,9 @@ function RecentEndpoints({ status }: { status: ModelStatus }) {
               <Button disabled={inUse} onClick={() => void chooseModel({ provider: "local", model: r.model, endpoint: r.endpoint, allow_remote: r.allow_remote })}>
                 Use this model
               </Button>
+              <Button variant="icon" label={`Remove ${r.model} from this list`} onClick={() => forgetEndpoint(r.endpoint, r.model)}>
+                <icons.X size={14} aria-hidden="true" />
+              </Button>
             </div>
           </li>
         );
@@ -259,7 +262,7 @@ function Licence({ tag, status }: { tag: string; status: ModelStatus }) {
   const [ok, setOk] = useState(false);
   const m = catalog?.models.find((x) => x.tag === tag);
   if (!m) return null;
-  const free = status.local.store.free_bytes;
+  const free = here(status).store.free_bytes;
   const tight = free != null && free < m.size_bytes * 1.1;
   return (
     <div className="asst-stack" data-testid="asst-licence">
@@ -288,7 +291,7 @@ function Licence({ tag, status }: { tag: string; status: ModelStatus }) {
         Download size about {gb(m.size_bytes)}. {free != null ? `Free space where the models are stored: ${gb(free)}.` : "The free space could not be read."}{" "}
         {tight ? `This is not enough: Ollama needs about ${gb(m.size_bytes * 1.1)}. Free some space, or move the store with OLLAMA_MODELS.` : ""}
       </p>
-      <StoreNote status={status.local} />
+      <StoreNote status={here(status)} />
       <div className="asst-actions">
         <Button onClick={() => readLicence(null)}>Back</Button>
         <Button variant="primary" disabled={!ok || tight} onClick={() => void startPull(m.tag, m.licence_id)}>
@@ -316,6 +319,7 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
       try {
         const ok = (!remote || !key.trim() || (await saveEndpointKey(endpoint.trim(), key))) && (await chooseModel({ provider: "local", model: model.trim(), endpoint: endpoint.trim(), allow_remote: remote }));
         if (ok) {
+          rememberEndpoint({ endpoint: endpoint.trim(), model: model.trim(), allow_remote: remote });
           setKey("");
           setDone(`Saved. The assistant now answers with ${model.trim()}.`);
         } else {
@@ -394,7 +398,7 @@ function Body({ status }: { status: ModelStatus }) {
           {privacyLine(status)}
         </p>
         <div className="asst-actions">
-          <Button disabled={status.provider === "local" || !status.local.configured_model} onClick={() => void chooseModel({ provider: "local", model: status.local.configured_model })}>
+          <Button disabled={(status.provider === "local" && !status.ollama) || !here(status).configured_model} onClick={() => void chooseModel({ provider: "local", model: here(status).configured_model, endpoint: here(status).base_url })}>
             Use the local model
           </Button>
           <Button disabled={status.provider === "claude" && status.claude_configured} onClick={() => void chooseModel({ provider: "claude" })}>
@@ -415,8 +419,8 @@ function Body({ status }: { status: ModelStatus }) {
       </section>
       <section className="asst-stack" aria-label="The local model">
         <h3 className="asst-h">Local model (Ollama)</h3>
-        <NextStepCard status={status.local} />
-        <StoreNote status={status.local} />
+        <NextStepCard status={here(status)} />
+        <StoreNote status={here(status)} />
       </section>
       <DownloadCard />
       <Catalog status={status} />

@@ -16,7 +16,7 @@ import { projectStore } from "../project/api.ts";
 import { statusStore } from "../stages/api.ts";
 import { LEARNING_PROJECT } from "../stages/fixtures.ts";
 import { barText } from "./view.ts";
-import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, refreshModel, resetAssistantState, runStore, watchModel } from "./api.ts";
+import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, refreshModel, rememberEndpoint, resetAssistantState, runStore, watchModel } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
 import { setAssistantBridge } from "./bridge.ts";
 import type { AssistantBridge } from "./bridge.ts";
@@ -418,6 +418,22 @@ describe("use my own endpoint", () => {
     const recent = screen.getByRole("list", { name: "Your endpoint models" });
     expect(within(recent).getAllByRole("listitem")[0]!.textContent).toContain("some-model");
     expect(recent.textContent).toContain("https://api.openai.com/v1");
+  });
+
+  it("with a remote default, the Ollama section shows this computer; a saved model can be removed", async () => {
+    rememberEndpoint({ endpoint: "https://integrate.api.nvidia.com/v1", model: "old/model", allow_remote: true });
+    act(() => {
+      modelStore.set((s) => ({ ...s, status: { ...status("endpoint_not_allowed"), allow_remote: true, ollama: status("ready").local }, catalog: parseCatalog(fixture("catalog")), recommend: parseRecommend(fixture("recommend")), managerOpen: true }));
+    });
+    render(<ModelManager />);
+    const ollama = screen.getByRole("region", { name: "The local model" });
+    expect(ollama.textContent).not.toContain("not on this machine");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use the local model" })));
+    expect(bridge.use).toHaveBeenLastCalledWith(ROOT, { provider: "local", model: "qwen2.5-coder:7b", endpoint: "http://127.0.0.1:11434" });
+    const recent = screen.getByRole("list", { name: "Your endpoint models" });
+    expect(recent.textContent).toContain("old/model");
+    fireEvent.click(within(recent).getByRole("button", { name: "Remove old/model from this list" }));
+    expect(screen.queryByText("old/model")).toBeNull();
   });
 
   it("a remote address needs the box, which shows a warning; core's refusal is shown", async () => {
