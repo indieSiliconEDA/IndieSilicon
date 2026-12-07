@@ -272,20 +272,11 @@ function Licence({ tag, status }: { tag: string; status: ModelStatus }) {
   );
 }
 
-/** Cloud services that speak the OpenAI chat API, and a local Ollama. Model ids come from the user's own account. */
-const PRESETS: { name: string; url: string; hint: string; cloud: boolean }[] = [
-  { name: "OpenAI", url: "https://api.openai.com/v1", hint: "a GPT or Codex model id from your OpenAI account", cloud: true },
-  { name: "Google Gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/", hint: "a Gemini model id from Google AI Studio", cloud: true },
-  { name: "OpenRouter", url: "https://openrouter.ai/api/v1", hint: "provider/model, as listed on openrouter.ai/models", cloud: true },
-  { name: "Ollama on this machine", url: "http://127.0.0.1:11434", hint: "qwen2.5-coder:7b", cloud: false },
-];
-
 function OwnEndpoint({ status }: { status: ModelStatus }) {
   const [endpoint, setEndpoint] = useState(status.local.base_url);
   const [model, setModel] = useState(status.local.configured_model);
   const [remote, setRemote] = useState(false);
   const [key, setKey] = useState("");
-  const [hint, setHint] = useState("qwen2.5-coder:7b");
   const save = () =>
     void (async () => {
       if (remote && key.trim() && !(await saveEndpointKey(endpoint.trim(), key))) return;
@@ -300,29 +291,15 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
         save();
       }}
     >
-      <h3 className="asst-h">Connect a model provider</h3>
-      <p className="asst-muted">OpenAI (GPT and Codex models), Google Gemini, OpenRouter, or a server you run yourself (Ollama, llama.cpp, LM Studio, colibri). The address and model are saved in this project's indie.toml; an API key goes to your OS keychain.</p>
-      <div className="asst-actions" role="group" aria-label="Providers">
-        {PRESETS.map((p) => (
-          <Button
-            key={p.name}
-            onClick={() => {
-              setEndpoint(p.url);
-              setRemote(p.cloud);
-              setHint(p.hint);
-            }}
-          >
-            {p.name}
-          </Button>
-        ))}
-      </div>
+      <h3 className="asst-h">Other</h3>
+      <p className="asst-muted">Any server that speaks the OpenAI chat API, on this machine or in the cloud. The address and model are saved in this project's indie.toml; an API key goes to your OS keychain.</p>
       <div className="pf-field">
         <label htmlFor="asst-endpoint">Address</label>
         <input id="asst-endpoint" value={endpoint} onChange={(e) => setEndpoint(e.target.value)} placeholder="http://127.0.0.1:11434" spellCheck={false} />
       </div>
       <div className="pf-field">
         <label htmlFor="asst-model">Model name</label>
-        <input id="asst-model" value={model} onChange={(e) => setModel(e.target.value)} placeholder={hint} spellCheck={false} />
+        <input id="asst-model" value={model} onChange={(e) => setModel(e.target.value)} placeholder="qwen2.5-coder:7b"spellCheck={false} />
       </div>
       <label className="asst-check">
         <input type="checkbox" checked={remote} onChange={(e) => setRemote(e.target.checked)} />

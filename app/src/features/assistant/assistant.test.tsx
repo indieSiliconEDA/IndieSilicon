@@ -401,11 +401,12 @@ describe("use my own endpoint", () => {
     expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "local", model: "my-gguf", endpoint: "http://localhost:8080/v1", allow_remote: false });
   });
 
-  it("a provider preset fills the address, needs the cloud box, and saves the key before the choice", async () => {
+  it("a cloud address with the box ticked saves the key before the choice", async () => {
     openManager("ready");
     const form = formOf();
-    fireEvent.click(within(form).getByRole("button", { name: "OpenAI" }));
-    expect((within(form).getByLabelText("Address") as HTMLInputElement).value).toBe("https://api.openai.com/v1");
+    expect(within(form).queryByRole("button", { name: "OpenAI" })).toBeNull();
+    fireEvent.change(within(form).getByLabelText("Address"), { target: { value: "https://api.openai.com/v1" } });
+    fireEvent.click(within(form).getByRole("checkbox", { name: /Allow an address that is not on this machine/ }));
     expect(within(form).getByText(/Your questions will leave this machine/)).toBeTruthy();
     fireEvent.change(within(form).getByLabelText("Model name"), { target: { value: "some-model" } });
     fireEvent.change(within(form).getByLabelText(/API key/), { target: { value: "sk-test-123" } });

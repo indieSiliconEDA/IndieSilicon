@@ -36,7 +36,7 @@ export function NoKeyState() {
           <strong>On this computer</strong>: a free model through Ollama. Nothing leaves your machine.
         </li>
         <li>
-          <strong>A cloud provider</strong>: OpenAI, Google Gemini or OpenRouter, with your own API key.
+          <strong>Another provider</strong>: any server that speaks the OpenAI chat API, with your own API key (under Other).
         </li>
         <li>
           <strong>Anthropic Claude</strong>: with your own API key (<span className="agent-mono">indie auth login</span> also saves one).

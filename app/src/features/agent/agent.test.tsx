@@ -1,4 +1,4 @@
-// The AI panel against a fake bridge (no Tauri, no Monaco, no network). The fixtures are the
+﻿// The AI panel against a fake bridge (no Tauri, no Monaco, no network). The fixtures are the
 // JSON that the Rust side writes (`agent.rs` checks them), so the parsers cannot drift.
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -291,7 +291,7 @@ describe("the panel", () => {
     render(<AgentPanel />);
     const empty = await screen.findByTestId("agent-no-key");
     expect(empty.textContent).toContain("indie auth login");
-    for (const kind of ["On this computer", "A cloud provider", "Anthropic Claude"]) expect(empty.textContent).toContain(kind);
+    for (const kind of ["On this computer", "Another provider", "Anthropic Claude"]) expect(empty.textContent).toContain(kind);
     expect(screen.queryByLabelText("Message to the assistant")).toBeNull();
     // Still missing after the first check; the second finds the key.
     fireEvent.click(screen.getByRole("button", { name: "Check again" }));
