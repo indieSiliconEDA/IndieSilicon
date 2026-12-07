@@ -46,7 +46,7 @@ enum Cmd {
     Pull { image: String },
     /// Switch back to the previous engine (twice undoes it).
     Rollback,
-    /// List, or with --yes remove, what the uninstaller offers: tools, engine distros, images.
+    /// List, or with --yes remove, what the uninstaller offers: tools, PDKs, engine distros, images.
     UninstallData {
         /// Remove the downloaded tool bundles.
         #[arg(long)]
@@ -57,6 +57,9 @@ enum Cmd {
         /// Remove the recorded engine Docker images.
         #[arg(long)]
         docker: bool,
+        /// Remove the PDKs downloaded for the Docker engine.
+        #[arg(long)]
+        pdks: bool,
         /// Do it. Without this the plan is only printed.
         #[arg(long)]
         yes: bool,
@@ -144,6 +147,7 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
             tools: t,
             wsl,
             docker,
+            pdks,
             yes,
         } => {
             let plan = engine::plan(&tools);
@@ -153,6 +157,7 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
                     (*t && i.id == "tools")
                         || (*wsl && i.id.starts_with("wsl:"))
                         || (*docker && i.id.starts_with("docker:"))
+                        || (*pdks && i.id == "pdks")
                 })
                 .map(|i| i.id.clone())
                 .collect();
@@ -166,7 +171,7 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
                         println!("{}  {}  ({})", i.id, i.label, i.detail);
                     }
                     println!(
-                        "Choose with --tools, --wsl, --docker and add --yes. Projects are never removed."
+                        "Choose with --tools, --pdks, --wsl, --docker and add --yes. Projects are never removed."
                     );
                 }
                 return Ok(true);

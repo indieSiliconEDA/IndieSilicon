@@ -421,7 +421,7 @@ fn file_name_of(asset: &Asset) -> &str {
         .unwrap_or("bundle.tgz")
 }
 
-fn remove_dir_if_exists(p: &Path) -> Result<()> {
+pub(crate) fn remove_dir_if_exists(p: &Path) -> Result<()> {
     match fs::remove_dir_all(p) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -432,7 +432,7 @@ fn remove_dir_if_exists(p: &Path) -> Result<()> {
     }
 }
 
-fn dir_size(p: &Path) -> u64 {
+pub(crate) fn dir_size(p: &Path) -> u64 {
     walkdir::WalkDir::new(p)
         .into_iter()
         .filter_map(|e| e.ok())

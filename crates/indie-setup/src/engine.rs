@@ -448,6 +448,14 @@ pub fn plan(tools_dir: &Path) -> Vec<PlanItem> {
             detail: "the downloaded OSS CAD Suite versions and partial downloads".into(),
         });
     }
+    let pdks = tools_dir.join("pdks");
+    if fs::read_dir(&pdks).is_ok_and(|mut d| d.next().is_some()) {
+        items.push(PlanItem {
+            id: "pdks".into(),
+            label: format!("PDKs in {}", pdks.display()),
+            detail: "the process design kits downloaded for the Docker engine".into(),
+        });
+    }
     items
 }
 
@@ -467,6 +475,12 @@ pub fn apply(runner: &dyn Runner, tools_dir: &Path, ids: &[String]) -> Vec<Outco
                 Installer::new(tools_dir.to_path_buf())
                     .remove(DEFAULT_BUNDLE)
                     .map(|n| format!("freed {n} bytes"))
+                    .map_err(|e| EngineError(e.to_string()))
+            } else if id == "pdks" {
+                let p = tools_dir.join("pdks");
+                let n = crate::install::dir_size(&p);
+                crate::install::remove_dir_if_exists(&p)
+                    .map(|_| format!("freed {n} bytes"))
                     .map_err(|e| EngineError(e.to_string()))
             } else {
                 let found = [&rec.current, &rec.previous]
@@ -765,5 +779,22 @@ mod tests {
         let p = plan(tools.path());
         assert_eq!(p.len(), 1);
         assert_eq!(p[0].id, "docker:img:1");
+    }
+
+    #[test]
+    fn pdks_are_offered_only_when_present_and_removed_on_request() {
+        let tools = tempfile::tempdir().unwrap();
+        let pdks = tools.path().join("pdks");
+        fs::create_dir_all(&pdks).unwrap();
+        assert!(
+            plan(tools.path()).is_empty(),
+            "an empty folder is not offered"
+        );
+        fs::write(pdks.join("sky130A.txt"), "x").unwrap();
+        assert!(plan(tools.path()).iter().any(|i| i.id == "pdks"));
+        let runner = indie_exec::runner::FakeRunner::new(vec![]);
+        let out = apply(&runner, tools.path(), &["pdks".into()]);
+        assert!(out[0].ok, "{}", out[0].message);
+        assert!(!pdks.exists());
     }
 }

@@ -6,7 +6,7 @@
 ;   Only HKCU is written, by indie-path.ps1 (PowerShell, so there is no length limit; NSIS strings are
 ;   cut at about 1000 characters). The old PATH is saved first to HKCU\Software\IndieSilicon\PathBackup.
 ; Uninstall: remove exactly the entry the installer added, then ask, one question each and
-;   "No" by default, before removing the downloaded tools, the engine WSL distros (only the
+;   "No" by default, before removing the downloaded tools, the downloaded PDKs, the engine WSL distros (only the
 ;   ones this app created, named indie-engine-*) and the engine Docker images. Projects are
 ;   never deleted. A silent uninstall (/S) answers No to every question.
 ;
@@ -95,7 +95,12 @@
   nsExec::ExecToLog '"$INSTDIR\indie.exe" engine uninstall-data --tools --yes'
   Pop $0
   indie_skip_tools:
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Also remove the IndieSilicon engine from WSL (the distros named indie-engine-*)?$\r$\n$\r$\nYour other WSL distros are not touched, and neither are your projects." /SD IDNO IDNO indie_skip_wsl
+  IfFileExists "$LOCALAPPDATA\indie\pdks\*.*" 0 indie_skip_pdks
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Also remove the PDKs IndieSilicon downloaded (in $LOCALAPPDATA\indie\pdks, often several GB)?$\r$\n$\r$\nKeep them if you may install IndieSilicon again: a new install uses them without downloading. Your projects are never deleted." /SD IDNO IDNO indie_skip_pdks
+  nsExec::ExecToLog '"$INSTDIR\indie.exe" engine uninstall-data --pdks --yes'
+  Pop $0
+  indie_skip_pdks:
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Also remove the IndieSilicon engine from WSL (the distros named indie-engine-*, with any PDKs installed inside them)?$\r$\n$\r$\nYour other WSL distros are not touched, and neither are your projects." /SD IDNO IDNO indie_skip_wsl
   nsExec::ExecToLog '"$INSTDIR\indie.exe" engine uninstall-data --wsl --yes'
   Pop $0
   indie_skip_wsl:
