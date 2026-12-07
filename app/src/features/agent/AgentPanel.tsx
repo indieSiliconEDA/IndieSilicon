@@ -94,7 +94,7 @@ function TabModel() {
   const options: { label: string; choice: ModelChoice | null }[] = [
     { label: "Default model", choice: null },
     { label: "Anthropic Claude", choice: { provider: "claude" } },
-    ...(ms?.local.models ?? []).map((m) => ({ label: `${m} (this computer)`, choice: { provider: "local" as const, model: m } })),
+    ...(ms?.local.models ?? []).map((m) => ({ label: `${m} (local)`, choice: { provider: "local" as const, model: m } })),
   ];
   const host = ms ? cloudHost(ms.local.base_url) : null;
   if (ms && host && ms.local.configured_model) options.push({ label: `${ms.local.configured_model} (${host})`, choice: { provider: "local", model: ms.local.configured_model, endpoint: ms.local.base_url, allow_remote: true } });

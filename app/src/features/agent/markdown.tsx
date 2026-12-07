@@ -4,6 +4,7 @@
 // and links (shown as text; the webview must never navigate away, so they are not clickable).
 // An unterminated code fence renders as code, so text looks right while it streams.
 
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { Citation } from "../assistant/Sources.tsx";
@@ -46,6 +47,27 @@ function renderInline(text: string, keyPrefix = "i"): ReactNode[] {
   return out;
 }
 
+/** Copies the code of one block. The clipboard may be blocked (then the code stays selectable). */
+function CopyButton({ text }: { text: string }) {
+  const [done, setDone] = useState<"copied" | "failed" | null>(null);
+  const copy = () => {
+    const mark = (r: "copied" | "failed") => {
+      setDone(r);
+      setTimeout(() => setDone(null), 1500);
+    };
+    try {
+      void navigator.clipboard.writeText(text).then(() => mark("copied"), () => mark("failed"));
+    } catch {
+      mark("failed");
+    }
+  };
+  return (
+    <button type="button" className="md-copy" onClick={copy} aria-label="Copy code" title="Copy this code">
+      {done === "copied" ? "Copied" : done === "failed" ? "Copy failed" : "Copy"}
+    </button>
+  );
+}
+
 export function Markdown({ text }: { text: string }) {
   const blocks = parseMarkdown(text);
   return (
@@ -63,9 +85,12 @@ export function Markdown({ text }: { text: string }) {
             );
           case "code":
             return (
-              <pre key={key} className="md-code" data-lang={b.lang || undefined}>
-                <code>{b.text}</code>
-              </pre>
+              <div key={key} className="md-codeblock">
+                <CopyButton text={b.text} />
+                <pre className="md-code" data-lang={b.lang || undefined}>
+                  <code>{b.text}</code>
+                </pre>
+              </div>
             );
           case "list": {
             const items = b.items.map((it, j) => <li key={`${key}-${j}`}>{renderInline(it, `${key}-${j}-`)}</li>);

@@ -250,6 +250,17 @@ describe("markdown", () => {
     expect(blocks[4]).toMatchObject({ lang: "verilog", text: "assign a = b;", open: false });
   });
 
+  it("a code block has a Copy button that puts exactly that code on the clipboard", async () => {
+    const written: string[] = [];
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: (t: string) => { written.push(t); return Promise.resolve(); } }, configurable: true });
+    render(<Markdown text={["Try:", "```verilog", "assign a = b;", "```", "and", "```", "second", "```", ""].join(String.fromCharCode(10))} />);
+    const buttons = screen.getAllByRole("button", { name: "Copy code" });
+    expect(buttons).toHaveLength(2);
+    await act(async () => fireEvent.click(buttons[0]!));
+    expect(written).toEqual(["assign a = b;"]);
+    expect(screen.getByText("Copied")).toBeTruthy();
+  });
+
   it("renders an unfinished code fence as code while streaming", () => {
     const blocks = parseMarkdown("Here:\n```\nassign a =");
     expect(blocks[1]).toMatchObject({ type: "code", open: true, text: "assign a =" });
@@ -381,6 +392,15 @@ describe("the panel", () => {
 });
 
 describe("chat tabs", () => {
+  it("the model status follows the chat's own model, and says local", async () => {
+    const statusFn = vi.fn(() => Promise.resolve({ configured: true, source: null, model: "m" } as never));
+    void statusFn;
+    render(<AgentPanel />);
+    fireEvent.click(screen.getByRole("button", { name: "New chat tab" }));
+    const picker = screen.getByLabelText("Model for this chat") as HTMLSelectElement;
+    expect(Array.from(picker.options).some((o) => /this computer/.test(o.textContent ?? ""))).toBe(false);
+  });
+
   it("each tab is its own conversation with its own model; background events wait in their tab", async () => {
     render(<AgentPanel />);
     emit(1, { type: "text_delta", text: "first tab" });

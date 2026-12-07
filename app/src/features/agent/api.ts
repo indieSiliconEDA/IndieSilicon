@@ -14,7 +14,7 @@ import { tabIdFor } from "../editor/api.ts";
 import type { Problem } from "../problems/api.ts";
 import { getProjectRoot, refreshTree } from "../project/api.ts";
 import { runsStore } from "../runs/api.ts";
-import { addSources, clearSources } from "../assistant/api.ts";
+import { addSources, clearSources, setStatusChoice } from "../assistant/api.ts";
 import { agentBridge } from "./bridge.ts";
 import { initialState, patchEdit, findEdit, nextItemId, reduceEvent } from "./chat.ts";
 import type { AgentState, EditItem } from "./chat.ts";
@@ -66,6 +66,7 @@ export function switchTab(id: string): void {
   chatTabsStore.set({ ...t, active: id, saved });
   agentStore.set(next?.state ?? { ...initialState(), status });
   draftStore.set(next?.draft ?? "");
+  setStatusChoice(t.tabs.find((x) => x.id === id)?.choice ?? null);
   void refreshStatus();
 }
 
@@ -103,6 +104,7 @@ export async function setTabModel(choice: ModelChoice | null): Promise<void> {
   try {
     await agentBridge.setModel(id, choice);
     chatTabsStore.set((t) => ({ ...t, tabs: t.tabs.map((x) => (x.id === id ? { ...x, choice } : x)) }));
+    setStatusChoice(choice);
     await refreshStatus();
   } catch (e) {
     addNotice("error", message(e));

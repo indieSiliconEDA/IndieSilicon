@@ -71,6 +71,14 @@ export async function changeModelStore(): Promise<string | null> {
 }
 
 let lastCheck = 0;
+/** The active chat tab's own model (null: the default). The status describes the model that chat uses. */
+let statusChoice: ModelChoice | null = null;
+
+export function setStatusChoice(choice: ModelChoice | null): void {
+  if (JSON.stringify(choice) === JSON.stringify(statusChoice)) return;
+  statusChoice = choice;
+  void refreshModel();
+}
 
 export async function refreshModel(): Promise<void> {
   // Checks can finish out of order (one asks Ollama, one does not); only the newest one counts,
@@ -78,7 +86,7 @@ export async function refreshModel(): Promise<void> {
   const check = ++lastCheck;
   modelStore.set((s) => ({ ...s, checking: true }));
   try {
-    const status = await assistantBridge.status(getProjectRoot());
+    const status = await assistantBridge.status(getProjectRoot(), statusChoice);
     if (check === lastCheck) modelStore.set((s) => ({ ...s, status, statusError: null, checking: false }));
   } catch (e) {
     if (check === lastCheck) modelStore.set((s) => ({ ...s, statusError: message(e), checking: false }));

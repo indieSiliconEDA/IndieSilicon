@@ -15,7 +15,7 @@ export interface AssistantBridge {
   /** Saves the API key of a cloud endpoint in the OS keychain, for that host only ("" removes it). */
   setEndpointKey(url: string, key: string): Promise<void>;
   /** Read-only: asks the local server what it has. */
-  status(root: string | null): Promise<ModelStatus>;
+  status(root: string | null, choice: ModelChoice | null): Promise<ModelStatus>;
   catalog(): Promise<Catalog>;
   recommend(): Promise<RecommendView>;
   /** Starts a download (only ever from a click). Progress and the result stream through `onPull`. */
@@ -58,7 +58,7 @@ export const tauriAssistantBridge: AssistantBridge = {
     const picked = await open({ directory: true, multiple: false, title });
     return typeof picked === "string" ? picked : null;
   },
-  status: (root) => call("model_status", { root }, parseModelStatus),
+  status: (root, choice) => call("model_status", { root, choice }, parseModelStatus),
   catalog: () => call("model_catalog", {}, parseCatalog),
   recommend: () => call("model_recommend", {}, parseRecommend),
   pull: (root, tag, acceptLicence) => call("model_pull", { root, tag, acceptLicence }, nothing),

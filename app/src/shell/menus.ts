@@ -17,6 +17,7 @@ export const MENUS: { label: string; entries: Entry[] }[] = [
       { command: "editor.saveAll", label: "Save All" },
       { command: "tab.close", label: "Close Tab" },
       { command: "settings.open", label: "Settings" },
+      { command: "onboarding.open", label: "Set up IndieSilicon..." },
     ],
   },
   {

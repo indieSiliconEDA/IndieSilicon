@@ -299,8 +299,21 @@ pub struct RecommendView {
 
 /// Read-only: asks the (loopback) server what it has. Starts, installs and downloads nothing.
 #[tauri::command]
-pub async fn model_status(root: Option<String>) -> Result<ModelStatusView, String> {
-    let (settings, _) = settings_at(root.as_deref());
+pub async fn model_status(
+    root: Option<String>,
+    choice: Option<ModelChoice>,
+) -> Result<ModelStatusView, String> {
+    let (mut settings, _) = settings_at(root.as_deref());
+    // A chat tab with its own model: report that one, like the agent will use it.
+    if let Some(choice) = choice {
+        let own = section_for(choice)?;
+        let project = root
+            .as_deref()
+            .filter(|r| !r.trim().is_empty())
+            .and_then(|r| indie_project::Project::discover(Path::new(r)).ok());
+        let merged = overlay(project.as_ref().and_then(|p| p.manifest.agent.as_ref()), own);
+        settings = AgentSettings::from_env(Some(&merged));
+    }
     let env = blocking(|| Ok(StatusEnv::from_process())).await?;
     let local = indie_model::status(&settings.local, &env).await;
     let claude_configured = blocking(|| {
