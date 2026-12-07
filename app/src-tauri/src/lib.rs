@@ -112,6 +112,7 @@ pub fn run() {
             onboarding::onboarding_wsl_enable,
             onboarding::onboarding_engine_import,
             onboarding::onboarding_setup_everything,
+            onboarding::onboarding_drives,
             onboarding::onboarding_engine_pull,
             onboarding::onboarding_engine_rollback,
             onboarding::onboarding_pdk_list,

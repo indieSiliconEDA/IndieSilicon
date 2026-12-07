@@ -69,7 +69,8 @@ function fake(d: Detect, state: WizardState = FRESH_STATE): Fake {
     enginePull: (i) => act1(`enginePull ${i}`, async () => parseChange(fx["change"])),
     pdkList: async () => parsePdks(fx["pdks"]),
     pdkInstall: (n) => act1(`pdkInstall ${n}`, async () => undefined),
-    setupEverything: () => act1("setupEverything", async () => ({ engine: "indie-engine-1", pdks: ["sky130A"] })),
+    setupEverything: (drive, pdks) => act1(`setupEverything ${drive} ${pdks.join(",")}`, async () => ({ engine: "indie-engine-1", pdks })),
+    drives: async () => [{ path: "F:\\", free_bytes: 50e9, total_bytes: 500e9 }, { path: "C:\\", free_bytes: 20e9, total_bytes: 250e9 }],
     cancel: async () => void f.calls.push("cancel"),
     diagnostics: async (inc) => (f.calls.push(`diagnostics ${inc}`), parseDiag(fx["diagnostics"])),
     updateCheck: async () => parseUpdate({ configured: false, available: false, version: null, notes: null }),
@@ -193,7 +194,7 @@ describe("the wizard", () => {
     expect(await screen.findByRole("heading", { name: "Add the engine" })).toBeTruthy();
     await click("Skip for now");
     expect(await screen.findByRole("heading", { name: "Choose a PDK" })).toBeTruthy();
-    expect(screen.getByText(/SkyWater 130 nm/)).toBeTruthy();
+    expect(screen.getAllByText(/SkyWater 130 nm/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/asap7|nangate45|gt2n|osu025/)).toBeNull();
     await click("Continue");
     expect(screen.getByRole("heading", { name: "Create a project" })).toBeTruthy();
@@ -293,8 +294,15 @@ describe("the wizard", () => {
   it("one click sets up the engine and the Fab PDKs, then the card goes away", async () => {
     const f = fake(detect({ wsl: "ready", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
     await open(f);
+    await waitFor(() => expect(screen.getByRole("option", { name: /F:/ })).toBeTruthy());
+    const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
+    expect(boxes.length).toBeGreaterThan(0);
+    // Untick everything but the first PDK.
+    for (const b of boxes.slice(1)) if (b.checked) fireEvent.click(b);
     await click("Set up everything");
-    expect(f.calls).toContain("setupEverything");
+    const call = f.calls.find((c) => c.startsWith("setupEverything")) ?? "";
+    expect(call.startsWith("setupEverything F:")).toBe(true);
+    expect(call.split(" ")[2]?.split(",")).toHaveLength(1);
     expect(f.disk.steps.engine?.status).toBe("done");
     expect(f.disk.steps.pdk?.status).toBe("done");
     expect(screen.queryByRole("button", { name: "Set up everything" })).toBeNull();

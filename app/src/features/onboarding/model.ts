@@ -192,6 +192,21 @@ export function parseEnable(v: unknown): EnableOutcome {
   return { ok: bool(o, "ok", w), needs_reboot: bool(o, "needs_reboot", w), needs_admin: bool(o, "needs_admin", w), output: str(o, "output", w) };
 }
 
+export interface Drive {
+  path: string;
+  free_bytes: number;
+  total_bytes: number;
+}
+
+export function parseDrives(v: unknown): Drive[] {
+  if (!Array.isArray(v)) throw new Error("drives: expected a list");
+  return v.map((d) => {
+    const o = obj(d, "Drive");
+    if (typeof o["path"] !== "string" || typeof o["free_bytes"] !== "number" || typeof o["total_bytes"] !== "number") throw new Error("Drive: bad shape");
+    return { path: o["path"], free_bytes: o["free_bytes"], total_bytes: o["total_bytes"] };
+  });
+}
+
 export interface EverythingReport {
   engine: string;
   pdks: string[];

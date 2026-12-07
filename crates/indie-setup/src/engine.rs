@@ -217,6 +217,19 @@ pub fn import_wsl(
     version: &str,
     cancel: &CancelToken,
 ) -> Result<ChangeReport> {
+    import_wsl_at(runner, tools_dir, tools_dir, rootfs, version, cancel)
+}
+
+/// [`import_wsl`] with the distro's disk under `install_root` (another drive, say), while the
+/// record stays in `tools_dir`.
+pub fn import_wsl_at(
+    runner: &dyn Runner,
+    tools_dir: &Path,
+    install_root: &Path,
+    rootfs: &Path,
+    version: &str,
+    cancel: &CancelToken,
+) -> Result<ChangeReport> {
     plain(version, "version")?;
     let name = rootfs
         .file_name()
@@ -241,7 +254,7 @@ pub fn import_wsl(
             "a WSL distro named {distro} already exists; use a different version name"
         ));
     }
-    let dir = tools_dir.join("wsl").join(&distro);
+    let dir = install_root.join("wsl").join(&distro);
     fs::create_dir_all(&dir).map_err(|e| EngineError(format!("{}: {e}", dir.display())))?;
     let args = vec![
         "--import".to_string(),

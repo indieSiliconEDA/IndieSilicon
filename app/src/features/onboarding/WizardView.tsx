@@ -18,6 +18,7 @@ import {
   loadWizard,
   markStep,
   pickRootfs,
+  loadDrives,
   setupEverything,
   pullEngine,
   refreshDetect,
@@ -27,7 +28,7 @@ import {
 } from "./api.ts";
 import type { WizardUi } from "./api.ts";
 import { STEP_TITLES, currentStep, formatBytes, isWindows, percent, visibleSteps, wslView } from "./model.ts";
-import type { Detect, StepId } from "./model.ts";
+import type { Detect, Drive, StepId } from "./model.ts";
 import "./onboarding.css";
 
 const pill = (s: WizardUi["state"]["steps"][StepId]) =>
@@ -45,25 +46,71 @@ function Running({ ui, label }: { ui: WizardUi; label: string }) {
   );
 }
 
-/** One click for the engine and every Fab PDK, shown until both are set up. */
+/** Engine download, compressed (the release in crates/indie-setup/src/engine.lock.json). */
+const ENGINE_DOWNLOAD_GB = 2.9;
+/** The engine's disk once imported. */
+const ENGINE_DISK_GB = 10;
+
+/** One click for the engine and the chosen Fab PDKs, on the chosen drive. Shown until the engine is set up. */
 function EverythingCard({ ui, d }: { ui: WizardUi; d: Detect }) {
-  const done = (id: StepId) => ui.state.steps[id]?.status === "done";
-  if (!isWindows(d.os) || (done("engine") && done("pdk"))) return null;
+  const [drives, setDrives] = useState<Drive[]>([]);
+  const [drive, setDrive] = useState("");
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const driveId = useId();
+  useEffect(() => {
+    loadDrives()
+      .then((list) => {
+        setDrives(list);
+        setDrive((cur) => cur || list[0]?.path || "");
+      })
+      .catch(() => undefined);
+    if (wizardStore.get().pdks.length === 0) void loadPdks();
+  }, []);
+  if (!isWindows(d.os) || ui.state.steps.engine?.status === "done") return null;
   const wslReady = d.wsl === "ready";
+  const chosen = picked ?? ui.pdks.map((p) => p.name);
+  const toggle = (name: string) => setPicked(chosen.includes(name) ? chosen.filter((n) => n !== name) : [...chosen, name]);
+  const pdkGb = ui.pdks.filter((p) => chosen.includes(p.name)).reduce((sum, p) => sum + p.size_gb, 0);
+  const needGb = ENGINE_DISK_GB + pdkGb * 1.2;
+  const free = drives.find((x) => x.path === drive)?.free_bytes;
+  const tooSmall = free !== undefined && free < needGb * 1024 ** 3;
   return (
     <Card title="Set up everything (recommended)">
-      <p>
-        One click installs IndieSilicon's own Linux engine (all the chip tools, one tested version) and the four manufacturable PDKs: SkyWater SKY130, GlobalFoundries GF180MCU, IHP SG13G2 and ICsprout 55. Your own Linux distros are not touched. It downloads about 16 GB and needs about 30 GB of free disk; it can be cancelled and resumed.
-      </p>
+      <p>One click installs IndieSilicon's own Linux engine (all the chip tools, one tested version) and the PDKs you tick. Your own Linux distros are not touched. It can be cancelled and resumed.</p>
       {ui.busy === "everything" ? (
         <Running ui={ui} label="Setting up everything" />
       ) : (
-        <div className="wiz__actions">
-          <Button variant="primary" disabled={ui.busy !== null || !wslReady} onClick={() => void setupEverything()}>
-            Set up everything
-          </Button>
-          {!wslReady && <span className="pf-hint">Turn on WSL2 first (the step on the left).</span>}
-        </div>
+        <>
+          <div className="wiz__row">
+            <label htmlFor={driveId}>Install on</label>
+            <select id={driveId} value={drive} onChange={(e) => setDrive(e.target.value)}>
+              {drives.map((x) => (
+                <option key={x.path} value={x.path}>
+                  {x.path} ({formatBytes(x.free_bytes)} free)
+                </option>
+              ))}
+            </select>
+          </div>
+          <fieldset className="wiz__group">
+            <legend>PDKs</legend>
+            {ui.pdks.map((p) => (
+              <label key={p.name} className="wiz__check">
+                <input type="checkbox" checked={chosen.includes(p.name)} onChange={() => toggle(p.name)} />
+                {p.title} <span className="pf-hint">{p.node}, about {p.size_gb} GB</span>
+              </label>
+            ))}
+          </fieldset>
+          <p className="pf-hint">
+            Downloads about {Math.round(ENGINE_DOWNLOAD_GB + pdkGb)} GB and needs about {Math.round(needGb)} GB free{drive ? ` on ${drive}` : ""}. More PDKs can be added later in the PDK step.
+          </p>
+          {tooSmall && <Notice kind="warn" title={`${drive} does not have enough free space.`} />}
+          <div className="wiz__actions">
+            <Button variant="primary" disabled={ui.busy !== null || !wslReady || tooSmall} onClick={() => void setupEverything(drive || null, chosen)}>
+              Set up everything
+            </Button>
+            {!wslReady && <span className="pf-hint">Turn on WSL2 first (the step on the left).</span>}
+          </div>
+        </>
       )}
     </Card>
   );

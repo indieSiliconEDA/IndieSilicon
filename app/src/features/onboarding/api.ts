@@ -8,7 +8,7 @@ import { getProjectRoot, openNewProject } from "../project/api.ts";
 import { getSettings, saveSettings } from "../settings/api.ts";
 import { onboardingBridge } from "./bridge.ts";
 import { FRESH_STATE, applyDetect, setStep } from "./model.ts";
-import type { DiagSummary, Detect, EnableOutcome, PdkInfo, Progress, StepId, UpdateInfo, WizardState } from "./model.ts";
+import type { DiagSummary, Detect, Drive, EnableOutcome, PdkInfo, Progress, StepId, UpdateInfo, WizardState } from "./model.ts";
 
 export const WIZARD_TAB = { id: "onboarding", kind: "onboarding", title: "Set up IndieSilicon" } as const;
 
@@ -125,11 +125,13 @@ async function useEngine(kind: "wsl" | "docker", name: string): Promise<void> {
 }
 
 /** One click: the pinned engine and every Fab PDK. Marks the engine and PDK steps done. */
-export const setupEverything = (): Promise<void> =>
-  runStep("everything", () => onboardingBridge().setupEverything(), async (r) => {
+export const loadDrives = (): Promise<Drive[]> => onboardingBridge().drives();
+
+export const setupEverything = (drive: string | null, pdks: string[]): Promise<void> =>
+  runStep("everything", () => onboardingBridge().setupEverything(drive, pdks), async (r) => {
     await useEngine("wsl", r.engine);
     await markStep("engine", "done", r.engine);
-    await markStep("pdk", "done", r.pdks.join(", "));
+    if (r.pdks.length > 0) await markStep("pdk", "done", r.pdks.join(", "));
     await loadPdks();
     await refreshDetect();
   });

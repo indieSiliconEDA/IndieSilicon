@@ -389,6 +389,51 @@ pub async fn onboarding_engine_rollback() -> Result<Engine, String> {
 
 // ---------------------------------------------------------------- set up everything
 
+/// A fixed drive the engine and PDKs can go on.
+#[derive(Debug, Serialize)]
+pub struct Drive {
+    pub path: String,
+    pub free_bytes: u64,
+    pub total_bytes: u64,
+}
+
+/// Local, non-removable drives, most free space first.
+#[tauri::command]
+pub fn onboarding_drives() -> Vec<Drive> {
+    let disks = sysinfo::Disks::new_with_refreshed_list();
+    let mut out: Vec<Drive> = disks
+        .list()
+        .iter()
+        .filter(|d| !d.is_removable() && d.total_space() > 0)
+        .map(|d| Drive {
+            path: d.mount_point().to_string_lossy().into_owned(),
+            free_bytes: d.available_space(),
+            total_bytes: d.total_space(),
+        })
+        .collect();
+    out.sort_by_key(|d| std::cmp::Reverse(d.free_bytes));
+    out.dedup_by(|a, b| a.path == b.path);
+    out
+}
+
+/// Where the one-click setup puts the engine: `<drive>\IndieSilicon`, or the tools folder.
+fn install_root(drive: Option<&str>) -> Result<PathBuf, String> {
+    match drive.map(str::trim).filter(|d| !d.is_empty()) {
+        None => tools_dir(),
+        Some(d) => {
+            let root = Path::new(d);
+            if !root.is_absolute()
+                || !onboarding_drives()
+                    .iter()
+                    .any(|x| Path::new(&x.path) == root)
+            {
+                return Err(format!("{d} is not a local drive"));
+            }
+            Ok(root.join("IndieSilicon"))
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 pub struct EverythingReport {
     pub engine: String,
@@ -403,17 +448,24 @@ pub struct EverythingReport {
 pub async fn onboarding_setup_everything(
     app: AppHandle,
     state: State<'_, OnboardingState>,
+    drive: Option<String>,
+    pdks: Vec<String>,
 ) -> Result<EverythingReport, String> {
     let cfg = config_dir(&app)?;
     step(&state, move |cancel| {
         let lock = indie_setup::engine_release::pinned()
             .ok_or("this build has no engine release pinned yet")?;
+        let offered = onboarding_pdk_list();
+        if let Some(bad) = pdks.iter().find(|n| !offered.iter().any(|p| &p.name == *n)) {
+            return Err(format!("'{bad}' is not a PDK the wizard installs"));
+        }
         let tools = tools_dir()?;
+        let root = install_root(drive.as_deref())?;
         let current = engine::load_record(&tools).current;
         let engine_name = match current.filter(|e| e.version == lock.version) {
             Some(e) => e.name,
             None => {
-                let dl = tools.join("downloads");
+                let dl = root.join("downloads");
                 let mut last = 0u8;
                 let archive = indie_setup::engine_release::fetch(
                     &lock,
@@ -445,9 +497,15 @@ pub async fn onboarding_setup_everything(
                     None,
                     None,
                 );
-                let report =
-                    engine::import_wsl(&SystemRunner, &tools, &archive, &lock.version, &cancel)
-                        .map_err(|e| e.0)?;
+                let report = engine::import_wsl_at(
+                    &SystemRunner,
+                    &tools,
+                    &root,
+                    &archive,
+                    &lock.version,
+                    &cancel,
+                )
+                .map_err(|e| e.0)?;
                 let _ = std::fs::remove_file(&archive);
                 report.engine.name
             }
@@ -471,8 +529,8 @@ pub async fn onboarding_setup_everything(
             lean: true,
             ..Default::default()
         };
-        let mut pdks = Vec::new();
-        for p in onboarding_pdk_list() {
+        let mut done = Vec::new();
+        for p in offered.into_iter().filter(|p| pdks.contains(&p.name)) {
             if cancel.is_cancelled() {
                 return Err("cancelled".into());
             }
@@ -492,11 +550,11 @@ pub async fn onboarding_setup_everything(
                 })
                 .map_err(|e| format!("{}: {e}", p.title))?;
             }
-            pdks.push(p.name);
+            done.push(p.name);
         }
         Ok(EverythingReport {
             engine: engine_name,
-            pdks,
+            pdks: done,
         })
     })
     .await
