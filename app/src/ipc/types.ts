@@ -103,6 +103,8 @@ export interface ProjectInfo {
   has_sim?: boolean;
   /** `[test]` (cocotb) is set up. */
   has_tests?: boolean;
+  /** The testbench top module (`[sim] top`). */
+  sim_top?: string | null;
 }
 
 export type StageId = "design" | "verify" | "synthesize" | "implement" | "analyze";

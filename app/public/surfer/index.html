@@ -7,6 +7,7 @@
                         {ns: "indie-surfer", kind: "inject", payload: <Surfer Message as a JSON string>}
                         {ns: "indie-surfer", kind: "load",   url: "<waveform URL>", keep: "Clear" | "KeepAll"}
        here -> parent   {ns: "indie-surfer", kind: "ready"}
+                        {ns: "indie-surfer", kind: "fit"}   (F pressed in the viewer, not while typing)
                         {ns: "indie-surfer", kind: "wcp",    payload: <WCP server message>}
                         {ns: "indie-surfer", kind: "error",  message}
 
@@ -42,6 +43,14 @@
         post({ kind: "error", message: String(msg) });
       };
       window.surfer_notify_host = function () {};
+      // F fits the whole waveform. Skipped while a text box (Surfer's filters) has the focus.
+      window.addEventListener("keydown", function (e) {
+        var typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+        if (typing || e.ctrlKey || e.altKey || e.metaKey || (e.key !== "f" && e.key !== "F")) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        post({ kind: "fit" });
+      }, true);
       window.vscode_show_open_dialog = function () {};
     </script>
 

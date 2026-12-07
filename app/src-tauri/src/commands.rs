@@ -48,6 +48,8 @@ pub struct ProjectInfo {
     pub has_sim: bool,
     /// `[test]` (cocotb) is set up: without `[sim]`, Run runs these tests.
     pub has_tests: bool,
+    /// The simulation testbench's top module (`[sim] top`), if any.
+    pub sim_top: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -101,6 +103,7 @@ fn project_info(ws: &Workspace) -> ProjectInfo {
         top: ws.project.manifest.project.top.clone(),
         has_sim: ws.project.manifest.sim.is_some(),
         has_tests: ws.project.manifest.test.is_some(),
+        sim_top: ws.project.manifest.sim.as_ref().map(|s| s.top.clone()),
         backends: ws
             .toolchain
             .backends()
@@ -179,6 +182,51 @@ pub async fn write_file(
         files::write_file(ws.project.root(), &path, &contents).map_err(|e| err_chain(&e))
     })
     .await
+}
+
+/// Creates an empty file or folder (human action from the Explorer). Never overwrites.
+#[tauri::command]
+pub async fn fs_create(state: State<'_, AppState>, path: String, dir: bool) -> Result<(), String> {
+    let ws = state.workspace()?;
+    blocking(move || files::create_entry(ws.project.root(), &path, dir).map_err(|e| err_chain(&e)))
+        .await
+}
+
+/// Renames or moves a file or folder inside the project. Never overwrites.
+#[tauri::command]
+pub async fn fs_rename(state: State<'_, AppState>, from: String, to: String) -> Result<(), String> {
+    let ws = state.workspace()?;
+    blocking(move || files::rename_entry(ws.project.root(), &from, &to).map_err(|e| err_chain(&e)))
+        .await
+}
+
+/// Deletes a file or folder after the person confirmed.
+#[tauri::command]
+pub async fn fs_delete(state: State<'_, AppState>, path: String) -> Result<(), String> {
+    let ws = state.workspace()?;
+    blocking(move || files::delete_entry(ws.project.root(), &path).map_err(|e| err_chain(&e))).await
+}
+
+/// Makes the module in `path` the design top (`role` "design") or the simulation testbench top
+/// ("testbench"), writes indie.toml and reopens the project. Returns the new project info.
+#[tauri::command]
+pub async fn set_top_module(
+    state: State<'_, AppState>,
+    path: String,
+    role: String,
+) -> Result<ProjectInfo, String> {
+    let ws = state.workspace()?;
+    let root = ws.project.root().to_path_buf();
+    {
+        let root = root.clone();
+        blocking(move || {
+            files::set_top(&root, &path, &role)
+                .map(|_| ())
+                .map_err(|e| err_chain(&e))
+        })
+        .await?;
+    }
+    open_project(state, root.to_string_lossy().into_owned()).await
 }
 
 /// Runs the core operation and returns what the UI needs. Pure of Tauri so it can be

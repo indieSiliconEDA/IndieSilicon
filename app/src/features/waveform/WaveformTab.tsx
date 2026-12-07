@@ -10,7 +10,7 @@ import { clearNotice, publishView, setNotice, useWaveforms } from "./api.ts";
 import type { WaveformView } from "./api.ts";
 import { VIEWER_URL, waveformBridge } from "./bridge.ts";
 import type { WaveformFile } from "./bridge.ts";
-import { createControl, iframeTransport } from "./control.ts";
+import { HOST_NS, createControl, iframeTransport } from "./control.ts";
 import { formatTicks, parseTimeToTicks } from "./time.ts";
 
 import "../viewer-chrome.css";
@@ -54,6 +54,17 @@ export function WaveformTab({ tab }: { tab: TabDescriptor }) {
       cancelled = true;
     };
   }, [path, attempt]);
+
+  // F pressed inside the viewer: its host page posts "fit" (keys inside the frame never reach this page).
+  useEffect(() => {
+    if (!view) return;
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data as { ns?: string; kind?: string } | null;
+      if (e.source === iframe.current?.contentWindow && d?.ns === HOST_NS && d.kind === "fit") void view.control.zoomToFit().catch(() => undefined);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [view]);
 
   // 2. Once the iframe exists: connect the control, publish it, load the file.
   const file = phase.kind === "ready" ? phase.file : null;
@@ -114,7 +125,16 @@ export function WaveformTab({ tab }: { tab: TabDescriptor }) {
 
   if (!path) {
     return (
-      <div className="wf vw ui-scope">
+      <div
+      className="wf vw ui-scope"
+      onKeyDown={(e) => {
+        const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+        if (!typing && !e.ctrlKey && !e.altKey && !e.metaKey && (e.key === "f" || e.key === "F")) {
+          e.preventDefault();
+          fit();
+        }
+      }}
+    >
         <div className="vw-state">
           <EmptyState
             icon={<icons.AudioWaveform size={32} />}
@@ -170,6 +190,8 @@ export function WaveformTab({ tab }: { tab: TabDescriptor }) {
   }
 
   const ready = !!view && !loading;
+  // F fits the waveform: from the toolbar here, or from inside the viewer (its host page posts "fit").
+  const fit = () => view && run(() => view.control.zoomToFit());
   return (
     <div className="wf vw ui-scope">
       <div className="vw-bar" role="toolbar" aria-label="Waveform">
@@ -196,7 +218,7 @@ export function WaveformTab({ tab }: { tab: TabDescriptor }) {
           {maximised ? <icons.Minimize2 size={14} aria-hidden="true" /> : <icons.Maximize2 size={14} aria-hidden="true" />}
           {maximised ? "Restore panels" : "Maximise viewer"}
         </Button>
-        <Button variant="ghost" disabled={!ready} onClick={() => view && run(() => view.control.zoomToFit())}>
+        <Button variant="ghost" disabled={!ready} onClick={fit} title="Fit the whole waveform (F)">
           <icons.Maximize size={14} aria-hidden="true" />
           Fit
         </Button>

@@ -101,8 +101,7 @@ function TabModel() {
   if (!options.some((o) => keyOf(o.choice) === keyOf(choice))) options.push({ label: choice?.model ?? "Custom", choice });
   return (
     <div className="agent-tabmodel">
-      <label htmlFor="agent-tab-model">Model for this chat</label>
-      <select id="agent-tab-model" value={keyOf(choice)} onChange={(e) => void setTabModel(options.find((o) => keyOf(o.choice) === e.target.value)?.choice ?? null)}>
+      <select id="agent-tab-model" aria-label="Model for this chat" title="Model for this chat" value={keyOf(choice)} onChange={(e) => void setTabModel(options.find((o) => keyOf(o.choice) === e.target.value)?.choice ?? null)}>
         {options.map((o) => (
           <option key={keyOf(o.choice)} value={keyOf(o.choice)}>
             {o.label}
@@ -160,7 +159,7 @@ export function ExplainStrip() {
   if (problems.length === 0 && !failed) return null;
   const shown = problems.filter((p) => p.severity !== "note").slice(0, 8);
   return (
-    <details className="agent-explain" open>
+    <details className="agent-explain">
       <summary>
         Explain this
         <span className="agent-explain__count">{problems.length > 0 ? `${problems.length} problem${problems.length === 1 ? "" : "s"}` : "failed run"}</span>
@@ -225,6 +224,7 @@ function Composer() {
           <input type="checkbox" checked={showPrivacy} onChange={(e) => setShowPrivacy(e.target.checked)} />
           What will be sent?
         </label>
+        <TabModel />
         {busy ? (
           <Button className="agent-stop" onClick={() => void stopTurn()}>
             <icons.Square size={12} aria-hidden="true" /> Stop
@@ -305,7 +305,6 @@ export function AgentPanel() {
         </Button>
       </div>
       <ChatTabs />
-      <TabModel />
       <ModelStatusLine />
       {status === null ? (
         <div className="pv__pad">

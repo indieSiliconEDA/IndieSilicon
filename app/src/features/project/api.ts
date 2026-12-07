@@ -60,6 +60,49 @@ export async function refreshTree(): Promise<void> {
   }
 }
 
+/** A path inside the project for the backend: `/`-separated, relative to the root when possible. */
+function rel(path: string): string {
+  const root = getProjectRoot()?.replace(/\\/g, "/").replace(/\/$/, "");
+  const p = path.replace(/\\/g, "/");
+  return root && p.toLowerCase().startsWith(`${root.toLowerCase()}/`) ? p.slice(root.length + 1) : p;
+}
+
+/** The folder a path is in (`""` is the project root). */
+export function parentOf(path: string): string {
+  const r = rel(path);
+  const i = r.lastIndexOf("/");
+  return i < 0 ? "" : r.slice(0, i);
+}
+
+const join = (dir: string, name: string): string => (dir ? `${rel(dir)}/${name}` : name);
+
+/** Explorer actions. Each re-reads the tree; errors reject with the backend's message. */
+export async function createEntry(dir: string, name: string, folder: boolean): Promise<string> {
+  const path = join(dir, name.trim());
+  await api.createEntry(path, folder);
+  await refreshTree();
+  return path;
+}
+
+export async function renameEntry(path: string, name: string): Promise<string> {
+  const to = join(parentOf(path), name.trim());
+  await api.renameEntry(rel(path), to);
+  await refreshTree();
+  return to;
+}
+
+export async function deleteEntry(path: string): Promise<void> {
+  await api.deleteEntry(rel(path));
+  await refreshTree();
+}
+
+/** Makes the module in `path` the design top or the testbench top (writes indie.toml). */
+export async function setTopModule(path: string, role: "design" | "testbench"): Promise<void> {
+  const info = await api.setTopModule(rel(path), role);
+  projectStore.set((s) => ({ ...s, info }));
+  await refreshTree();
+}
+
 /** Shows the native folder picker, then opens the chosen project. */
 export async function pickAndOpenProject(): Promise<boolean> {
   const dir = await api.pickDirectory("Open an IndieSilicon project folder");

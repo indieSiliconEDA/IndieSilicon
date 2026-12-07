@@ -1,13 +1,14 @@
 // New Project ends with the top module open in the editor and the Design stage in front.
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { currentStage, setStage } from "../../core/layout.ts";
 import { tabsStore } from "../../core/tabs.ts";
 import { setApi } from "../../ipc/index.ts";
 import type { IndieApi, TreeNode } from "../../ipc/index.ts";
 import { NewProjectDialog } from "./NewProjectForm.tsx";
+import { ProjectSideBar } from "./ProjectTree.tsx";
 import { BackendsStatus } from "./StatusItems.tsx";
 import { newProjectStore, openNewProject, projectStore } from "./api.ts";
 
@@ -61,5 +62,56 @@ describe("backend status items", () => {
     expect(container.textContent).not.toMatch(/docker/);
     expect(screen.getByText("native unavailable").className).toContain("sb-item--error");
     expect(container.textContent).not.toMatch(/tapeout|manufactur/i);
+  });
+});
+
+describe("Explorer right-click menu", () => {
+  const INFO = { name: "my_counter", root: ROOT, top: "counter", backends: [], has_sim: true, has_tests: false, sim_top: "tb_counter" };
+  function setup() {
+    const fake = {
+      projectTree: vi.fn(() => Promise.resolve(TREE)),
+      readFile: vi.fn(() => Promise.resolve("")),
+      createEntry: vi.fn(() => Promise.resolve()),
+      renameEntry: vi.fn(() => Promise.resolve()),
+      deleteEntry: vi.fn(() => Promise.resolve()),
+      setTopModule: vi.fn(() => Promise.resolve({ ...INFO, top: "adder" })),
+    };
+    setApi(fake as unknown as IndieApi);
+    projectStore.set({ info: INFO, tree: TREE, loading: false, error: null });
+    render(<ProjectSideBar />);
+    fireEvent.click(screen.getByRole("button", { name: "rtl" }));
+    return fake;
+  }
+
+  it("renames, deletes and sets the tops with project-relative paths, and shows what runs", async () => {
+    const fake = setup();
+    expect(screen.getByText(/Design top:/).textContent).toMatch(/counter.*Testbench: tb_counter/);
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: "adder.v" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Rename..." }));
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "alu.v" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Rename" })));
+    expect(fake.renameEntry).toHaveBeenCalledWith("rtl/adder.v", "rtl/alu.v");
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: "adder.v" }));
+    await act(async () => fireEvent.click(screen.getByRole("menuitem", { name: "Set as design top module" })));
+    expect(fake.setTopModule).toHaveBeenCalledWith("rtl/adder.v", "design");
+    expect(projectStore.get().info?.top).toBe("adder");
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: "adder.v" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete..." }));
+    expect(screen.getByText(/cannot be undone/)).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
+    expect(fake.deleteEntry).toHaveBeenCalledWith("rtl/adder.v");
+  });
+
+  it("a new file goes in the folder that was right-clicked; a folder has no top-module items", async () => {
+    const fake = setup();
+    fireEvent.contextMenu(screen.getByRole("button", { name: "rtl" }));
+    expect(screen.queryByRole("menuitem", { name: /top module/ })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "New file..." }));
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "alu.v" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Create" })));
+    expect(fake.createEntry).toHaveBeenCalledWith("rtl/alu.v", false);
   });
 });

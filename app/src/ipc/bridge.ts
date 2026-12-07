@@ -46,6 +46,14 @@ export interface IndieApi {
   readFile(path: string): Promise<string>;
   /** For the human's editor only. The agent never writes through this. */
   writeFile(path: string, contents: string): Promise<void>;
+  /** Explorer: an empty file or folder (never overwrites). */
+  createEntry(path: string, dir: boolean): Promise<void>;
+  /** Explorer: rename or move inside the project (never overwrites). */
+  renameEntry(from: string, to: string): Promise<void>;
+  /** Explorer: delete a file or folder, after the person confirmed. */
+  deleteEntry(path: string): Promise<void>;
+  /** Makes the module in `path` the design top or the testbench top; returns the reopened project. */
+  setTopModule(path: string, role: "design" | "testbench"): Promise<ProjectInfo>;
   /**
    * Runs an operation. `runId` is chosen by the caller so it can cancel before this
    * resolves. Rejects when the operation could not run at all.
@@ -95,6 +103,10 @@ export const tauriApi: IndieApi = {
       return v;
     }),
   writeFile: (path, contents) => call("write_file", { path, contents }, () => undefined),
+  createEntry: (path, dir) => call("fs_create", { path, dir }, () => undefined),
+  renameEntry: (from, to) => call("fs_rename", { from, to }, () => undefined),
+  deleteEntry: (path) => call("fs_delete", { path }, () => undefined),
+  setTopModule: (path, role) => call("set_top_module", { path, role }, parseProjectInfo),
   runOp: (op, runId) => call("run_op", { op, runId }, (v) => parseRunRecord(v)),
   cancelOp: (runId) => call("cancel_op", { runId }, (v) => v === true),
   doctor: () => call("doctor", {}, parseDoctorReport),
@@ -157,6 +169,10 @@ export const api: IndieApi = {
   projectTree: () => current.projectTree(),
   readFile: (...a) => current.readFile(...a),
   writeFile: (...a) => current.writeFile(...a),
+  createEntry: (...a) => current.createEntry(...a),
+  renameEntry: (...a) => current.renameEntry(...a),
+  deleteEntry: (...a) => current.deleteEntry(...a),
+  setTopModule: (...a) => current.setTopModule(...a),
   runOp: (...a) => current.runOp(...a),
   cancelOp: (...a) => current.cancelOp(...a),
   doctor: () => current.doctor(),

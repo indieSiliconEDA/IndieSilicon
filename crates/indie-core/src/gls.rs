@@ -142,12 +142,7 @@ fn run(
     });
     ctx.diagnostics.extend(diags);
 
-    for wave in ["waves.vcd", "waves.fst", "dump.vcd"] {
-        let p = dir.join(wave);
-        if p.is_file() {
-            ctx.artifacts.push(p);
-        }
-    }
+    ctx.artifacts.extend(crate::sim::wave_files(&dir));
     ctx.metrics
         .insert("verdict".into(), serde_json::to_value(verdict)?);
     ctx.metrics.insert("simulator".into(), "vvp".into());

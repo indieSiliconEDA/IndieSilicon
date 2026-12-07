@@ -90,8 +90,13 @@
   row-gap: var(--space-1);
 }
 .logs__find {
-  flex: 0 1 220px;
-  min-width: 120px;
+  flex: 0 1 260px;
+  min-width: 190px; /* room for "Find in log" next to the two arrows */
+}
+.logs__hint {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
 .logs__note {
   flex-shrink: 0;

@@ -2,6 +2,9 @@
    (features/panel/panel.css). The old `.tree*` rules in styles/app.css are no longer used. */
 
 .pt-tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   padding-bottom: var(--space-3);
 }
 .pt-actions {
@@ -65,4 +68,24 @@
 .pt-form input,
 .pt-form select {
   font-weight: 400;
+}
+
+/* Right-click menu of the Explorer, at the pointer. */
+.pt-ctx {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+}
+.pt-tops {
+  margin: auto 0 0; /* the bottom of the Explorer */
+  padding: var(--space-1) var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.pt-mono {
+  font-family: var(--font-code);
+  color: var(--fg);
 }

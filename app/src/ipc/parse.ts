@@ -231,6 +231,7 @@ export function parseProjectInfo(v: unknown, where = "ProjectInfo"): ProjectInfo
     backends: list(o, "backends", where, parseBackendStatus),
     has_sim: o["has_sim"] !== false,
     has_tests: o["has_tests"] === true,
+    sim_top: typeof o["sim_top"] === "string" ? o["sim_top"] : null,
   };
 }
 

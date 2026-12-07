@@ -38,7 +38,7 @@ export {
 // U5a (viewers: waveform, schematic, flow graph and config, layout, trace).
 export { ArrowLeft, ArrowRight, AudioWaveform, CircuitBoard, CircleHelp, Ellipsis, Eraser, ExternalLink, ImageOff, Maximize, Maximize2, Minimize2, Save, Waypoints, Workflow, ZoomIn, ZoomOut } from "lucide-react";
 // U5b (panels and pages).
-export { Clock, CircleDashed, File, Folder, MessageSquare, Minus, Stethoscope } from "lucide-react";
+export { Clock, CircleDashed, File, FilePlus, Folder, MessageSquare, Minus, Stethoscope } from "lucide-react";
 export type { LucideIcon as IconType } from "lucide-react";
 // U3b (Tasks panel, Synthesis and Signoff browsers).
 export { Circle, CircleSlash, LoaderCircle, Network, RotateCcw, ShieldCheck, SkipForward } from "lucide-react";

@@ -311,7 +311,10 @@ pub async fn model_status(
             .as_deref()
             .filter(|r| !r.trim().is_empty())
             .and_then(|r| indie_project::Project::discover(Path::new(r)).ok());
-        let merged = overlay(project.as_ref().and_then(|p| p.manifest.agent.as_ref()), own);
+        let merged = overlay(
+            project.as_ref().and_then(|p| p.manifest.agent.as_ref()),
+            own,
+        );
         settings = AgentSettings::from_env(Some(&merged));
     }
     let env = blocking(|| Ok(StatusEnv::from_process())).await?;

@@ -242,6 +242,7 @@ fn ipc_fixtures_doctor_and_project() {
             backends: report.backends.clone(),
             has_sim: true,
             has_tests: false,
+            sim_top: Some("tb_counter".into()),
         },
     );
     check(

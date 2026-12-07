@@ -182,6 +182,11 @@ export function LogsPanel() {
             {waveAction.label}
           </Button>
         )}
+        {latest && !running && !waveAction && lastRecord?.op === "sim" && (
+          <span className="logs__hint" title="Add $dumpfile(&quot;waves.vcd&quot;); $dumpvars(0, <testbench>); to the testbench's initial block">
+            No waveform: the testbench has no $dumpfile
+          </span>
+        )}
         {showSchematic && (
           <button type="button" className="link-btn" onClick={() => void openSchematic({ refresh: true })}>
             Schematic

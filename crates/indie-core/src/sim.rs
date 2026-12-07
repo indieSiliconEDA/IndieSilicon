@@ -196,12 +196,7 @@ fn run_with(
     });
     ctx.diagnostics.extend(diags);
 
-    for wave in ["waves.vcd", "waves.fst", "dump.vcd"] {
-        let p = dir.join(wave);
-        if p.is_file() {
-            ctx.artifacts.push(p);
-        }
-    }
+    ctx.artifacts.extend(wave_files(&dir));
     let mut coverage_total = None;
     if let Some(cov_tool) = &coverage_run
         && !out.cancelled
@@ -348,4 +343,43 @@ fn built_binary(verilator: &ResolvedTool, host_path: &Path) -> Result<ResolvedTo
 fn resolve_tb_path(tool: &ResolvedTool, root: &Path, printed: &str) -> std::path::PathBuf {
     let p = tool.host_path(printed);
     if p.is_relative() { root.join(p) } else { p }
+}
+
+/// Every waveform the run wrote in its folder (`$dumpfile` may use any name), `waves.*` first.
+pub(crate) fn wave_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut out: Vec<_> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            p.is_file()
+                && p.extension()
+                    .is_some_and(|e| e.eq_ignore_ascii_case("vcd") || e.eq_ignore_ascii_case("fst"))
+        })
+        .collect();
+    out.sort_by_key(|p| (!p.file_stem().is_some_and(|s| s == "waves"), p.clone()));
+    out
+}
+
+#[cfg(test)]
+mod wave_tests {
+    #[test]
+    fn any_vcd_or_fst_counts_and_waves_comes_first() {
+        let d = tempfile::tempdir().unwrap();
+        for f in [
+            "waveform.vcd",
+            "waves.vcd",
+            "trace.FST",
+            "log.txt",
+            "a.vcd.bak",
+        ] {
+            std::fs::write(d.path().join(f), "").unwrap();
+        }
+        let names: Vec<_> = super::wave_files(d.path())
+            .iter()
+            .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(names, ["waves.vcd", "trace.FST", "waveform.vcd"]);
+    }
 }
