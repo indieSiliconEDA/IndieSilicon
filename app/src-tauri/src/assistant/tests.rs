@@ -243,7 +243,30 @@ fn payload(run: u64, ts_ms: u64, e: &AutopilotEvent) -> Value {
 }
 
 fn status_view(provider: &'static str, state: State, step: NextStep, models: &[&str]) -> Value {
-    let local = indie_model::Status {
+    let local = local_status(provider, state, step, models);
+    let view = ModelStatusView {
+        provider,
+        model: if provider == "local" {
+            "qwen2.5-coder:7b".into()
+        } else {
+            "claude-sonnet-5-5".into()
+        },
+        claude_model: "claude-sonnet-5-5".into(),
+        claude_configured: true,
+        allow_remote: state == State::EndpointNotAllowed,
+        local,
+        ollama: None,
+    };
+    serde_json::to_value(view).unwrap()
+}
+
+fn local_status(
+    provider: &str,
+    state: State,
+    step: NextStep,
+    models: &[&str],
+) -> indie_model::Status {
+    indie_model::Status {
         state,
         ollama_installed: state != State::OllamaMissing,
         ollama_path: (state != State::OllamaMissing)
@@ -281,21 +304,7 @@ fn status_view(provider: &'static str, state: State, step: NextStep, models: &[&
             _ => None,
         },
         next_step: step,
-    };
-    let view = ModelStatusView {
-        provider,
-        model: if provider == "local" {
-            "qwen2.5-coder:7b".into()
-        } else {
-            "claude-sonnet-5-5".into()
-        },
-        claude_model: "claude-sonnet-5-5".into(),
-        claude_configured: true,
-        allow_remote: state == State::EndpointNotAllowed,
-        local,
-        ollama: None,
-    };
-    serde_json::to_value(view).unwrap()
+    }
 }
 
 fn step(message: &str, url: Option<&str>, action: Option<&str>, tag: Option<&str>) -> NextStep {
@@ -580,6 +589,39 @@ fn assistant_fixtures_match_what_the_webview_parses() {
                 step("Ready.", None, None, None),
                 &["qwen2.5-coder:7b"],
             ),
+        ),
+        (
+            // A cloud model answers; the Ollama on this computer is reported beside it.
+            "status_remote_default",
+            serde_json::to_value(ModelStatusView {
+                provider: "local",
+                model: "vendor/coder".into(),
+                claude_model: "claude-sonnet-5-5".into(),
+                claude_configured: false,
+                allow_remote: true,
+                local: indie_model::Status {
+                    base_url: "https://integrate.api.nvidia.com/v1".into(),
+                    configured_model: "vendor/coder".into(),
+                    ..local_status(
+                        "local",
+                        State::EndpointNotAllowed,
+                        step("Remote endpoint.", None, None, None),
+                        &[],
+                    )
+                },
+                ollama: Some(local_status(
+                    "local",
+                    State::Ready,
+                    step(
+                        "Ready: qwen2.5-coder:7b answers on this machine.",
+                        None,
+                        None,
+                        None,
+                    ),
+                    &["qwen2.5-coder:7b"],
+                )),
+            })
+            .unwrap(),
         ),
         ("catalog", serde_json::to_value(catalog_view()).unwrap()),
         (
