@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
-      contents: read
+      contents: write # the engine release (WSL rootfs parts)
       packages: write
     steps:
       - uses: actions/checkout@v4
@@ -73,14 +73,6 @@ jobs:
           bash engine/export-wsl.sh "$LOCAL_TAG" "$RUNNER_TEMP/indie-engine-rootfs.tar.gz"
           ls -l "$RUNNER_TEMP/indie-engine-rootfs.tar.gz"
 
-      - name: Upload WSL rootfs
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: indie-engine-rootfs
-          path: ${{ runner.temp }}/indie-engine-rootfs.tar.gz
-          retention-days: 30
-
       - name: Log in to GHCR
         if: github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
@@ -103,3 +95,33 @@ jobs:
           IMAGE_LC="${IMAGE,,}"
           docker tag "$LOCAL_TAG" "$IMAGE_LC:$VERSION"
           docker push "$IMAGE_LC:$VERSION"
+
+      # The app downloads these parts, checks every sha256, joins them and runs `wsl --import`
+      # (crates/indie-setup). Release assets are capped at 2 GiB, hence the parts.
+      - name: Publish the WSL rootfs as a release (main only)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          full=indie-engine-rootfs.tar.gz
+          sha=$(sha256sum "$full" | cut -d' ' -f1)
+          size=$(stat -c %s "$full")
+          split -b 1900M -d -a 2 "$full" "indie-engine-$VERSION.tar.gz.part"
+          rm "$full"
+          python3 - "$VERSION" "$sha" "$size" <<'PY'
+          import hashlib, json, os, sys
+          version, sha, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
+          parts = []
+          for name in sorted(n for n in os.listdir(".") if n.startswith(f"indie-engine-{version}.tar.gz.part")):
+              h = hashlib.sha256()
+              with open(name, "rb") as f:
+                  for block in iter(lambda: f.read(1 << 20), b""):
+                      h.update(block)
+              parts.append({"name": name, "size": os.path.getsize(name), "sha256": h.hexdigest()})
+          json.dump({"version": version, "sha256": sha, "size": size, "parts": parts}, open("engine-manifest.json", "w"), indent=2)
+          PY
+          cat engine-manifest.json
+          gh release create "engine-$VERSION" --repo "$GITHUB_REPOSITORY" --latest=false             --title "Engine $VERSION"             --notes "IndieSilicon engine (WSL2 rootfs). The app downloads and checks these parts itself; see engine-manifest.json."             indie-engine-"$VERSION".tar.gz.part* engine-manifest.json
