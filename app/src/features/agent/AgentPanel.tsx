@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import { relativeTo } from "../../core/paths.ts";
-import { runCommand } from "../../core/registry.ts";
 import { Button, ProgressBar, icons } from "../../ui/index.ts";
 import { openModelManager, useModel } from "../assistant/api.ts";
 import type { ModelChoice } from "../assistant/types.ts";
@@ -40,7 +39,7 @@ export function NoKeyState() {
           <strong>A cloud provider</strong>: OpenAI, Google Gemini or OpenRouter, with your own API key.
         </li>
         <li>
-          <strong>Anthropic Claude</strong>: with your own API key, saved under Settings or with <span className="agent-mono">indie auth login</span>.
+          <strong>Anthropic Claude</strong>: with your own API key (<span className="agent-mono">indie auth login</span> also saves one).
         </li>
       </ul>
       <p className="agent-muted">API keys are stored in your operating system's keychain.</p>
@@ -52,10 +51,6 @@ export function NoKeyState() {
       <div className="agent-nokey__actions">
         <Button variant="primary" onClick={openModelManager}>
           Choose a model
-        </Button>
-        <Button onClick={() => void runCommand("settings.open")}>
-          <icons.Settings size={14} aria-hidden="true" />
-          Anthropic key
         </Button>
         <Button onClick={() => void refreshStatus()}>Check again</Button>
       </div>

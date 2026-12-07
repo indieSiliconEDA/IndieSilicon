@@ -228,7 +228,7 @@ describe("AI assistant", () => {
   it("asks you to choose a model, with Settings for an Anthropic key", () => {
     render(<NoKeyState />);
     expect(screen.getByRole("button", { name: "Choose a model" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Anthropic key" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Anthropic key" })).toBeNull();
     expect(screen.getByTestId("agent-no-key").textContent).toContain("indie auth login");
   });
 

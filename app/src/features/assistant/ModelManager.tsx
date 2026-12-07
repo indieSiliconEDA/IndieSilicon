@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { runCommand } from "../../core/registry.ts";
 import { useStore } from "../../core/store.ts";
 import { Button, Dialog, ProgressBar, StatusPill, icons } from "../../ui/index.ts";
 import { Notice } from "../panel/Notice.tsx";
@@ -362,7 +363,17 @@ function Body({ status }: { status: ModelStatus }) {
           <Button disabled={status.provider === "claude" && status.claude_configured} onClick={() => void chooseModel({ provider: "claude" })}>
             Use Anthropic Claude
           </Button>
-          {status.provider === "claude" && status.claude_configured === false && !notConnected(status) && <span className="asst-muted">Claude needs your API key (Settings).</span>}
+          {!status.claude_configured && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                closeModelManager();
+                void runCommand("settings.open");
+              }}
+            >
+              Add an Anthropic API key
+            </Button>
+          )}
         </div>
       </section>
       <section className="asst-stack" aria-label="The local model">

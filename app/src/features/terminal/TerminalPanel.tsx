@@ -72,7 +72,16 @@ export function TerminalPanel() {
             </div>
           ))}
         </div>
-        <select aria-label="Terminal profile" value={profile} onChange={(e) => chooseProfile(e.target.value)}>
+        {/* Picking a shell opens a terminal with it; + opens another of the same shell. */}
+        <select
+          aria-label="Terminal profile"
+          title="Open a terminal with this shell"
+          value={profile}
+          onChange={(e) => {
+            chooseProfile(e.target.value);
+            void newTerminal(e.target.value);
+          }}
+        >
           {profiles.map((p) => (
             <option key={p.id} value={p.id}>
               {p.label}

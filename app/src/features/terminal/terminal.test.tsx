@@ -208,8 +208,8 @@ describe("terminal panel", () => {
     const picker = screen.getByLabelText("Terminal profile") as HTMLSelectElement;
     await waitFor(() => expect(Array.from(picker.options).map((o) => o.value)).toEqual(["host", "wsl:Ubuntu"]));
 
+    // Picking a shell opens a terminal with it at once.
     fireEvent.change(picker, { target: { value: "wsl:Ubuntu" } });
-    fireEvent.click(screen.getByRole("button", { name: "New terminal" }));
     await waitFor(() => expect(terminalStore.get().tabs).toHaveLength(2));
     expect(bridge.spawned.map((s) => s.profile)).toEqual(["host", "wsl:Ubuntu"]);
     expect(screen.getAllByRole("tab")).toHaveLength(2);
