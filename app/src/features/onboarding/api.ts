@@ -88,7 +88,8 @@ async function runStep<T>(id: StepId | "everything", work: () => Promise<T>, onO
   } catch (e) {
     const m = msg(e);
     patch({ busy: null, error: m === "cancelled" ? "Cancelled. Nothing needs undoing; you can start the step again." : m });
-    await markStep(id, "failed", m.slice(0, 300));
+    // A failed one-click setup leaves the engine step open, so the manual options stay offered.
+    await markStep(id === "everything" ? "engine" : id, "failed", m.slice(0, 300));
   } finally {
     off();
     patch({ busy: null });

@@ -115,13 +115,14 @@ fn chat_server(chunks: Vec<Value>) -> (String, Arc<Mutex<Vec<Req>>>) {
     let log = seen.clone();
     let body = sse_body(&chunks);
     let base = serve_v1(move |req, sock| {
-        respond(sock, "200 OK", "text/event-stream", &body);
+        // Record before answering: the client may read the log as soon as the answer arrives.
         log.lock().unwrap().push(Req {
             method: req.method.clone(),
             path: req.path.clone(),
             headers: req.headers.clone(),
             body: req.body.clone(),
         });
+        respond(sock, "200 OK", "text/event-stream", &body);
     });
     (base, seen)
 }
@@ -712,13 +713,13 @@ fn ollama_chat(lines: Vec<Value>) -> (String, Arc<Mutex<Vec<Req>>>) {
             "{\"models\":[{\"name\":\"qwen2.5-coder:3b\"}]}",
         ),
         "/api/chat" => {
-            respond(sock, "200 OK", "application/x-ndjson", &body);
             log.lock().unwrap().push(Req {
                 method: req.method.clone(),
                 path: req.path.clone(),
                 headers: req.headers.clone(),
                 body: req.body.clone(),
             });
+            respond(sock, "200 OK", "application/x-ndjson", &body);
         }
         _ => respond(sock, "404 Not Found", "text/plain", "no"),
     });
