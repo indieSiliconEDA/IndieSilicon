@@ -171,7 +171,7 @@ fn windows_user_env(name: &str) -> Option<String> {
     if !cfg!(windows) {
         return None;
     }
-    let out = std::process::Command::new("reg")
+    let out = indie_exec::process::hide_console(&mut std::process::Command::new("reg"))
         .args(["query", r"HKCU\Environment", "/v", name])
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())

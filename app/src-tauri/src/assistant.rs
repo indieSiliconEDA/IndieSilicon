@@ -336,7 +336,7 @@ pub async fn model_status(
     }
     let env = blocking(|| Ok(StatusEnv::from_process())).await?;
     let local = indie_model::status(&settings.local, &env).await;
-    let ollama = match this_computer(&settings.local).await {
+    let ollama = match this_computer(&settings.local, &env).await {
         Some(cfg) => Some(indie_model::status(&cfg, &env).await),
         None => None,
     };
@@ -370,7 +370,7 @@ pub async fn model_autostart(root: Option<String>) -> Result<Option<String>, Str
         return Ok(None);
     }
     let env = blocking(|| Ok(StatusEnv::from_process())).await?;
-    let cfg = this_computer(&settings.local)
+    let cfg = this_computer(&settings.local, &env)
         .await
         .unwrap_or(settings.local);
     Ok(
@@ -381,12 +381,20 @@ pub async fn model_autostart(root: Option<String>) -> Result<Option<String>, Str
     )
 }
 
-/// Ollama's default address with the recommended model, when `local` points at a remote server;
-/// `None` when it is already this computer.
-async fn this_computer(local: &indie_agent::LocalConfig) -> Option<indie_agent::LocalConfig> {
+/// Ollama's default address, when `local` points at a remote server (`None` when it is already
+/// this computer), with a model that is downloaded: the recommended one first, then the rest of
+/// the catalog, each as its prepared `-indie` copy when there is one. Nothing downloaded: the
+/// recommended one, so the Ollama section offers it.
+async fn this_computer(
+    local: &indie_agent::LocalConfig,
+    env: &StatusEnv,
+) -> Option<indie_agent::LocalConfig> {
     local.remote_host()?;
-    let model = blocking(|| {
-        Ok(indie_model::recommend(&indie_model::probe_hardware(), Catalog::builtin()).tag)
+    let store = PathBuf::from(env.store().path);
+    let model = blocking(move || {
+        let catalog = Catalog::builtin();
+        let rec = indie_model::recommend(&indie_model::probe_hardware(), catalog).tag;
+        Ok(pick_downloaded(&store, &rec, catalog))
     })
     .await
     .ok()?;
@@ -394,6 +402,14 @@ async fn this_computer(local: &indie_agent::LocalConfig) -> Option<indie_agent::
         model,
         ..Default::default()
     })
+}
+
+fn pick_downloaded(store: &Path, rec: &str, catalog: &Catalog) -> String {
+    std::iter::once(rec)
+        .chain(catalog.models.iter().map(|m| m.tag.as_str()))
+        .flat_map(|t| [format!("{t}-indie"), t.to_string()])
+        .find(|t| indie_model::manifest_path(store, t).is_some_and(|p| p.is_file()))
+        .unwrap_or_else(|| rec.to_string())
 }
 
 #[tauri::command]
@@ -506,8 +522,10 @@ pub async fn model_set_store(path: String) -> Result<(), String> {
         #[cfg(windows)]
         {
             // The path goes in through the child's environment, never into the script text.
-            let out = std::process::Command::new("powershell.exe")
-                .args([
+            let out = indie_exec::process::hide_console(&mut std::process::Command::new(
+                "powershell.exe",
+            ))
+            .args([
                     "-NoProfile",
                     "-NonInteractive",
                     "-Command",

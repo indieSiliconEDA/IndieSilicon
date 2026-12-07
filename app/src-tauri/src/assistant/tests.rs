@@ -88,6 +88,33 @@ fn a_chat_on_this_computer_does_not_inherit_a_remote_default() {
 }
 
 #[test]
+fn this_computers_model_is_one_that_is_downloaded() {
+    let store = tempfile::tempdir().unwrap();
+    let catalog = Catalog::builtin();
+    let rec = catalog.models[0].tag.clone();
+    let other = catalog.models[1].tag.clone();
+    assert_eq!(
+        pick_downloaded(store.path(), &rec, catalog),
+        rec,
+        "nothing downloaded"
+    );
+    let put = |tag: &str| {
+        let p = indie_model::manifest_path(store.path(), tag).unwrap();
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, "{}").unwrap();
+    };
+    put(&other);
+    assert_eq!(pick_downloaded(store.path(), &rec, catalog), other);
+    put(&format!("{other}-indie"));
+    assert_eq!(
+        pick_downloaded(store.path(), &rec, catalog),
+        format!("{other}-indie")
+    );
+    put(&rec);
+    assert_eq!(pick_downloaded(store.path(), &rec, catalog), rec);
+}
+
+#[test]
 fn only_known_pages_are_opened() {
     assert!(allowed_link("https://ollama.com/download"));
     for m in &Catalog::builtin().models {

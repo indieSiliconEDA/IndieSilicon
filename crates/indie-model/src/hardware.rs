@@ -32,7 +32,12 @@ impl Hardware {
 pub fn probe_hardware() -> Hardware {
     let mut sys = sysinfo::System::new();
     sys.refresh_memory();
-    let gpu = nvidia_smi().and_then(|t| parse_nvidia_smi(&t));
+    // The GPU does not change while the app runs: asking once keeps status checks from starting
+    // a process every time.
+    static GPU: std::sync::OnceLock<Option<(String, u64)>> = std::sync::OnceLock::new();
+    let gpu = GPU
+        .get_or_init(|| nvidia_smi().and_then(|t| parse_nvidia_smi(&t)))
+        .clone();
     Hardware {
         total_ram_bytes: sys.total_memory(),
         free_ram_bytes: sys.available_memory(),
@@ -44,7 +49,7 @@ pub fn probe_hardware() -> Hardware {
 /// `nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits` as an argument vector,
 /// killed after 5 seconds (a hung driver must not hang the app).
 fn nvidia_smi() -> Option<String> {
-    let mut child = Command::new("nvidia-smi")
+    let mut child = indie_exec::process::hide_console(&mut Command::new("nvidia-smi"))
         .args([
             "--query-gpu=name,memory.total",
             "--format=csv,noheader,nounits",

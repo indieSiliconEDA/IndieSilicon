@@ -489,7 +489,7 @@ indie engine rollback [OPTIONS]
 
 ### `indie engine uninstall-data`
 
-List, or with --yes remove, what the uninstaller offers: tools, engine distros, images
+List, or with --yes remove, what the uninstaller offers: tools, PDKs, engine distros, images
 
 ```text
 indie engine uninstall-data [OPTIONS]
@@ -500,6 +500,7 @@ indie engine uninstall-data [OPTIONS]
 | `--tools` | Remove the downloaded tool bundles. |
 | `--wsl` | Remove the recorded engine WSL distros. |
 | `--docker` | Remove the recorded engine Docker images. |
+| `--pdks` | Remove the PDKs downloaded for the Docker engine. |
 | `--yes` | Do it. Without this the plan is only printed. |
 
 ## `indie pdk`

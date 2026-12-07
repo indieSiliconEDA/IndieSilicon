@@ -69,7 +69,7 @@ pub fn cache_dir(project_root: &Path) -> PathBuf {
 /// at that commit: it is never deleted or moved.
 pub fn ensure_git(spec: &ToolSpec, dest: &Path) -> Result<PathBuf> {
     let git = |args: &[&str], cwd: &Path| -> Result<String> {
-        let out = std::process::Command::new("git")
+        let out = indie_exec::process::hide_console(&mut std::process::Command::new("git"))
             .args(args)
             .current_dir(cwd)
             .output()

@@ -12,6 +12,8 @@ import { resetEditorState } from "../editor/api.ts";
 import { collectProblems } from "../problems/api.ts";
 import { projectStore } from "../project/api.ts";
 import { runsStore } from "../runs/api.ts";
+import { forgetEndpoint, modelStore, rememberEndpoint } from "../assistant/api.ts";
+import { parseModelStatus } from "../assistant/parse.ts";
 import { AgentPanel } from "./AgentPanel.tsx";
 import { setAgentBridge } from "./bridge.ts";
 import type { AgentBridge } from "./bridge.ts";
@@ -49,6 +51,7 @@ vi.mock("./DiffView.tsx", () => ({
 }));
 
 const fixtures = import.meta.glob("./fixtures/*.json", { eager: true, import: "default" });
+const modelFixtures = import.meta.glob("../assistant/fixtures/status_*.json", { eager: true, import: "default" });
 const fixture = (name: string): unknown => {
   const v = fixtures[`./fixtures/${name}.json`];
   if (v === undefined) throw new Error(`missing fixture ${name}`);
@@ -397,6 +400,29 @@ describe("the panel", () => {
 });
 
 describe("chat tabs", () => {
+  it("tabs come first, then the assistant header; the model picker sits by Send and lists this computer and saved online models", async () => {
+    const st = (n: string) => parseModelStatus(modelFixtures[`../assistant/fixtures/status_${n}.json`]);
+    rememberEndpoint({ endpoint: "https://integrate.api.nvidia.com/v1", model: "new/model", allow_remote: true });
+    act(() => modelStore.set((s) => ({ ...s, status: { ...st("endpoint_not_allowed"), allow_remote: true, ollama: st("ready").local } })));
+    try {
+      const { container } = render(<AgentPanel />);
+      const tabs = screen.getByRole("button", { name: "Chat 1" });
+      const title = screen.getByRole("heading", { name: /AI assistant/ });
+      expect(tabs.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const picker = screen.getByLabelText("Model for this chat") as HTMLSelectElement;
+      expect(container.querySelector(".agent-composer__bar")?.contains(picker)).toBe(true);
+      const labels = Array.from(picker.options).map((o) => o.textContent);
+      expect(labels).toContain("qwen2.5-coder:7b (local)");
+      expect(labels).toContain("new/model (integrate.api.nvidia.com)");
+      const nv = Array.from(picker.options).find((o) => o.textContent === "new/model (integrate.api.nvidia.com)")!;
+      fireEvent.change(picker, { target: { value: nv.value } });
+      await waitFor(() => expect(bridge.setModel).toHaveBeenCalledWith("main", { provider: "local", model: "new/model", endpoint: "https://integrate.api.nvidia.com/v1", allow_remote: true }));
+    } finally {
+      forgetEndpoint("https://integrate.api.nvidia.com/v1", "new/model");
+      act(() => modelStore.set((s) => ({ ...s, status: null })));
+    }
+  });
+
   it("the model status follows the chat's own model, and says local", async () => {
     const statusFn = vi.fn(() => Promise.resolve({ configured: true, source: null, model: "m" } as never));
     void statusFn;

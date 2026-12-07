@@ -154,11 +154,22 @@ fn pump(
     collected
 }
 
+/// Windows: a console program started from the desktop app (which has no console) would open a
+/// console window of its own; this keeps it hidden. Use it on every `Command` not run through
+/// [`run_command`], which already does this. No effect elsewhere.
+pub fn hide_console(cmd: &mut Command) -> &mut Command {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    cmd
+}
+
 #[cfg(windows)]
 fn prepare_for_tree_kill(cmd: &mut Command) {
-    use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    cmd.creation_flags(CREATE_NO_WINDOW);
+    hide_console(cmd);
 }
 
 #[cfg(unix)]
