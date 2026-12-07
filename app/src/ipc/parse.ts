@@ -229,6 +229,8 @@ export function parseProjectInfo(v: unknown, where = "ProjectInfo"): ProjectInfo
     root: str(o, "root", where),
     top: str(o, "top", where),
     backends: list(o, "backends", where, parseBackendStatus),
+    has_sim: o["has_sim"] !== false,
+    has_tests: o["has_tests"] === true,
   };
 }
 

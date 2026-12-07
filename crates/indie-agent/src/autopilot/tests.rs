@@ -121,6 +121,8 @@ fn propose(id: &str, path: &str, content: &str) -> Script {
 
 fn project(root: &std::path::Path, extra: &str) -> Workspace {
     indie_project::templates::create(root, "demo", "blank").unwrap();
+    // An RTL-only project: the autopilot writes the testbench itself.
+    std::fs::remove_dir_all(root.join("tb")).unwrap();
     std::fs::write(
         root.join("indie.toml"),
         format!(

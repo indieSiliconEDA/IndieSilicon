@@ -99,6 +99,10 @@ export interface ProjectInfo {
   root: string;
   top: string;
   backends: BackendStatus[];
+  /** `[sim]` is set up; absent from old fixtures: true. */
+  has_sim?: boolean;
+  /** `[test]` (cocotb) is set up. */
+  has_tests?: boolean;
 }
 
 export type StageId = "design" | "verify" | "synthesize" | "implement" | "analyze";

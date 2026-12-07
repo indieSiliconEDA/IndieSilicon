@@ -4,3 +4,8 @@ top = "top"
 
 [sources]
 rtl = ["rtl/**/*.v", "rtl/**/*.sv"]
+
+[sim]
+simulator = "icarus"
+testbench = ["tb/**/*.v"]
+top = "tb_top"

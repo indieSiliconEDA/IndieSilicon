@@ -9,6 +9,8 @@
       "label": "wsl:Ubuntu"
     }
   ],
+  "has_sim": true,
+  "has_tests": false,
   "name": "counter",
   "root": "C:/proj",
   "top": "counter"

@@ -44,6 +44,10 @@ pub struct ProjectInfo {
     pub root: String,
     pub top: String,
     pub backends: Vec<BackendStatus>,
+    /// `[sim]` is set up (the Run button simulates).
+    pub has_sim: bool,
+    /// `[test]` (cocotb) is set up: without `[sim]`, Run runs these tests.
+    pub has_tests: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -95,6 +99,8 @@ fn project_info(ws: &Workspace) -> ProjectInfo {
         name: ws.project.name().to_string(),
         root: ws.project.root().to_string_lossy().into_owned(),
         top: ws.project.manifest.project.top.clone(),
+        has_sim: ws.project.manifest.sim.is_some(),
+        has_tests: ws.project.manifest.test.is_some(),
         backends: ws
             .toolchain
             .backends()

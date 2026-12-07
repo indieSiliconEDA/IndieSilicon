@@ -18,6 +18,8 @@ use crate::Workspace;
 
 fn project(root: &Path, pdk: Option<&str>, extra: &str) -> Workspace {
     indie_project::templates::create(root, "demo", "blank").unwrap();
+    // An RTL-only project: the autopilot writes the testbench itself.
+    std::fs::remove_dir_all(root.join("tb")).unwrap();
     let mut toml = "[project]\nname = \"demo\"\ntop = \"uart_tx\"\n".to_string();
     if let Some(p) = pdk {
         toml.push_str(&format!("[pdk]\nname = \"{p}\"\n"));

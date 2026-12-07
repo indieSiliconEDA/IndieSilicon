@@ -73,6 +73,10 @@ const COUNTER_FORMAL: TemplateFiles = &[
 const BLANK: TemplateFiles = &[
     ("indie.toml", include_str!("../templates/blank/indie.toml")),
     ("rtl/top.sv", include_str!("../templates/blank/rtl/top.sv")),
+    (
+        "tb/tb_top.v",
+        include_str!("../templates/blank/tb/tb_top.v"),
+    ),
     (".gitignore", include_str!("../templates/counter/gitignore")),
 ];
 
@@ -84,6 +88,10 @@ const BLANK_VERILOG: TemplateFiles = &[
     (
         "rtl/top.v",
         include_str!("../templates/blank_verilog/rtl/top.v"),
+    ),
+    (
+        "tb/tb_top.v",
+        include_str!("../templates/blank_verilog/tb/tb_top.v"),
     ),
     (".gitignore", include_str!("../templates/counter/gitignore")),
 ];
@@ -244,6 +252,11 @@ mod tests {
             let p = Project::load(&dir).unwrap();
             assert_eq!(p.name(), "my_chip");
             assert!(!p.rtl_files().unwrap().is_empty(), "{template}");
+            // The Run button simulates: every template must be ready for it.
+            assert!(
+                p.manifest.sim.is_some() || p.manifest.test.is_some(),
+                "{template} has neither [sim] nor [test]"
+            );
         }
     }
 

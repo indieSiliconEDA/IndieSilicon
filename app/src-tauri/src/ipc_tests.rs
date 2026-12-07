@@ -240,6 +240,8 @@ fn ipc_fixtures_doctor_and_project() {
             root: "C:/proj".into(),
             top: "counter".into(),
             backends: report.backends.clone(),
+            has_sim: true,
+            has_tests: false,
         },
     );
     check(
