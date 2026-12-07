@@ -93,7 +93,9 @@ export function parseAgentEvent(v: unknown): AgentEvent {
 
 export function parseAgentPayload(v: unknown): AgentPayload {
   const o = obj(v, "payload");
-  return { turn: num(o, "turn", "payload"), ts_ms: num(o, "ts_ms", "payload"), event: parseAgentEvent(o["event"]) };
+  const p: AgentPayload = { turn: num(o, "turn", "payload"), ts_ms: num(o, "ts_ms", "payload"), event: parseAgentEvent(o["event"]) };
+  if (typeof o["session"] === "string") p.session = o["session"];
+  return p;
 }
 
 export function parseAgentStatus(v: unknown): AgentStatus {

@@ -19,6 +19,7 @@ import { agentBridge } from "./bridge.ts";
 import { initialState, patchEdit, findEdit, nextItemId, reduceEvent } from "./chat.ts";
 import type { AgentState, EditItem } from "./chat.ts";
 import { explainProblemMessage, explainRunMessage } from "./explain.ts";
+import type { ModelChoice } from "../assistant/types.ts";
 import type { AgentPayload, AppliedEdit, RequestPreview } from "./types.ts";
 
 export const ACTIVITY_ID = "agent";
@@ -27,6 +28,86 @@ export const agentStore = createStore<AgentState>(initialState());
 
 /** The text in the message box. Kept here so "Explain this" can prefill it. */
 export const draftStore = createStore<string>("");
+
+// ---- chat tabs ----
+// `agentStore` and `draftStore` always hold the active tab; the others wait in `saved`.
+
+export interface ChatTab {
+  id: string;
+  /** This tab's own model; null follows the project's or the app-wide choice. */
+  choice: ModelChoice | null;
+}
+
+interface ChatTabs {
+  tabs: ChatTab[];
+  active: string;
+  saved: Record<string, { state: AgentState; draft: string }>;
+}
+
+const FIRST_TAB = "main";
+export const chatTabsStore = createStore<ChatTabs>({ tabs: [{ id: FIRST_TAB, choice: null }], active: FIRST_TAB, saved: {} });
+let nextTab = 2;
+
+const activeTab = (): string => chatTabsStore.get().active;
+
+export function useChatTabs(): ChatTabs {
+  return useStore(chatTabsStore);
+}
+
+/** Shows tab `id`, keeping the current one's conversation and draft. */
+export function switchTab(id: string): void {
+  const t = chatTabsStore.get();
+  if (id === t.active || !t.tabs.some((x) => x.id === id)) return;
+  const keep = { state: agentStore.get(), draft: draftStore.get() };
+  const next = t.saved[id];
+  const status = agentStore.get().status;
+  const saved = { ...t.saved, [t.active]: keep };
+  delete saved[id];
+  chatTabsStore.set({ ...t, active: id, saved });
+  agentStore.set(next?.state ?? { ...initialState(), status });
+  draftStore.set(next?.draft ?? "");
+  void refreshStatus();
+}
+
+/** Opens a new chat tab with the same model as the current one. */
+export function newTab(): void {
+  const t = chatTabsStore.get();
+  const choice = t.tabs.find((x) => x.id === t.active)?.choice ?? null;
+  const id = `chat-${nextTab++}`;
+  chatTabsStore.set({ ...t, tabs: [...t.tabs, { id, choice }] });
+  if (choice) void agentBridge.setModel(id, choice).catch(() => undefined);
+  switchTab(id);
+}
+
+/** Closes a tab (stops its answer). The last tab is never closed; it starts over instead. */
+export async function closeTab(id: string): Promise<void> {
+  const t = chatTabsStore.get();
+  if (t.tabs.length === 1) return resetChat();
+  const i = t.tabs.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  if (id === t.active) switchTab((t.tabs[i + 1] ?? t.tabs[i - 1])!.id);
+  const after = chatTabsStore.get();
+  const saved = { ...after.saved };
+  delete saved[id];
+  chatTabsStore.set({ ...after, tabs: after.tabs.filter((x) => x.id !== id), saved });
+  try {
+    await agentBridge.close(id);
+  } catch {
+    // Already gone in Rust.
+  }
+}
+
+/** Sets the current tab's model (null: the project's or the app-wide choice). */
+export async function setTabModel(choice: ModelChoice | null): Promise<void> {
+  const id = activeTab();
+  try {
+    await agentBridge.setModel(id, choice);
+    chatTabsStore.set((t) => ({ ...t, tabs: t.tabs.map((x) => (x.id === id ? { ...x, choice } : x)) }));
+    await refreshStatus();
+  } catch (e) {
+    addNotice("error", message(e));
+  }
+}
 
 export function useAgent<S>(select: (s: AgentState) => S): S {
   return useStore(agentStore, select);
@@ -47,6 +128,16 @@ function addNotice(level: "info" | "error", text: string): void {
 // ---- events and status ----
 
 export function handleAgentPayload(payload: AgentPayload): void {
+  const session = payload.session ?? FIRST_TAB;
+  if (session !== activeTab()) {
+    // A tab in the background keeps answering; its events wait in its saved state.
+    chatTabsStore.set((t) => {
+      if (!t.tabs.some((x) => x.id === session)) return t;
+      const kept = t.saved[session] ?? { state: initialState(), draft: "" };
+      return { ...t, saved: { ...t.saved, [session]: { ...kept, state: reduceEvent(kept.state, payload) } } };
+    });
+    return;
+  }
   if (payload.event.type === "guide_sources" && payload.turn >= agentStore.get().minTurn) addSources(payload.event.sources);
   agentStore.set((s) => reduceEvent(s, payload));
 }
@@ -54,7 +145,7 @@ export function handleAgentPayload(payload: AgentPayload): void {
 /** Asks Rust whether a key is configured (never the key itself). */
 export async function refreshStatus(): Promise<void> {
   try {
-    const status = await agentBridge.status(getProjectRoot());
+    const status = await agentBridge.status(getProjectRoot(), activeTab());
     agentStore.set((s) => ({ ...s, status, statusError: null }));
   } catch (e) {
     agentStore.set((s) => ({ ...s, statusError: message(e) }));
@@ -80,7 +171,7 @@ export async function sendMessage(text: string): Promise<void> {
     items: [...s.items.map((i) => (i.kind === "assistant" && i.streaming ? { ...i, streaming: false } : i)), { kind: "user", id: nextItemId("u"), text: trimmed }],
   }));
   try {
-    await agentBridge.send(root, trimmed);
+    await agentBridge.send(root, trimmed, activeTab());
   } catch (e) {
     // The turn never started, so no terminal event will arrive.
     agentStore.set((s) => ({ ...s, busy: false }));
@@ -100,7 +191,7 @@ export async function sendDraft(): Promise<void> {
 /** Stops the running turn (and any tool it started; the core kills the process tree). */
 export async function stopTurn(): Promise<void> {
   try {
-    await agentBridge.cancel();
+    await agentBridge.cancel(activeTab());
   } catch (e) {
     addNotice("error", message(e));
   }
@@ -109,7 +200,7 @@ export async function stopTurn(): Promise<void> {
 /** Starts a new conversation: stops the turn, forgets the history and pending proposals. */
 export async function resetChat(): Promise<void> {
   try {
-    const minTurn = await agentBridge.reset();
+    const minTurn = await agentBridge.reset(activeTab());
     clearSources();
     agentStore.set((s) => ({ ...initialState(), minTurn, status: s.status, statusError: s.statusError }));
   } catch (e) {
@@ -153,7 +244,7 @@ export function useFailedRun(): RunRecord | null {
 export function previewRequest(text: string): Promise<RequestPreview> {
   const root = getProjectRoot();
   if (!root) return Promise.reject(new Error("no project is open"));
-  return agentBridge.preview(root, text);
+  return agentBridge.preview(root, text, activeTab());
 }
 
 // ---- edits ----
@@ -185,7 +276,7 @@ export async function applyEdit(editId: string): Promise<void> {
   }
   agentStore.set((s) => patchEdit(s, editId, { status: "applying", error: undefined }));
   try {
-    const applied = await agentBridge.applyEdit(editId);
+    const applied = await agentBridge.applyEdit(editId, activeTab());
     agentStore.set((s) => patchEdit(s, editId, { status: "applied", error: undefined, stale: false }));
     for (const l of [...appliedListeners]) l(applied);
     void refreshTree();
@@ -199,7 +290,7 @@ export async function rejectEdit(editId: string): Promise<void> {
   const edit = findEdit(agentStore.get(), editId);
   if (!edit || edit.status === "applied" || edit.status === "applying") return;
   try {
-    await agentBridge.rejectEdit(editId);
+    await agentBridge.rejectEdit(editId, activeTab());
   } catch {
     // Already gone on the Rust side (superseded or reset): the card still closes.
   }
@@ -214,4 +305,6 @@ export function useEdit(id: string): EditItem | undefined {
 export function resetAgentState(): void {
   agentStore.set(initialState());
   draftStore.set("");
+  chatTabsStore.set({ tabs: [{ id: FIRST_TAB, choice: null }], active: FIRST_TAB, saved: {} });
+  nextTab = 2;
 }

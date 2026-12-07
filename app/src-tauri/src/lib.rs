@@ -80,6 +80,8 @@ pub fn run() {
             agent::agent_preview,
             agent::agent_apply_edit,
             agent::agent_reject_edit,
+            agent::agent_set_model,
+            agent::agent_close,
             assistant::model_status,
             assistant::model_catalog,
             assistant::model_recommend,

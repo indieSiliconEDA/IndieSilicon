@@ -72,6 +72,8 @@ function fakeBridge(over: Partial<AgentBridge> = {}): AgentBridge {
     preview: vi.fn(() => Promise.resolve(PREVIEW)),
     applyEdit: vi.fn((id: string) => Promise.resolve({ path: "rtl/counter.v", new_content: `applied ${id}` })),
     rejectEdit: vi.fn(() => Promise.resolve()),
+    setModel: vi.fn(() => Promise.resolve()),
+    close: vi.fn(() => Promise.resolve()),
     onEvent: vi.fn(() => Promise.resolve(() => undefined)),
     ...over,
   };
@@ -288,7 +290,7 @@ describe("the panel", () => {
       draftStore.set("why does sim fail?");
       await sendDraft();
     });
-    expect(bridge.send).toHaveBeenCalledWith(ROOT, "why does sim fail?");
+    expect(bridge.send).toHaveBeenCalledWith(ROOT, "why does sim fail?", "main");
     expect(screen.getByText("why does sim fail?")).toBeTruthy();
 
     emit(1, { type: "text_delta", text: "I will **read** the file." });
@@ -341,7 +343,7 @@ describe("the panel", () => {
     fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
     expect(bridge.send).not.toHaveBeenCalled();
     fireEvent.keyDown(box, { key: "Enter" });
-    await waitFor(() => expect(bridge.send).toHaveBeenCalledWith(ROOT, "hello"));
+    await waitFor(() => expect(bridge.send).toHaveBeenCalledWith(ROOT, "hello", "main"));
     expect(draftStore.get()).toBe("");
     await sendMessage("   ");
     expect(bridge.send).toHaveBeenCalledTimes(1);
@@ -378,6 +380,28 @@ describe("the panel", () => {
   });
 });
 
+describe("chat tabs", () => {
+  it("each tab is its own conversation with its own model; background events wait in their tab", async () => {
+    render(<AgentPanel />);
+    emit(1, { type: "text_delta", text: "first tab" });
+    fireEvent.click(screen.getByRole("button", { name: "New chat tab" }));
+    expect(agentStore.get().items).toEqual([]);
+    fireEvent.change(screen.getByLabelText("Model for this chat"), { target: { value: "claude" } });
+    await waitFor(() => expect(bridge.setModel).toHaveBeenCalledWith("chat-2", { provider: "claude" }));
+
+    // The first tab keeps answering in the background.
+    act(() => handleAgentPayload({ ...at(1, { type: "text_delta", text: " more" }), session: "main" }));
+    expect(agentStore.get().items).toEqual([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Chat 1" }));
+    const text = JSON.stringify(agentStore.get().items);
+    expect(text).toContain("first tab more");
+    fireEvent.click(screen.getByRole("button", { name: "Close chat 2" }));
+    await waitFor(() => expect(bridge.close).toHaveBeenCalledWith("chat-2"));
+    expect(screen.queryByRole("button", { name: "Chat 2" })).toBeNull();
+  });
+});
+
 describe("edit approval", () => {
   async function withProposal() {
     render(<AgentPanel />);
@@ -405,7 +429,7 @@ describe("edit approval", () => {
     const off = onEditApplied((a) => applied.push(`${a.path}=${a.new_content}`));
     fireEvent.click(within(card).getByRole("button", { name: "Apply" }));
     await within(card).findByText("Applied to disk");
-    expect(bridge.applyEdit).toHaveBeenCalledWith("edit-1");
+    expect(bridge.applyEdit).toHaveBeenCalledWith("edit-1", "main");
     expect(applied).toEqual(["rtl/counter.v=applied edit-1"]);
     expect(within(card).queryByRole("button", { name: "Apply" })).toBeNull();
     off();
@@ -415,7 +439,7 @@ describe("edit approval", () => {
     const card = await withProposal();
     fireEvent.click(within(card).getByRole("button", { name: "Reject" }));
     await within(card).findByText(/You rejected this proposal/);
-    expect(bridge.rejectEdit).toHaveBeenCalledWith("edit-1");
+    expect(bridge.rejectEdit).toHaveBeenCalledWith("edit-1", "main");
     expect(bridge.applyEdit).not.toHaveBeenCalled();
   });
 
@@ -447,7 +471,7 @@ describe("edit approval", () => {
     await act(async () => {
       await applyEdit("edit-1");
     });
-    expect(bridge.applyEdit).toHaveBeenCalledWith("edit-1");
+    expect(bridge.applyEdit).toHaveBeenCalledWith("edit-1", "main");
   });
 
   it("a newer proposal for the same file replaces the older card's buttons", async () => {
@@ -546,7 +570,7 @@ describe("What will be sent?", () => {
     expect(box.textContent).toContain("x-api-key: <redacted>");
     expect(box.textContent).toContain("3 tools");
     expect(box.textContent).toContain("latest sim failed");
-    await waitFor(() => expect(bridge.preview).toHaveBeenCalledWith(ROOT, "why does sim fail?"));
+    await waitFor(() => expect(bridge.preview).toHaveBeenCalledWith(ROOT, "why does sim fail?", "main"));
     // Looking at it sends nothing.
     expect(bridge.send).not.toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText("What will be sent?"));

@@ -8,21 +8,27 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import { parseAgentPayload, parseAgentStatus, parseApplied, parsePreview } from "./parse.ts";
+import type { ModelChoice } from "../assistant/types.ts";
 import type { AgentPayload, AgentStatus, AppliedEdit, RequestPreview } from "./types.ts";
 
 export const AGENT_EVENT = "indie:agent-event";
 
+/** Every call names its chat tab (`session`); each tab is its own conversation in Rust. */
 export interface AgentBridge {
-  status(root: string | null): Promise<AgentStatus>;
+  status(root: string | null, session: string): Promise<AgentStatus>;
   /** Starts a turn; resolves with its id. The answer streams through `onEvent`. */
-  send(root: string, message: string): Promise<number>;
-  cancel(): Promise<boolean>;
+  send(root: string, message: string, session: string): Promise<number>;
+  cancel(session: string): Promise<boolean>;
   /** Ends the conversation. Resolves with the lowest turn id the new one can use. */
-  reset(): Promise<number>;
+  reset(session: string): Promise<number>;
   /** The exact request the next message would send, with the key redacted. */
-  preview(root: string, message: string): Promise<RequestPreview>;
-  applyEdit(editId: string): Promise<AppliedEdit>;
-  rejectEdit(editId: string): Promise<void>;
+  preview(root: string, message: string, session: string): Promise<RequestPreview>;
+  applyEdit(editId: string, session: string): Promise<AppliedEdit>;
+  rejectEdit(editId: string, session: string): Promise<void>;
+  /** The tab's own model; null follows the project's or the app-wide choice. */
+  setModel(session: string, choice: ModelChoice | null): Promise<void>;
+  /** Stops and forgets a tab's conversation. */
+  close(session: string): Promise<void>;
   onEvent(cb: (payload: AgentPayload) => void): Promise<() => void>;
 }
 
@@ -38,21 +44,23 @@ async function call<T>(cmd: string, args: Record<string, unknown>, parse: (v: un
 }
 
 export const tauriAgentBridge: AgentBridge = {
-  status: (root) => call("agent_status", { root }, parseAgentStatus),
-  send: (root, message) =>
-    call("agent_send", { root, message }, (v) => {
+  status: (root, session) => call("agent_status", { root, session }, parseAgentStatus),
+  send: (root, message, session) =>
+    call("agent_send", { root, message, session }, (v) => {
       if (typeof v !== "number") throw new Error("agent_send: expected a turn id");
       return v;
     }),
-  cancel: () => call("agent_cancel", {}, (v) => v === true),
-  reset: () =>
-    call("agent_reset", {}, (v) => {
+  cancel: (session) => call("agent_cancel", { session }, (v) => v === true),
+  reset: (session) =>
+    call("agent_reset", { session }, (v) => {
       if (typeof v !== "number") throw new Error("agent_reset: expected a turn id");
       return v;
     }),
-  preview: (root, message) => call("agent_preview", { root, message }, parsePreview),
-  applyEdit: (editId) => call("agent_apply_edit", { editId }, parseApplied),
-  rejectEdit: (editId) => call("agent_reject_edit", { editId }, () => undefined),
+  preview: (root, message, session) => call("agent_preview", { root, message, session }, parsePreview),
+  applyEdit: (editId, session) => call("agent_apply_edit", { editId, session }, parseApplied),
+  rejectEdit: (editId, session) => call("agent_reject_edit", { editId, session }, () => undefined),
+  setModel: (session, choice) => call("agent_set_model", { session, choice }, () => undefined),
+  close: (session) => call("agent_close", { session }, () => undefined),
   onEvent: (cb) => listen<unknown>(AGENT_EVENT, (e) => cb(parseAgentPayload(e.payload))),
 };
 
@@ -67,10 +75,12 @@ export function setAgentBridge(next: AgentBridge): void {
 export const agentBridge: AgentBridge = {
   status: (...a) => current.status(...a),
   send: (...a) => current.send(...a),
-  cancel: () => current.cancel(),
-  reset: () => current.reset(),
+  cancel: (...a) => current.cancel(...a),
+  reset: (...a) => current.reset(...a),
   preview: (...a) => current.preview(...a),
   applyEdit: (...a) => current.applyEdit(...a),
   rejectEdit: (...a) => current.rejectEdit(...a),
+  setModel: (...a) => current.setModel(...a),
+  close: (...a) => current.close(...a),
   onEvent: (...a) => current.onEvent(...a),
 };

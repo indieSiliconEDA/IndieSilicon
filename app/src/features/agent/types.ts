@@ -50,6 +50,8 @@ export interface AgentPayload {
   /** Epoch milliseconds, taken in Rust when the event was forwarded. */
   ts_ms: number;
   event: AgentEvent;
+  /** The chat tab the event belongs to (absent from old fixtures: the first tab). */
+  session?: string;
 }
 
 export interface AppliedEdit {

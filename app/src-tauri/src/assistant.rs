@@ -151,17 +151,60 @@ pub fn effective_section(
     if project.is_some_and(|p| p.provider.is_some()) {
         return project.cloned();
     }
-    let Some(app) = app else {
-        return project.cloned();
-    };
+    app.map(|app| overlay(project, app))
+        .or_else(|| project.cloned())
+}
+
+/// `choice`'s provider and model over the project's limits.
+pub fn overlay(
+    project: Option<&indie_project::AgentSection>,
+    choice: indie_project::AgentSection,
+) -> indie_project::AgentSection {
     let mut out = project.cloned().unwrap_or_default();
-    out.provider = app.provider;
-    out.local_base_url = app.local_base_url.or(out.local_base_url);
-    out.local_model = app.local_model.or(out.local_model);
-    out.local_num_ctx = app.local_num_ctx.or(out.local_num_ctx);
-    out.allow_remote = app.allow_remote.or(out.allow_remote);
-    out.model = app.model.or(out.model);
-    Some(out)
+    out.provider = choice.provider;
+    out.local_base_url = choice.local_base_url.or(out.local_base_url);
+    out.local_model = choice.local_model.or(out.local_model);
+    out.local_num_ctx = choice.local_num_ctx.or(out.local_num_ctx);
+    out.allow_remote = choice.allow_remote.or(out.allow_remote);
+    out.model = choice.model.or(out.model);
+    out
+}
+
+/// A chat tab's own model as an `[agent]` section, checked like `indie model use`.
+pub fn section_for(choice: ModelChoice) -> Result<indie_project::AgentSection, String> {
+    use indie_project::{AgentProvider, AgentSection};
+    match choice.provider.as_str() {
+        "claude" => Ok(AgentSection {
+            provider: Some(AgentProvider::Claude),
+            ..Default::default()
+        }),
+        "local" => {
+            let model = choice.model.unwrap_or_default().trim().to_string();
+            if model.is_empty() {
+                return Err("the model name is empty".into());
+            }
+            let endpoint = choice
+                .endpoint
+                .map(|e| e.trim().to_string())
+                .filter(|e| !e.is_empty());
+            if let Some(e) = &endpoint {
+                indie_agent::LocalConfig {
+                    base_url: e.clone(),
+                    allow_remote: choice.allow_remote,
+                    ..Default::default()
+                }
+                .checked_base()?;
+            }
+            Ok(AgentSection {
+                provider: Some(AgentProvider::Local),
+                local_model: Some(model),
+                local_base_url: endpoint,
+                allow_remote: Some(choice.allow_remote),
+                ..Default::default()
+            })
+        }
+        other => Err(format!("unknown provider '{other}'")),
+    }
 }
 
 /// [`effective_section`] with the app-wide file read from disk.
@@ -735,5 +778,44 @@ mod app_agent_tests {
 
         assert_eq!(effective_section(None, Some(app.clone())), Some(app));
         assert_eq!(effective_section(None, None), None);
+    }
+
+    #[test]
+    fn a_tab_model_is_checked_like_model_use() {
+        use super::{ModelChoice, section_for};
+        let c = |p: &str, m: Option<&str>, e: Option<&str>, r: bool| ModelChoice {
+            provider: p.into(),
+            model: m.map(str::to_string),
+            endpoint: e.map(str::to_string),
+            allow_remote: r,
+        };
+        assert_eq!(
+            section_for(c("claude", None, None, false))
+                .unwrap()
+                .provider,
+            Some(AgentProvider::Claude)
+        );
+        let local = section_for(c("local", Some("qwen2.5-coder:7b"), None, false)).unwrap();
+        assert_eq!(local.local_model.as_deref(), Some("qwen2.5-coder:7b"));
+        assert!(section_for(c("local", Some(" "), None, false)).is_err());
+        assert!(
+            section_for(c(
+                "local",
+                Some("m"),
+                Some("https://api.openai.com/v1"),
+                false
+            ))
+            .is_err()
+        );
+        assert!(
+            section_for(c(
+                "local",
+                Some("m"),
+                Some("https://api.openai.com/v1"),
+                true
+            ))
+            .is_ok()
+        );
+        assert!(section_for(c("gemini", None, None, false)).is_err());
     }
 }

@@ -199,7 +199,7 @@ const SETUP = `(async () => {
   };
   const agentBridge = await imp("/src/features/agent/bridge.ts");
   const agentStatus = { configured: true, source: null, model: "qwen2.5-coder:7b" };
-  agentBridge.setAgentBridge({ status: async () => agentStatus, send: async () => 1, cancel: async () => true, reset: async () => 1, preview: async () => ({}), applyEdit: async () => ({}), rejectEdit: async () => undefined, onEvent: async () => () => undefined });
+  agentBridge.setAgentBridge({ status: async () => agentStatus, send: async () => 1, cancel: async () => true, reset: async () => 1, preview: async () => ({}), applyEdit: async () => ({}), rejectEdit: async () => undefined, setModel: async () => undefined, close: async () => undefined, onEvent: async () => () => undefined });
   q4.keepAgent = () => agent.agentStore.set((s) => ({ ...s, status: agentStatus }));
   q4.keepAgent();
   await q4.model("ready");

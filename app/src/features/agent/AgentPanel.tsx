@@ -3,12 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import { relativeTo } from "../../core/paths.ts";
 import { runCommand } from "../../core/registry.ts";
 import { Button, ProgressBar, icons } from "../../ui/index.ts";
-import { openModelManager } from "../assistant/api.ts";
+import { openModelManager, useModel } from "../assistant/api.ts";
+import type { ModelChoice } from "../assistant/types.ts";
+import { cloudHost } from "../assistant/view.ts";
 import { ModelStatusLine } from "../assistant/ModelStatusLine.tsx";
 import { SourcesUsed } from "../assistant/Sources.tsx";
 import { Notice } from "../panel/Notice.tsx";
 import { useProblems } from "../problems/api.ts";
 import { useProjectRoot } from "../project/api.ts";
+import { closeTab, newTab, setTabModel, switchTab, useChatTabs } from "./api.ts";
 import { draftStore, explainProblem, explainRun, refreshStatus, resetChat, sendDraft, sendMessage, stopTurn, useAgent, useDraft, useFailedRun } from "./api.ts";
 import type { ChatItem } from "./chat.ts";
 import { EditCard } from "./EditCard.tsx";
@@ -56,6 +59,61 @@ export function NoKeyState() {
         </Button>
         <Button onClick={() => void refreshStatus()}>Check again</Button>
       </div>
+    </div>
+  );
+}
+
+const tabNumber = (id: string): string => (id === "main" ? "1" : (id.split("-")[1] ?? id));
+
+/** The chat tabs: each is its own conversation, and may use its own model. */
+function ChatTabs() {
+  const { tabs, active } = useChatTabs();
+  return (
+    <nav className="agent-tabs" aria-label="Chats">
+      {tabs.map((t) => (
+        <span key={t.id} className="agent-tab" data-active={t.id === active ? "true" : undefined}>
+          <button type="button" className="agent-tab__btn" aria-current={t.id === active ? "page" : undefined} onClick={() => switchTab(t.id)}>
+            Chat {tabNumber(t.id)}
+          </button>
+          {tabs.length > 1 && (
+            <Button variant="icon" label={`Close chat ${tabNumber(t.id)}`} onClick={() => void closeTab(t.id)}>
+              <icons.X size={12} aria-hidden="true" />
+            </Button>
+          )}
+        </span>
+      ))}
+      <Button variant="icon" label="New chat tab" onClick={newTab}>
+        <icons.Plus size={14} aria-hidden="true" />
+      </Button>
+    </nav>
+  );
+}
+
+const keyOf = (c: ModelChoice | null): string => (c === null ? "default" : c.provider === "claude" ? "claude" : c.endpoint ? `cloud:${c.model ?? ""}` : `local:${c.model ?? ""}`);
+
+/** Which model this chat uses: the default, Claude, a model on this computer or the cloud endpoint. */
+function TabModel() {
+  const { tabs, active } = useChatTabs();
+  const choice = tabs.find((t) => t.id === active)?.choice ?? null;
+  const ms = useModel((s) => s.status);
+  const options: { label: string; choice: ModelChoice | null }[] = [
+    { label: "Default model", choice: null },
+    { label: "Anthropic Claude", choice: { provider: "claude" } },
+    ...(ms?.local.models ?? []).map((m) => ({ label: `${m} (this computer)`, choice: { provider: "local" as const, model: m } })),
+  ];
+  const host = ms ? cloudHost(ms.local.base_url) : null;
+  if (ms && host && ms.local.configured_model) options.push({ label: `${ms.local.configured_model} (${host})`, choice: { provider: "local", model: ms.local.configured_model, endpoint: ms.local.base_url, allow_remote: true } });
+  if (!options.some((o) => keyOf(o.choice) === keyOf(choice))) options.push({ label: choice?.model ?? "Custom", choice });
+  return (
+    <div className="agent-tabmodel">
+      <label htmlFor="agent-tab-model">Model for this chat</label>
+      <select id="agent-tab-model" value={keyOf(choice)} onChange={(e) => void setTabModel(options.find((o) => keyOf(o.choice) === e.target.value)?.choice ?? null)}>
+        {options.map((o) => (
+          <option key={keyOf(o.choice)} value={keyOf(o.choice)}>
+            {o.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
@@ -247,10 +305,12 @@ export function AgentPanel() {
           AI assistant
           {status?.configured && <span className="agent-model"> · {status.model}</span>}
         </h2>
-        <Button variant="ghost" disabled={!hasItems && !busy} onClick={() => void resetChat()} title="Stop and start a new conversation">
-          New chat
+        <Button variant="ghost" disabled={!hasItems && !busy} onClick={() => void resetChat()} title="Stop and start this chat over">
+          Start over
         </Button>
       </div>
+      <ChatTabs />
+      <TabModel />
       <ModelStatusLine />
       {status === null ? (
         <div className="pv__pad">

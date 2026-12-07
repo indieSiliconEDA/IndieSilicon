@@ -102,9 +102,11 @@ struct Session {
     workspace: Option<(PathBuf, Arc<Workspace>)>,
 }
 
-/// Conversation state of the panel (one conversation per app window).
+/// One conversation (one chat tab of the panel).
 pub struct AgentCore {
     history: tokio::sync::Mutex<Vec<Message>>,
+    /// This tab's own model; `None` follows the project's or the app-wide choice.
+    choice: Mutex<Option<indie_project::AgentSection>>,
     session: Mutex<Session>,
     next_turn: AtomicU64,
     next_edit: AtomicU64,
@@ -114,6 +116,7 @@ impl Default for AgentCore {
     fn default() -> Self {
         Self {
             history: tokio::sync::Mutex::new(Vec::new()),
+            choice: Mutex::new(None),
             session: Mutex::new(Session::default()),
             next_turn: AtomicU64::new(1),
             next_edit: AtomicU64::new(1),
@@ -121,9 +124,18 @@ impl Default for AgentCore {
     }
 }
 
-/// The `State` the commands share.
+/// The `State` the commands share: one conversation per chat tab, by tab id.
 #[derive(Default)]
-pub struct AgentState(Arc<AgentCore>);
+pub struct AgentState(Mutex<HashMap<String, Arc<AgentCore>>>);
+
+impl AgentState {
+    fn core(&self, session: Option<&str>) -> Arc<AgentCore> {
+        lock(&self.0)
+            .entry(session.unwrap_or("main").to_string())
+            .or_default()
+            .clone()
+    }
+}
 
 impl AgentCore {
     /// The workspace of `root`, reused while the same project stays open. Opening another
@@ -487,6 +499,19 @@ fn settings_for(ws: Option<&Workspace>) -> AgentSettings {
     crate::assistant::agent_settings(ws.and_then(|w| w.project.manifest.agent.as_ref()))
 }
 
+impl AgentCore {
+    /// This tab's model when it has one, over the project's limits; else [`settings_for`].
+    fn settings(&self, ws: Option<&Workspace>) -> AgentSettings {
+        match lock(&self.choice).clone() {
+            Some(own) => {
+                let project = ws.and_then(|w| w.project.manifest.agent.as_ref());
+                AgentSettings::from_env(Some(&crate::assistant::overlay(project, own)))
+            }
+            None => settings_for(ws),
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------------------
 // Tauri commands
 // ---------------------------------------------------------------------------------------
@@ -511,11 +536,12 @@ async fn open_workspace(core: &Arc<AgentCore>, root: String) -> Result<Arc<Works
 pub async fn agent_status(
     agent: State<'_, AgentState>,
     root: Option<String>,
+    session: Option<String>,
 ) -> Result<AgentStatus, String> {
-    let core = agent.0.clone();
+    let core = agent.core(session.as_deref());
     blocking(move || {
         let ws = root.and_then(|r| core.workspace_for(Path::new(&r)).ok());
-        let settings = settings_for(ws.as_deref());
+        let settings = core.settings(ws.as_deref());
         Ok(status_for(
             &KeyringStore,
             std::env::var(indie_agent::keys::API_KEY_ENV).ok(),
@@ -532,13 +558,14 @@ pub async fn agent_send(
     agent: State<'_, AgentState>,
     root: String,
     message: String,
+    session: Option<String>,
 ) -> Result<u64, String> {
     if message.trim().is_empty() {
         return Err("the message is empty".into());
     }
-    let core = agent.0.clone();
+    let core = agent.core(session.as_deref());
     let ws = open_workspace(&core, root).await?;
-    let settings = settings_for(Some(&ws));
+    let settings = core.settings(Some(&ws));
     let provider: Arc<dyn Provider> = if settings.provider == AgentProvider::Local {
         Arc::new(LocalProvider::new(&settings.local).map_err(|e| e.to_string())?)
     } else {
@@ -546,21 +573,51 @@ pub async fn agent_send(
         let (key, _source) = key.ok_or_else(|| NO_KEY.to_string())?;
         Arc::new(ClaudeProvider::new(key, &settings.model))
     };
-    let emit: Emit = Arc::new(move |payload| {
+    let tab = session.unwrap_or_else(|| "main".into());
+    let emit: Emit = Arc::new(move |mut payload| {
+        // The panel routes each event to its tab.
+        if let Some(o) = payload.as_object_mut() {
+            o.insert("session".into(), Value::String(tab.clone()));
+        }
         let _ = app.emit(AGENT_EVENT, payload);
     });
     core.start_turn(ws, provider, settings, message, emit)
 }
 
 #[tauri::command]
-pub fn agent_cancel(agent: State<'_, AgentState>) -> bool {
-    agent.0.cancel()
+pub fn agent_cancel(agent: State<'_, AgentState>, session: Option<String>) -> bool {
+    agent.core(session.as_deref()).cancel()
 }
 
 /// Ends the conversation. Returns the lowest turn id the new conversation can use.
 #[tauri::command]
-pub async fn agent_reset(agent: State<'_, AgentState>) -> Result<u64, String> {
-    Ok(agent.0.reset().await)
+pub async fn agent_reset(
+    agent: State<'_, AgentState>,
+    session: Option<String>,
+) -> Result<u64, String> {
+    let core = agent.core(session.as_deref());
+    Ok(core.reset().await)
+}
+
+/// Sets the model of one chat tab (`None`: follow the project's or the app-wide choice). A remote
+/// endpoint needs `allow_remote`, as everywhere else.
+#[tauri::command]
+pub fn agent_set_model(
+    agent: State<'_, AgentState>,
+    session: String,
+    choice: Option<crate::assistant::ModelChoice>,
+) -> Result<(), String> {
+    let section = choice.map(crate::assistant::section_for).transpose()?;
+    *lock(&agent.core(Some(&session)).choice) = section;
+    Ok(())
+}
+
+/// Closes a chat tab: stops its turn (and the tools it started) and forgets the conversation.
+#[tauri::command]
+pub fn agent_close(agent: State<'_, AgentState>, session: String) {
+    if let Some(core) = lock(&agent.0).remove(&session) {
+        core.cancel();
+    }
 }
 
 /// The exact request the next question would send (key redacted). Sends nothing.
@@ -569,10 +626,11 @@ pub async fn agent_preview(
     agent: State<'_, AgentState>,
     root: String,
     message: String,
+    session: Option<String>,
 ) -> Result<Value, String> {
-    let core = agent.0.clone();
+    let core = agent.core(session.as_deref());
     let ws = open_workspace(&core, root).await?;
-    let settings = settings_for(Some(&ws));
+    let settings = core.settings(Some(&ws));
     let shown = if message.trim().is_empty() {
         "<your next message>".to_string()
     } else {
@@ -585,14 +643,19 @@ pub async fn agent_preview(
 pub async fn agent_apply_edit(
     agent: State<'_, AgentState>,
     edit_id: String,
+    session: Option<String>,
 ) -> Result<AppliedEdit, String> {
-    let core = agent.0.clone();
+    let core = agent.core(session.as_deref());
     blocking(move || core.apply_edit(&edit_id)).await
 }
 
 #[tauri::command]
-pub fn agent_reject_edit(agent: State<'_, AgentState>, edit_id: String) -> Result<(), String> {
-    agent.0.reject_edit(&edit_id)
+pub fn agent_reject_edit(
+    agent: State<'_, AgentState>,
+    edit_id: String,
+    session: Option<String>,
+) -> Result<(), String> {
+    agent.core(session.as_deref()).reject_edit(&edit_id)
 }
 
 #[cfg(test)]
