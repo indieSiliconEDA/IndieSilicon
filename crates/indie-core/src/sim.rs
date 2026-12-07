@@ -86,6 +86,10 @@ fn run_with(
         sim.testbench
     );
     files.extend(tb.iter().cloned());
+    // A renamed testbench module otherwise ends as Icarus' "Unable to find the root module".
+    if let Some(m) = ws.missing_tops().iter().find(|m| m.role == "testbench") {
+        anyhow::bail!("{}", crate::tops::explain(m));
+    }
 
     let want_coverage = opts.coverage.unwrap_or(sim.coverage);
     anyhow::ensure!(

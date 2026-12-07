@@ -6,7 +6,7 @@ import { Button, Dialog, EmptyState, ProgressBar, icons } from "../../ui/index.t
 import { useCoverageBadge } from "../coverage/api.ts";
 import { openFile } from "../editor/api.ts";
 import { Notice } from "../panel/Notice.tsx";
-import { createEntry, deleteEntry, openNewProject, parentOf, pickAndOpenProject, refreshTree, renameEntry, setTopModule, useProject } from "./api.ts";
+import { createEntry, deleteEntry, openNewProject, parentOf, pickAndOpenProject, refreshTree, renameEntry, setTopModule, useMissingTops, useProject } from "./api.ts";
 import "./project.css";
 
 /** Per-file line coverage (3E), shown only while coverage is switched on and the file has some. */
@@ -166,6 +166,7 @@ export function ProjectSideBar() {
   const [menu, setMenu] = useState<{ at: { x: number; y: number }; target: Target } | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const missingTops = useMissingTops();
 
   const onMenu = (e: ReactMouseEvent, target: Target) => {
     e.preventDefault();
@@ -280,6 +281,28 @@ export function ProjectSideBar() {
           </>
         ) : null}
       </p>
+      {missingTops.map((m) => (
+        <div className="pv__pad" key={m.role}>
+          <Notice
+            kind="warn"
+            title={`The ${m.role} top "${m.name}" is not declared in any ${m.role} file.`}
+            next={m.found.length ? "A module was renamed? Use the one it is called now:" : `Add a ${m.role} module, or fix the name in indie.toml.`}
+            action={
+              m.found.length ? (
+                <>
+                  {m.found.slice(0, 4).map((f) => (
+                    <Button key={`${f.path}:${f.module}`} title={f.path} onClick={() => void setTopModule(f.path, m.role, f.module).catch((e: unknown) => setActionError(e instanceof Error ? e.message : String(e)))}>
+                      Use {f.module}
+                    </Button>
+                  ))}
+                </>
+              ) : undefined
+            }
+          >
+            Runs that need it fail until this is fixed.
+          </Notice>
+        </div>
+      ))}
       {actionError && (
         <div className="pv__pad">
           <Notice kind="error" title="That did not work." action={<Button onClick={() => setActionError(null)}>Dismiss</Button>}>

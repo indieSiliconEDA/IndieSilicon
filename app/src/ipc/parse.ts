@@ -12,6 +12,7 @@ import type {
   DockRun,
   DockRunStatus,
   DoctorReport,
+  MissingTop,
   ProjectInfo,
   ProjectStatus,
   ProjectSummary,
@@ -233,6 +234,24 @@ export function parseProjectInfo(v: unknown, where = "ProjectInfo"): ProjectInfo
     has_tests: o["has_tests"] === true,
     sim_top: typeof o["sim_top"] === "string" ? o["sim_top"] : null,
   };
+}
+
+export function parseMissingTops(v: unknown, where = "MissingTop[]"): MissingTop[] {
+  if (!Array.isArray(v)) throw new ShapeError(where, "array", v);
+  return v.map((x, i) => {
+    const w = `${where}[${i}]`;
+    const o = obj(x, w);
+    const role = str(o, "role", w);
+    if (role !== "design" && role !== "testbench") throw new ShapeError(`${w}.role`, '"design" or "testbench"', role);
+    return {
+      role,
+      name: str(o, "name", w),
+      found: list(o, "found", w, (f, fw) => {
+        const fo = obj(f, fw);
+        return { module: str(fo, "module", fw), path: str(fo, "path", fw) };
+      }),
+    };
+  });
 }
 
 export function parseTemplates(v: unknown, where = "TemplateInfo[]"): TemplateInfo[] {

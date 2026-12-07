@@ -74,6 +74,7 @@ pub fn run() {
             commands::fs_rename,
             commands::fs_delete,
             commands::set_top_module,
+            commands::missing_tops,
             commands::run_op,
             commands::cancel_op,
             commands::doctor,

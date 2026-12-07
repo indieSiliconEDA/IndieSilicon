@@ -124,6 +124,7 @@ function fakeApi(): IndieApi {
     renameEntry: vi.fn(() => Promise.resolve()),
     deleteEntry: vi.fn(() => Promise.resolve()),
     setTopModule: vi.fn(() => Promise.reject(new Error("not in this test"))),
+    missingTops: vi.fn(() => Promise.resolve([])),
     runOp: vi.fn(),
     cancelOp: vi.fn(() => Promise.resolve(true)),
     doctor: vi.fn(),

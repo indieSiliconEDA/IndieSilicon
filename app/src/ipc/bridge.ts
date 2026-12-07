@@ -8,6 +8,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import {
   parseDockRuns,
   parseDoctorReport,
+  parseMissingTops,
   parseProjectInfo,
   parseProjectSummary,
   parseRecentProjects,
@@ -21,6 +22,7 @@ import {
 import type {
   DockRun,
   DoctorReport,
+  MissingTop,
   OpName,
   ProjectInfo,
   ProjectSummary,
@@ -53,7 +55,10 @@ export interface IndieApi {
   /** Explorer: delete a file or folder, after the person confirmed. */
   deleteEntry(path: string): Promise<void>;
   /** Makes the module in `path` the design top or the testbench top; returns the reopened project. */
-  setTopModule(path: string, role: "design" | "testbench"): Promise<ProjectInfo>;
+  /** `module` picks one of several modules in the file (default: the first). */
+  setTopModule(path: string, role: "design" | "testbench", module?: string): Promise<ProjectInfo>;
+  /** Top modules in indie.toml that the sources no longer declare (re-reads the files). */
+  missingTops(): Promise<MissingTop[]>;
   /**
    * Runs an operation. `runId` is chosen by the caller so it can cancel before this
    * resolves. Rejects when the operation could not run at all.
@@ -106,7 +111,8 @@ export const tauriApi: IndieApi = {
   createEntry: (path, dir) => call("fs_create", { path, dir }, () => undefined),
   renameEntry: (from, to) => call("fs_rename", { from, to }, () => undefined),
   deleteEntry: (path) => call("fs_delete", { path }, () => undefined),
-  setTopModule: (path, role) => call("set_top_module", { path, role }, parseProjectInfo),
+  setTopModule: (path, role, module) => call("set_top_module", { path, role, module: module ?? null }, parseProjectInfo),
+  missingTops: () => call("missing_tops", {}, parseMissingTops),
   runOp: (op, runId) => call("run_op", { op, runId }, (v) => parseRunRecord(v)),
   cancelOp: (runId) => call("cancel_op", { runId }, (v) => v === true),
   doctor: () => call("doctor", {}, parseDoctorReport),
@@ -173,6 +179,7 @@ export const api: IndieApi = {
   renameEntry: (...a) => current.renameEntry(...a),
   deleteEntry: (...a) => current.deleteEntry(...a),
   setTopModule: (...a) => current.setTopModule(...a),
+  missingTops: () => current.missingTops(),
   runOp: (...a) => current.runOp(...a),
   cancelOp: (...a) => current.cancelOp(...a),
   doctor: () => current.doctor(),

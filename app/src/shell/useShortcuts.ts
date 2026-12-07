@@ -5,10 +5,16 @@ import { setStage } from "../core/layout.ts";
 import { runCommand } from "../core/registry.ts";
 import { STAGES } from "../core/stages.ts";
 
-/** Ctrl+K opens the palette; Alt+1..5 switch stage; F5 runs the simulation. */
+/** Ctrl+K opens the palette; Alt+1..5 switch stage; F5 runs the simulation; Ctrl+R never reloads. */
 export function useShortcuts(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Ctrl+R / Ctrl+Shift+R would reload the whole app and lose unsaved work. The editor
+      // binds Ctrl+R to redo; the terminal already sent it to the shell (reverse search).
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === "KeyR") {
+        e.preventDefault();
+        return;
+      }
       // A handler that already took the key (Monaco's Ctrl+K chords) keeps it.
       if (e.defaultPrevented) return;
       const target = e.target instanceof Element ? e.target : null;

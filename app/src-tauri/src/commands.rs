@@ -214,19 +214,30 @@ pub async fn set_top_module(
     state: State<'_, AppState>,
     path: String,
     role: String,
+    module: Option<String>,
 ) -> Result<ProjectInfo, String> {
     let ws = state.workspace()?;
     let root = ws.project.root().to_path_buf();
     {
         let root = root.clone();
         blocking(move || {
-            files::set_top(&root, &path, &role)
+            files::set_top(&root, &path, &role, module.as_deref())
                 .map(|_| ())
                 .map_err(|e| err_chain(&e))
         })
         .await?;
     }
     open_project(state, root.to_string_lossy().into_owned()).await
+}
+
+/// The top modules in indie.toml that the sources no longer declare, with the modules they do
+/// declare (the Explorer offers them). Reads the files again, so a renamed module shows up.
+#[tauri::command]
+pub async fn missing_tops(
+    state: State<'_, AppState>,
+) -> Result<Vec<indie_core::tops::MissingTop>, String> {
+    let ws = state.workspace()?;
+    blocking(move || Ok(ws.missing_tops())).await
 }
 
 /// Runs the core operation and returns what the UI needs. Pure of Tauri so it can be

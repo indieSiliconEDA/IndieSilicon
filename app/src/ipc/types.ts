@@ -107,6 +107,15 @@ export interface ProjectInfo {
   sim_top?: string | null;
 }
 
+/** A top module named in indie.toml that no source file declares (`missing_tops`). */
+export interface MissingTop {
+  role: "design" | "testbench";
+  /** The name in indie.toml. */
+  name: string;
+  /** Modules the files for this role do declare; `path` is relative to the root. */
+  found: { module: string; path: string }[];
+}
+
 export type StageId = "design" | "verify" | "synthesize" | "implement" | "analyze";
 export type StageState = "not_run" | "ok" | "warn" | "fail";
 

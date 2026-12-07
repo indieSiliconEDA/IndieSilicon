@@ -8,7 +8,7 @@ import { baseName, pathKey, resolveAgainst } from "../../core/paths.ts";
 import { createStore, useStore } from "../../core/store.ts";
 import { isTabOpen, openTab, setTabDirty, tabsStore } from "../../core/tabs.ts";
 import { api } from "../../ipc/index.ts";
-import { getProjectRoot } from "../project/api.ts";
+import { afterSave, getProjectRoot } from "../project/api.ts";
 
 export interface FileBuffer {
   /** `pathKey` of the file; the tab id is `file:<key>`. */
@@ -117,6 +117,7 @@ export async function saveFile(key: string): Promise<void> {
   snap?.commit();
   if (!snap) setTabDirty(tabIdFor(key), false);
   editorErrorStore.set(null);
+  void afterSave(buf.path);
 }
 
 /** Saves every dirty file. Rejects on the first failure. */

@@ -3,7 +3,7 @@
 
 import { createStore, useStore } from "../../core/store.ts";
 import { api } from "../../ipc/index.ts";
-import type { ProjectInfo, TreeNode } from "../../ipc/index.ts";
+import type { MissingTop, ProjectInfo, TreeNode } from "../../ipc/index.ts";
 
 export interface ProjectState {
   info: ProjectInfo | null;
@@ -33,6 +33,7 @@ async function load(open: () => Promise<ProjectInfo>): Promise<boolean> {
     const info = await open();
     const tree = await api.projectTree();
     projectStore.set({ info, tree, loading: false, error: null });
+    void checkTops();
     return true;
   } catch (e) {
     projectStore.set((s) => ({ ...s, loading: false, error: e instanceof Error ? e.message : String(e) }));
@@ -49,7 +50,7 @@ export function createProject(parent: string, name: string, template: string): P
   return load(() => api.newProject(parent, name, template));
 }
 
-/** Re-reads the file tree (after files were created outside the editor). */
+/** Re-reads the file tree (after files were created outside the editor) and re-checks the top modules. */
 export async function refreshTree(): Promise<void> {
   if (!projectStore.get().info) return;
   try {
@@ -58,6 +59,29 @@ export async function refreshTree(): Promise<void> {
   } catch (e) {
     projectStore.set((s) => ({ ...s, error: e instanceof Error ? e.message : String(e) }));
   }
+  await checkTops();
+}
+
+/** Top modules named in indie.toml that the sources no longer declare (a renamed module). */
+export const missingTopsStore = createStore<MissingTop[]>([]);
+
+export function useMissingTops(): MissingTop[] {
+  return useStore(missingTopsStore);
+}
+
+export async function checkTops(): Promise<void> {
+  try {
+    missingTopsStore.set(projectStore.get().info ? await api.missingTops() : []);
+  } catch {
+    // Only a hint: the run itself reports a wrong top.
+  }
+}
+
+/** After a project file was saved: indie.toml reloads the project (the runs read it), anything else re-checks the tops. */
+export async function afterSave(path: string): Promise<void> {
+  const root = getProjectRoot();
+  if (root && /(^|[\\/])indie\.toml$/i.test(path)) await openProjectDir(root);
+  else await checkTops();
 }
 
 /** A path inside the project for the backend: `/`-separated, relative to the root when possible. */
@@ -97,8 +121,8 @@ export async function deleteEntry(path: string): Promise<void> {
 }
 
 /** Makes the module in `path` the design top or the testbench top (writes indie.toml). */
-export async function setTopModule(path: string, role: "design" | "testbench"): Promise<void> {
-  const info = await api.setTopModule(rel(path), role);
+export async function setTopModule(path: string, role: "design" | "testbench", module?: string): Promise<void> {
+  const info = await api.setTopModule(rel(path), role, module);
   projectStore.set((s) => ({ ...s, info }));
   await refreshTree();
 }

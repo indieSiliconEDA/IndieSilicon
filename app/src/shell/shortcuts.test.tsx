@@ -31,4 +31,13 @@ describe("shortcuts", () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "F5", ctrlKey: true, cancelable: true }));
     expect(run).not.toHaveBeenCalled();
   });
+
+  it("Ctrl+R and Ctrl+Shift+R never reload the app", () => {
+    renderHook(() => useShortcuts());
+    for (const shiftKey of [false, true]) {
+      const e = new KeyboardEvent("keydown", { key: "r", code: "KeyR", ctrlKey: true, shiftKey, cancelable: true });
+      window.dispatchEvent(e);
+      expect(e.defaultPrevented).toBe(true);
+    }
+  });
 });

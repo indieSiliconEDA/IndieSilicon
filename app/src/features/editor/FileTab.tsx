@@ -33,6 +33,8 @@ export function FileTab({ tab }: { tab: TabDescriptor }) {
       scrollBeyondLastLine: false,
     });
     if (entry.viewState) editor.restoreViewState(entry.viewState);
+    // Ctrl+R redoes (the window-level handler stops it reloading the app).
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyR, () => editor.trigger("keyboard", "redo", null));
 
     // Applies a pending "go to line:column" for this file (Problems panel, agent, ...).
     let handled = 0;

@@ -19,6 +19,7 @@ pub mod summary;
 pub mod synth;
 pub mod test;
 pub mod toolhost;
+pub mod tops;
 
 use std::path::{Path, PathBuf};
 

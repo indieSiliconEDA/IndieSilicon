@@ -10,7 +10,7 @@ import type { IndieApi, TreeNode } from "../../ipc/index.ts";
 import { NewProjectDialog } from "./NewProjectForm.tsx";
 import { ProjectSideBar } from "./ProjectTree.tsx";
 import { BackendsStatus } from "./StatusItems.tsx";
-import { newProjectStore, openNewProject, projectStore } from "./api.ts";
+import { missingTopsStore, newProjectStore, openNewProject, projectStore } from "./api.ts";
 
 const ROOT = "C:/work/my_counter";
 const file = (path: string): TreeNode => ({ name: path.split("/").pop()!, path: `${ROOT}/${path}`, kind: "file" });
@@ -95,7 +95,7 @@ describe("Explorer right-click menu", () => {
 
     fireEvent.contextMenu(screen.getByRole("button", { name: "adder.v" }));
     await act(async () => fireEvent.click(screen.getByRole("menuitem", { name: "Set as design top module" })));
-    expect(fake.setTopModule).toHaveBeenCalledWith("rtl/adder.v", "design");
+    expect(fake.setTopModule).toHaveBeenCalledWith("rtl/adder.v", "design", undefined);
     expect(projectStore.get().info?.top).toBe("adder");
 
     fireEvent.contextMenu(screen.getByRole("button", { name: "adder.v" }));
@@ -103,6 +103,16 @@ describe("Explorer right-click menu", () => {
     expect(screen.getByText(/cannot be undone/)).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
     expect(fake.deleteEntry).toHaveBeenCalledWith("rtl/adder.v");
+  });
+
+  it("a renamed testbench module is reported and one click sets the module it is called now", async () => {
+    const fake = setup();
+    expect(screen.queryByText(/is not declared/)).toBeNull();
+    act(() => missingTopsStore.set([{ role: "testbench", name: "tb_top", found: [{ module: "tb_edgedetect", path: "tb/tb_edgedetect.v" }] }]));
+    expect(screen.getByText('The testbench top "tb_top" is not declared in any testbench file.')).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use tb_edgedetect" })));
+    expect(fake.setTopModule).toHaveBeenCalledWith("tb/tb_edgedetect.v", "testbench", "tb_edgedetect");
+    act(() => missingTopsStore.set([]));
   });
 
   it("a new file goes in the folder that was right-clicked; a folder has no top-module items", async () => {

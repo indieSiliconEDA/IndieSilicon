@@ -230,45 +230,12 @@ pub fn delete_entry(root: &Path, path: &str) -> Result<()> {
     }
 }
 
-/// `text` with `//` and `/* */` comments replaced by spaces (line breaks kept).
-fn strip_comments(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut chars = text.chars().peekable();
-    while let Some(c) = chars.next() {
-        match (c, chars.peek()) {
-            ('/', Some('/')) => while chars.next_if(|n| *n != '\n').is_some() {},
-            ('/', Some('*')) => {
-                chars.next();
-                let mut prev = ' ';
-                for n in chars.by_ref() {
-                    if prev == '*' && n == '/' {
-                        break;
-                    }
-                    if n == '\n' {
-                        out.push('\n');
-                    }
-                    prev = n;
-                }
-                out.push(' ');
-            }
-            _ => out.push(c),
-        }
-    }
-    out
-}
-
 /// The first `module <name>` of a Verilog file (comments skipped), or an error naming the file.
 pub fn module_name(root: &Path, path: &str) -> Result<String> {
-    let text = strip_comments(&read_file(root, path)?);
-    let mut words = text.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '$'));
-    while let Some(w) = words.next() {
-        if (w == "module" || w == "macromodule")
-            && let Some(n) = words.find(|x| !x.is_empty())
-        {
-            return Ok(n.to_string());
-        }
-    }
-    bail!("{path} has no module in it")
+    indie_core::tops::declared_modules(&read_file(root, path)?)
+        .into_iter()
+        .next()
+        .with_context(|| format!("{path} has no module in it"))
 }
 
 /// `key = value`, keeping a comment that follows the old value.
@@ -281,9 +248,20 @@ fn set_keeping_comment(table: &mut dyn toml_edit::TableLike, key: &str, value: &
 }
 
 /// Sets `[project] top` (`role` "design") or `[sim] top` (`role` "testbench") to the module in
-/// `path`, keeping the rest of indie.toml as it is. A missing `[sim]` gets the usual defaults.
-pub fn set_top(root: &Path, path: &str, role: &str) -> Result<String> {
-    let module = module_name(root, path)?;
+/// `path` (its first one, or `module` when given, which must be declared there), keeping the
+/// rest of indie.toml as it is. A missing `[sim]` gets the usual defaults.
+pub fn set_top(root: &Path, path: &str, role: &str, module: Option<&str>) -> Result<String> {
+    let module = match module {
+        None => module_name(root, path)?,
+        Some(m)
+            if indie_core::tops::declared_modules(&read_file(root, path)?)
+                .iter()
+                .any(|d| d == m) =>
+        {
+            m.to_string()
+        }
+        Some(m) => bail!("{path} does not declare a module named {m}"),
+    };
     let manifest = root.join(indie_project::MANIFEST_FILE);
     let text = std::fs::read_to_string(&manifest).context("reading indie.toml")?;
     let mut doc: toml_edit::DocumentMut = text.parse().context("indie.toml is not valid TOML")?;
@@ -378,16 +356,28 @@ mod tests {
             "[project]\nname = \"x\"\ntop = \"b\" # keep\n",
         )
         .unwrap();
-        assert_eq!(set_top(r, "rtl/c.v", "design").unwrap(), "adder");
+        assert_eq!(set_top(r, "rtl/c.v", "design", None).unwrap(), "adder");
         let t = std::fs::read_to_string(r.join("indie.toml")).unwrap();
         assert!(t.contains("top = \"adder\" # keep"), "{t}");
-        assert_eq!(set_top(r, "tb/tb.v", "testbench").unwrap(), "tb");
+        assert_eq!(set_top(r, "tb/tb.v", "testbench", None).unwrap(), "tb");
         let t = std::fs::read_to_string(r.join("indie.toml")).unwrap();
         assert!(
             t.contains("[sim]") && t.contains("top = \"tb\"") && t.contains("tb/**/*.v"),
             "{t}"
         );
-        assert!(set_top(r, "rtl/c.v", "nonsense").is_err());
+        assert!(set_top(r, "rtl/c.v", "nonsense", None).is_err());
+        std::fs::write(
+            r.join("tb/two.v"),
+            "module helper; endmodule
+module tb2; endmodule
+",
+        )
+        .unwrap();
+        assert_eq!(
+            set_top(r, "tb/two.v", "testbench", Some("tb2")).unwrap(),
+            "tb2"
+        );
+        assert!(set_top(r, "tb/two.v", "testbench", Some("nope")).is_err());
     }
 
     #[test]
