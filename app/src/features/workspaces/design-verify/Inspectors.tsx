@@ -65,7 +65,9 @@ export function DesignInspector() {
             ) : activeId === "home" ? (
               explorerOpen ? undefined : <Button onClick={() => showActivity("left", "project")}>Show the Explorer</Button>
             ) : (
-              <Button onClick={openHome}>Open the project dashboard</Button>
+              <Button onClick={openHome} title="Open the project dashboard">
+                Dashboard
+              </Button>
             )
           }
         />

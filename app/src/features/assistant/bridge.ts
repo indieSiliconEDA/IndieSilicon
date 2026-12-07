@@ -3,6 +3,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { open } from "@tauri-apps/plugin-dialog";
 
 import { parseAutopilotPayload, parseCatalog, parseGuideSources, parseModelStatus, parsePrepare, parsePullPayload, parseRecommend } from "./parse.ts";
 import type { AutopilotArgs, AutopilotPayload, Catalog, GuideSource, ModelChoice, ModelStatus, PrepareResult, PullPayload, RecommendView } from "./types.ts";
@@ -23,6 +24,10 @@ export interface AssistantBridge {
   prepare(root: string | null, tag: string): Promise<PrepareResult>;
   /** `root` null: the app-wide choice (also used by projects that do not pick a provider). */
   use(root: string | null, choice: ModelChoice): Promise<void>;
+  /** Sets the folder Ollama keeps models in (the user's OLLAMA_MODELS). Ollama must be restarted. */
+  setStore(path: string): Promise<void>;
+  /** The native folder picker. Null when cancelled. */
+  pickFolder(title: string): Promise<string | null>;
   /** Opens one allow-listed page (the Ollama download page, a licence) in the browser. */
   openLink(url: string): Promise<void>;
   guideSearch(root: string | null, question: string): Promise<GuideSource[]>;
@@ -48,6 +53,11 @@ const nothing = () => undefined;
 const yes = (v: unknown) => v === true;
 
 export const tauriAssistantBridge: AssistantBridge = {
+  setStore: (path) => call("model_set_store", { path }, () => undefined),
+  pickFolder: async (title) => {
+    const picked = await open({ directory: true, multiple: false, title });
+    return typeof picked === "string" ? picked : null;
+  },
   status: (root) => call("model_status", { root }, parseModelStatus),
   catalog: () => call("model_catalog", {}, parseCatalog),
   recommend: () => call("model_recommend", {}, parseRecommend),
@@ -86,6 +96,8 @@ export const assistantBridge: AssistantBridge = {
   prepare: (...a) => current.prepare(...a),
   use: (...a) => current.use(...a),
   setEndpointKey: (...a) => current.setEndpointKey(...a),
+  setStore: (...a) => current.setStore(...a),
+  pickFolder: (...a) => current.pickFolder(...a),
   openLink: (...a) => current.openLink(...a),
   guideSearch: (...a) => current.guideSearch(...a),
   autopilotStart: (...a) => current.autopilotStart(...a),

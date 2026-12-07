@@ -16,7 +16,7 @@ import { projectStore } from "../project/api.ts";
 import { statusStore } from "../stages/api.ts";
 import { LEARNING_PROJECT } from "../stages/fixtures.ts";
 import { barText } from "./view.ts";
-import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, resetAssistantState, runStore } from "./api.ts";
+import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, refreshModel, resetAssistantState, runStore } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
 import { setAssistantBridge } from "./bridge.ts";
 import type { AssistantBridge } from "./bridge.ts";
@@ -49,6 +49,8 @@ function fakeBridge(over: Partial<AssistantBridge> = {}): AssistantBridge {
     prepare: vi.fn(() => Promise.resolve(parsePrepare(fixture("prepare_result")))),
     use: vi.fn(() => Promise.resolve()),
     setEndpointKey: vi.fn(() => Promise.resolve()),
+    setStore: vi.fn(() => Promise.resolve()),
+    pickFolder: vi.fn(() => Promise.resolve("D:/models")),
     openLink: vi.fn(() => Promise.resolve()),
     guideSearch: vi.fn(() => Promise.resolve(parseGuideSources(fixture("guide_sources")))),
     autopilotStart: vi.fn(() => Promise.resolve(1)),
@@ -193,6 +195,21 @@ describe("the model line (which model answers, always)", () => {
   });
 });
 
+describe("status checks", () => {
+  it("an older check that finishes last does not overwrite the newer answer", async () => {
+    let releaseOld: (v: ModelStatus) => void = () => undefined;
+    const old = new Promise<ModelStatus>((r) => (releaseOld = r));
+    const status_ = vi.fn().mockReturnValueOnce(old).mockResolvedValueOnce(status("ready"));
+    bridge = fakeBridge({ status: status_ });
+    setAssistantBridge(bridge);
+    const first = refreshModel();
+    await refreshModel();
+    releaseOld({ ...status("claude"), claude_configured: false });
+    await first;
+    expect(modelStore.get().status?.provider).toBe("local");
+  });
+});
+
 describe("the model manager: every state shows its next step", () => {
   it("opening it contacts nothing that changes anything", async () => {
     render(<AssistantStatus />);
@@ -241,11 +258,13 @@ describe("the model manager: every state shows its next step", () => {
     expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "claude" });
   });
 
-  it("shows where the models are stored and that the app never changes it", () => {
+  it("shows where the models are stored, and Change folder saves the picked folder and says to restart Ollama", async () => {
     openManager("ready");
     const note = screen.getAllByTestId("asst-store")[0]!;
     expect(note.textContent).toContain("F:\\Qwen2.5\\Models");
-    expect(note.textContent).toMatch(/OLLAMA_MODELS.*never\s+changes it/s);
+    await act(async () => fireEvent.click(within(note).getByRole("button", { name: "Change folder" })));
+    expect(bridge.setStore).toHaveBeenCalledWith("D:/models");
+    expect(within(note).getByRole("status").textContent).toMatch(/start it again/);
   });
 
   it("Escape closes the dialog and focus returns", () => {

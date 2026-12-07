@@ -24,8 +24,8 @@ export async function showTopModule(): Promise<void> {
 /** The one New Project form. It is shown by `NewProjectDialog` for the command, the File menu, the Explorer and the Home tile. */
 export function NewProjectForm({ onDone }: { onDone: () => void }) {
   const [templates, setTemplates] = useState<TemplateInfo[]>([]);
-  const [name, setName] = useState("my_counter");
-  const [template, setTemplate] = useState("counter");
+  const [name, setName] = useState("");
+  const [template, setTemplate] = useState("blank_verilog");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +33,11 @@ export function NewProjectForm({ onDone }: { onDone: () => void }) {
     let live = true;
     api
       .listTemplates()
-      .then((t) => live && setTemplates(t))
+      .then((t) => {
+        if (!live) return;
+        setTemplates(t);
+        setTemplate((cur) => (t.some((x) => x.name === cur) ? cur : (t[0]?.name ?? cur)));
+      })
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
     return () => {
       live = false;
@@ -45,7 +49,8 @@ export function NewProjectForm({ onDone }: { onDone: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      const parent = await api.pickDirectory("Choose the folder to create the project in");
+      // The project folder itself is created inside the chosen folder.
+      const parent = await api.pickDirectory(`Choose where to create the ${name.trim()} folder (pick an existing folder)`);
       if (!parent) return;
       const ok = await createProject(parent, name.trim(), template);
       if (ok) {
@@ -71,7 +76,7 @@ export function NewProjectForm({ onDone }: { onDone: () => void }) {
       >
         <label>
           Project name
-          <input value={name} onChange={(e) => setName(e.target.value)} spellCheck={false} />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="full_adder" spellCheck={false} />
         </label>
         <label>
           Template

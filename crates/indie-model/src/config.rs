@@ -39,7 +39,17 @@ fn set_agent_values(text: &str, keys: Vec<(&str, toml_edit::Value)>) -> Result<S
         }
     }
     let out = doc.to_string();
-    toml::from_str::<indie_project::Manifest>(&out).map_err(|e| anyhow!("indie.toml: {e}"))?;
+    if doc.contains_key("project") {
+        toml::from_str::<indie_project::Manifest>(&out).map_err(|e| anyhow!("indie.toml: {e}"))?;
+    } else {
+        // The app-wide choice file: only an [agent] table.
+        #[derive(serde::Deserialize)]
+        #[allow(dead_code)]
+        struct AgentOnly {
+            agent: indie_project::AgentSection,
+        }
+        toml::from_str::<AgentOnly>(&out).map_err(|e| anyhow!("[agent]: {e}"))?;
+    }
     Ok(out)
 }
 
@@ -117,6 +127,25 @@ mod tests {
     use super::*;
 
     const SRC: &str = "# my project\n[project]\nname = \"x\"\ntop = \"x\"\n\n[agent]\nmodel = \"m\" # keep\nlocal_model = \"old\" # why\n";
+
+    #[test]
+    fn a_file_with_only_an_agent_table_can_be_written() {
+        let out = set_agent_keys(
+            "# app-wide choice
+",
+            &[("provider", "local"), ("local_model", "qwen2.5-coder:7b")],
+        )
+        .unwrap();
+        assert!(out.contains("[agent]") && out.contains("qwen2.5-coder:7b"));
+        assert!(
+            set_agent_keys(
+                "# x
+",
+                &[("provider", "gemini")]
+            )
+            .is_err()
+        );
+    }
 
     #[test]
     fn edits_keep_comments_and_replace_values() {

@@ -418,6 +418,50 @@ pub async fn model_prepare(
         .map_err(|e| format!("{e:#}"))
 }
 
+/// Sets the folder Ollama keeps models in: the user's `OLLAMA_MODELS` (Windows: the user
+/// environment, with the change announced so a newly started Ollama sees it) and this process's
+/// copy, so the status shows it. Ollama reads it when it starts; models already downloaded stay
+/// where they are.
+#[tauri::command]
+pub async fn model_set_store(path: String) -> Result<(), String> {
+    let dir = PathBuf::from(path.trim());
+    if !dir.is_absolute() {
+        return Err("choose a full folder path".into());
+    }
+    blocking(move || {
+        std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        #[cfg(windows)]
+        {
+            // The path goes in through the child's environment, never into the script text.
+            let out = std::process::Command::new("powershell.exe")
+                .args([
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-Command",
+                    "[Environment]::SetEnvironmentVariable('OLLAMA_MODELS', $env:INDIE_NEW_OLLAMA_MODELS, 'User')",
+                ])
+                .env("INDIE_NEW_OLLAMA_MODELS", &dir)
+                .output()
+                .map_err(|e| format!("powershell: {e}"))?;
+            if !out.status.success() {
+                return Err(format!(
+                    "could not save OLLAMA_MODELS: {}",
+                    String::from_utf8_lossy(&out.stderr).trim()
+                ));
+            }
+        }
+        #[cfg(not(windows))]
+        return Err("set OLLAMA_MODELS for the Ollama service (see the Ollama docs), then restart it".into());
+        // SAFETY: as in settings::apply_env, a user action on the command thread; tools read it later.
+        #[allow(unreachable_code)]
+        unsafe {
+            std::env::set_var("OLLAMA_MODELS", &dir)
+        };
+        Ok(())
+    })
+    .await
+}
+
 /// What the person chose: the cloud model, or a local model (optionally at an own endpoint).
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct ModelChoice {

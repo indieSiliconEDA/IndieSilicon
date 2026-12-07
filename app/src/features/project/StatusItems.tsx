@@ -13,23 +13,21 @@ export function ProjectStatus() {
   );
 }
 
-/** Backends that are optional, and what is lost without them. Everything else (native, WSL) is required: red. */
-const OPTIONAL_BACKENDS: Record<string, string> = { docker: "no container runs" };
+/** Optional backends (the engine runs in WSL, so Docker is not needed). A missing one is not shown; Doctor lists it. */
+const optional = (label: string): boolean => label.startsWith("docker");
 
 export function BackendsStatus() {
   const { info } = useProject();
   if (!info) return null;
   return (
     <span className="sb-group" title="Execution backends. Open Doctor for tool details.">
-      {info.backends.map((b) => {
-        const lost = OPTIONAL_BACKENDS[b.label];
-        const tone = b.available ? "ok" : lost ? "warn" : "error";
-        return (
-          <StatusText key={b.label} tone={tone} title={!b.available && lost ? `${b.label} is optional. Without it: ${lost}.` : undefined} icon={b.available ? <icons.CircleCheck size={12} aria-hidden="true" /> : lost ? <icons.TriangleAlert size={12} aria-hidden="true" /> : <icons.CircleX size={12} aria-hidden="true" />}>
-            {b.label} {b.available ? "ok" : lost ? `unavailable (${lost})` : "unavailable"}
+      {info.backends
+        .filter((b) => b.available || !optional(b.label))
+        .map((b) => (
+          <StatusText key={b.label} tone={b.available ? "ok" : "error"} icon={b.available ? <icons.CircleCheck size={12} aria-hidden="true" /> : <icons.CircleX size={12} aria-hidden="true" />}>
+            {b.label} {b.available ? "ok" : "unavailable"}
           </StatusText>
-        );
-      })}
+        ))}
     </span>
   );
 }

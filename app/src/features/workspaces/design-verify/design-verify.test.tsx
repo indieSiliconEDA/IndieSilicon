@@ -307,7 +307,7 @@ describe("Design inspector", () => {
     cleanup();
     openProject();
     render(<DesignInspector />);
-    fireEvent.click(screen.getByRole("button", { name: "Open the project dashboard" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dashboard" }));
     expect(tabsStore.get().tabs.some((t) => t.kind === "home")).toBe(true);
     // The dashboard is in front and the Explorer is already open: nothing to offer, the hint says what to do.
     act(() => layoutStore.set((s) => ({ ...s, leftActivity: "project" })));

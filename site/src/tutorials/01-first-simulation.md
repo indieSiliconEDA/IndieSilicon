@@ -16,6 +16,7 @@ indie templates
 
 ```text
   counter    8-bit counter with a self-checking testbench
+  blank_verilog empty Verilog top module
   blank      empty SystemVerilog top module
   counter_cocotb 8-bit counter with cocotb (Python) tests
   counter_formal counter with SymbiYosys formal properties (indie formal)

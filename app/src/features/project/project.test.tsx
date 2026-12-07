@@ -37,7 +37,10 @@ describe("New Project", () => {
     } as unknown as IndieApi);
     render(<NewProjectDialog />);
     act(() => openNewProject());
-    fireEvent.click(await screen.findByRole("button", { name: "Choose folder and create" }));
+    const go = (await screen.findByRole("button", { name: "Choose folder and create" })) as HTMLButtonElement;
+    expect(go.disabled).toBe(true); // no default name
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "my_counter" } });
+    fireEvent.click(go);
     await waitFor(() => expect(tabsStore.get().activeId).toMatch(/counter\.v/i));
     expect(tabsStore.get().tabs.map((t) => t.id)).toContain("home");
     expect(tabsStore.get().tabs.find((t) => t.kind === "file")?.title).toBe("counter.v");
@@ -47,7 +50,7 @@ describe("New Project", () => {
 });
 
 describe("backend status items", () => {
-  it("an optional backend that is missing is a warning that says what is lost; a required one stays an error", () => {
+  it("a missing optional backend (Docker) is not shown; a missing required one is an error", () => {
     projectStore.set({
       info: { name: "p", root: ROOT, top: "counter", backends: [{ label: "native", available: false }, { label: "docker", available: false }] },
       tree: [],
@@ -55,9 +58,7 @@ describe("backend status items", () => {
       error: null,
     });
     const { container } = render(<BackendsStatus />);
-    const docker = screen.getByText("docker unavailable (no container runs)");
-    expect(docker.className).toContain("sb-item--warn");
-    expect(docker.title).toMatch(/optional/);
+    expect(container.textContent).not.toMatch(/docker/);
     expect(screen.getByText("native unavailable").className).toContain("sb-item--error");
     expect(container.textContent).not.toMatch(/tapeout|manufactur/i);
   });

@@ -4,7 +4,7 @@ import { runCommand } from "../../core/registry.ts";
 import { useStore } from "../../core/store.ts";
 import { Button, Dialog, ProgressBar, StatusPill, icons } from "../../ui/index.ts";
 import { Notice } from "../panel/Notice.tsx";
-import { acceptedLicence, cancelPull, chooseModel, closeModelManager, modelStore, openLink, prepareContext, readLicence, refreshModel, saveEndpointKey, startPull, useModel } from "./api.ts";
+import { acceptedLicence, cancelPull, changeModelStore, chooseModel, closeModelManager, modelStore, openLink, prepareContext, readLicence, refreshModel, saveEndpointKey, startPull, useModel } from "./api.ts";
 import type { CatalogModel, LocalStatus, ModelStatus } from "./types.ts";
 import { START_COMMANDS, gb, localTone, notConnected, privacyLine, providerName, speed, stateOf } from "./view.ts";
 
@@ -86,12 +86,22 @@ function NextStepCard({ status }: { status: LocalStatus }) {
 
 function StoreNote({ status }: { status: LocalStatus }) {
   const { store } = status;
+  const [note, setNote] = useState<string | null>(null);
+  const change = () =>
+    changeModelStore()
+      .then((m) => m && setNote(m))
+      .catch((e: unknown) => setNote(`The folder was not changed: ${e instanceof Error ? e.message : String(e)}`));
   return (
-    <p className="asst-muted" data-testid="asst-store">
-      Models are stored in <span className="asst-mono">{store.path}</span>
-      {store.free_bytes != null ? ` (${gb(store.free_bytes)} free)` : ""}. To keep them on another drive, set the <span className="asst-mono">OLLAMA_MODELS</span> environment variable and restart Ollama. IndieSilicon never
-      changes it.
-    </p>
+    <div className="asst-stack" data-testid="asst-store">
+      <p className="asst-muted">
+        Models are stored in <span className="asst-mono">{store.path}</span>
+        {store.free_bytes != null ? ` (${gb(store.free_bytes)} free)` : ""}.
+      </p>
+      <div className="asst-actions">
+        <Button onClick={() => void change()}>Change folder</Button>
+      </div>
+      {note && <p className="asst-muted" role="status">{note}</p>}
+    </div>
   );
 }
 

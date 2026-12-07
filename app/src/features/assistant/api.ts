@@ -61,13 +61,27 @@ export function useModel<S>(select: (s: ModelState) => S): S {
 }
 
 /** Asks core what is on this machine (read-only). */
+/** Picks a folder and makes it Ollama's model folder. Resolves with a message for the person. */
+export async function changeModelStore(): Promise<string | null> {
+  const path = await assistantBridge.pickFolder("Choose the folder Ollama keeps models in");
+  if (!path) return null;
+  await assistantBridge.setStore(path);
+  await refreshModel();
+  return "Saved. Quit Ollama (tray icon, Quit) and start it again so it uses the new folder. Models already downloaded stay in the old folder.";
+}
+
+let lastCheck = 0;
+
 export async function refreshModel(): Promise<void> {
+  // Checks can finish out of order (one asks Ollama, one does not); only the newest one counts,
+  // or an answer for "no project" could overwrite the open project's model.
+  const check = ++lastCheck;
   modelStore.set((s) => ({ ...s, checking: true }));
   try {
     const status = await assistantBridge.status(getProjectRoot());
-    modelStore.set((s) => ({ ...s, status, statusError: null, checking: false }));
+    if (check === lastCheck) modelStore.set((s) => ({ ...s, status, statusError: null, checking: false }));
   } catch (e) {
-    modelStore.set((s) => ({ ...s, statusError: message(e), checking: false }));
+    if (check === lastCheck) modelStore.set((s) => ({ ...s, statusError: message(e), checking: false }));
   }
 }
 

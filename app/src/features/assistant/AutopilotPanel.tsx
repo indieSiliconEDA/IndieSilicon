@@ -252,6 +252,8 @@ function StartForm() {
   const needsModel = mode === "describe" || repair;
   const ready = status ? stateOf(status) : null;
   const valid = !!root && (mode === "describe" ? prompt.trim().length > 0 : rtl.length > 0);
+  // Why the button is off, said next to it.
+  const why = !root ? "Open a project first." : mode === "describe" ? (prompt.trim() ? null : "Describe the block first.") : rtl.length ? null : "Tick at least one RTL file.";
   const run = () =>
     void startRun(mode === "describe" ? { prompt: prompt.trim(), approve_all: approveAll } : { rtl, tb: tb.length ? tb : undefined, repair, approve_all: approveAll });
   return (
@@ -315,6 +317,7 @@ function StartForm() {
           <icons.Play size={14} aria-hidden="true" />
           Run autopilot
         </Button>
+        {why && <span className="asst-muted">{why}</span>}
         {!root && <span className="asst-muted">Open a project first.</span>}
       </div>
     </form>

@@ -76,6 +76,18 @@ const BLANK: TemplateFiles = &[
     (".gitignore", include_str!("../templates/counter/gitignore")),
 ];
 
+const BLANK_VERILOG: TemplateFiles = &[
+    (
+        "indie.toml",
+        include_str!("../templates/blank_verilog/indie.toml"),
+    ),
+    (
+        "rtl/top.v",
+        include_str!("../templates/blank_verilog/rtl/top.v"),
+    ),
+    (".gitignore", include_str!("../templates/counter/gitignore")),
+];
+
 /// Tiny Tapeout projects (8B). The sources, docs and license are the same for every PDK; only
 /// `indie.toml` (PDK) and `info.yaml` (tile sizes of that variant) differ.
 macro_rules! tt_template {
@@ -124,6 +136,7 @@ const TT_GF: TemplateFiles = tt_template!("tt_gf");
 
 pub const TEMPLATES: &[(&str, &str)] = &[
     ("counter", "8-bit counter with a self-checking testbench"),
+    ("blank_verilog", "empty Verilog top module"),
     ("blank", "empty SystemVerilog top module"),
     ("counter_cocotb", "8-bit counter with cocotb (Python) tests"),
     (
@@ -148,6 +161,7 @@ fn files(template: &str) -> Option<TemplateFiles> {
     match template {
         "counter" => Some(COUNTER),
         "blank" => Some(BLANK),
+        "blank_verilog" => Some(BLANK_VERILOG),
         "counter_cocotb" => Some(COUNTER_COCOTB),
         "counter_formal" => Some(COUNTER_FORMAL),
         "tt_sky130" => Some(TT_SKY130),
