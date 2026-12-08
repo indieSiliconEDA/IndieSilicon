@@ -192,12 +192,34 @@ fn the_author_sees_only_read_tools_and_propose_edit_and_cannot_run_a_step() {
         Script::text("done"),
     ]));
     let mut author = ProviderAuthor::new(provider.clone(), 4000);
+    let mut live = Vec::new();
     let reply = author
         .author(
             &task(&tmp.path().join("p"), Duration::from_secs(30)),
             &CancelToken::new(),
+            &mut |a| live.push(a),
         )
         .unwrap();
+    // what the model did reaches the Monitor as it happens: each call, its result, the text
+    let calls: Vec<&str> = live
+        .iter()
+        .filter_map(|a| match a {
+            ModelActivity::ToolCall { name, .. } => Some(name.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(calls, ["simulate", "run_flow", "propose_edit"]);
+    let results = live
+        .iter()
+        .filter(|a| matches!(a, ModelActivity::ToolResult { .. }))
+        .count();
+    assert_eq!(results, 3);
+    assert_eq!(
+        live.last(),
+        Some(&ModelActivity::Text {
+            text: "done".into()
+        })
+    );
 
     let reqs = provider.requests();
     let mut names: Vec<_> = reqs[0].tools.iter().map(|t| t.name.as_str()).collect();
@@ -293,6 +315,7 @@ fn a_hung_model_times_out_and_cancel_stops_it() {
     let r = mk().author(
         &task(&tmp.path().join("p"), Duration::from_millis(300)),
         &CancelToken::new(),
+        &mut |_| {},
     );
     assert!(matches!(r, Err(AuthorError::TimedOut)), "{r:?}");
     assert!(t0.elapsed() < Duration::from_secs(5));
@@ -306,6 +329,7 @@ fn a_hung_model_times_out_and_cancel_stops_it() {
     let r = mk().author(
         &task(&tmp.path().join("p"), Duration::from_secs(60)),
         &cancel,
+        &mut |_| {},
     );
     assert!(matches!(r, Err(AuthorError::Cancelled)), "{r:?}");
 }

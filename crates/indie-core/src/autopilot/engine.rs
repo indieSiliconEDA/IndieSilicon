@@ -570,8 +570,16 @@ impl Engine<'_, '_> {
                 deadline: limit - used,
             };
             let t0 = Instant::now();
-            let reply = match self.io.author.as_mut() {
-                Some(a) => a.author(&task, &self.io.cancel),
+            let Io {
+                author,
+                sink,
+                cancel,
+                ..
+            } = &mut self.io;
+            let reply = match author.as_mut() {
+                Some(a) => a.author(&task, cancel, &mut |activity| {
+                    sink(&AutopilotEvent::ModelActivity { activity })
+                }),
                 None => Err(AuthorError::Failed("no model".into())),
             };
             let duration_ms = t0.elapsed().as_millis() as u64;

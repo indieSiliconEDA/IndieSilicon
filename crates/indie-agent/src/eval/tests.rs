@@ -277,7 +277,12 @@ fn every_reference_design_passes_its_golden_testbench_and_a_mutant_does_not() {
 struct Writes(String);
 
 impl Author for Writes {
-    fn author(&mut self, task: &ModelTask, _: &CancelToken) -> Result<ModelReply, AuthorError> {
+    fn author(
+        &mut self,
+        task: &ModelTask,
+        _: &CancelToken,
+        _: &mut dyn FnMut(indie_core::autopilot::ModelActivity),
+    ) -> Result<ModelReply, AuthorError> {
         let top = task.prompt.split('`').nth(1).unwrap_or("top").to_string();
         let edit = make_edit(&task.root, &format!("rtl/{top}.v"), &self.0, "eval test")
             .map_err(|e| AuthorError::Failed(e.to_string()))?;

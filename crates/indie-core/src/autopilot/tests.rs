@@ -72,6 +72,8 @@ struct ScriptAuthor {
     replies: VecDeque<Result<ModelReply, AuthorError>>,
     tasks: Vec<ModelTask>,
     cancel_on_call: bool,
+    /// Sent live before each reply.
+    say: Option<&'static str>,
 }
 
 impl ScriptAuthor {
@@ -88,8 +90,12 @@ impl Author for ScriptAuthor {
         &mut self,
         task: &ModelTask,
         cancel: &CancelToken,
+        live: &mut dyn FnMut(ModelActivity),
     ) -> Result<ModelReply, AuthorError> {
         self.tasks.push(task.clone());
+        if let Some(text) = self.say {
+            live(ModelActivity::Text { text: text.into() });
+        }
         if self.cancel_on_call {
             cancel.cancel();
             return Err(AuthorError::Cancelled);
@@ -998,6 +1004,13 @@ fn the_event_json_matches_the_fixture() {
             step: Some(Step::Sim),
             attempt: 1,
         },
+        AutopilotEvent::ModelActivity {
+            activity: ModelActivity::ToolCall {
+                id: "t1".into(),
+                name: "propose_edit".into(),
+                input: serde_json::json!({"path": "rtl/uart_tx.v"}),
+            },
+        },
         AutopilotEvent::ModelResponse {
             input_tokens: 900,
             output_tokens: 300,
@@ -1052,6 +1065,28 @@ fn the_event_json_matches_the_fixture() {
     );
     let back: Vec<AutopilotEvent> = serde_json::from_value(want).unwrap();
     assert_eq!(back, events);
+}
+
+#[test]
+fn live_model_activity_streams_between_request_and_response_and_is_not_recorded() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut ws = project(&tmp.path().join("p"), None, "");
+    let mut author = ScriptAuthor::with(vec![reply(first_files("v1"))]);
+    author.say = Some("Writing a UART transmitter");
+    let out = go(
+        &mut ws,
+        &build_req(),
+        &Budget::default(),
+        Some(&mut author),
+        &mut ApproveAll,
+        &FakeRunner::all_ok(),
+    );
+    assert_eq!(
+        out.types()[1..4],
+        ["model_request", "model_activity", "model_response"]
+    );
+    let record = serde_json::to_string(&out.record).unwrap();
+    assert!(!record.contains("Writing a UART"), "{record}");
 }
 
 // ---- naming: the model names the design, indie.toml follows ----

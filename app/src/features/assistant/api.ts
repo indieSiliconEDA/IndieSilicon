@@ -335,6 +335,13 @@ export function openAutopilot(): void {
   openTab({ id: "autopilot", kind: AUTOPILOT_TAB_KIND, title: "Autopilot" });
 }
 
+export const MONITOR_TAB_KIND = "autopilot-monitor";
+
+/** Opens the Monitor: the model's text and tool calls of the current run, live. */
+export function openMonitor(): void {
+  openTab({ id: "autopilot-monitor", kind: MONITOR_TAB_KIND, title: "Autopilot monitor" });
+}
+
 /** `/autopilot <prompt>` in the chat (ADR-020): the same run as the tab's Run button, files waiting for
  * approval, shown in the Autopilot tab. Returns why it did not start, or null. */
 export async function runAutopilotFromChat(prompt: string): Promise<string | null> {

@@ -86,6 +86,27 @@ pub struct NextStep {
     pub note: String,
 }
 
+/// What the model does during one call, as it happens. Only in the event stream (the Monitor),
+/// never in `autopilot.json`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ModelActivity {
+    /// Answer text as it streams, a few deltas merged.
+    Text { text: String },
+    ToolCall {
+        id: String,
+        name: String,
+        input: serde_json::Value,
+    },
+    /// `output` is clipped (a whole file read back is not worth sending twice).
+    ToolResult {
+        id: String,
+        name: String,
+        output: String,
+        is_error: bool,
+    },
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AutopilotEvent {
@@ -120,6 +141,10 @@ pub enum AutopilotEvent {
     },
     /// Token counts are 0 when the provider did not report them. `rejected` lists proposals the
     /// engine refused (path outside the project, not a Verilog file, ...).
+    /// Live, between `ModelRequest` and `ModelResponse`.
+    ModelActivity {
+        activity: ModelActivity,
+    },
     ModelResponse {
         input_tokens: u64,
         output_tokens: u64,

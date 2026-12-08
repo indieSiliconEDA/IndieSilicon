@@ -201,11 +201,18 @@ export interface RunNextStep {
   note: string;
 }
 
+/** What the model does during one call, live (the Monitor tab). */
+export type ModelActivity =
+  | { kind: "text"; text: string }
+  | { kind: "tool_call"; id: string; name: string; input: unknown }
+  | { kind: "tool_result"; id: string; name: string; output: string; is_error: boolean };
+
 export type AutopilotEvent =
   | { type: "started"; run_id: string; prompt: string | null; provider: string; model: string; approve_all: boolean; pdk: string | null; pdk_kind: PdkKind | null; steps: Step[]; budget: Budget }
   | { type: "step_started"; step: Step; attempt: number }
   | { type: "step_finished"; step: Step; ok: boolean; skipped: boolean; summary: string; run_dir: string | null; duration_ms: number }
   | { type: "model_request"; purpose: Purpose; step: Step | null; attempt: number }
+  | { type: "model_activity"; activity: ModelActivity }
   | { type: "model_response"; input_tokens: number; output_tokens: number; files: number; rejected: string[]; note: string; duration_ms: number }
   | ({ type: "proposal_batch" } & ProposalBatch)
   | { type: "approval"; batch: number; decision: Decision; automatic: boolean }

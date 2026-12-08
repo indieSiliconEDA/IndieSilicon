@@ -11,6 +11,7 @@ import type {
   Decision,
   GuideSource,
   LocalStatus,
+  ModelActivity,
   ModelState,
   ModelStatus,
   NextStep,
@@ -285,6 +286,22 @@ function parseRunNext(v: unknown): RunNextStep | null {
   return { command: str(o, "command", "next_step"), note: str(o, "note", "next_step") };
 }
 
+function parseActivity(v: unknown): ModelActivity {
+  const o = obj(v, "activity");
+  const kind = str(o, "kind", "activity");
+  const at = `activity(${kind})`;
+  switch (kind) {
+    case "text":
+      return { kind, text: str(o, "text", at) };
+    case "tool_call":
+      return { kind, id: str(o, "id", at), name: str(o, "name", at), input: o["input"] };
+    case "tool_result":
+      return { kind, id: str(o, "id", at), name: str(o, "name", at), output: str(o, "output", at), is_error: bool(o, "is_error", at) };
+    default:
+      throw new Error(`activity.kind: unknown kind '${kind}'`);
+  }
+}
+
 export function parseAutopilotEvent(v: unknown): AutopilotEvent {
   const o = obj(v, "event");
   const type = str(o, "type", "event");
@@ -309,6 +326,8 @@ export function parseAutopilotEvent(v: unknown): AutopilotEvent {
       return { type, step: oneOf(o, "step", STEP_NAMES, at), ok: bool(o, "ok", at), skipped: bool(o, "skipped", at), summary: str(o, "summary", at), run_dir: nullStr(o, "run_dir", at), duration_ms: num(o, "duration_ms", at) };
     case "model_request":
       return { type, purpose: oneOf(o, "purpose", PURPOSES, at), step: nullOneOf(o, "step", STEP_NAMES, at), attempt: num(o, "attempt", at) };
+    case "model_activity":
+      return { type, activity: parseActivity(o["activity"]) };
     case "model_response":
       return {
         type,

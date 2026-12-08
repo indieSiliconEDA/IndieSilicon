@@ -34,6 +34,11 @@ The steps always run in this order, through the same operations as the single co
    current files, and proposes new file contents. The pipeline then restarts at lint. A failing `flow` or
    `signoff` is reported, not repaired: those need configuration choices from you.
 
+To watch the model work, press **Monitor** in the Autopilot tab. It opens a tab that shows, step by step, the
+model's text as it writes, each tool call (files it reads, files it proposes, shown as code) and each step's
+result. In a terminal, `indie build` prints the same text and tool names as they come. A proposed file appears
+when its tool call is complete, not letter by letter.
+
 ## You approve every file
 
 All files of one model round are shown as one batch with their diffs, and nothing is written until you
@@ -73,7 +78,8 @@ The last step is a signoff report (`signoff.html` in the run folder). For a lear
 ## Events for other programs
 
 `indie --json build ...` prints one JSON object per line: `started`, `step_started`, `step_finished`,
-`model_request`, `model_response`, `proposal_batch`, `approval`, `repair_attempt`, `stopped`, `finished`.
+`model_request`, `model_activity` (live: the model's text, tool calls and their results), `model_response`,
+`proposal_batch`, `approval`, `repair_attempt`, `stopped`, `finished`.
 The desktop app reads the same events from `indie-core`. The exit code is 0 only when every step that
 ran passed.
 

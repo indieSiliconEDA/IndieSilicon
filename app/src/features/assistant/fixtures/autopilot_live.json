@@ -1,0 +1,135 @@
+[
+  {
+    "event": {
+      "approve_all": false,
+      "budget": {
+        "max_model_secs": 1200,
+        "max_repairs": 3,
+        "max_steps": 30,
+        "max_tokens": 400000
+      },
+      "model": "qwen2.5-coder:7b",
+      "pdk": "sky130A",
+      "pdk_kind": "fab",
+      "prompt": "a UART transmitter, 8N1",
+      "provider": "local",
+      "run_id": "20261202-100000",
+      "steps": [
+        "lint",
+        "sim",
+        "formal",
+        "synth",
+        "flow",
+        "signoff"
+      ],
+      "type": "started"
+    },
+    "run": 1,
+    "ts_ms": 1000
+  },
+  {
+    "event": {
+      "attempt": 1,
+      "purpose": "write",
+      "step": null,
+      "type": "model_request"
+    },
+    "run": 1,
+    "ts_ms": 2000
+  },
+  {
+    "event": {
+      "activity": {
+        "kind": "text",
+        "text": "I will write "
+      },
+      "type": "model_activity"
+    },
+    "run": 1,
+    "ts_ms": 3000
+  },
+  {
+    "event": {
+      "activity": {
+        "kind": "text",
+        "text": "the transmitter."
+      },
+      "type": "model_activity"
+    },
+    "run": 1,
+    "ts_ms": 4000
+  },
+  {
+    "event": {
+      "activity": {
+        "id": "t1",
+        "input": {
+          "path": "indie.toml"
+        },
+        "kind": "tool_call",
+        "name": "read_file"
+      },
+      "type": "model_activity"
+    },
+    "run": 1,
+    "ts_ms": 5000
+  },
+  {
+    "event": {
+      "activity": {
+        "id": "t1",
+        "is_error": false,
+        "kind": "tool_result",
+        "name": "read_file",
+        "output": "[project]"
+      },
+      "type": "model_activity"
+    },
+    "run": 1,
+    "ts_ms": 6000
+  },
+  {
+    "event": {
+      "activity": {
+        "id": "t2",
+        "input": {
+          "new_content": "module uart_tx(input clk);\nendmodule\n",
+          "path": "rtl/uart_tx.v",
+          "rationale": "the transmitter"
+        },
+        "kind": "tool_call",
+        "name": "propose_edit"
+      },
+      "type": "model_activity"
+    },
+    "run": 1,
+    "ts_ms": 7000
+  },
+  {
+    "event": {
+      "activity": {
+        "id": "t2",
+        "is_error": false,
+        "kind": "tool_result",
+        "name": "propose_edit",
+        "output": "proposed"
+      },
+      "type": "model_activity"
+    },
+    "run": 1,
+    "ts_ms": 8000
+  },
+  {
+    "event": {
+      "duration_ms": 12000,
+      "files": 1,
+      "input_tokens": 1500,
+      "note": "tool calls: read_file, propose_edit",
+      "output_tokens": 900,
+      "rejected": [],
+      "type": "model_response"
+    },
+    "run": 1,
+    "ts_ms": 9000
+  }
+]

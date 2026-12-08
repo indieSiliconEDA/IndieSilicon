@@ -13,7 +13,7 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use indie_core::autopilot::{Author, AuthorError, ModelReply, ModelTask};
+use indie_core::autopilot::{Author, AuthorError, ModelActivity, ModelReply, ModelTask};
 use indie_core::toolhost::IndieToolHost;
 use indie_core::{CancelToken, Workspace};
 use indie_toolhost::{ToolHost, ToolResult, ToolSpec};
@@ -36,6 +36,12 @@ pub const AUTHOR_TOOLS: [&str; 6] = [
 
 /// Cap on model calls inside one round (a write round needs about three: two files, a closing line).
 const MAX_ITERATIONS: u32 = 24; // one propose_edit per file of a multi-module design, plus a few reads
+
+/// Live text is sent in pieces of about this many characters (or after `TEXT_FLUSH`), not per token.
+const TEXT_CHUNK: usize = 200;
+const TEXT_FLUSH: Duration = Duration::from_millis(300);
+/// A tool result shown live is clipped to this many characters (a file read back can be long).
+const LIVE_RESULT_CHARS: usize = 4000;
 
 /// A [`ToolHost`] that exposes only the tools in `allowed`.
 pub struct RestrictedHost<H> {
@@ -86,6 +92,7 @@ impl Author for ProviderAuthor {
         &mut self,
         task: &ModelTask,
         cancel: &CancelToken,
+        live: &mut dyn FnMut(ModelActivity),
     ) -> Result<ModelReply, AuthorError> {
         // A fresh workspace per call: the project may have changed since the last one
         // (approved files, a new `[sim]` section).
@@ -110,7 +117,7 @@ impl Author for ProviderAuthor {
             .enable_all()
             .build()
             .map_err(|e| AuthorError::Failed(e.to_string()))?;
-        let (result, timed_out) = rt.block_on(turn(&orch, task, cancel));
+        let (result, timed_out) = rt.block_on(turn(&orch, task, cancel, live));
         match result {
             Ok(reply) => Ok(reply),
             Err(OrchestratorError::Cancelled) if timed_out => Err(AuthorError::TimedOut),
@@ -126,6 +133,7 @@ async fn turn(
     orch: &Orchestrator,
     task: &ModelTask,
     cancel: &CancelToken,
+    live: &mut dyn FnMut(ModelActivity),
 ) -> (Result<ModelReply, OrchestratorError>, bool) {
     let run = CancelToken::new();
     let timed_out = std::cell::Cell::new(false);
@@ -157,16 +165,53 @@ async fn turn(
         let mut edits = Vec::new();
         let mut called: Vec<String> = Vec::new();
         let mut text_chars = 0usize;
+        let mut text = String::new();
+        let mut flushed = Instant::now();
+        fn flush(text: &mut String, live: &mut dyn FnMut(ModelActivity)) {
+            if !text.is_empty() {
+                live(ModelActivity::Text {
+                    text: std::mem::take(text),
+                });
+            }
+        }
         while let Some(ev) = rx.recv().await {
+            if !matches!(ev, AgentEvent::TextDelta { .. }) {
+                flush(&mut text, live);
+            }
             match ev {
-                AgentEvent::ToolCallStarted { name, .. } => called.push(name),
-                AgentEvent::TextDelta { text } => text_chars += text.chars().count(),
+                AgentEvent::ToolCallStarted { id, name, input } => {
+                    called.push(name.clone());
+                    live(ModelActivity::ToolCall { id, name, input });
+                }
+                AgentEvent::TextDelta { text: t } => {
+                    text_chars += t.chars().count();
+                    text.push_str(&t);
+                    if text.len() >= TEXT_CHUNK || flushed.elapsed() >= TEXT_FLUSH {
+                        flush(&mut text, live);
+                        flushed = Instant::now();
+                    }
+                }
                 AgentEvent::ToolCallResult {
-                    data: Some(d),
-                    is_error: false,
+                    id,
                     name,
-                    ..
-                } if name == "propose_edit" => edits.extend(extract_proposed_edits(&d)),
+                    output,
+                    is_error,
+                    data,
+                } => {
+                    let output = match output.char_indices().nth(LIVE_RESULT_CHARS) {
+                        Some((cut, _)) => format!("{}\n[clipped]", &output[..cut]),
+                        None => output,
+                    };
+                    if let (Some(d), false, "propose_edit") = (&data, is_error, name.as_str()) {
+                        edits.extend(extract_proposed_edits(d));
+                    }
+                    live(ModelActivity::ToolResult {
+                        id,
+                        name,
+                        output,
+                        is_error,
+                    });
+                }
                 AgentEvent::Usage { usage } => {
                     reply.input_tokens += usage.input_tokens.unwrap_or(0);
                     reply.output_tokens += usage.output_tokens.unwrap_or(0);
@@ -174,6 +219,7 @@ async fn turn(
                 _ => {}
             }
         }
+        flush(&mut text, live);
         reply.edits = latest_per_path(edits);
         reply.note = if called.is_empty() {
             format!("no tool call, {text_chars} characters of text")

@@ -527,6 +527,56 @@ fn waiting_events() -> Vec<AutopilotEvent> {
     ev
 }
 
+/// The Monitor's stream: one write round with streamed text and two tool calls.
+fn live_events() -> Vec<AutopilotEvent> {
+    use indie_core::autopilot::ModelActivity as A;
+    let live = |activity| AutopilotEvent::ModelActivity { activity };
+    vec![
+        started(false, false),
+        AutopilotEvent::ModelRequest {
+            purpose: Purpose::Write,
+            step: None,
+            attempt: 1,
+        },
+        live(A::Text {
+            text: "I will write ".into(),
+        }),
+        live(A::Text {
+            text: "the transmitter.".into(),
+        }),
+        live(A::ToolCall {
+            id: "t1".into(),
+            name: "read_file".into(),
+            input: json!({"path": "indie.toml"}),
+        }),
+        live(A::ToolResult {
+            id: "t1".into(),
+            name: "read_file".into(),
+            output: "[project]".into(),
+            is_error: false,
+        }),
+        live(A::ToolCall {
+            id: "t2".into(),
+            name: "propose_edit".into(),
+            input: json!({"path": "rtl/uart_tx.v", "new_content": "module uart_tx(input clk);\nendmodule\n", "rationale": "the transmitter"}),
+        }),
+        live(A::ToolResult {
+            id: "t2".into(),
+            name: "propose_edit".into(),
+            output: "proposed".into(),
+            is_error: false,
+        }),
+        AutopilotEvent::ModelResponse {
+            input_tokens: 1500,
+            output_tokens: 900,
+            files: 1,
+            rejected: vec![],
+            note: "tool calls: read_file, propose_edit".into(),
+            duration_ms: 12_000,
+        },
+    ]
+}
+
 /// The webview parses exactly these files (the same drift guard as `agent_fixtures`).
 #[test]
 fn assistant_fixtures_match_what_the_webview_parses() {
@@ -754,6 +804,7 @@ fn assistant_fixtures_match_what_the_webview_parses() {
         ("autopilot_learning", seq(run_events(true))),
         ("autopilot_stopped", seq(stopped_events())),
         ("autopilot_waiting", seq(waiting_events())),
+        ("autopilot_live", seq(live_events())),
         (
             "autopilot_error",
             json!({"run": 1, "ts_ms": 5, "event": {"type": "error", "message": "could not create the run folder"}}),

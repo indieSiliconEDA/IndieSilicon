@@ -20,6 +20,7 @@ import { LEARNING_PROJECT } from "../stages/fixtures.ts";
 import { barText } from "./view.ts";
 import { addSources, citationStore, handleAutopilot, handlePull, modelStore, onModelChosen, openModelManager, refreshModel, rememberEndpoint, resetAssistantState, runStore, setStatusChoice, watchModel } from "./api.ts";
 import { AutopilotPanel, stepRunId } from "./AutopilotPanel.tsx";
+import { MonitorTab } from "./Monitor.tsx";
 import { dockStore } from "../runs/dock.ts";
 import { layoutStore } from "../../core/layout.ts";
 import { setAssistantBridge } from "./bridge.ts";
@@ -588,6 +589,20 @@ describe("the autopilot run reducer", () => {
     expect(end.pending).toBeNull();
   });
 
+  it("the monitor transcript: a round header, merged text, tool calls with their results, the answer line", () => {
+    const live = run("autopilot_live").live;
+    expect(live.map((e) => e.kind)).toEqual(["round", "text", "tool", "tool", "note"]);
+    expect(live[0]).toEqual({ kind: "round", title: "Writing the design" });
+    expect(live[1]).toEqual({ kind: "text", text: "I will write the transmitter." });
+    expect(live[2]).toMatchObject({ name: "read_file", output: "[project]", isError: false });
+    expect(live[4]).toMatchObject({ kind: "note", text: "Answered in 12s: 1 file" });
+    const steps = run("autopilot_stopped").live.filter((e) => e.kind === "step");
+    expect(steps).toEqual([
+      { kind: "step", step: "lint", state: "ok", summary: "0 errors" },
+      { kind: "step", step: "sim", state: "failed", summary: "compile error" },
+    ]);
+  });
+
   it("a stop keeps what was tried; a stray run id is ignored", () => {
     const end = run("autopilot_stopped");
     expect(end.stop).toMatchObject({ reason: "repair_limit", step: "sim" });
@@ -788,6 +803,19 @@ describe("accessibility (axe in jsdom; colour contrast runs in Edge)", () => {
     expect(await violations()).toEqual([]);
     act(() => handlePull(parsePullPayload(fixture("pull_progress"))));
     act(() => modelStore.set((s) => ({ ...s, licenceFor: null })));
+    expect(await violations()).toEqual([]);
+  });
+
+  it("the monitor shows the proposed file as code and waits visibly for the first words", async () => {
+    render(<MonitorTab />);
+    expect(screen.getByText(/No run yet/)).toBeTruthy();
+    const live = events("autopilot_live");
+    act(() => live.slice(0, 2).forEach((p) => handleAutopilot(p)));
+    expect(screen.getByRole("status").textContent).toMatch(/first words/);
+    act(() => live.slice(2).forEach((p) => handleAutopilot(p)));
+    expect(screen.getByText("Writing the design")).toBeTruthy();
+    expect(screen.getByText(/module uart_tx\(input clk\);/).tagName).toBe("PRE");
+    expect(screen.queryByRole("status")).toBeNull();
     expect(await violations()).toEqual([]);
   });
 

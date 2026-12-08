@@ -31,8 +31,8 @@ use crate::CancelToken;
 
 pub use engine::{Io, Readiness, readiness, run};
 pub use events::{
-    ApprovalRecord, AutopilotEvent, AutopilotRecord, Decision, ModelCallRecord, NextStep, Outcome,
-    ProposalBatch, ProposalFile, StepRecord, StopInfo, StopReason,
+    ApprovalRecord, AutopilotEvent, AutopilotRecord, Decision, ModelActivity, ModelCallRecord,
+    NextStep, Outcome, ProposalBatch, ProposalFile, StepRecord, StopInfo, StopReason,
 };
 pub use prompt::SYSTEM_PROMPT;
 pub use steps::{CoreSteps, has_assertions};
@@ -206,10 +206,15 @@ impl std::fmt::Display for AuthorError {
 
 impl std::error::Error for AuthorError {}
 
-/// The model, as the engine sees it (one blocking call, cancellable).
+/// The model, as the engine sees it (one blocking call, cancellable). `live` gets what the model
+/// writes and calls while it works, for watching; the reply is what counts.
 pub trait Author {
-    fn author(&mut self, task: &ModelTask, cancel: &CancelToken)
-    -> Result<ModelReply, AuthorError>;
+    fn author(
+        &mut self,
+        task: &ModelTask,
+        cancel: &CancelToken,
+        live: &mut dyn FnMut(ModelActivity),
+    ) -> Result<ModelReply, AuthorError>;
 }
 
 /// Decides about one batch of proposals. `automatic` approvers (`--approve-all`) say so, and the

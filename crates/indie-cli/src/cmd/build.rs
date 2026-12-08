@@ -9,8 +9,8 @@ use anyhow::Result;
 use indie_agent::autopilot::ProviderAuthor;
 use indie_core::Workspace;
 use indie_core::autopilot::{
-    ApproveAll, Approver, AutopilotEvent, Budget, CoreSteps, Decision, Io, NoApprover, Outcome,
-    ProposalBatch, Request, Step,
+    ApproveAll, Approver, AutopilotEvent, Budget, CoreSteps, Decision, Io, ModelActivity,
+    NoApprover, Outcome, ProposalBatch, Request, Step,
 };
 use indie_core::{CancelToken, autopilot};
 
@@ -290,6 +290,17 @@ fn print_event(e: &AutopilotEvent) {
         } => {
             println!("> asking the model ({purpose:?}, try {attempt})");
         }
+        AutopilotEvent::ModelActivity { activity } => match activity {
+            ModelActivity::Text { text } => {
+                print!("{text}");
+                let _ = std::io::Write::flush(&mut std::io::stdout());
+            }
+            ModelActivity::ToolCall { name, input, .. } => {
+                let path = input.get("path").and_then(|p| p.as_str()).unwrap_or("");
+                println!("\n  [{name}] {path}");
+            }
+            ModelActivity::ToolResult { .. } => {}
+        },
         AutopilotEvent::ModelResponse {
             input_tokens,
             output_tokens,
@@ -298,6 +309,7 @@ fn print_event(e: &AutopilotEvent) {
             note,
             duration_ms,
         } => {
+            println!();
             println!(
                 "  model answered in {:.1}s: {files} file(s), {input_tokens} tokens in, {output_tokens} out",
                 *duration_ms as f64 / 1000.0

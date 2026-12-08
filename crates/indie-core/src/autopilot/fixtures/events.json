@@ -40,6 +40,17 @@
     "type": "model_request"
   },
   {
+    "activity": {
+      "id": "t1",
+      "input": {
+        "path": "rtl/uart_tx.v"
+      },
+      "kind": "tool_call",
+      "name": "propose_edit"
+    },
+    "type": "model_activity"
+  },
+  {
     "duration_ms": 4000,
     "files": 1,
     "input_tokens": 900,

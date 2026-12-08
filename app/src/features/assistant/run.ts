@@ -2,7 +2,7 @@
 // is tested directly), plus the few words the UI adds for a stop. The pipeline itself is core code; nothing here
 // decides what runs next.
 
-import type { AutopilotPayload, Budget, Decision, Outcome, PdkKind, ProposalBatch, RunNextStep, Step, StopReason } from "./types.ts";
+import type { AutopilotPayload, Budget, Decision, ModelActivity, Outcome, PdkKind, ProposalBatch, RunNextStep, Step, StopReason } from "./types.ts";
 
 export type StepState = "pending" | "running" | "ok" | "failed" | "skipped";
 
@@ -22,6 +22,33 @@ export interface BatchView {
   files: string[];
   decision: Decision | null;
   automatic: boolean;
+}
+
+/** One line of the Monitor tab: what the run and the model did, in order. */
+export type LiveEntry =
+  | { kind: "round"; title: string }
+  | { kind: "step"; step: Step; state: StepState; summary: string }
+  | { kind: "text"; text: string }
+  | { kind: "tool"; id: string; name: string; input: unknown; output: string | null; isError: boolean }
+  | { kind: "note"; text: string };
+
+/** The Monitor keeps the newest entries of a run. */
+export const MAX_LIVE = 400;
+
+function pushLive(live: LiveEntry[], entry: LiveEntry): LiveEntry[] {
+  return [...live, entry].slice(-MAX_LIVE);
+}
+
+function addActivity(live: LiveEntry[], a: ModelActivity): LiveEntry[] {
+  const last = live.at(-1);
+  switch (a.kind) {
+    case "text":
+      return last?.kind === "text" ? [...live.slice(0, -1), { kind: "text", text: last.text + a.text }] : pushLive(live, { kind: "text", text: a.text });
+    case "tool_call":
+      return pushLive(live, { kind: "tool", id: a.id, name: a.name, input: a.input, output: null, isError: false });
+    case "tool_result":
+      return live.map((e) => (e.kind === "tool" && e.id === a.id ? { ...e, output: a.output, isError: a.is_error } : e));
+  }
 }
 
 export type Phase = "idle" | "starting" | "running" | "awaiting_approval" | "finished";
@@ -54,6 +81,8 @@ export interface RunState {
   stop: { reason: StopReason; step: Step | null; message: string } | null;
   finished: { outcome: Outcome; report: string; report_paths: string[]; next_step: RunNextStep | null } | null;
   error: string | null;
+  /** The Monitor's transcript. */
+  live: LiveEntry[];
 }
 
 export const idleRun = (): RunState => ({
@@ -81,6 +110,7 @@ export const idleRun = (): RunState => ({
   stop: null,
   finished: null,
   error: null,
+  live: [],
 });
 
 export const startingRun = (): RunState => ({ ...idleRun(), phase: "starting" });
@@ -117,23 +147,38 @@ export function reduceRun(state: RunState, payload: AutopilotPayload): RunState 
         phase: "running",
         asking: null,
         stepRuns: base.stepRuns + 1,
+        live: pushLive(base.live, { kind: "step", step: e.step, state: "running", summary: "" }),
         steps: mapStep(base.steps, e.step, (s) => ({ ...s, state: "running", attempts: e.attempt, summary: "", startedMs: payload.ts_ms, durationMs: null })),
       };
-    case "step_finished":
+    case "step_finished": {
+      const state: StepState = e.skipped ? "skipped" : e.ok ? "ok" : "failed";
+      const at = base.live.findLastIndex((l) => l.kind === "step" && l.step === e.step);
+      const entry: LiveEntry = { kind: "step", step: e.step, state, summary: e.summary };
       return {
         ...base,
+        live: at < 0 ? pushLive(base.live, entry) : base.live.map((l, i) => (i === at ? entry : l)),
         steps: mapStep(base.steps, e.step, (s) => ({ ...s, state: e.skipped ? "skipped" : e.ok ? "ok" : "failed", summary: e.summary, runDir: e.run_dir, durationMs: e.duration_ms })),
       };
-    case "model_request":
-      return { ...base, phase: "running", asking: { purpose: e.purpose, step: e.step } };
-    case "model_response":
+    }
+    case "model_request": {
+      const what = e.purpose === "write" ? "Writing the design" : `Repairing ${e.step ? STEP_LABEL[e.step].toLowerCase() : "the design"}`;
+      const title = e.attempt > 1 ? `${what} (try ${e.attempt})` : what;
+      return { ...base, phase: "running", asking: { purpose: e.purpose, step: e.step }, live: pushLive(base.live, { kind: "round", title }) };
+    }
+    case "model_activity":
+      return { ...base, live: addActivity(base.live, e.activity) };
+    case "model_response": {
+      const files = e.files === 1 ? "1 file" : `${e.files} files`;
+      const refused = e.rejected.map((r) => `refused ${r}`);
       return {
         ...base,
+        live: pushLive(base.live, { kind: "note", text: [`Answered in ${elapsed(e.duration_ms)}: ${files}`, ...refused].join("; ") }),
         asking: null,
         tokens: base.tokens + e.input_tokens + e.output_tokens,
         modelMs: base.modelMs + e.duration_ms,
         refused: [...base.refused, ...e.rejected],
       };
+    }
     case "proposal_batch": {
       const { type: _type, ...batch } = e;
       return {
@@ -153,7 +198,7 @@ export function reduceRun(state: RunState, payload: AutopilotPayload): RunState 
     case "repair_attempt":
       return { ...base, repairs: base.repairs + 1, repair: { step: e.step, n: e.n, of: e.of } };
     case "stopped":
-      return { ...base, stop: { reason: e.reason, step: e.step, message: e.message }, pending: null, asking: null };
+      return { ...base, stop: { reason: e.reason, step: e.step, message: e.message }, pending: null, asking: null, live: pushLive(base.live, { kind: "note", text: `Stopped: ${e.message}` }) };
     case "finished":
       return {
         ...base,
