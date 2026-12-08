@@ -265,6 +265,16 @@ export async function sendMessage(text: string): Promise<void> {
   }
 }
 
+/** The chat's slash commands, for the completion hint above the message box. */
+export const SLASH_COMMANDS = [{ name: "/autopilot", hint: "build a whole design" }] as const;
+
+/** The command `draft` is the unfinished start of ("/", "/aut"), or null once it is complete or text follows. */
+export function slashSuggestion(draft: string): (typeof SLASH_COMMANDS)[number] | null {
+  const typed = draft.trimStart().toLowerCase();
+  if (!typed.startsWith("/") || /\s/.test(typed)) return null;
+  return SLASH_COMMANDS.find((c) => c.name.startsWith(typed) && c.name !== typed) ?? null;
+}
+
 /** `/autopilot <what to build>` (ADR-020): starts an Autopilot run; nothing goes to the chat model. */
 async function startAutopilot(text: string, prompt: string): Promise<void> {
   if (!prompt) {

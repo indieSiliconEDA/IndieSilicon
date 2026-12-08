@@ -669,3 +669,21 @@
 .agent-history__ask {
   flex: 1;
 }
+
+/* The slash-command hint above the message box: "/autopilot build a whole design · Tab to complete". */
+.agent-composer__hint {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.agent-composer__cmd {
+  color: var(--fg);
+  font-family: var(--font-code);
+}
+.agent-composer__hint kbd {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+}

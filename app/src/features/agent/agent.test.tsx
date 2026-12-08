@@ -41,6 +41,7 @@ import {
   sendDraft,
   sendMessage,
   chatTabsStore,
+  slashSuggestion,
   switchTab,
 } from "./api.ts";
 
@@ -359,6 +360,24 @@ describe("saved chats (ADR-019)", () => {
     // A past edit proposal is history: a finished card, never an Apply button.
     expect(items[3]).toMatchObject({ name: "propose_edit", status: "error" });
     expect(items.some((i) => i.kind === "edit")).toBe(false);
+  });
+
+  it("typing the start of /autopilot shows it as a hint, and Tab completes it", () => {
+    expect(slashSuggestion("/")?.name).toBe("/autopilot");
+    expect(slashSuggestion("  /AUT")?.name).toBe("/autopilot");
+    for (const done of ["/autopilot", "/autopilot a uart", "/x", "hello", ""]) expect(slashSuggestion(done)).toBeNull();
+
+    render(<AgentPanel />);
+    const box = screen.getByLabelText("Message to the assistant") as HTMLTextAreaElement;
+    act(() => draftStore.set("/aut"));
+    expect(screen.getByRole("status").textContent).toMatch(/\/autopilot build a whole design · Tab to complete/);
+    expect(box.getAttribute("aria-describedby")).toBe("agent-slash-hint");
+    fireEvent.keyDown(box, { key: "Tab" });
+    expect(draftStore.get()).toBe("/autopilot ");
+    expect(screen.queryByText(/Tab to complete/)).toBeNull();
+    // Without a hint, Tab is left alone (it moves focus).
+    expect(fireEvent.keyDown(box, { key: "Tab" })).toBe(true);
+    expect(draftStore.get()).toBe("/autopilot ");
   });
 
   it("History lists the saved chats; opening one continues it in the empty tab", async () => {

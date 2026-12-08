@@ -12,7 +12,7 @@ import { Notice } from "../panel/Notice.tsx";
 import { useProblems } from "../problems/api.ts";
 import { useProjectRoot } from "../project/api.ts";
 import { closeTab, deleteSavedChat, newTab, openSavedChat, refreshChatHistory, setTabModel, showChatHistory, switchTab, useChatHistory, useChatTabs } from "./api.ts";
-import { draftStore, explainProblem, explainRun, refreshStatus, resetChat, sendDraft, sendMessage, stopTurn, useAgent, useDraft, useFailedRun } from "./api.ts";
+import { draftStore, slashSuggestion, explainProblem, explainRun, refreshStatus, resetChat, sendDraft, sendMessage, stopTurn, useAgent, useDraft, useFailedRun } from "./api.ts";
 import type { ChatItem } from "./chat.ts";
 import { EditCard } from "./EditCard.tsx";
 import { Markdown } from "./markdown.tsx";
@@ -206,9 +206,15 @@ function Composer() {
   const busy = useAgent((s) => s.busy);
   const root = useProjectRoot();
   const [showPrivacy, setShowPrivacy] = useState(false);
+  const command = slashSuggestion(draft);
   return (
     <div className="agent-composer">
       {showPrivacy && <PrivacyPreview />}
+      {command && (
+        <p id="agent-slash-hint" className="agent-composer__hint" role="status">
+          <span className="agent-composer__cmd">{command.name}</span> {command.hint} · <kbd>Tab</kbd> to complete
+        </p>
+      )}
       <textarea
         className="agent-composer__input"
         rows={3}
@@ -216,8 +222,15 @@ function Composer() {
         placeholder={root ? "Ask about your design. Enter sends, Shift+Enter adds a line." : "Open a project to start."}
         disabled={!root}
         aria-label="Message to the assistant"
+        aria-describedby={command ? "agent-slash-hint" : undefined}
         onChange={(e) => draftStore.set(e.target.value)}
         onKeyDown={(e) => {
+          // Tab completes a slash command only while the hint shows; otherwise it moves focus as usual.
+          if (e.key === "Tab" && !e.shiftKey && command) {
+            e.preventDefault();
+            draftStore.set(`${command.name} `);
+            return;
+          }
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             void sendDraft();
