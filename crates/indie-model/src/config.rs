@@ -18,7 +18,10 @@ pub fn set_agent_keys(text: &str, keys: &[(&str, &str)]) -> Result<String> {
 }
 
 fn set_agent_values(text: &str, keys: Vec<(&str, toml_edit::Value)>) -> Result<String> {
-    let mut doc: DocumentMut = text.parse().map_err(|e| anyhow!("indie.toml: {e}"))?;
+    let names: Vec<&str> = keys.iter().map(|(k, _)| *k).collect();
+    let mut doc: DocumentMut = indie_project::uncomment_sample(text, "agent", &names)
+        .parse()
+        .map_err(|e| anyhow!("indie.toml: {e}"))?;
     let agent = doc
         .entry("agent")
         .or_insert_with(|| Item::Table(Table::new()))

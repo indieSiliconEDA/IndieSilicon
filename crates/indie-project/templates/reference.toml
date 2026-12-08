@@ -1,0 +1,79 @@
+# ---------------------------------------------------------------------------------------
+# More settings, commented out. To use one, remove the "# " in front of the [section] line
+# and of the lines you want. When you change a setting in the app (or with indie on the
+# command line), that part is uncommented here for you. Unknown keys are errors.
+# ---------------------------------------------------------------------------------------
+
+# [sources]
+# rtl = ["rtl/**/*.v", "rtl/**/*.sv"]      # design files (globs, relative to this folder)
+# include_dirs = ["rtl/include"]           # `include search paths
+# defines = { WIDTH = "8" }                # `define NAME value, for every tool
+
+# [sim]
+# simulator = "icarus"                     # icarus or verilator
+# testbench = ["tb/**/*.v"]                # testbench files
+# top = "tb_top"                           # the testbench's top module
+# timeout_s = 300                          # stop a simulation after this many seconds
+# coverage = false                         # line and toggle coverage (verilator only)
+
+# [lint]
+# tool = "auto"                            # auto (Verilator if available, else Icarus), verilator or icarus
+# extra_args = ["-Wno-UNUSEDSIGNAL"]       # passed to the lint tool as they are
+
+# [synth]
+# slang = false                            # true: read SystemVerilog with the yosys-slang frontend
+
+# [pdk]                                    # the process the flow builds for (the PDK list on Implement)
+# name = "sky130A"                         # `indie pdk list` shows them all
+# std_cell_lib = "sky130_fd_sc_hd"         # optional: the PDK's default library when left out
+
+# [constraints]                            # the clock the flow times against (the Clock box on Implement)
+# clock_port = "clk"                       # the clock input of the top module
+# clock_period_ns = 10.0                   # 10 ns is 100 MHz
+# io_delay_fraction = 0.2                  # input and output delay, as a fraction of the period
+
+# [flow]
+# engine = "auto"                          # auto (from the PDK), librelane or orfs
+
+# [flow.config]                            # the flow engine's own variables (Flow config on Implement)
+# FP_CORE_UTIL = 50                        # core utilisation in %: lower gives a bigger die
+# PL_TARGET_DENSITY_PCT = 60               # placement density in %
+# FP_SIZING = "absolute"                   # with DIE_AREA: choose the die size yourself
+# DIE_AREA = [0, 0, 150, 150]              # x0 y0 x1 y1 in um
+# (`indie flow vars` lists every variable with its type and description.)
+
+# [test]                                   # cocotb testbenches (indie test)
+# modules = ["tests/test_*.py"]
+# toplevel = "top"                         # default: [project] top
+# simulator = "icarus"                     # default: [sim] simulator
+# timeout_s = 300
+# waves = false                            # true: dump a waveform
+# extra_env = { COCOTB_LOG_LEVEL = "INFO" }
+
+# [formal]                                 # SymbiYosys (indie formal)
+# mode = "bmc"                             # bmc, prove, cover, or a list such as ["bmc", "cover"]
+# depth = 20
+# engine = "smtbmc"
+# sources = ["formal/*.sv"]                # extra property files, read after the design
+# timeout_s = 600
+
+# [equiv]                                  # the design against its synthesized netlist (indie equiv)
+# gate = "latest-synth"                    # or the path of a netlist
+# strategy = "sby"                         # sby or sat
+# timeout_s = 600
+
+# [backends]                               # where each tool runs: auto, native, wsl or docker
+# verilator = "wsl"
+
+# [backends.wsl]
+# mirror = "auto"                          # indie flow on WSL: auto, always or never
+
+# [tapeout]
+# shuttle = "none"                         # tinytapeout, waferspace-gf180 or ihp (Fab PDKs only)
+
+# [agent]                                  # the AI assistant (the model picker in the app sets these)
+# provider = "local"                       # local (Ollama or an OpenAI-compatible server) or claude
+# local_model = "qwen2.5-coder:7b"         # the local model
+# local_base_url = "http://127.0.0.1:11434"
+# model = ""                               # the Claude model id, with provider = "claude"
+# max_iterations = 25                      # tool calls per answer

@@ -1,12 +1,14 @@
 //! The IndieSilicon project model: a directory containing `indie.toml` (ADR-003).
 
 pub mod manifest;
+pub mod sample;
 pub mod templates;
 
 use std::path::{Path, PathBuf};
 
 use globset::{Glob, GlobSetBuilder};
 pub use manifest::*;
+pub use sample::{uncomment_sample, with_reference};
 use walkdir::WalkDir;
 
 pub const MANIFEST_FILE: &str = "indie.toml";

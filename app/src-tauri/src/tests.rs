@@ -468,7 +468,11 @@ mod checks {
         let ws = open_workspace(&dir, &job).unwrap();
         assert!(ws.project.manifest.test.as_ref().unwrap().waves);
         let toml = std::fs::read_to_string(dir.join("indie.toml")).unwrap();
-        assert!(!toml.contains("waves"), "indie.toml is not rewritten");
+        // Only the commented sample mentions it: no live `waves` line was written.
+        assert!(
+            !toml.lines().any(|l| l.trim_start().starts_with("waves")),
+            "indie.toml is not rewritten"
+        );
         let plain = open_workspace(
             &dir,
             &Job::Cocotb {

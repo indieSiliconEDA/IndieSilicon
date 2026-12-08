@@ -7,6 +7,12 @@ and run them by hand, but you do not edit them: change `indie.toml` instead.
 
 Unknown keys are errors, so a typo fails loudly instead of being ignored.
 
+A new project's `indie.toml` ends with every other section as a commented sample, so you can
+see what is possible without looking it up. Remove the `# ` to use one. When you change a
+setting from the app or with `indie` (the PDK, the clock, the assistant's model, a flow
+variable), the matching sample is uncommented in place; the sample lines you did not set stay
+commented.
+
 A small example (the `counter` template):
 
 ```toml

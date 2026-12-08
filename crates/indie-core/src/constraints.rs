@@ -86,7 +86,14 @@ fn set_clock_in(text: &str, port: &str, period: f64, io: Option<f64>) -> Result<
     {
         bail!("io_delay_fraction must be at least 0 and below 1");
     }
-    let mut doc: toml_edit::DocumentMut = text.parse().map_err(|e| anyhow!("indie.toml: {e}"))?;
+    let mut keys = vec!["clock_port", "clock_period_ns"];
+    if io.is_some() {
+        keys.push("io_delay_fraction");
+    }
+    let mut doc: toml_edit::DocumentMut =
+        indie_project::uncomment_sample(text, "constraints", &keys)
+            .parse()
+            .map_err(|e| anyhow!("indie.toml: {e}"))?;
     let table = doc
         .entry("constraints")
         .or_insert_with(|| toml_edit::Item::Table(toml_edit::Table::new()))
@@ -239,6 +246,26 @@ mod tests {
                 .unwrap()
                 .io_delay_fraction,
             0.3
+        );
+    }
+
+    #[test]
+    fn a_new_project_s_commented_sample_is_turned_on_in_place() {
+        let text = indie_project::with_reference(BASE);
+        let out = set_clock_in(&text, "clk_i", 8.0, None).unwrap();
+        assert_eq!(out.matches("[constraints]").count(), 1, "{out}");
+        assert!(
+            out.lines().any(|l| l.starts_with("clock_port = \"clk_i\"")),
+            "{out}"
+        );
+        assert!(
+            out.lines().any(|l| l.starts_with("# io_delay_fraction")),
+            "{out}"
+        );
+        let at = |s: &str| out.find(s).unwrap();
+        assert!(
+            at("[constraints]") < at("# [flow]"),
+            "written where the sample was"
         );
     }
 

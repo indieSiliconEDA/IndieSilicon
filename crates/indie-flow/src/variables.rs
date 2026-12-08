@@ -465,6 +465,8 @@ fn to_toml_value(v: &Value) -> Result<toml_edit::Value> {
 /// Sets and removes keys of `[flow.config]` in an `indie.toml` text. Comments, key order and
 /// formatting of everything else survive; a replaced value keeps its trailing comment.
 pub fn edit_config(text: &str, set: &Map<String, Value>, unset: &[String]) -> Result<String> {
+    let names: Vec<&str> = set.keys().map(String::as_str).collect();
+    let text = indie_project::uncomment_sample(text, "flow.config", &names);
     let mut doc: DocumentMut = text.parse().map_err(|e| anyhow!("indie.toml: {e}"))?;
     let flow = doc
         .entry("flow")

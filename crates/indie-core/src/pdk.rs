@@ -25,7 +25,9 @@ pub fn set_project_pdk(root: &Path, name: &str) -> Result<String> {
 
 /// [`set_project_pdk`] on the text: nothing is written when the result is not a valid indie.toml.
 fn set_pdk_in(text: &str, name: &str) -> Result<String> {
-    let mut doc: toml_edit::DocumentMut = text.parse().map_err(|e| anyhow!("indie.toml: {e}"))?;
+    let mut doc: toml_edit::DocumentMut = indie_project::uncomment_sample(text, "pdk", &["name"])
+        .parse()
+        .map_err(|e| anyhow!("indie.toml: {e}"))?;
     let table = doc
         .entry("pdk")
         .or_insert_with(|| toml_edit::Item::Table(toml_edit::Table::new()))
@@ -64,6 +66,21 @@ mod tests {
         assert!(out.starts_with(BASE), "{out}");
         let m = parse_manifest(&out).unwrap();
         assert_eq!(m.pdk.unwrap().name, "sky130A");
+    }
+
+    #[test]
+    fn a_new_project_s_commented_pdk_sample_is_turned_on_in_place() {
+        let text = indie_project::with_reference(BASE);
+        let out = set_pdk_in(&text, "gf180mcuD").unwrap();
+        assert_eq!(out.matches("[pdk]").count(), 1, "{out}");
+        assert!(
+            out.lines().any(|l| l.starts_with("name = \"gf180mcuD\"")),
+            "{out}"
+        );
+        assert!(
+            out.lines().any(|l| l.starts_with("# std_cell_lib")),
+            "{out}"
+        );
     }
 
     #[test]

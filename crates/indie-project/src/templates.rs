@@ -232,8 +232,11 @@ pub fn create(dir: &Path, name: &str, template: &str) -> Result<(), ProjectError
                 source,
             })?;
         }
-        std::fs::write(&path, contents.replace("{{name}}", name))
-            .map_err(|source| ProjectError::Io { path, source })?;
+        let mut text = contents.replace("{{name}}", name);
+        if *rel == MANIFEST_FILE {
+            text = crate::sample::with_reference(&text); // every other setting, commented out
+        }
+        std::fs::write(&path, text).map_err(|source| ProjectError::Io { path, source })?;
     }
     Ok(())
 }
