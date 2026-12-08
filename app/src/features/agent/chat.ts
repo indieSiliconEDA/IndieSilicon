@@ -245,7 +245,8 @@ export function itemsFromMessages(messages: unknown[]): ChatItem[] {
     if (role === "user") {
       const texts = blocks.filter((b) => b["type"] === "text" && typeof b["text"] === "string");
       const typed = texts[texts.length - 1];
-      if (typed) items.push({ kind: "user", id: nextItemId("u"), text: String(typed["text"]) });
+      // `<indie_check>`: the app's own reminder to the model (simulate before claiming a pass), not the person's words.
+      if (typed && !String(typed["text"]).startsWith("<indie_check>")) items.push({ kind: "user", id: nextItemId("u"), text: String(typed["text"]) });
       for (const b of blocks) {
         if (b["type"] !== "tool_result") continue;
         const content = typeof b["content"] === "string" ? b["content"] : "";

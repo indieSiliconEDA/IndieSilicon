@@ -347,6 +347,16 @@ describe("/autopilot in the chat (ADR-020)", () => {
 });
 
 describe("saved chats (ADR-019)", () => {
+  it("the app's own reminder to simulate is not shown as something the person typed", () => {
+    const items = itemsFromMessages([
+      { role: "user", content: [{ type: "text", text: "fix the testbench" }] },
+      { role: "assistant", content: [{ type: "text", text: "All checks pass." }] },
+      { role: "user", content: [{ type: "text", text: "<indie_check>Before you finish: run simulate.</indie_check>" }] },
+      { role: "assistant", content: [{ type: "text", text: "The simulation fails." }] },
+    ]);
+    expect(items.filter((i) => i.kind === "user").map((i) => (i as { text: string }).text)).toEqual(["fix the testbench"]);
+  });
+
   it("the Rust shapes parse, and a saved chat shows what was typed, the answers and finished tool cards", () => {
     expect(parseChats(fixture("chats"))[0]).toMatchObject({ title: "Why does sim fail?", model: "qwen2.5-coder:3b", messages: 4 });
     expect(parseOpenedChat(fixture("chat_already_open"))).toEqual({ kind: "already_open", session: "chat-2" });

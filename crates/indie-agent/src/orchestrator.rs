@@ -26,6 +26,17 @@ use crate::provider::{
 const MAX_TOOL_OUTPUT_CHARS: usize = 40_000;
 const CANCEL_POLL: Duration = Duration::from_millis(50);
 
+/// Tools that run a testbench: only their verdict shows that a design works.
+const SIMULATION_TOOLS: [&str; 2] = ["simulate", "run_tests"];
+
+/// Sent once when the model ends a turn after proposing a file change without simulating since.
+/// The tag keeps it out of the chat the person sees (`itemsFromMessages` skips it).
+pub const VERIFY_CHECK: &str = "<indie_check>Before you finish: you proposed a file change in \
+this turn and have not run the simulation since, and lint or synthesis passing does not show that \
+the design or testbench works. Read the changed file to see whether it was applied. If it was, run \
+`simulate` now and report its verdict, quoting any FAIL line. If it was not applied yet, say that \
+the change is not tested. Do not say it passes otherwise.</indie_check>";
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
@@ -173,6 +184,13 @@ impl Orchestrator {
         events: &mpsc::UnboundedSender<AgentEvent>,
     ) -> Result<(), OrchestratorError> {
         history.push(user_turn(user_message, context));
+        // A proposed file change not simulated since: the model may not call it working.
+        let can_simulate = self
+            .host
+            .specs()
+            .iter()
+            .any(|s| SIMULATION_TOOLS.contains(&s.name.as_str()));
+        let (mut unverified, mut checked) = (false, false);
 
         for _ in 0..self.config.max_iterations {
             if cancel.is_cancelled() {
@@ -207,6 +225,18 @@ impl Orchestrator {
                         .into_iter()
                         .filter(|b| !matches!(b, ContentBlock::ToolUse { .. }))
                         .collect();
+                    if unverified && can_simulate && !checked && stop == Some(StopReason::EndTurn) {
+                        checked = true;
+                        if !blocks.is_empty() {
+                            history.push(Message::assistant(blocks));
+                        }
+                        let _ = events.send(AgentEvent::Notice {
+                            message: "Checking the change with a simulation before the answer"
+                                .into(),
+                        });
+                        history.push(Message::user_text(VERIFY_CHECK));
+                        continue;
+                    }
                     if !blocks.is_empty() {
                         history.push(Message::assistant(blocks));
                     }
@@ -214,6 +244,13 @@ impl Orchestrator {
                 }
             }
 
+            for (_, name, _) in &turn.tool_uses {
+                if name == "propose_edit" {
+                    unverified = true;
+                } else if SIMULATION_TOOLS.contains(&name.as_str()) {
+                    unverified = false;
+                }
+            }
             history.push(Message::assistant(turn.blocks));
             let results = self
                 .execute_tool_calls(turn.tool_uses, cancel, events)
@@ -722,5 +759,125 @@ mod edit_tests {
         let edits = crate::edits::extract_proposed_edits(&found.unwrap());
         assert_eq!(edits.len(), 1);
         assert_eq!(edits[0].new_content, "count + 1\n");
+    }
+
+    /// `propose_edit` and `simulate`: the chat's tools for changing and checking a design.
+    struct EditAndSimHost(std::path::PathBuf);
+
+    impl ToolHost for EditAndSimHost {
+        fn specs(&self) -> Vec<ToolSpec> {
+            let mut s = ProposeHost(self.0.clone()).specs();
+            s.push(ToolSpec {
+                name: "simulate".into(),
+                description: "simulate".into(),
+                input_schema: json!({"type": "object"}),
+                effect: Effect::RunsTools,
+            });
+            s
+        }
+        fn call(&self, name: &str, input: &Value, c: &CancelToken) -> ToolResult {
+            match name {
+                "simulate" => ToolResult::ok("FAIL: async reset did not initialize"),
+                _ => ProposeHost(self.0.clone()).call(name, input, c),
+            }
+        }
+    }
+
+    async fn run(steps: Vec<Step>) -> (Vec<ProviderRequest>, Vec<Message>, Vec<AgentEvent>) {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("rtl")).unwrap();
+        std::fs::write(dir.path().join("rtl/a.v"), "count + 2\n").unwrap();
+        let provider = Arc::new(ScriptedProvider::new(steps));
+        let o = Orchestrator::new(
+            provider.clone(),
+            Arc::new(EditAndSimHost(dir.path().to_path_buf())),
+        );
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        let mut history = Vec::new();
+        o.run_turn(
+            &mut history,
+            "fix the testbench".into(),
+            None,
+            CancelToken::new(),
+            tx,
+        )
+        .await
+        .unwrap();
+        let mut events = Vec::new();
+        while let Ok(e) = rx.try_recv() {
+            events.push(e);
+        }
+        (provider.requests(), history, events)
+    }
+
+    #[tokio::test]
+    async fn a_change_not_simulated_since_is_sent_back_once_before_the_answer() {
+        let edit = || {
+            Step::tool_use(
+                "c1",
+                "propose_edit",
+                r#"{"new_content":"count + 1\n"}"#,
+                None,
+            )
+        };
+        let (requests, history, events) = run(vec![
+            edit(),
+            Step::text("All checks pass."),
+            Step::tool_use("c2", "simulate", "{}", None),
+            Step::text("The simulation fails: FAIL: async reset did not initialize."),
+        ])
+        .await;
+        assert_eq!(
+            requests.len(),
+            4,
+            "the model was asked once more, then simulated"
+        );
+        let check = history.iter().any(|m| {
+            m.content.iter().any(
+                |b| matches!(b, ContentBlock::Text { text } if text.starts_with("<indie_check>")),
+            )
+        });
+        assert!(
+            check,
+            "the check is in the history, tagged so the chat view hides it"
+        );
+        assert!(events.iter().any(
+            |e| matches!(e, AgentEvent::Notice { message } if message.contains("simulation"))
+        ));
+    }
+
+    #[tokio::test]
+    async fn a_change_that_was_simulated_after_is_answered_without_a_check() {
+        let (requests, ..) = run(vec![
+            Step::tool_use(
+                "c1",
+                "propose_edit",
+                r#"{"new_content":"count + 1\n"}"#,
+                None,
+            ),
+            Step::tool_use("c2", "simulate", "{}", None),
+            Step::text("The simulation fails."),
+        ])
+        .await;
+        assert_eq!(requests.len(), 3);
+        // A question with no change needs no simulation either.
+        let (requests, ..) = run(vec![Step::text("It is a 5-bit LFSR.")]).await;
+        assert_eq!(requests.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn the_check_is_asked_only_once() {
+        let (requests, ..) = run(vec![
+            Step::tool_use(
+                "c1",
+                "propose_edit",
+                r#"{"new_content":"count + 1\n"}"#,
+                None,
+            ),
+            Step::text("Done."),
+            Step::text("It is not applied yet, so it is not tested."),
+        ])
+        .await;
+        assert_eq!(requests.len(), 3);
     }
 }

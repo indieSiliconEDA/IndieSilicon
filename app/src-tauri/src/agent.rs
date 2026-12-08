@@ -863,6 +863,8 @@ mod tests {
             ),
             Step::tool_use("t2", "propose_edit", &propose_input(new_content), None),
             Step::text("I proposed a fix."),
+            // The answer to the check that follows an unsimulated change.
+            Step::text("The fix is not applied yet, so it is not tested."),
         ]))
     }
 
