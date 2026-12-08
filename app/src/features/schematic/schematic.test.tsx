@@ -174,9 +174,10 @@ async function openAndDraw() {
   return view;
 }
 
+// As in a browser: the viewport captures the pointer, so pointer-up targets the viewport, not the cell.
 function click(el: Element) {
   fireEvent.pointerDown(el, { button: 0, clientX: 10, clientY: 10 });
-  fireEvent.pointerUp(el, { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.pointerUp(screen.getByTestId("schematic-viewport"), { button: 0, clientX: 10, clientY: 10 });
 }
 
 // ---- the store --------------------------------------------------------------------------
@@ -323,6 +324,20 @@ describe("the tab", () => {
     expect(stage.style.transform).not.toBe(zoomIn);
   }, 30000);
 
+  it("a touchpad pinch (ctrl+wheel, small steps) zooms visibly", async () => {
+    await openAndDraw();
+    const viewport = screen.getByTestId("schematic-viewport");
+    const stage = screen.getByTestId("schematic-stage");
+    const scale = () => Number(/scale\(([\d.]+)\)/.exec(stage.style.transform)![1]);
+    const before = scale();
+    for (let i = 0; i < 5; i++) fireEvent.wheel(viewport, { deltaY: -4, ctrlKey: true, clientX: 50, clientY: 50 });
+    expect(scale() / before).toBeGreaterThan(1.2);
+    // ctrl with a mouse wheel (big steps) is clamped: one notch is under 1.6x.
+    const mid = scale();
+    fireEvent.wheel(viewport, { deltaY: -120, ctrlKey: true, clientX: 50, clientY: 50 });
+    expect(scale() / mid).toBeLessThan(1.6);
+  }, 30000);
+
   it("search selects a cell and Enter takes the first hit", async () => {
     const { container } = await openAndDraw();
     const box = screen.getByLabelText("Find cell or net");
@@ -393,7 +408,9 @@ describe("hierarchy and the size guard", () => {
     bridge.generate.mockResolvedValue({ record: record(), data: wrapData() });
     const { container } = await openAndDraw();
     expect(cellEl(container, "u_cnt")).not.toBeNull();
-    fireEvent.doubleClick(cellEl(container, "u_cnt")!.querySelector("rect, path")!);
+    // As in a browser under pointer capture: the down lands on the cell, the double-click on the viewport.
+    click(cellEl(container, "u_cnt")!.querySelector("rect, path")!);
+    fireEvent.doubleClick(screen.getByTestId("schematic-viewport"));
     await waitFor(() => expect(schematicStore.get().trail).toHaveLength(2));
     await waitFor(() => expect(cellEl(container, "u_cnt")).toBeNull());
     await waitFor(() => expect(container.querySelectorAll('g[s\\:type="add"]')).toHaveLength(1), { timeout: 20000 });

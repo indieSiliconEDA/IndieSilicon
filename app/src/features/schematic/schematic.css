@@ -161,6 +161,11 @@
 .sch__stage g[id^="cell_"] {
   cursor: pointer;
 }
+/* The shapes are outlines (fill: none), which the browser hit-tests on the 1 px stroke only:
+   the whole inside of a cell or port has to take the click. */
+.sch__stage g[id^="cell_"] > :not(text) {
+  pointer-events: all;
+}
 .sch__stage g[id^="cell_"]:hover > * {
   stroke: var(--teal);
 }

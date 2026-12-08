@@ -173,18 +173,28 @@ export function SchematicTab() {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const rect = el.getBoundingClientRect();
-      const factor = Math.exp(-e.deltaY * 0.0015);
+      // A touchpad pinch arrives as ctrl+wheel with small deltas, so it gets a stronger factor
+      // (clamped, so ctrl with a mouse wheel's large steps does not jump).
+      const factor = e.ctrlKey ? Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) * 0.01) : Math.exp(-e.deltaY * 0.0015);
       setView((v) => zoomAt(v, factor, e.clientX - rect.left, e.clientY - rect.top));
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   });
 
-  const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
+  const cellOf = (target: EventTarget | null): string | null => {
+    const g = (target as Element | null)?.closest?.('g[id^="cell_"]');
+    return g ? g.id.slice(5) : null;
+  };
+
+  // The cell is read at pointer-down: with pointer capture, pointer-up, click and double-click target the viewport.
+  const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean; cell: string | null } | null>(null);
+  const downCell = useRef<string | null>(null);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
-    drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+    downCell.current = cellOf(e.target);
+    drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, cell: downCell.current };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
@@ -198,17 +208,12 @@ export function SchematicTab() {
     setView((v) => ({ ...v, x: d.vx + dx, y: d.vy + dy }));
   };
 
-  const cellOf = (target: EventTarget | null): string | null => {
-    const g = (target as Element | null)?.closest?.('g[id^="cell_"]');
-    return g ? g.id.slice(5) : null;
-  };
-
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     drag.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
     if (!d || d.moved) return;
-    const name = cellOf(e.target);
+    const name = d.cell;
     if (!name) {
       selectItem(null);
       return;
@@ -218,7 +223,7 @@ export function SchematicTab() {
   };
 
   const onDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const name = cellOf(e.target);
+    const name = cellOf(e.target) ?? downCell.current;
     const instance = name ? module?.cells.find((c) => c.name === name)?.instance_of : null;
     if (instance) showModule(instance);
   };
