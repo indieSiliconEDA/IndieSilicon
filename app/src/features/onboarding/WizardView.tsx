@@ -64,9 +64,10 @@ function EverythingCard({ ui, d }: { ui: WizardUi; d: Detect }) {
   }, []);
   if (!isWindows(d.os) || ui.state.steps.engine?.status === "done") return null;
   const wslReady = d.wsl === "ready";
-  const chosen = picked ?? ui.pdks.map((p) => p.name);
+  const todo = ui.pdks.filter((p) => p.installed !== true);
+  const chosen = picked ?? todo.map((p) => p.name);
   const toggle = (name: string) => setPicked(chosen.includes(name) ? chosen.filter((n) => n !== name) : [...chosen, name]);
-  const pdkGb = ui.pdks.filter((p) => chosen.includes(p.name)).reduce((sum, p) => sum + p.size_gb, 0);
+  const pdkGb = todo.filter((p) => chosen.includes(p.name)).reduce((sum, p) => sum + p.size_gb, 0);
   const needGb = ENGINE_DISK_GB + pdkGb * 1.2;
   const free = drives.find((x) => x.path === drive)?.free_bytes;
   const tooSmall = free !== undefined && free < needGb * 1024 ** 3;
@@ -89,12 +90,19 @@ function EverythingCard({ ui, d }: { ui: WizardUi; d: Detect }) {
           </div>
           <fieldset className="wiz__group">
             <legend>PDKs</legend>
-            {ui.pdks.map((p) => (
-              <label key={p.name} className="wiz__check">
-                <input type="checkbox" checked={chosen.includes(p.name)} onChange={() => toggle(p.name)} />
-                {p.title} <span className="pf-hint">{p.node}, about {p.size_gb} GB</span>
-              </label>
-            ))}
+            {ui.pdks.map((p) =>
+              p.installed === true ? (
+                <label key={p.name} className="wiz__check">
+                  <input type="checkbox" checked disabled />
+                  {p.title} <span className="pf-hint">{p.node}, installed</span>
+                </label>
+              ) : (
+                <label key={p.name} className="wiz__check">
+                  <input type="checkbox" checked={chosen.includes(p.name)} onChange={() => toggle(p.name)} />
+                  {p.title} <span className="pf-hint">{p.node}, about {p.size_gb} GB</span>
+                </label>
+              ),
+            )}
           </fieldset>
           <p className="pf-hint">
             Downloads about {Math.round(ENGINE_DOWNLOAD_GB + pdkGb)} GB and needs about {Math.round(needGb)} GB free{drive ? ` on ${drive}` : ""}. More PDKs can be added later in the PDK step.

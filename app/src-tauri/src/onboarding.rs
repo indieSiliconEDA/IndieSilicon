@@ -404,7 +404,7 @@ pub async fn onboarding_setup_everything(
     step(&state, move |cancel| {
         let lock = indie_setup::engine_release::pinned()
             .ok_or("this build has no engine release pinned yet")?;
-        let offered = onboarding_pdk_list();
+        let offered = fab_catalog();
         if let Some(bad) = pdks.iter().find(|n| !offered.iter().any(|p| &p.name == *n)) {
             return Err(format!("'{bad}' is not a PDK the wizard installs"));
         }
@@ -519,9 +519,30 @@ pub fn fab_pdks(all: Vec<PdkStatus>) -> Vec<PdkStatus> {
         .collect()
 }
 
-#[tauri::command]
-pub fn onboarding_pdk_list() -> Vec<PdkStatus> {
+/// The Fab PDKs the wizard offers, without install status.
+pub fn fab_catalog() -> Vec<PdkStatus> {
     fab_pdks(indie_pdk::manager::status_list(Catalog::embedded(), None))
+}
+
+/// The offered PDKs with `installed` read from the engine's PDK store; unknown (`null`) when the
+/// engine cannot be reached, so the page still lists them.
+#[tauri::command]
+pub async fn onboarding_pdk_list() -> Result<Vec<PdkStatus>, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let toolchain = indie_exec::Toolchain::detect(Default::default());
+        PdkManager::open(
+            &toolchain,
+            &OpenOptions {
+                backend: None::<BackendKind>,
+                docker_dir: None,
+            },
+        )
+        .and_then(|m| m.list(&CancelToken::new()))
+        .map(fab_pdks)
+        .unwrap_or_else(|_| fab_catalog())
+    })
+    .await
+    .map_err(|e| format!("background task failed: {e}"))
 }
 
 #[tauri::command]
@@ -531,7 +552,7 @@ pub async fn onboarding_pdk_install(
     name: String,
 ) -> Result<serde_json::Value, String> {
     step(&state, move |cancel| {
-        if !onboarding_pdk_list().iter().any(|p| p.name == name) {
+        if !fab_catalog().iter().any(|p| p.name == name) {
             return Err(format!("'{name}' is not a PDK the wizard installs"));
         }
         let toolchain = indie_exec::Toolchain::detect(Default::default());
@@ -762,7 +783,7 @@ mod tests {
 
     #[test]
     fn the_wizard_offers_fab_pdks_only() {
-        let list = onboarding_pdk_list();
+        let list = fab_catalog();
         assert!(!list.is_empty());
         assert!(list.iter().all(|p| p.class != PdkClass::Learning));
         for learning in ["asap7", "nangate45", "gt2n", "osu025"] {

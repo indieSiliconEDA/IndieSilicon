@@ -289,6 +289,21 @@ describe("the wizard", () => {
     expect(screen.queryByRole("button", { name: "Set up everything" })).toBeNull();
   });
 
+  it("PDKs already in the engine show as installed and are not set up again", async () => {
+    const f = fake(detect({ wsl: "ready", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
+    const all = parsePdks(fx["pdks"]);
+    const [first] = all;
+    f.pdkList = async () => all.map((p, i) => ({ ...p, installed: i === 0 }));
+    await open(f);
+    const box = () => screen.getByRole("checkbox", { name: new RegExp(first?.title ?? "") }) as HTMLInputElement;
+    await waitFor(() => expect(box().disabled && box().checked).toBe(true));
+    expect(box().parentElement?.textContent).toMatch(/installed/);
+    await click("Set up everything");
+    const call = f.calls.find((c) => c.startsWith("setupEverything")) ?? "";
+    expect(call.split(" ")[2]?.split(",")).not.toContain(first?.name);
+    expect(call.split(" ")[2]?.split(",").filter(Boolean)).toHaveLength(all.length - 1);
+  });
+
   it("one click needs WSL2 on first", async () => {
     const f = fake(detect({ wsl: "not_installed", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
     await open(f);
