@@ -98,6 +98,20 @@ fn three_levels_with_two_instances_of_one_module() {
 
 #[test]
 #[ignore = "needs slang"]
+fn a_timescale_in_some_files_only_still_elaborates() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("p");
+    let ws = three_level_project(&dir, Toolchain::detect(Default::default()));
+    let top = std::fs::read_to_string(dir.join("rtl/top.v")).unwrap();
+    std::fs::write(dir.join("rtl/top.v"), format!("`timescale 1ns/1ps\n{top}")).unwrap();
+    let r = ws
+        .hierarchy(&HierarchyOptions::default(), CancelToken::new(), &|_| {})
+        .unwrap();
+    assert!(r.ok, "{r:#?}");
+}
+
+#[test]
+#[ignore = "needs slang"]
 fn an_error_in_the_design_keeps_the_last_good_index_available() {
     let tmp = tempfile::tempdir().unwrap();
     let ws = three_level_project(&tmp.path().join("p"), Toolchain::detect(Default::default()));

@@ -197,6 +197,17 @@ fn from_report(
     let Some(path) = step.map(|s| s.join(file)) else {
         return not_run(kind, None, missing(step_name, run_dir, "found"));
     };
+    // The step folder is there but not its report: LibreLane skipped the step (for example
+    // KLayout DRC on a PDK without a KLayout runset) and says why in flow.log.
+    if !path.exists() {
+        return not_run(
+            kind,
+            None,
+            format!(
+                "the flow skipped the `{step_name}` step, so it wrote no {file} (flow.log says why)"
+            ),
+        );
+    }
     match read(&path).and_then(|t| f(&t, vec![path.clone()])) {
         Ok(c) => c,
         Err(e) => {

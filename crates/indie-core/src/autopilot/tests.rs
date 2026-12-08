@@ -399,6 +399,12 @@ fn a_failing_sim_is_repaired_and_the_pipeline_restarts_at_lint() {
         p.contains("tx stuck high") && p.contains("rtl/uart_tx.v") && p.contains("buggy"),
         "{p}"
     );
+    // ... and only the files the model wrote, not the template's placeholders beside them.
+    assert!(ws.project.root().join("rtl/top.sv").is_file());
+    assert!(
+        !p.contains("=== tb/tb_top.v") && !p.contains("=== rtl/top.sv"),
+        "{p}"
+    );
     assert_eq!(author.tasks[1].purpose, Purpose::Repair);
     assert!(
         std::fs::read_to_string(ws.project.root().join("rtl/uart_tx.v"))

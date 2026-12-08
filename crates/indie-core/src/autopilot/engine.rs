@@ -475,13 +475,17 @@ impl Engine<'_, '_> {
         }
     }
 
-    /// Current RTL and testbench files, for the repair prompt.
+    /// Current RTL and testbench files, for the repair prompt. When the model wrote the design,
+    /// only the files it wrote: other files under rtl/ and tb/ (the template's `top.v`) are not
+    /// part of it, and showing them invites the model to rewrite them.
     fn project_files(&self) -> Vec<(String, String)> {
         let p = &self.ws.project;
         let mut files = p.rtl_files().unwrap_or_default();
         files.extend(p.testbench_files().unwrap_or_default());
+        let only_written = self.req.prompt.is_some() && !self.written.is_empty();
         files
             .iter()
+            .filter(|f| !only_written || self.written.contains(&self.rel(f)))
             .filter_map(|f| {
                 let text = std::fs::read_to_string(f).ok()?;
                 Some((self.rel(f), prompt::clip(&text, MAX_PROMPT_FILE_CHARS)))

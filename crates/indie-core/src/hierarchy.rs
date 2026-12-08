@@ -1306,6 +1306,9 @@ pub fn run(
         "--ast-json-source-info".into(),
         // A missing module should not hide the rest of the design.
         "--ignore-unknown-modules".into(),
+        // A testbench with `timescale around RTL without one: simulators warn, slang refuses.
+        "--timescale".into(),
+        "1ns/1ps".into(),
     ];
     for (k, v) in &manifest.sources.defines {
         args.push(

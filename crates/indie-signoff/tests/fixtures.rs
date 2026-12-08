@@ -357,6 +357,19 @@ fn missing_reports_are_not_run_never_pass() {
         assert_eq!(one(&r, kind, scope).status, CheckStatus::NotRun, "{step}");
     }
 
+    // A step the flow skipped (its folder, no report): NotRun saying so, not a file error.
+    let tmp = tempfile::tempdir().unwrap();
+    copy_dir(&fixtures().join("librelane-clean"), tmp.path());
+    std::fs::remove_file(tmp.path().join("65-klayout-drc/reports/drc.klayout.lyrdb")).unwrap();
+    let c = one(&collect(tmp.path()), CheckKind::Drc, Some("klayout"));
+    assert_eq!(c.status, CheckStatus::NotRun);
+    assert!(
+        c.summary.contains("skipped the `klayout-drc` step"),
+        "{}",
+        c.summary
+    );
+    assert!(!c.summary.contains("os error"), "{}", c.summary);
+
     // A corner without checks.rpt: no pass for slew/cap/fanout.
     let tmp = tempfile::tempdir().unwrap();
     copy_dir(&fixtures().join("librelane-clean"), tmp.path());
