@@ -12,6 +12,7 @@ import { decideBatch, newRun, openModelManager, runError, startRun, stopRun, use
 import { STEP_LABEL, STEP_WORD, budgetRows, elapsed, nextAction } from "./run.ts";
 import type { RunState, StepView } from "./run.ts";
 import { Readiness } from "./Readiness.tsx";
+import { openRun as openDockRun, refreshRuns } from "../runs/dock.ts";
 import { UnifiedDiff } from "./UnifiedDiff.tsx";
 import { stateOf } from "./view.ts";
 import { useStore } from "../../core/store.ts";
@@ -37,6 +38,12 @@ const STEP_ICON: Record<StepView["state"], { Icon: typeof icons.Circle; tone: St
   skipped: { Icon: icons.SkipForward, tone: "neutral" },
 };
 
+/** `sim/20261208-153000` from `.../runs/sim/20261208-153000`: the id the dock's Runs and Logs use. */
+export function stepRunId(runDir: string): string | null {
+  const parts = runDir.replace(/\\/g, "/").split("/").filter(Boolean);
+  return parts.length >= 2 ? parts.slice(-2).join("/") : null;
+}
+
 /** Lint, sim, formal, synth, flow, signoff: an icon and a word each, the attempts and the time. */
 export function Timeline({ run, now }: { run: RunState; now: number }) {
   return (
@@ -44,13 +51,26 @@ export function Timeline({ run, now }: { run: RunState; now: number }) {
       {run.steps.map((s) => {
         const { Icon, tone } = STEP_ICON[s.state];
         const ms = s.state === "running" && s.startedMs ? now - s.startedMs : s.durationMs;
-        return (
-          <li key={s.step} className={`asst-step asst-step--${s.state}`}>
+        const row = (
+          <>
             <Icon size={16} aria-hidden="true" className={s.state === "running" ? "asst-spin" : undefined} />
             <span className="asst-step__name">{STEP_LABEL[s.step]}</span>
             <StatusPill status={tone}>{STEP_WORD[s.state]}</StatusPill>
             <span className="asst-muted asst-step__meta">{[s.attempts > 0 ? `run ${s.attempts}` : "", ms != null && s.state !== "pending" ? elapsed(ms) : ""].filter(Boolean).join(" · ")}</span>
             {s.summary && <span className="asst-step__sum">{s.summary}</span>}
+          </>
+        );
+        // A step that ran has a run folder: clicking shows its log (the errors and FAIL lines) in the dock.
+        const id = s.runDir && s.state !== "running" ? stepRunId(s.runDir) : null;
+        return id ? (
+          <li key={s.step}>
+            <button type="button" className={`asst-step asst-step--${s.state} asst-step--link`} title={`Show the ${STEP_LABEL[s.step].toLowerCase()} log`} onClick={() => void refreshRuns().then(() => openDockRun(id))}>
+              {row}
+            </button>
+          </li>
+        ) : (
+          <li key={s.step} className={`asst-step asst-step--${s.state}`}>
+            {row}
           </li>
         );
       })}

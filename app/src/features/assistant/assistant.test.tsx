@@ -19,7 +19,9 @@ import { statusStore } from "../stages/api.ts";
 import { LEARNING_PROJECT } from "../stages/fixtures.ts";
 import { barText } from "./view.ts";
 import { addSources, citationStore, handleAutopilot, handlePull, modelStore, onModelChosen, openModelManager, refreshModel, rememberEndpoint, resetAssistantState, runStore, setStatusChoice, watchModel } from "./api.ts";
-import { AutopilotPanel } from "./AutopilotPanel.tsx";
+import { AutopilotPanel, stepRunId } from "./AutopilotPanel.tsx";
+import { dockStore } from "../runs/dock.ts";
+import { layoutStore } from "../../core/layout.ts";
 import { setAssistantBridge } from "./bridge.ts";
 import type { AssistantBridge } from "./bridge.ts";
 import { ModelManager } from "./ModelManager.tsx";
@@ -662,6 +664,17 @@ describe("the autopilot panel", () => {
     expect(sim.textContent).toMatch(/run 2/);
     expect(within(list).getByText("Lint").closest("li")!.textContent).toMatch(/passed.*run 1.*1s/);
     expect(within(list).getByText("Formal").closest("li")!.textContent).toMatch(/waiting/);
+  });
+
+  it("a step that ran opens its log in the dock when clicked; a waiting step is not a button", async () => {
+    render(<AutopilotPanel />);
+    send(fab.slice(0, 12));
+    const list = screen.getByTestId("asst-timeline");
+    expect(within(list).queryByRole("button", { name: /Formal/ })).toBeNull();
+    await act(async () => fireEvent.click(within(list).getByRole("button", { name: /Simulation/ })));
+    expect(dockStore.get().selected).toBe("sim/20261202-100100");
+    expect(layoutStore.get()).toMatchObject({ bottomOpen: true, bottomPanel: "logs" });
+    expect(stepRunId("C:\\proj\\runs\\lint\\20261202-100100")).toBe("lint/20261202-100100");
   });
 
   it("budgets are shown as used of allowed, and Stop cancels", async () => {

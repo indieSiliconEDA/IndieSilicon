@@ -360,3 +360,21 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* A step that ran: the whole row opens its log (AutopilotPanel Timeline). */
+.asst-step--link {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.asst-step--link:hover {
+  background: var(--surface-3);
+}
+.asst-step--link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
