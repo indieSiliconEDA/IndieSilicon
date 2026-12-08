@@ -122,7 +122,7 @@ shuttles = "IHP open shuttles and Tiny Tapeout IHP (chips loaned, EU/CH shipping
 notes = "ciel's default library set is already the all_free_pdks pin, so --lean changes nothing."
 
 [pdk.ciel]
-family = "ihp-sg13g2"
+family = "ihp-sg13"
 version = "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c"
 lean_libraries = ["sg13g2_io", "sg13g2_pr", "sg13g2_sram", "sg13g2_stdcell"]
 extra_libraries = []

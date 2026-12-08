@@ -525,6 +525,17 @@ mod tests {
     }
 
     #[test]
+    fn ciel_families_are_the_names_ciel_stores_them_under() {
+        // ciel 3.3.0 families.py: verify looks in ciel/<family>/versions/<hash>, so an alias
+        // (ciel takes "ihp-sg13g2" but stores it under "ihp-sg13") fails every install.
+        let cat = Catalog::embedded();
+        let family = |n: &str| cat.find(n).unwrap().ciel.as_ref().unwrap().family.clone();
+        assert_eq!(family("sky130A"), "sky130");
+        assert_eq!(family("gf180mcuD"), "gf180mcu");
+        assert_eq!(family("ihp-sg13g2"), "ihp-sg13");
+    }
+
+    #[test]
     fn lookup_accepts_aliases_in_any_case() {
         let cat = Catalog::embedded();
         assert_eq!(cat.find("SKY130").unwrap().name, "sky130A");
