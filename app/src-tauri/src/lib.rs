@@ -179,6 +179,7 @@ pub fn run() {
             layout::layout_cancel,
             layout::layout_close,
             layout::layout_thumbnail,
+            layout::layout_view,
         ])
         .run(tauri::generate_context!())
         .expect("error while running IndieSilicon Studio");

@@ -84,3 +84,32 @@
   font-size: var(--text-sm);
   color: var(--fg-muted);
 }
+
+/* The layout viewer tab (LayoutViewer.tsx): the render panned and zoomed inside the viewport. */
+.layv__viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  background: #000; /* KLayout's own background, so the layer colours read as in the tool */
+}
+.layv__viewport:active {
+  cursor: grabbing;
+}
+.layv__img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  user-select: none;
+}
+.layv__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4);
+  color: var(--fg-muted);
+}

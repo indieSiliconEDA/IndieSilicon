@@ -17,6 +17,14 @@ export interface LayoutBridge {
   close(): Promise<void>;
   /** PNG bytes of a run's layout. */
   thumbnail(root: string, runDir: string): Promise<Uint8Array>;
+  /** PNG bytes of a run's layout, large and in the PDK's colours, for the viewer tab. */
+  view(root: string, runDir: string): Promise<Uint8Array>;
+}
+
+function png(r: unknown): Uint8Array {
+  if (r instanceof ArrayBuffer) return new Uint8Array(r);
+  if (Array.isArray(r)) return Uint8Array.from(r as number[]);
+  throw new Error("layout: the picture is not binary data");
 }
 
 async function call(cmd: string, args: Record<string, unknown> = {}): Promise<unknown> {
@@ -36,12 +44,8 @@ export const tauriLayoutBridge: LayoutBridge = {
   status: async () => parseStatus(await call("layout_status")),
   cancel: async () => void (await call("layout_cancel")),
   close: async () => void (await call("layout_close")),
-  thumbnail: async (root, runDir) => {
-    const r = await call("layout_thumbnail", { root, runDir });
-    if (r instanceof ArrayBuffer) return new Uint8Array(r);
-    if (Array.isArray(r)) return Uint8Array.from(r as number[]);
-    throw new Error("layout: the thumbnail is not binary data");
-  },
+  thumbnail: async (root, runDir) => png(await call("layout_thumbnail", { root, runDir })),
+  view: async (root, runDir) => png(await call("layout_view", { root, runDir })),
 };
 
 let current: LayoutBridge = tauriLayoutBridge;
@@ -55,6 +59,7 @@ export const layoutBridge: LayoutBridge = {
   cancel: () => current.cancel(),
   close: () => current.close(),
   thumbnail: (...a) => current.thumbnail(...a),
+  view: (...a) => current.view(...a),
 };
 
 /** Test hook: swap the bridge. Returns the previous one. */

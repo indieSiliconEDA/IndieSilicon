@@ -124,7 +124,8 @@ fn layer_props(project: &Project) -> (Option<PathBuf>, Option<String>) {
         return (None, Some(format!("unknown PDK {}", pdk.name)));
     };
     let found = indie_pdk::host::docker_store_dir()
-        .and_then(|store| pdk.layer_props(&store.join(&pdk.dir)));
+        .and_then(|store| pdk.layer_props(&store.join(&pdk.dir)))
+        .or_else(|| wsl_layer_props(project, pdk));
     let note = found.is_none().then(|| {
         format!(
             "no KLayout layer properties for {} on this machine; KLayout uses default colours",
@@ -132,6 +133,54 @@ fn layer_props(project: &Project) -> (Option<PathBuf>, Option<String>) {
         )
     });
     (found, note)
+}
+
+/// The PDK's layer file as Windows sees it (`\\wsl.localhost\<distro>\...`) when the PDK is
+/// installed in a WSL distro. Asking the distro takes a moment, so a found file is remembered.
+fn wsl_layer_props(project: &Project, pdk: &indie_pdk::Pdk) -> Option<PathBuf> {
+    // Unit tests drive a fake KLayout: they must not reach a real distro on the machine.
+    if cfg!(test) {
+        return None;
+    }
+    static FOUND: Mutex<std::collections::BTreeMap<String, PathBuf>> =
+        Mutex::new(std::collections::BTreeMap::new());
+    let mut found = FOUND.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(p) = found.get(&pdk.name) {
+        return Some(p.clone());
+    }
+    let options = indie_pdk::OpenOptions {
+        backend: None,
+        docker_dir: None,
+    };
+    let manager =
+        indie_pdk::PdkManager::open(&indie_core::toolchain_for(project), &options).ok()?;
+    let distro = manager.backend_label().strip_prefix("wsl:")?.to_string();
+    let dir = manager
+        .paths(&pdk.name, None, &indie_core::CancelToken::new())
+        .ok()?
+        .dir;
+    // ciel installs the PDK folder as a symlink, which Windows cannot follow through
+    // \\wsl.localhost: take its real path from the distro.
+    let mut readlink = std::process::Command::new("wsl.exe");
+    readlink.args(["-d", &distro, "-e", "readlink", "-f", "--", &dir]);
+    let out = indie_exec::process::run_command(
+        readlink,
+        Some(Duration::from_secs(20)),
+        &indie_core::CancelToken::new(),
+        &|_, _| {},
+        &|_| true,
+    )
+    .ok()?;
+    let real = out.stdout.trim();
+    let dir = if out.success() && real.starts_with('/') {
+        real.to_string()
+    } else {
+        dir
+    };
+    let unc = indie_exec::wsl::wsl_to_windows(&dir, Some(&distro))?;
+    let lyp = pdk.layer_props(Path::new(&unc))?;
+    found.insert(pdk.name.clone(), lyp.clone());
+    Some(lyp)
 }
 
 fn target(root: &str, run_dir: Option<&str>) -> Result<Target, String> {
@@ -290,6 +339,24 @@ pub fn thumbnail(state: &LayoutState, root: &str, run_dir: &str) -> Result<Vec<u
     std::fs::read(&png).map_err(|e| format!("reading {}: {e}", png.display()))
 }
 
+/// Pixels of the viewer's render: sharp at a few times the fitted size, a few MB of PNG.
+pub const VIEW_SIZE: u32 = 4096;
+
+pub fn view(state: &LayoutState, root: &str, run_dir: &str) -> Result<Vec<u8>, String> {
+    let t = target(root, Some(run_dir))?;
+    let cancel = state
+        .0
+        .cancel
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone();
+    let png = t
+        .files
+        .view(KLayout::locate, t.lyp.as_deref(), VIEW_SIZE, &cancel)
+        .map_err(err)?;
+    std::fs::read(&png).map_err(|e| format!("reading {}: {e}", png.display()))
+}
+
 // ---- Tauri commands -------------------------------------------------------------------------
 
 /// Shows a flow run in KLayout (empty `run_dir` = the latest run). Reuses a running KLayout.
@@ -363,6 +430,19 @@ pub async fn layout_thumbnail(
 ) -> Result<tauri::ipc::Response, String> {
     let state = state.inner().clone();
     blocking(move || thumbnail(&state, &root, &run_dir))
+        .await
+        .map(tauri::ipc::Response::new)
+}
+
+/// PNG bytes of a run's layout at [`VIEW_SIZE`], for the in-app layout viewer.
+#[tauri::command]
+pub async fn layout_view(
+    state: tauri::State<'_, LayoutState>,
+    root: String,
+    run_dir: String,
+) -> Result<tauri::ipc::Response, String> {
+    let state = state.inner().clone();
+    blocking(move || view(&state, &root, &run_dir))
         .await
         .map(tauri::ipc::Response::new)
 }

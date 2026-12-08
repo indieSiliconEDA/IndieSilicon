@@ -12,6 +12,8 @@ const ALLOWED: Record<string, string[]> = {
   "ui/ui.css": ["rgb(0 0 0 / 55%)"],
   // Last-resort xterm colours when the CSS variables are missing (jsdom); the real values come from the tokens.
   "features/terminal/instances.ts": ["#0b0f12", "#e6edf1", "#5eead4", "#0f3330"],
+  // KLayout renders the layout for a black background in both themes; a themed surface would wash out the layers.
+  "features/layout/layout.css": ["#000"],
 };
 
 function files(dir: string): string[] {

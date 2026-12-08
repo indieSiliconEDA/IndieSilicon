@@ -365,3 +365,16 @@
     padding-right: var(--space-1);
   }
 }
+
+/* A narrower window: the stage actions that have an icon show the icon only (the label stays for
+   screen readers and in the tooltip); the primary action keeps its word. */
+@media (max-width: 900px) {
+  .action-btn:not(.ui-btn--primary):has(> svg) .action-btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

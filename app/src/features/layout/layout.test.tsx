@@ -56,6 +56,7 @@ function fakeBridge(over: Partial<LayoutBridge> = {}): LayoutBridge & { calls: u
     cancel: rec("cancel", () => Promise.resolve()),
     close: rec("close", () => Promise.resolve()),
     thumbnail: rec("thumbnail", () => Promise.resolve(new Uint8Array([137, 80, 78, 71]))),
+    view: rec("view", () => Promise.resolve(new Uint8Array([137, 80, 78, 71]))),
     ...over,
   };
 }

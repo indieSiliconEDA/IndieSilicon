@@ -84,6 +84,30 @@ impl RunFiles {
         opts.lyp = lyp.map(Path::to_path_buf);
         klayout()?.thumbnail(&opts, cancel).map(|r| r.png)
     }
+
+    /// A `size` x `size` render for the app's layout viewer, in the PDK's colours when `lyp` is
+    /// given. Rendered once per run and kept in `<run>/.indie/`.
+    pub fn view(
+        &self,
+        klayout: impl FnOnce() -> Result<KLayout, LayoutError>,
+        lyp: Option<&Path>,
+        size: u32,
+        cancel: &CancelToken,
+    ) -> Result<PathBuf, LayoutError> {
+        let name = format!(
+            "view-{size}{}.png",
+            if lyp.is_some() { "" } else { "-plain" }
+        );
+        let out = self.run_dir.join(".indie").join(name);
+        if out.is_file() {
+            return Ok(out);
+        }
+        let mut opts = ThumbnailOptions::new(&self.gds, &out);
+        opts.width = size;
+        opts.height = size;
+        opts.lyp = lyp.map(Path::to_path_buf);
+        klayout()?.thumbnail(&opts, cancel).map(|r| r.png)
+    }
 }
 
 #[cfg(test)]
@@ -128,6 +152,35 @@ mod tests {
             )
             .unwrap();
         assert_eq!(Some(png), r.render);
+    }
+
+    #[test]
+    fn the_viewer_render_is_kept_per_run_and_per_colour_file() {
+        let d = tempfile::tempdir().unwrap();
+        touch(d.path(), "final/gds/a.gds");
+        touch(d.path(), ".indie/view-4096-plain.png");
+        let r = RunFiles::find(d.path()).unwrap();
+        let cached = r
+            .view(
+                || panic!("must not start KLayout"),
+                None,
+                4096,
+                &CancelToken::new(),
+            )
+            .unwrap();
+        assert!(cached.ends_with(".indie/view-4096-plain.png"));
+        // With the PDK's colours it is another picture, so KLayout is asked for it.
+        let asked = std::cell::Cell::new(false);
+        let _ = r.view(
+            || {
+                asked.set(true);
+                Err(LayoutError::Invalid("no KLayout here".into()))
+            },
+            Some(Path::new("sky130.lyp")),
+            4096,
+            &CancelToken::new(),
+        );
+        assert!(asked.get());
     }
 
     #[test]

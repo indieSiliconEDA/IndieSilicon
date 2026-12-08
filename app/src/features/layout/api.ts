@@ -10,6 +10,8 @@
 import { createStore, useStore } from "../../core/store.ts";
 import { openTab } from "../../core/tabs.ts";
 import { openFile } from "../editor/api.ts";
+import { flowStore } from "../flow/api.ts";
+import type { RunEntry } from "../flow/types.ts";
 import { getProjectRoot } from "../project/api.ts";
 import { layoutBridge } from "./bridge.ts";
 import type { Picked, Rect } from "./types.ts";
@@ -154,6 +156,43 @@ export function runThumbnail(runDir: string): Promise<string> {
 }
 
 export function clearThumbnails(): void {
-  for (const p of thumbs.values()) void p.then((u) => URL.revokeObjectURL(u), () => undefined);
+  for (const p of [...thumbs.values(), ...views.values()]) void p.then((u) => URL.revokeObjectURL(u), () => undefined);
   thumbs.clear();
+  views.clear();
+}
+
+// ---- the in-app layout viewer (a tab that pans and zooms a large render of a run) -------------
+
+export const LAYOUT_VIEW_TAB_ID = "layout-view";
+export const LAYOUT_VIEW_KIND = "layout-view";
+
+/** The run the viewer tab shows. */
+export const viewerStore = createStore<{ runDir: string | null }>({ runDir: null });
+
+/** The newest flow run that finished (runs come newest first), whose GDS the viewer shows. */
+export function latestFinishedRun(history: RunEntry[]): RunEntry | null {
+  return history.find((r) => r.op === "flow" && r.status === "ok") ?? null;
+}
+
+/** Opens the viewer tab on `runDir` (default: the newest finished run). */
+export function openLayoutViewer(runDir?: string): void {
+  const dir = runDir ?? latestFinishedRun(flowStore.get().history)?.dir ?? null;
+  viewerStore.set({ runDir: dir });
+  openTab({ id: LAYOUT_VIEW_TAB_ID, kind: LAYOUT_VIEW_KIND, title: "Layout view" });
+}
+
+const views = new Map<string, Promise<string>>();
+
+/** A blob URL of the run's large render (made by KLayout once per run, then read from disk). Cached. */
+export function runView(runDir: string): Promise<string> {
+  const root = getProjectRoot();
+  if (!root) return Promise.reject(new Error("Open a project first."));
+  const key = `${root}\n${runDir}`;
+  let p = views.get(key);
+  if (!p) {
+    p = layoutBridge.view(root, runDir).then((png) => URL.createObjectURL(new Blob([png as BlobPart], { type: "image/png" })));
+    p.catch(() => views.delete(key));
+    views.set(key, p);
+  }
+  return p;
 }

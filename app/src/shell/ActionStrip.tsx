@@ -13,7 +13,7 @@ function ActionButton({ action }: { action: ToolbarAction }) {
   return (
     <Button variant={action.primary ? "primary" : "secondary"} className="action-btn" data-active={status.active ? "true" : undefined} title={action.title ?? action.label} disabled={!status.enabled} onClick={() => void action.run()}>
       {action.icon}
-      {action.label}
+      <span className="action-btn__label">{action.label}</span>
     </Button>
   );
 }
