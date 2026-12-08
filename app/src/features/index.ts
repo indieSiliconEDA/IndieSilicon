@@ -21,6 +21,7 @@ import "./crossprobe";
 import "./flow";
 import "./signoff";
 import "./flow-config";
+import "./pdk-picker";
 import "./layout";
 import "./gallery";
 import "./stages";

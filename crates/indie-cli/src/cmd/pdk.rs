@@ -26,6 +26,7 @@ indie pdk list\n  \
 indie pdk info icsprout55\n  \
 indie pdk install sky130A --lean\n  \
 indie pdk verify sky130A\n  \
+indie pdk use gf180mcuD\n  \
 indie --json pdk paths sky130A")]
 pub struct Args {
     #[command(subcommand)]
@@ -82,6 +83,8 @@ enum Cmd {
     },
     /// Delete an installed PDK.
     Remove { name: String },
+    /// Set the project's PDK (`[pdk] name` in indie.toml); comments are kept.
+    Use { name: String },
     /// Show the Liberty, LEF, tech LEF and GDS files a flow would use.
     Paths {
         name: String,
@@ -121,6 +124,16 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
             install_result(ctx, &m, name, result)
         }
         Cmd::Verify { name, full } => verify(ctx, &open, name, *full, &cancel),
+        Cmd::Use { name } => {
+            let project = indie_project::Project::discover(&ctx.dir)?;
+            let set = indie_core::pdk::set_project_pdk(project.root(), name)?;
+            if ctx.json {
+                println!("{}", json!({ "ok": true, "pdk": set }));
+            } else {
+                println!("The project now uses {set} (indie.toml [pdk]).");
+            }
+            Ok(true)
+        }
         Cmd::Remove { name } => {
             let m = manager(ctx, &open)?;
             let r = m.remove(name, &cancel)?;

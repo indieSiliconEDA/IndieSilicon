@@ -273,6 +273,33 @@ pub async fn flow_steps(root: String) -> Result<FlowInfo, String> {
     blocking(move || info(&open(&root)?).map_err(|e| err_chain(&e))).await
 }
 
+/// Every catalogue PDK for the project's PDK picker, with `installed` read from the project's
+/// Linux backend (`null` when it cannot be reached, so the list still shows).
+#[tauri::command]
+pub async fn flow_pdks(root: String) -> Result<Vec<indie_pdk::PdkStatus>, String> {
+    blocking(move || {
+        let toolchain = indie_core::toolchain_for(&open(&root)?);
+        let options = OpenOptions {
+            backend: None,
+            docker_dir: None,
+        };
+        Ok(PdkManager::open(&toolchain, &options)
+            .and_then(|m| m.list(&indie_core::CancelToken::new()))
+            .unwrap_or_else(|_| indie_pdk::manager::status_list(Catalog::embedded(), None)))
+    })
+    .await
+}
+
+/// Sets the project's PDK, like `indie pdk use`. Returns the catalogue name written.
+#[tauri::command]
+pub async fn flow_set_pdk(root: String, name: String) -> Result<String, String> {
+    blocking(move || {
+        let project = open(&root)?;
+        indie_core::pdk::set_project_pdk(project.root(), &name).map_err(|e| err_chain(&e))
+    })
+    .await
+}
+
 /// Runs the flow (`from`/`to`/`skip` are step ids). Events stream on [`FLOW_EVENT`]; the
 /// result is also written to `runs/flow/<timestamp>/run.json`.
 #[tauri::command]

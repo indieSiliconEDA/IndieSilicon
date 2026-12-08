@@ -133,6 +133,10 @@
   padding-left: var(--space-3);
   border-left: 1px solid var(--line);
 }
+/* One line per action ("Flow config" must not wrap in a narrow window). */
+.actionstrip .ui-btn {
+  white-space: nowrap;
+}
 .action-btn[data-active="true"] {
   border-color: var(--teal);
   color: var(--teal-strong);
@@ -344,4 +348,20 @@
   display: flex;
   justify-content: center;
   margin: 0 0 var(--space-3);
+}
+
+/* A narrow window (two side by side): the stages you are not on show their icon only (the name
+   stays for screen readers, and in the tooltip), so the stage's actions keep their room. */
+@media (max-width: 1100px) {
+  .stage-btn:not([aria-current="step"]) .stage-btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .stage-btn:not([aria-current="step"]) {
+    padding-right: var(--space-1);
+  }
 }

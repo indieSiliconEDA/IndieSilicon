@@ -69,6 +69,8 @@ export interface ToolbarAction {
   useStatus?: () => ActionStatus;
   /** The main action of the strip, drawn as the primary (filled) button. */
   primary?: boolean;
+  /** Drawn in place of the button (for example a dropdown); it may use hooks. */
+  control?: ComponentType;
   run: () => void | Promise<void>;
 }
 

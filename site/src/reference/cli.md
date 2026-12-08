@@ -577,6 +577,18 @@ indie pdk remove [OPTIONS] <NAME>
 |---|---|
 | `<NAME>` (required) |  |
 
+### `indie pdk use`
+
+Set the project's PDK (`[pdk] name` in indie.toml); comments are kept
+
+```text
+indie pdk use [OPTIONS] <NAME>
+```
+
+| Option | Description |
+|---|---|
+| `<NAME>` (required) |  |
+
 ### `indie pdk paths`
 
 Show the Liberty, LEF, tech LEF and GDS files a flow would use

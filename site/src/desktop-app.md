@@ -50,8 +50,8 @@ The app groups its pages by the stages of a design:
 |---|---|
 | **Design** | Edit RTL. Files tree (right-click: new file or folder, rename, delete, set as design or testbench top) and tabbed editor with syntax highlighting, live language-server markers (slang-server), hover, go to definition, and format on save (Verible). The AI assistant panel sits on the right. |
 | **Verify** | Lint, simulate, run cocotb tests from a test explorer, look at waveforms in an embedded Surfer viewer, and see coverage. Click a signal to jump to its source. |
-| **Synthesize** | Run synthesis and see cell statistics. An RTL schematic viewer draws the design and opens the source line of a cell when you click it. |
-| **Implement** | The physical flow as a graph, one node per step with live state. Right-click a node to run to it, rerun from it, or skip it. A drawer shows the step log. A form editor changes flow settings and saves them into `indie.toml` without losing your comments. |
+| **Synthesize** | Run synthesis and see cell statistics. An RTL schematic viewer draws the design and opens the source line of a cell when you click it; pinch on a touchpad (or the mouse wheel) zooms. |
+| **Implement** | The physical flow as a graph, one node per step with live state. Right-click a node to run to it, rerun from it, or skip it. A drawer shows the step log. The **PDK** dropdown at the top right sets the project's PDK (`indie pdk use` on the command line) and marks PDKs that are not installed yet. A form editor changes flow settings and saves them into `indie.toml` without losing your comments. |
 | **Analyze** | The signoff page reads a flow run and shows which checks pass (DRC, LVS, timing at every corner, antenna, slew, IR drop) and why one fails. Click a DRC marker or a timing path and KLayout zooms to it. |
 
 Across all stages:
@@ -71,12 +71,15 @@ You type a question and the assistant answers, showing every tool it calls. When
 change to a file, you get a side-by-side diff and Apply or Reject buttons. Nothing is written
 until you press Apply. If the file changed in the meantime, the apply is refused.
 
-It can use:
+The model picker has three sections:
 
-- **Claude** with your own Anthropic API key,
-- **a local model** through Ollama, where nothing leaves your computer (see below),
-- **any OpenAI-compatible server** (for example OpenAI, Gemini or OpenRouter) through the **Other** form in the model
-  dialog: an address, a model name and a key.
+- **Local models**: Ollama on your computer, where nothing leaves it (see below).
+- **Claude / Codex**: Anthropic Claude or OpenAI Codex with your own API key. Paste the key and press **Use Claude** or
+  **Use Codex**; the key is saved first, so a click never leaves the assistant without one.
+- **Others**: any OpenAI-compatible server (for example Gemini or OpenRouter): an address, a model name and a key.
+
+Choosing a model there also switches the chat you are in to it. When no local model is named, the app uses the best
+one you have downloaded; you never have to edit `local_model` by hand.
 
 API keys go to the OS keychain (one per host), and the page can never read them back. See
 [the agent and MCP security model](concepts/agent-security.md).
@@ -130,6 +133,13 @@ do next. See [Autopilot](concepts/autopilot.md) and [Local assistant setup](loca
 You can also start a run from the assistant chat: type `/autopilot` followed by what to build. The text goes to
 Autopilot, not to the chat, and the run uses the chat tab's model. Only a message that starts with `/autopilot` does
 this; everything else is a normal chat question.
+
+## The terminal and the app together
+
+The built-in terminal and the app work on the same files. When `indie.toml` changes outside the app (for example
+`indie pdk use` or `indie model use` in the terminal), the app reads it again within about two seconds: the PDK, the
+flow steps and the model shown follow it. An open editor tab without unsaved edits takes the new text from disk. A tab
+with unsaved edits is left alone, and saving it is refused rather than silently undoing the terminal's change.
 
 ## Learning PDKs
 

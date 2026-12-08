@@ -37,7 +37,7 @@ export function StageBar() {
               <span className="stage-btn__icon" data-state={key}>
                 <Icon size={16} aria-hidden="true" />
               </span>
-              {s.label}
+              <span className="stage-btn__label">{s.label}</span>
               <span className="sr-only">, {state}</span>
             </button>
           );

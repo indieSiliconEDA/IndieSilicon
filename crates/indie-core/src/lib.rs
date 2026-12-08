@@ -11,6 +11,7 @@ pub mod formal;
 pub mod gls;
 pub mod hierarchy;
 pub mod lint;
+pub mod pdk;
 pub mod run;
 pub mod schematic;
 pub mod sim;

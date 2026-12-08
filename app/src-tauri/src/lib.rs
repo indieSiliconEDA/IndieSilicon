@@ -140,6 +140,8 @@ pub fn run() {
             tests::tests_cancel,
             tests::coverage_latest,
             flow::flow_steps,
+            flow::flow_pdks,
+            flow::flow_set_pdk,
             flow::flow_run,
             flow::flow_cancel,
             flow::flow_runs,

@@ -28,7 +28,7 @@ export function ActionStrip() {
       {summary && <span className="actionstrip__summary">{summary}</span>}
       {actions.map((a, i) => (
         <span key={a.id} className={`actionstrip__item${i > 0 && actions[i - 1]?.group !== a.group ? " actionstrip__item--sep" : ""}`}>
-          <ActionButton action={a} />
+          {a.control ? <a.control /> : <ActionButton action={a} />}
         </span>
       ))}
     </div>

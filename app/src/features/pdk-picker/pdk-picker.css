@@ -1,0 +1,58 @@
+.pdkpick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.pdkpick__label {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.pdkpick__select {
+  /* Wide enough for "gf180mcuD · 180 nm"; it gives way before the stage buttons do. */
+  width: 180px;
+  min-width: 110px;
+  flex-shrink: 1;
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+}
+.pdkpick__select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pdkpick__note {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.pdkpick__note--error {
+  color: var(--state-error);
+}
+.pdkpick__note--info {
+  color: var(--state-info);
+}
+/* The strip item that holds the picker may shrink (the select has its own minimum). */
+.actionstrip__item:has(.pdkpick) {
+  min-width: 0;
+}
+/* A narrow window (two side by side): the select says enough; the label stays for screen readers. */
+@media (max-width: 1100px) {
+  .pdkpick__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .pdkpick__select {
+    width: 150px;
+    min-width: 110px;
+  }
+}
