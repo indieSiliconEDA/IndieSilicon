@@ -222,6 +222,9 @@ export function GraphView() {
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
+        // A two-finger swipe or a mouse wheel pans; a pinch (ctrl+wheel) zooms, as in the schematic.
+        panOnScroll
+        zoomOnScroll={false}
         minZoom={0.2}
         maxZoom={1.5}
         nodesConnectable={false}

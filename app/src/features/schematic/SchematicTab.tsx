@@ -24,7 +24,7 @@ import { renderNetlistSvg } from "./render.ts";
 import { adoptSvg, cellBox, prepareSvg, wiresBox, wiresOfNet } from "./svg.ts";
 import type { PreparedSvg } from "./svg.ts";
 import type { SchematicData } from "./types.ts";
-import { centerOn, fitView, zoomAt } from "./view.ts";
+import { centerOn, fitView, wheelView, zoomAt } from "./view.ts";
 import type { View } from "./view.ts";
 
 import "../viewer-chrome.css";
@@ -173,10 +173,7 @@ export function SchematicTab() {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const rect = el.getBoundingClientRect();
-      // A touchpad pinch arrives as ctrl+wheel with small deltas, so it gets a stronger factor
-      // (clamped, so ctrl with a mouse wheel's large steps does not jump).
-      const factor = e.ctrlKey ? Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) * 0.01) : Math.exp(-e.deltaY * 0.0015);
-      setView((v) => zoomAt(v, factor, e.clientX - rect.left, e.clientY - rect.top));
+      setView((v) => wheelView(v, e, e.clientX - rect.left, e.clientY - rect.top));
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);

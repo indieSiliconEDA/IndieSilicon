@@ -310,13 +310,15 @@ describe("the tab", () => {
     expect(schematicStore.get().selected).toBeNull();
   }, 30000);
 
-  it("the wheel zooms and Fit brings the drawing back", async () => {
+  it("a two-finger swipe pans (no zoom), and Fit brings the drawing back", async () => {
     await openAndDraw();
     const viewport = screen.getByTestId("schematic-viewport");
     const stage = screen.getByTestId("schematic-stage");
     const fitted = stage.style.transform;
-    fireEvent.wheel(viewport, { deltaY: -300, clientX: 50, clientY: 50 });
+    const scaleOf = (t: string) => /scale\(([\d.]+)\)/.exec(t)![1];
+    fireEvent.wheel(viewport, { deltaX: 30, deltaY: -300, clientX: 50, clientY: 50 });
     expect(stage.style.transform).not.toBe(fitted);
+    expect(scaleOf(stage.style.transform)).toBe(scaleOf(fitted));
     fireEvent.click(screen.getByRole("button", { name: "Fit" }));
     expect(stage.style.transform).toBe(fitted);
     const zoomIn = stage.style.transform;

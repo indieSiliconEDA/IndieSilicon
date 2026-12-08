@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { adoptSvg, cellBox, prepareSvg, wiresBox, wiresOfNet } from "./svg.ts";
-import { fitView, MAX_ZOOM, MIN_ZOOM, centerOn, zoomAt } from "./view.ts";
+import { fitView, MAX_ZOOM, MIN_ZOOM, centerOn, wheelView, zoomAt } from "./view.ts";
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="https://github.com/nturley/netlistsvg" width="200" height="100" onload="boom()">
   <style>svg { stroke: #000 }</style>
@@ -121,6 +121,15 @@ describe("pan and zoom", () => {
     expect(after[0]).toBeCloseTo(before[0]!);
     expect(after[1]).toBeCloseTo(before[1]!);
     expect(z.k).toBe(2);
+  });
+
+  it("a pinch (ctrl+wheel) zooms at the pointer; a swipe or a mouse wheel pans; shift+wheel pans sideways", () => {
+    const v = { x: 10, y: 20, k: 1 };
+    const pinch = wheelView(v, { deltaX: 0, deltaY: -10, ctrlKey: true, shiftKey: false }, 50, 50);
+    expect(pinch.k).toBeGreaterThan(1);
+    expect((50 - pinch.x) / pinch.k).toBeCloseTo((50 - v.x) / v.k);
+    expect(wheelView(v, { deltaX: 5, deltaY: 30, ctrlKey: false, shiftKey: false }, 0, 0)).toEqual({ x: 5, y: -10, k: 1 });
+    expect(wheelView(v, { deltaX: 0, deltaY: 30, ctrlKey: false, shiftKey: true }, 0, 0)).toEqual({ x: -20, y: 20, k: 1 });
   });
 
   it("clamps the zoom", () => {
