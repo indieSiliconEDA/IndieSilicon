@@ -115,7 +115,7 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
     };
     let mut author = if wants_model {
         let provider = make_provider(&settings)?;
-        req.provider = provider.name().to_string();
+        req.provider = settings.provider_label();
         req.model = settings.active_model().to_string();
         Some(ProviderAuthor::new(
             provider,

@@ -76,10 +76,32 @@ impl AgentSettings {
             AgentProvider::Local => &self.local.model,
         }
     }
+
+    /// Where the answers come from, for display: `claude`, `local` for a server on this computer,
+    /// or the host of a remote OpenAI-compatible server (`integrate.api.nvidia.com`).
+    pub fn provider_label(&self) -> String {
+        match self.provider {
+            AgentProvider::Claude => "claude".into(),
+            AgentProvider::Local => self.local.remote_host().unwrap_or_else(|| "local".into()),
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_provider_label_names_a_remote_server_by_its_host() {
+        let mut s = super::AgentSettings {
+            provider: indie_project::AgentProvider::Local,
+            ..Default::default()
+        };
+        assert_eq!(s.provider_label(), "local");
+        s.local.base_url = "https://integrate.api.nvidia.com/v1".into();
+        assert_eq!(s.provider_label(), "integrate.api.nvidia.com");
+        s.provider = indie_project::AgentProvider::Claude;
+        assert_eq!(s.provider_label(), "claude");
+    }
+
     use super::*;
 
     fn section(model: Option<&str>) -> AgentSection {

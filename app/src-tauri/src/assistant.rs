@@ -795,7 +795,7 @@ fn prepare_run(
     };
     let author = if prompt.is_some() || args.repair {
         let provider = make_provider(&settings)?;
-        req.provider = provider.name().to_string();
+        req.provider = settings.provider_label();
         req.model = settings.active_model().to_string();
         Some(ProviderAuthor::new(
             provider,
