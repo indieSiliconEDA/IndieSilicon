@@ -321,6 +321,29 @@ describe("the wizard", () => {
     expect(f.calls).toContain("diagnostics true");
   });
 
+  it("Continue on a step opened from the list moves on; nothing installed offers Skip", async () => {
+    const f = fake(detect({ wsl: "ready", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
+    const all = parsePdks(fx["pdks"]);
+    f.pdkList = async () => all.map((p) => ({ ...p, installed: true }));
+    await open(f);
+    const nav = screen.getByRole("navigation", { name: "Setup steps" });
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Choose a PDK" })).toBeTruthy());
+    // Tools are installed: Continue and Reinstall, no Skip.
+    await act(async () => fireEvent.click(within(nav).getByRole("button", { name: /Install the tools/ })));
+    expect(screen.getByRole("heading", { name: "Install the tools" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Reinstall tools/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Skip for now" })).toBeNull();
+    await click("Continue");
+    expect(screen.getByRole("heading", { name: "Choose a PDK" })).toBeTruthy();
+    // Every PDK is installed: Continue only, and it moves on.
+    expect(screen.queryByRole("button", { name: "Skip for now" })).toBeNull();
+    await click("Continue");
+    expect(screen.getByRole("heading", { name: "Create a project" })).toBeTruthy();
+    await act(async () => fireEvent.click(within(nav).getByRole("button", { name: /Choose a PDK/ })));
+    await click("Continue");
+    expect(screen.getByRole("heading", { name: "Create a project" })).toBeTruthy();
+  });
+
   it("Not now ends the automatic opening", async () => {
     const f = fake(WINDOWS_FRESH);
     await open(f);

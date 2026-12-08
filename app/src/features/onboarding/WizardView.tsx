@@ -120,15 +120,18 @@ function EverythingCard({ ui, d }: { ui: WizardUi; d: Detect }) {
   );
 }
 
-function SkipButton({ id, disabled }: { id: StepId; disabled: boolean }) {
+/** Leaves a step opened from the list and shows the next open one. */
+type Next = () => void;
+
+function SkipButton({ id, disabled, next }: { id: StepId; disabled: boolean; next: Next }) {
   return (
-    <Button variant="ghost" disabled={disabled} onClick={() => void markStep(id, "skipped", "Skipped for now")}>
+    <Button variant="ghost" disabled={disabled} onClick={() => void markStep(id, "skipped", "Skipped for now").then(next)}>
       Skip for now
     </Button>
   );
 }
 
-function CheckStep({ ui, d }: { ui: WizardUi; d: Detect }) {
+function CheckStep({ ui, d, next }: { ui: WizardUi; d: Detect; next: Next }) {
   const found = d.doctor.tools.filter((t) => t.found).length;
   return (
     <Card title={STEP_TITLES.check}>
@@ -143,7 +146,7 @@ function CheckStep({ ui, d }: { ui: WizardUi; d: Detect }) {
       <BackendList backends={d.doctor.backends} />
       <p className="pf-hint">Simulation needs only a Verilog simulator. Synthesis, formal checks and the chip flow need the tools in the next steps.</p>
       <div className="wiz__actions">
-        <Button variant="primary" onClick={() => void markStep("check", "done")}>
+        <Button variant="primary" onClick={() => void markStep("check", "done").then(next)}>
           Continue
         </Button>
         <Button disabled={ui.detecting} onClick={() => void refreshDetect()}>
@@ -154,7 +157,7 @@ function CheckStep({ ui, d }: { ui: WizardUi; d: Detect }) {
   );
 }
 
-function ToolsStep({ ui, d }: { ui: WizardUi; d: Detect }) {
+function ToolsStep({ ui, d, next }: { ui: WizardUi; d: Detect; next: Next }) {
   const busy = ui.busy === "tools";
   return (
     <Card title={STEP_TITLES.tools}>
@@ -167,17 +170,30 @@ function ToolsStep({ ui, d }: { ui: WizardUi; d: Detect }) {
         <Running ui={ui} label="Installing tools" />
       ) : (
         <div className="wiz__actions">
-          <Button variant="primary" disabled={ui.busy !== null} onClick={() => void installTools()}>
-            <icons.ArrowDownToLine size={14} aria-hidden="true" /> {d.tools?.current ? "Reinstall tools" : "Install tools"}
-          </Button>
-          <SkipButton id="tools" disabled={ui.busy !== null} />
+          {d.tools?.up_to_date ? (
+            <>
+              <Button variant="primary" onClick={() => void markStep("tools", "done").then(next)}>
+                Continue
+              </Button>
+              <Button disabled={ui.busy !== null} onClick={() => void installTools()}>
+                <icons.ArrowDownToLine size={14} aria-hidden="true" /> Reinstall tools
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="primary" disabled={ui.busy !== null} onClick={() => void installTools()}>
+                <icons.ArrowDownToLine size={14} aria-hidden="true" /> {d.tools?.current ? "Update tools" : "Install tools"}
+              </Button>
+              <SkipButton id="tools" disabled={ui.busy !== null} next={next} />
+            </>
+          )}
         </div>
       )}
     </Card>
   );
 }
 
-function WslStep({ ui, d }: { ui: WizardUi; d: Detect }) {
+function WslStep({ ui, d, next }: { ui: WizardUi; d: Detect; next: Next }) {
   const view = wslView(d, ui.state);
   const r = ui.wslResult;
   return (
@@ -196,7 +212,7 @@ function WslStep({ ui, d }: { ui: WizardUi; d: Detect }) {
               <Button variant="primary" disabled={ui.busy !== null} onClick={() => void enableWsl()}>
                 Turn on WSL2
               </Button>
-              <SkipButton id="wsl" disabled={ui.busy !== null} />
+              <SkipButton id="wsl" disabled={ui.busy !== null} next={next} />
             </div>
           )}
           {r && !r.ok && (
@@ -213,7 +229,7 @@ function WslStep({ ui, d }: { ui: WizardUi; d: Detect }) {
             <Button variant="primary" disabled={ui.detecting} onClick={() => void refreshDetect()}>
               <icons.RefreshCw size={14} aria-hidden="true" /> I restarted, check again
             </Button>
-            <SkipButton id="wsl" disabled={false} />
+            <SkipButton id="wsl" disabled={false} next={next} />
           </div>
         </>
       )}
@@ -221,7 +237,7 @@ function WslStep({ ui, d }: { ui: WizardUi; d: Detect }) {
   );
 }
 
-function PdkStep({ ui }: { ui: WizardUi }) {
+function PdkStep({ ui, next }: { ui: WizardUi; next: Next }) {
   useEffect(() => {
     if (wizardStore.get().pdks.length === 0) void loadPdks();
   }, []);
@@ -248,17 +264,17 @@ function PdkStep({ ui }: { ui: WizardUi }) {
       </ul>
       {!busy && (
         <div className="wiz__actions">
-          <Button variant="primary" onClick={() => void markStep("pdk", "done")}>
+          <Button variant="primary" onClick={() => void markStep("pdk", "done").then(next)}>
             Continue
           </Button>
-          <SkipButton id="pdk" disabled={ui.busy !== null} />
+          {!ui.pdks.some((p) => p.installed === true) && <SkipButton id="pdk" disabled={ui.busy !== null} next={next} />}
         </div>
       )}
     </Card>
   );
 }
 
-function ProjectStep() {
+function ProjectStep({ next }: { next: Next }) {
   return (
     <Card title={STEP_TITLES.project}>
       <p>Start from the counter sample: a small design with a testbench that simulates in seconds. Pick a folder and a name in the next window.</p>
@@ -266,7 +282,7 @@ function ProjectStep() {
         <Button variant="primary" onClick={() => void startProject()}>
           <icons.Plus size={14} aria-hidden="true" /> Create the sample project
         </Button>
-        <SkipButton id="project" disabled={false} />
+        <SkipButton id="project" disabled={false} next={next} />
       </div>
     </Card>
   );
@@ -327,24 +343,25 @@ export function WizardView() {
   const os = d?.os ?? "";
   const steps = visibleSteps(os);
   const current: StepId = picked ?? currentStep(ui.state, os);
+  const next = () => setPicked(null);
 
   let panel = <p className="pf-hint">Looking at this computer...</p>;
   if (d) {
     switch (current) {
       case "check":
-        panel = <CheckStep ui={ui} d={d} />;
+        panel = <CheckStep ui={ui} d={d} next={next} />;
         break;
       case "tools":
-        panel = <ToolsStep ui={ui} d={d} />;
+        panel = <ToolsStep ui={ui} d={d} next={next} />;
         break;
       case "wsl":
-        panel = <WslStep ui={ui} d={d} />;
+        panel = <WslStep ui={ui} d={d} next={next} />;
         break;
       case "pdk":
-        panel = <PdkStep ui={ui} />;
+        panel = <PdkStep ui={ui} next={next} />;
         break;
       case "project":
-        panel = <ProjectStep />;
+        panel = <ProjectStep next={next} />;
         break;
       case "done":
         panel = <DoneStep ui={ui} />;
