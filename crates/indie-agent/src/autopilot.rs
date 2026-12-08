@@ -35,7 +35,7 @@ pub const AUTHOR_TOOLS: [&str; 6] = [
 ];
 
 /// Cap on model calls inside one round (a write round needs about three: two files, a closing line).
-const MAX_ITERATIONS: u32 = 10;
+const MAX_ITERATIONS: u32 = 24; // one propose_edit per file of a multi-module design, plus a few reads
 
 /// A [`ToolHost`] that exposes only the tools in `allowed`.
 pub struct RestrictedHost<H> {

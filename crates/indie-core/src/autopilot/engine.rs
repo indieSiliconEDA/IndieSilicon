@@ -16,7 +16,7 @@ use super::events::{
     ApprovalRecord, AutopilotEvent, AutopilotRecord, Decision, ModelCallRecord, NextStep, Outcome,
     ProposalBatch, ProposalFile, StepRecord, StopInfo, StopReason,
 };
-use super::prompt::{self, Layout, ReportInput};
+use super::prompt::{self, ReportInput};
 use super::{
     Approver, Author, AuthorError, Budget, ModelTask, Purpose, Request, SYSTEM_PROMPT, Step,
     StepContext, StepOutcome, StepRunner, has_assertions,
@@ -26,7 +26,7 @@ use crate::status::PdkKind;
 use crate::{CancelToken, Event, Workspace};
 
 /// Most files the model may propose in one round, and the largest one.
-const MAX_FILES_PER_BATCH: usize = 8;
+const MAX_FILES_PER_BATCH: usize = 16; // a CPU: top, ALU, register file, decoder, control, memories, testbench
 const MAX_FILE_BYTES: usize = 200_000;
 /// Per file in a repair prompt.
 const MAX_PROMPT_FILE_CHARS: usize = 12_000;
@@ -250,68 +250,36 @@ impl Engine<'_, '_> {
         if self.io.author.is_none() {
             return Err(setup("no model is configured to write the design".into()));
         }
-        let m = &self.ws.project.manifest;
-        let top = m.project.top.clone();
-        validate_identifier("[project] top", &top).map_err(setup)?;
-        let (tb_top, need_sim) = match &m.sim {
-            Some(s) => (s.top.clone(), false),
-            None => (format!("tb_{top}"), true),
-        };
-        validate_identifier("[sim] top", &tb_top).map_err(setup)?;
-        let layout = Layout {
-            rtl: format!("rtl/{top}.v"),
-            tb: format!("tb/{tb_top}.v"),
-            tb_top,
-            top,
-        };
-        let matches = |globs: &[String], path: &str| {
-            let mut b = GlobSetBuilder::new();
-            for g in globs {
-                if let Ok(g) = Glob::new(g) {
-                    b.add(g);
-                }
-            }
-            b.build().is_ok_and(|s| s.is_match(path))
-        };
-        if !matches(&m.sources.rtl, &layout.rtl) {
+        let rtl = &self.ws.project.manifest.sources.rtl;
+        // The model names the files under rtl/: lint and synthesis must read them.
+        if !globs_match(rtl, "rtl/design.v") {
             return Err(setup(format!(
-                "[sources] rtl = {:?} does not match {}",
-                m.sources.rtl, layout.rtl
+                "[sources] rtl = {rtl:?} does not match files in rtl/"
             )));
-        }
-        if let Some(s) = &m.sim
-            && !matches(&s.testbench, &layout.tb)
-        {
-            return Err(setup(format!(
-                "[sim] testbench = {:?} does not match {}",
-                s.testbench, layout.tb
-            )));
-        }
-        let mut extras = Vec::new();
-        if need_sim {
-            let root = self.ws.project.root();
-            let old = std::fs::read_to_string(root.join("indie.toml"))
-                .map_err(|e| setup(format!("cannot read indie.toml: {e}")))?;
-            let sep = if old.ends_with('\n') { "" } else { "\n" };
-            let text = format!(
-                "{old}{sep}\n[sim]\ntestbench = [\"tb/**/*.v\"]\ntop = \"{}\"\n",
-                layout.tb_top
-            );
-            let edit = make_edit(
-                root,
-                "indie.toml",
-                &text,
-                "run the generated testbench with `indie sim`",
-            )
-            .map_err(|e| setup(e.to_string()))?;
-            extras.push(edit);
         }
         self.model_round(
             Purpose::Write,
             None,
-            prompt::write_task(user_prompt, &layout),
-            extras,
+            prompt::write_task(user_prompt),
+            Vec::new(),
         )
+    }
+
+    /// The indie.toml edit that names what the model wrote (`[project] top`, `[sim] top`), or
+    /// `None` when it already does. `Err(None)`: the file names do not match, ask again.
+    fn names_edit(&self, edits: &[ProposedEdit]) -> Result<Option<ProposedEdit>, Option<Halt>> {
+        let (top, tb_top) = proposed_tops(edits).ok_or(None)?;
+        let setup = |m: String| Some(Halt::new(StopReason::Setup, None, m));
+        let root = self.ws.project.root();
+        let old = std::fs::read_to_string(root.join("indie.toml"))
+            .map_err(|e| setup(format!("cannot read indie.toml: {e}")))?;
+        let text = set_tops(&old, &top, &tb_top).map_err(|e| setup(format!("{e:#}")))?;
+        let why = format!("name the design `{top}` and its testbench `{tb_top}`");
+        match make_edit(root, "indie.toml", &text, &why) {
+            Ok(edit) => Ok(Some(edit)),
+            Err(EditError::NoChange(_)) => Ok(None),
+            Err(e) => Err(setup(e.to_string())),
+        }
     }
 
     // ---- the pipeline ----
@@ -662,6 +630,17 @@ impl Engine<'_, '_> {
                 continue;
             }
             let mut all = edits;
+            if purpose == Purpose::Write {
+                match self.names_edit(&all) {
+                    Ok(names) => all.extend(names),
+                    Err(Some(halt)) => return Err(halt),
+                    Err(None) => {
+                        prompt_text =
+                            format!("{base_prompt}{}", prompt::nudge(prompt::NAMES_DO_NOT_MATCH));
+                        continue;
+                    }
+                }
+            }
             all.extend(extras.iter().cloned());
             return self.approve_and_apply(purpose, step, all);
         }
@@ -840,4 +819,87 @@ impl Engine<'_, '_> {
         });
         (text, next)
     }
+}
+
+fn globs_match(globs: &[String], path: &str) -> bool {
+    let mut b = GlobSetBuilder::new();
+    for g in globs {
+        if let Ok(g) = Glob::new(g) {
+            b.add(g);
+        }
+    }
+    b.build().is_ok_and(|s| s.is_match(path))
+}
+
+/// The design top and testbench top of a write round, read from the files themselves: a module
+/// `tb_<name>` in a file under tb/ whose `<name>` a file under rtl/ declares.
+pub(crate) fn proposed_tops(edits: &[ProposedEdit]) -> Option<(String, String)> {
+    let declared = |dir: &str| -> Vec<String> {
+        edits
+            .iter()
+            .filter(|e| e.path.starts_with(dir))
+            .flat_map(|e| crate::tops::declared_modules(&e.new_content))
+            .collect()
+    };
+    let rtl = declared("rtl/");
+    declared("tb/").into_iter().find_map(|tb| {
+        let top = tb.strip_prefix("tb_")?.to_string();
+        let ok = rtl.contains(&top)
+            && validate_identifier("top", &top).is_ok()
+            && validate_identifier("testbench", &tb).is_ok();
+        ok.then_some((top, tb))
+    })
+}
+
+/// `[project] top` and `[sim] top` set to what the model wrote, keeping comments; a missing
+/// `[sim]` is added (or its commented sample turned on) with icarus and the tb/ files.
+pub(crate) fn set_tops(text: &str, top: &str, tb_top: &str) -> Result<String> {
+    use toml_edit::{Item, Table, Value};
+    fn put(t: &mut dyn toml_edit::TableLike, key: &str, mut v: Value) {
+        match t.get_mut(key) {
+            Some(item) => {
+                if let Some(old) = item.as_value() {
+                    *v.decor_mut() = old.decor().clone(); // keeps a trailing comment
+                }
+                *item = Item::Value(v);
+            }
+            None => {
+                t.insert(key, Item::Value(v));
+            }
+        }
+    }
+    let text = indie_project::uncomment_sample(text, "sim", &["simulator", "testbench", "top"]);
+    let mut doc: toml_edit::DocumentMut = text.parse()?;
+    let project = doc["project"]
+        .as_table_like_mut()
+        .ok_or_else(|| anyhow::anyhow!("indie.toml has no [project] table"))?;
+    put(project, "top", top.into());
+    let sim = doc
+        .entry("sim")
+        .or_insert_with(|| Item::Table(Table::new()))
+        .as_table_like_mut()
+        .ok_or_else(|| anyhow::anyhow!("[sim] in indie.toml is not a table"))?;
+    if sim.get("simulator").is_none() {
+        put(sim, "simulator", "icarus".into());
+    }
+    let globs: Vec<String> = sim
+        .get("testbench")
+        .and_then(|v| v.as_array())
+        .map(|a| {
+            a.iter()
+                .filter_map(|g| g.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+    if !globs_match(&globs, &format!("tb/{tb_top}.v")) {
+        put(
+            sim,
+            "testbench",
+            Value::Array(["tb/**/*.v"].into_iter().collect()),
+        );
+    }
+    put(sim, "top", tb_top.into());
+    let out = doc.to_string();
+    indie_project::parse_manifest(&out).map_err(|e| anyhow::anyhow!("indie.toml: {e}"))?;
+    Ok(out)
 }

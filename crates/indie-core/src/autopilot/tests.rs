@@ -281,10 +281,11 @@ fn happy_path_writes_files_after_approval_then_runs_every_step() {
         ws.project.manifest.sim.is_some(),
         "the project was reloaded"
     );
-    // the model saw the exact file names and no tapeout wording
+    // the model names the design itself, one file per module
     assert!(
-        author.tasks[0].prompt.contains("rtl/uart_tx.v")
-            && author.tasks[0].prompt.contains("tb_uart_tx")
+        author.tasks[0].prompt.contains("rtl/<name>.v")
+            && author.tasks[0].prompt.contains("tb_<name>")
+            && author.tasks[0].prompt.contains("each in its own file")
     );
     // run record
     assert!(out.record.approve_all && out.record.approvals[0].automatic);
@@ -1048,4 +1049,146 @@ fn the_event_json_matches_the_fixture() {
     );
     let back: Vec<AutopilotEvent> = serde_json::from_value(want).unwrap();
     assert_eq!(back, events);
+}
+
+// ---- naming: the model names the design, indie.toml follows ----
+
+#[test]
+fn a_multi_module_design_is_named_from_its_files_and_indie_toml_follows() {
+    let tmp = tempfile::tempdir().unwrap();
+    // The blank template's names, with [sim] already there.
+    let mut ws = project(
+        &tmp.path().join("p"),
+        None,
+        "\n[sim]\nsimulator = \"icarus\" # the simulator\ntestbench = [\"tb/**/*.v\"]\ntop = \"tb_top\"\n",
+    );
+    std::fs::write(
+        ws.project.root().join("indie.toml"),
+        std::fs::read_to_string(ws.project.root().join("indie.toml"))
+            .unwrap()
+            .replace("top = \"uart_tx\"", "top = \"top\" # the design"),
+    )
+    .unwrap();
+    let files = vec![
+        forged(
+            "rtl/cpu.v",
+            "module cpu(input clk);\n  alu u_alu();\n  regfile u_rf();\nendmodule\n",
+        ),
+        forged("rtl/alu.v", "module alu; endmodule\n"),
+        forged("rtl/regfile.v", "module regfile; endmodule\n"),
+        forged(
+            "tb/tb_cpu.v",
+            "module tb_cpu; cpu dut(.clk(1'b0)); endmodule\n",
+        ),
+    ];
+    let mut author = ScriptAuthor::with(vec![reply(files)]);
+    let mut req = build_req();
+    req.approve_all = true;
+    let out = go(
+        &mut ws,
+        &req,
+        &Budget::default(),
+        Some(&mut author),
+        &mut ApproveAll,
+        &FakeRunner::all_ok(),
+    );
+
+    assert_eq!(out.record.outcome, Outcome::Succeeded);
+    let batch = out.events.iter().find_map(|e| match e {
+        AutopilotEvent::ProposalBatch(b) => Some(b.clone()),
+        _ => None,
+    });
+    let paths: Vec<_> = batch.unwrap().files.into_iter().map(|f| f.path).collect();
+    assert_eq!(
+        paths,
+        [
+            "rtl/cpu.v",
+            "rtl/alu.v",
+            "rtl/regfile.v",
+            "tb/tb_cpu.v",
+            "indie.toml"
+        ]
+    );
+    let toml = std::fs::read_to_string(ws.project.root().join("indie.toml")).unwrap();
+    assert!(toml.contains("top = \"cpu\" # the design"), "{toml}");
+    assert!(
+        toml.contains("top = \"tb_cpu\"")
+            && toml.contains("simulator = \"icarus\" # the simulator"),
+        "{toml}"
+    );
+    assert_eq!(
+        ws.project.manifest.project.top, "cpu",
+        "the project was reloaded"
+    );
+}
+
+#[test]
+fn names_that_do_not_match_are_sent_back_to_the_model() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut ws = project(&tmp.path().join("p"), None, "");
+    let wrong = vec![
+        forged("rtl/lfsr.v", "module lfsr; endmodule\n"),
+        forged("tb/test.v", "module test_lfsr; endmodule\n"),
+    ];
+    let right = vec![
+        forged("rtl/lfsr.v", "module lfsr; endmodule\n"),
+        forged("tb/tb_lfsr.v", "module tb_lfsr; endmodule\n"),
+    ];
+    let mut author = ScriptAuthor::with(vec![reply(wrong), reply(right)]);
+    let mut req = build_req();
+    req.approve_all = true;
+    let out = go(
+        &mut ws,
+        &req,
+        &Budget::default(),
+        Some(&mut author),
+        &mut ApproveAll,
+        &FakeRunner::all_ok(),
+    );
+
+    assert_eq!(out.record.outcome, Outcome::Succeeded);
+    assert_eq!(author.tasks.len(), 2);
+    assert!(
+        author.tasks[1].prompt.contains("tb_<name>"),
+        "{}",
+        author.tasks[1].prompt
+    );
+    assert!(
+        !ws.project.root().join("tb/test.v").exists(),
+        "nothing of the first answer was written"
+    );
+    assert_eq!(ws.project.manifest.project.top, "lfsr");
+    assert_eq!(ws.project.manifest.sim.as_ref().unwrap().top, "tb_lfsr");
+}
+
+#[test]
+fn set_tops_keeps_comments_turns_on_the_sim_sample_and_fixes_a_testbench_glob() {
+    let base = "[project]\nname = \"x\"\ntop = \"top\"\n";
+    let with_sample = indie_project::with_reference(base);
+    let out = engine::set_tops(&with_sample, "lfsr", "tb_lfsr").unwrap();
+    assert_eq!(
+        out.lines().filter(|l| l.starts_with("[sim]")).count(),
+        1,
+        "{out}"
+    );
+    let m = indie_project::parse_manifest(&out).unwrap();
+    assert_eq!(m.project.top, "lfsr");
+    let sim = m.sim.unwrap();
+    assert_eq!(
+        (sim.top.as_str(), sim.testbench.as_slice()),
+        ("tb_lfsr", ["tb/**/*.v".to_string()].as_slice())
+    );
+    // A testbench glob that would miss the new file is replaced; one that matches is kept.
+    let narrow = format!("{base}[sim]\ntestbench = [\"tb/tb_top.v\"]\ntop = \"tb_top\"\n");
+    assert!(
+        engine::set_tops(&narrow, "lfsr", "tb_lfsr")
+            .unwrap()
+            .contains("testbench = [\"tb/**/*.v\"]")
+    );
+    let wide = format!("{base}[sim]\ntestbench = [\"tb/*.v\"] # mine\ntop = \"tb_top\"\n");
+    assert!(
+        engine::set_tops(&wide, "lfsr", "tb_lfsr")
+            .unwrap()
+            .contains("testbench = [\"tb/*.v\"] # mine")
+    );
 }

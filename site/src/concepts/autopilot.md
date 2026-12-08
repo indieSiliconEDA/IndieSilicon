@@ -22,8 +22,12 @@ The steps always run in this order, through the same operations as the single co
 
 ## What the model does
 
-1. **Write.** From your prompt it proposes `rtl/<top>.v` and `tb/tb_<top>.v`, where `<top>` is `top` in
-   `indie.toml`. If the project has no `[sim]` section, autopilot adds one to the same proposal.
+1. **Write.** From your prompt the model names the design after what it does and proposes `rtl/<name>.v`
+   (for example `rtl/lfsr.v`) and a testbench `tb/tb_<name>.v`. A bigger design is split into modules, one file
+   each (`rtl/alu.v`, `rtl/regfile.v`, ...), all used from the top module; up to 16 files in one round.
+   Autopilot reads the module names from the files and adds an `indie.toml` change to the same proposal that sets
+   `[project] top` and `[sim] top` to them (adding `[sim]` when the project has none, keeping your comments).
+   When the testbench is not named `tb_<name>` for a top module under `rtl/`, the model is asked again.
 2. **Repair.** When lint, sim, formal or synth fails, the model gets the errors, the end of the log and the
    current files, and proposes new file contents. The pipeline then restarts at lint. A failing `flow` or
    `signoff` is reported, not repaired: those need configuration choices from you.
