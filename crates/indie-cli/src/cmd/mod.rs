@@ -11,6 +11,7 @@ mod auth;
 mod build;
 mod chats;
 mod ci;
+mod constraints;
 mod diagnostics;
 mod docs;
 mod doctor;
@@ -114,6 +115,8 @@ pub enum Command {
     Schematic(schematic::Args),
     /// Run the RTL-to-GDS flow.
     Flow(flow::Args),
+    /// Show or set the clock the flow times against ([constraints] of indie.toml).
+    Constraints(constraints::Args),
     /// Signoff checks and the manufacturing-ready gate.
     Signoff(signoff::Args),
     /// Build a local shuttle package (Tiny Tapeout, wafer.space, IHP).
@@ -164,6 +167,7 @@ pub fn run(ctx: &Ctx, command: &Command) -> Result<bool> {
         Command::Layout(a) => layout::run(ctx, a),
         Command::Schematic(a) => schematic::run(ctx, a),
         Command::Flow(a) => flow::run(ctx, a),
+        Command::Constraints(a) => constraints::run(ctx, a),
         Command::Signoff(a) => signoff::run(ctx, a),
         Command::Tapeout(a) => tapeout::run(ctx, a),
         Command::Runs(a) => runs::run(ctx, a),

@@ -142,6 +142,8 @@ pub fn run() {
             flow::flow_steps,
             flow::flow_pdks,
             flow::flow_set_pdk,
+            flow::flow_clock,
+            flow::flow_set_clock,
             flow::flow_run,
             flow::flow_cancel,
             flow::flow_runs,

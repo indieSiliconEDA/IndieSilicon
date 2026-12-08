@@ -41,6 +41,7 @@ Every command accepts the global options below. Exit codes: 0 success, 1 the ope
 - [`indie layout`](#indie-layout)
 - [`indie schematic`](#indie-schematic)
 - [`indie flow`](#indie-flow)
+- [`indie constraints`](#indie-constraints)
 - [`indie signoff`](#indie-signoff)
 - [`indie tapeout`](#indie-tapeout)
 - [`indie runs`](#indie-runs)
@@ -707,6 +708,20 @@ indie flow vars [OPTIONS]
 | `--check` | Check `[flow.config]` against the variable types (status 1 on a type error) |
 | `--set <NAME=VALUE>` | Set a key in `[flow.config]`. The value is TOML (`60`, `0.5`, `true`, `"text"`, `[0, 0, 90, 90]`) |
 | `--unset <NAME>` | Remove a key from `[flow.config]` (back to the default) |
+
+## `indie constraints`
+
+Show or set the clock the flow times against ([constraints] of indie.toml)
+
+```text
+indie constraints [OPTIONS]
+```
+
+| Option | Description |
+|---|---|
+| `--clock-port <PORT>` | The clock input of the top module. |
+| `--period-ns <NS>` | The clock period in nanoseconds (10 is 100 MHz) |
+| `--io-delay <FRACTION>` | Input and output delay as a fraction of the period (0 to below 1; default 0.2) |
 
 ## `indie signoff`
 

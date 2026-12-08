@@ -184,3 +184,46 @@
   flex: none;
   overflow: visible;
 }
+
+/* The Clock form of the Implement Tasks panel (flow/ClockForm.tsx). */
+.clock--set {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--fg-muted);
+}
+.clock__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clock__text code {
+  color: var(--fg);
+  font-family: var(--font-code);
+}
+form.clock {
+  display: grid;
+  gap: var(--space-2);
+}
+form.clock .ws__heading,
+form.clock .pf-hint,
+form.clock .pf-error {
+  margin: 0;
+}
+.clock__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.clock__fields select,
+.clock__fields input {
+  width: 100%;
+  min-width: 0;
+}
+.clock__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

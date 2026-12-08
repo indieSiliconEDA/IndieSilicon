@@ -300,6 +300,27 @@ pub async fn flow_set_pdk(root: String, name: String) -> Result<String, String> 
     .await
 }
 
+/// The clock in `[constraints]` and the top module's inputs, like `indie constraints`.
+#[tauri::command]
+pub async fn flow_clock(root: String) -> Result<indie_core::constraints::ClockInfo, String> {
+    blocking(move || Ok(indie_core::constraints::clock_info(&open(&root)?))).await
+}
+
+/// Sets the clock in `[constraints]`, like `indie constraints --clock-port --period-ns`.
+#[tauri::command]
+pub async fn flow_set_clock(
+    root: String,
+    clock_port: String,
+    clock_period_ns: f64,
+) -> Result<indie_project::ConstraintsSection, String> {
+    blocking(move || {
+        let project = open(&root)?;
+        indie_core::constraints::set_clock(project.root(), &clock_port, clock_period_ns, None)
+            .map_err(|e| err_chain(&e))
+    })
+    .await
+}
+
 /// Runs the flow (`from`/`to`/`skip` are step ids). Events stream on [`FLOW_EVENT`]; the
 /// result is also written to `runs/flow/<timestamp>/run.json`.
 #[tauri::command]

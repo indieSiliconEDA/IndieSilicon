@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { runCommand } from "../../../core/registry.ts";
 import { Button, EmptyState, ProgressBar, icons } from "../../../ui/index.ts";
 import { stepActions } from "../../flow/actions.ts";
+import { ClockForm } from "../../flow/ClockForm.tsx";
 import { cancelFlow, loadFlow, runFlow, selectStep, toggleSkip, useFlow } from "../../flow/api.ts";
 import { HistoryView } from "../../flow/HistoryView.tsx";
 import { STATE_LABEL, formatDuration } from "../../flow/model.ts";
@@ -75,6 +76,7 @@ export function TasksPanel() {
           {infoError ?? error}
         </div>
       )}
+      {!running && <ClockForm />}
       {steps.length === 0 && !infoError && <p className="ws__note ws__section">{note ?? "This project has no flow steps."}</p>}
       <ol className="ws__list" aria-label="Flow steps">
         {steps.map((step) => {
