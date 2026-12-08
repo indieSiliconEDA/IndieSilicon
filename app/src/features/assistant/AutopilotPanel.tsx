@@ -359,6 +359,10 @@ export function AutopilotPanel() {
       <div className="pv__head">
         <h2 className="pv__title">Autopilot</h2>
         {learning && <StatusPill status="learning">{LEARNING_WORDS}</StatusPill>}
+        <Button onClick={openMonitor} title="Watch what the model writes and which tools it calls, live">
+          <icons.Bot size={12} aria-hidden="true" />
+          Monitor
+        </Button>
       </div>
       <div className="asst-auto__body">
         <p className="asst-muted">
@@ -383,18 +387,12 @@ export function AutopilotPanel() {
                 )}
               </span>
               {run.startedMs && <span className="asst-muted">{elapsed(end - run.startedMs)}</span>}
-              <span className="asst-run-head__actions">
-                <Button onClick={openMonitor} title="Watch what the model writes and which tools it calls, live">
-                  <icons.Bot size={12} aria-hidden="true" />
-                  Monitor
+              {active && (
+                <Button onClick={() => void stopRun()}>
+                  <icons.Square size={12} aria-hidden="true" />
+                  Stop
                 </Button>
-                {active && (
-                  <Button onClick={() => void stopRun()}>
-                    <icons.Square size={12} aria-hidden="true" />
-                    Stop
-                  </Button>
-                )}
-              </span>
+              )}
             </div>
             {run.phase === "starting" && (
               <>

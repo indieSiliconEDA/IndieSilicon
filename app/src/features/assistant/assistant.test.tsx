@@ -821,6 +821,8 @@ describe("accessibility (axe in jsdom; colour contrast runs in Edge)", () => {
 
   it("autopilot: form, approval, report, stop", async () => {
     render(<AutopilotPanel />);
+    // Monitor is there before a run starts, not only beside Stop.
+    expect(screen.getByRole("button", { name: /Monitor/ })).toBeTruthy();
     expect(await violations()).toEqual([]);
     act(() => events("autopilot_fab").slice(0, 4).forEach((p) => handleAutopilot(p)));
     expect(await violations()).toEqual([]);
