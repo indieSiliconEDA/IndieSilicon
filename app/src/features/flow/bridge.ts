@@ -5,8 +5,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
-import { parseDiff, parseEventPayload, parseInfo, parseResult, parseRuns } from "./parse.ts";
-import type { FlowEventPayload, FlowInfo, FlowResult, RunDiff, RunEntry } from "./types.ts";
+import { parseDiff, parseEventPayload, parseFlowEvent, parseInfo, parseResult, parseRuns } from "./parse.ts";
+import type { FlowEvent, FlowEventPayload, FlowInfo, FlowResult, RunDiff, RunEntry } from "./types.ts";
 
 export const FLOW_EVENT = "indie:flow-event";
 
@@ -19,6 +19,8 @@ export interface FlowBridge {
   cancel(runId: string): Promise<boolean>;
   runs(root: string): Promise<RunEntry[]>;
   diff(root: string, a: string, b: string): Promise<RunDiff>;
+  /** The newest flow run as events (step results, files, outcome); null when there is none. */
+  last(root: string): Promise<{ run_dir: string; events: FlowEvent[] } | null>;
   onEvent(cb: (p: FlowEventPayload) => void): Promise<() => void>;
 }
 
@@ -37,6 +39,12 @@ export const tauriFlowBridge: FlowBridge = {
   cancel: async (runId) => (await call("flow_cancel", { runId })) === true,
   runs: async (root) => parseRuns(await call("flow_runs", { root })),
   diff: async (root, a, b) => parseDiff(await call("flow_diff", { root, a, b })),
+  last: async (root) => {
+    const v = (await call("flow_last", { root })) as { run_dir?: unknown; events?: unknown } | null;
+    if (v === null) return null;
+    if (typeof v.run_dir !== "string" || !Array.isArray(v.events)) throw new Error("flow_last: unexpected reply");
+    return { run_dir: v.run_dir, events: v.events.map((e) => parseFlowEvent(e)) };
+  },
   onEvent: (cb) =>
     listen<unknown>(FLOW_EVENT, (e) => {
       try {
@@ -55,6 +63,7 @@ export const flowBridge: FlowBridge = {
   cancel: (...a) => current.cancel(...a),
   runs: (...a) => current.runs(...a),
   diff: (...a) => current.diff(...a),
+  last: (...a) => current.last(...a),
   onEvent: (...a) => current.onEvent(...a),
 };
 

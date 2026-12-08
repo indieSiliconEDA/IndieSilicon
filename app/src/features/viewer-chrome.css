@@ -28,6 +28,12 @@
   white-space: nowrap;
   font-weight: 600;
 }
+/* In a narrow pane the title gives way (ellipsis); buttons keep one line and their size. */
+.vw-bar > .ui-btn,
+.vw-bar > svg {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .vw-spacer {
   flex: 1;
 }

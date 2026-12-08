@@ -233,6 +233,29 @@ export async function refreshHistory(): Promise<void> {
     });
   } catch (e) {
     flowStore.set((s) => ({ ...s, historyError: message(e) }));
+    return;
+  }
+  await showLatestRun(root);
+}
+
+const sameDir = (a: string | null, b: string | null) => a !== null && b !== null && a.replace(/\\/g, "/").toLowerCase() === b.replace(/\\/g, "/").toLowerCase();
+
+/**
+ * Puts the newest flow run on the page (its step results and outcome) when the page shows another one or
+ * none: a run made by the autopilot, the CLI or an earlier session. A run in progress is left alone.
+ */
+async function showLatestRun(root: string): Promise<void> {
+  const s = flowStore.get();
+  const newest = s.history.find((e) => e.op === "flow");
+  if (!newest || s.run || sameDir(newest.dir, s.model.runDir)) return;
+  try {
+    const last = await flowBridge.last(root);
+    if (!last) return;
+    flowStore.set((st) =>
+      st.run || st.root !== root || sameDir(last.run_dir, st.model.runDir) ? st : { ...st, model: { ...applyEvents(emptyModel(st.model.steps), last.events), runDir: last.run_dir } },
+    );
+  } catch {
+    // The page keeps "not run yet"; the history list still shows the run.
   }
 }
 

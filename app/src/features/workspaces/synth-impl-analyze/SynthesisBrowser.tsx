@@ -8,9 +8,10 @@ import { Button, EmptyState, KeyValueList, StatusPill, icons } from "../../../ui
 import type { Status } from "../../../ui/index.ts";
 import { DASH } from "../../home/format.ts";
 import { refreshSummary, useSummary } from "../../home/api.ts";
-import { SCHEMATIC_TAB_ID, SCHEMATIC_TAB_KIND, currentModuleName, openSchematic, showModule, useSchematic } from "../../schematic/api.ts";
+import { SCHEMATIC_TAB_ID, SCHEMATIC_TAB_KIND, currentModuleName, generateSchematic, openSchematic, resetSchematic, schematicStore, showModule, useSchematic } from "../../schematic/api.ts";
 import { displayModuleName, hierarchy } from "../../schematic/model.ts";
 import type { HierNode } from "../../schematic/model.ts";
+import { inTauri } from "../../../ipc/index.ts";
 import { useProjectRoot } from "../../project/api.ts";
 import { useProjectStatus } from "../../stages/api.ts";
 import type { StageState } from "../../stages/types.ts";
@@ -64,6 +65,15 @@ export function SynthesisBrowser() {
   useEffect(() => {
     if (root) void refreshSummary();
   }, [root]);
+
+  // Build the module list on its own the first time the page shows (a failure stays shown, not retried).
+  // Only in the app: a plain browser has no Yosys behind it.
+  const idle = useSchematic((s) => s.status === "idle");
+  useEffect(() => {
+    if (!root || !inTauri()) return;
+    if (schematicStore.get().root !== null && schematicStore.get().root !== root) resetSchematic();
+    if (idle && schematicStore.get().data === null) void generateSchematic();
+  }, [root, idle]);
 
   if (!root) return <EmptyState icon={<icons.Cpu size={24} />} title="No project open" hint="Open a project to synthesize it." />;
 

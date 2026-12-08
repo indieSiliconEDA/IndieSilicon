@@ -12,7 +12,7 @@ import { checkManifest, onManifestChanged, resetManifestWatch } from "./project/
 import { ProblemsPanel } from "./problems/ProblemsPanel.tsx";
 import { collectProblems } from "./problems/api.ts";
 import { projectStore } from "./project/api.ts";
-import { MAX_LINES, addBeforeRunHook, cancelCurrent, flushOutput, handleRunEvent, handleRunFinished, runsStore, startOp } from "./runs/api.ts";
+import { MAX_LINES, addBeforeRunHook, cancelCurrent, flushOutput, handleRunEvent, handleRunFinished, onRunFinished, runsStore, startOp } from "./runs/api.ts";
 
 const ROOT = "C:/proj";
 
@@ -146,6 +146,18 @@ describe("runs", () => {
   it("handleRunFinished ignores a run that is not current (idempotent)", () => {
     handleRunFinished({ run_id: "zzz", record: record() });
     expect(runsStore.get().latest).toEqual({});
+  });
+
+  it("a step the autopilot ran updates the stages like a run of their own, and leaves the live output alone", () => {
+    const seen: string[] = [];
+    const off = onRunFinished((r) => seen.push(r.op));
+    const before = runsStore.get().lines;
+    handleRunFinished({ run_id: "autopilot", record: record({ op: "synth", ok: true, summary: "17 cells" }) });
+    off();
+    expect(seen).toEqual(["synth"]);
+    expect(runsStore.get().latest.synth?.summary).toBe("17 cells");
+    expect(runsStore.get().last?.op).toBe("synth");
+    expect(runsStore.get().lines).toBe(before);
   });
 });
 

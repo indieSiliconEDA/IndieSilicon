@@ -267,6 +267,55 @@ fn open(root: &str) -> Result<Project, String> {
     Project::discover(Path::new(root)).map_err(|e| format!("{e}"))
 }
 
+/// The newest flow run, replayed as events: each step's result and files, then the outcome.
+#[derive(Debug, Serialize)]
+pub struct LastRun {
+    pub run_dir: PathBuf,
+    pub events: Vec<FlowEvent>,
+}
+
+/// The newest flow run with steps (`runs/flow/latest`), so the page shows a run made outside this
+/// window (an autopilot run, the CLI) instead of "not run yet". None when there is none.
+#[tauri::command]
+pub async fn flow_last(root: String) -> Result<Option<LastRun>, String> {
+    blocking(move || Ok(last_run(&open(&root)?.runs_dir()))).await
+}
+
+fn last_run(runs_root: &Path) -> Option<LastRun> {
+    use indie_flow::result::{FlowArtifact, StepResult};
+    let base = runs_root.join(rundir::OP);
+    let dir = base.join(std::fs::read_to_string(base.join("latest")).ok()?.trim());
+    let v: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("run.json")).ok()?).ok()?;
+    let flow = &v["flow"];
+    let steps: Vec<StepResult> = serde_json::from_value(flow["steps"].clone()).ok()?;
+    let artifacts: Vec<FlowArtifact> =
+        serde_json::from_value(flow["artifacts"].clone()).unwrap_or_default();
+    let mut events: Vec<FlowEvent> = steps
+        .into_iter()
+        .map(|s| FlowEvent::StepFinished {
+            id: s.id,
+            state: s.state,
+            duration_ms: s.duration_ms,
+            metrics: s.metrics,
+        })
+        .collect();
+    events.extend(artifacts.into_iter().map(|a| FlowEvent::Artifact {
+        id: a.step,
+        kind: a.kind,
+        path: a.path,
+    }));
+    events.push(FlowEvent::FlowFinished {
+        ok: v["ok"].as_bool().unwrap_or(false),
+        cancelled: flow["cancelled"].as_bool().unwrap_or(false),
+        summary: v["summary"].as_str().unwrap_or_default().to_string(),
+    });
+    Some(LastRun {
+        run_dir: dir,
+        events,
+    })
+}
+
 /// The steps and PDK class of the project at `root`. Nothing runs.
 #[tauri::command]
 pub async fn flow_steps(root: String) -> Result<FlowInfo, String> {
@@ -426,6 +475,26 @@ mod tests {
         });
         assert_eq!(runs.len(), 1);
         assert_eq!(runs[0].status.as_str(), "ok");
+    }
+
+    #[test]
+    fn the_newest_run_is_replayed_as_step_results_and_an_outcome() {
+        let root = tempfile::tempdir().unwrap();
+        assert!(last_run(root.path()).is_none());
+        let flow = FakeFlow::sample_failing_at("OpenROAD.CTS", "clock tree failed");
+        let (_, out) = run(&flow, request(root.path()), &CancelToken::new());
+        let result = out.unwrap();
+        let last = last_run(root.path()).unwrap();
+        assert_eq!(last.run_dir, result.run_dir);
+        let cts = last.events.iter().find_map(|e| match e {
+            FlowEvent::StepFinished { id, state, .. } if id == "OpenROAD.CTS" => Some(*state),
+            _ => None,
+        });
+        assert_eq!(cts, Some(StepState::Fail));
+        assert!(matches!(
+            last.events.last(),
+            Some(FlowEvent::FlowFinished { ok: false, .. })
+        ));
     }
 
     #[test]

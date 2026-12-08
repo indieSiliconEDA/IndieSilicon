@@ -148,6 +148,7 @@ pub fn run() {
             flow::flow_run,
             flow::flow_cancel,
             flow::flow_runs,
+            flow::flow_last,
             flow::flow_diff,
             flow_config::flow_config_vars,
             flow_config::flow_config_edit,

@@ -78,6 +78,7 @@ function fakeBridge(over: Partial<FlowBridge> = {}): FlowBridge {
     cancel: vi.fn(async () => true),
     runs: vi.fn(async () => parseRuns(fixture("runs.json"))),
     diff: vi.fn(async () => parseDiff(fixture("diff.json"))),
+    last: vi.fn(async () => null),
     onEvent: vi.fn(async () => () => undefined),
     ...over,
   };
@@ -290,6 +291,27 @@ describe("running the flow", () => {
     await waitFor(() => expect(flowStore.get().run).not.toBeNull());
     await runFlow();
     expect(bridge.run).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the newest run made elsewhere (autopilot, CLI) on the page, once, and never over a live run", async () => {
+    const events = evs("events_fail.json").filter((e) => e.event !== "flow_started");
+    const last = vi.fn(async () => ({ run_dir: "\\proj\\runs\\flow\\20261130-110000", events }));
+    installBridge({ last });
+    await loadFlow();
+    await waitFor(() => expect(flowStore.get().model.outcome).toMatchObject({ ok: false }));
+    expect(flowStore.get().model.nodes["OpenROAD.CTS"]!.state).toBe("fail");
+    expect(flowStore.get().model.nodes["Yosys.Synthesis"]!.state).toBe("ok");
+    await loadFlow(); // the page already shows the newest run (same folder, other slashes)
+    expect(last).toHaveBeenCalledTimes(1);
+
+    resetFlow();
+    deferredRun();
+    await loadFlow();
+    void runFlow();
+    await waitFor(() => expect(flowStore.get().run).not.toBeNull());
+    vi.mocked(bridge.last).mockClear();
+    await loadFlow();
+    expect(bridge.last).not.toHaveBeenCalled();
   });
 
   it("compares two picked runs, older first, and drops the comparison when one is unpicked", async () => {

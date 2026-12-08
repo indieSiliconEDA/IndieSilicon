@@ -816,10 +816,29 @@ pub async fn autopilot_start(
     args: AutopilotArgs,
 ) -> Result<u64, String> {
     let core = state.0.clone();
+    let project = PathBuf::from(&root);
     let emit: Emit = Arc::new(move |payload| {
+        // A step the autopilot ran is a normal run: the stages, Runs, schematic and flow page update as
+        // if it had been started from its own button.
+        if let Some(done) = step_run(&project, &payload) {
+            let _ = app.emit(crate::commands::RUN_FINISHED, done);
+        }
         let _ = app.emit(AUTOPILOT_EVENT, payload);
     });
     start_run(core, root, args, emit).await
+}
+
+/// The `run.json` of a finished autopilot step, as the `indie:run-finished` payload (the webview
+/// validates the record). `run_id` is "autopilot", which no run started in the webview uses.
+fn step_run(root: &Path, payload: &Value) -> Option<Value> {
+    let event = &payload["event"];
+    if event["type"] != "step_finished" {
+        return None;
+    }
+    let dir = root.join(event["run_dir"].as_str()?);
+    let text = std::fs::read_to_string(dir.join("run.json")).ok()?;
+    let record: Value = serde_json::from_str(&text).ok()?;
+    Some(json!({"run_id": "autopilot", "record": record}))
 }
 
 async fn start_run(

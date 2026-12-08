@@ -2,7 +2,8 @@ import { registerFeature } from "../../core/registry.ts";
 import { inTauri } from "../../ipc/index.ts";
 import { useProjectRoot } from "../project/api.ts";
 import { onManifestChanged } from "../project/manifestWatch.ts";
-import { FLOW_TAB_KIND, cancelFlow, flowStore, loadFlow, openFlow, runFlow, startFlowEvents } from "./api.ts";
+import { onRunFinished } from "../runs/api.ts";
+import { FLOW_TAB_KIND, cancelFlow, flowStore, loadFlow, openFlow, refreshHistory, runFlow, startFlowEvents } from "./api.ts";
 import { FlowTab } from "./FlowTab.tsx";
 import { icons } from "../../ui/index.ts";
 import { TasksView } from "../workspaces/synth-impl-analyze/TasksPanel.tsx";
@@ -35,9 +36,12 @@ registerFeature({
     const offEvents = startFlowEvents();
     // indie.toml changed outside the app ([pdk], flow variables): read the steps again, not during a run.
     const offManifest = onManifestChanged(() => (flowStore.get().run ? undefined : loadFlow()));
+    // A flow run made elsewhere (an autopilot step) shows up in the history and on the page.
+    const offRuns = onRunFinished((record) => (record.op === "flow" ? void refreshHistory() : undefined));
     return () => {
       offEvents();
       offManifest();
+      offRuns();
     };
   },
 });

@@ -27,6 +27,8 @@ int main(int argc, char** argv, char**) {
     Verilated::debug(0);
     const std::unique_ptr<VerilatedContext> contextp{new VerilatedContext};
     contextp->commandArgs(argc, argv);
+    // Built with --trace: the testbench's $dumpvars needs this before time 0 (as --binary's main does).
+    contextp->traceEverOn(true);
     const std::unique_ptr<Vtop> topp{new Vtop{contextp.get()}};
     while (!contextp->gotFinish()) {
         topp->eval();
@@ -113,8 +115,12 @@ fn run_with(
                     e.into()
                 }
             })?;
-            let cov = want_coverage.then(|| coverage_tool(&vl)).transpose()?;
-            Tools::Verilator(vl, cov)
+            if want_coverage {
+                let (vl, cov) = coverage_pair(&ws.toolchain, vl)?;
+                Tools::Verilator(vl, Some(cov))
+            } else {
+                Tools::Verilator(vl, None)
+            }
         }
     };
 
@@ -235,6 +241,32 @@ fn run_with(
         None => summary,
     };
     ctx.finish(verdict != Verdict::Fail, summary)
+}
+
+/// Verilator and `verilator_coverage` from one backend. The first Verilator found can be a build
+/// without the coverage tool (a native Windows one) while WSL has both: then WSL builds the run.
+fn coverage_pair(
+    toolchain: &indie_exec::Toolchain,
+    vl: ResolvedTool,
+) -> Result<(ResolvedTool, ResolvedTool)> {
+    let err = match coverage_tool(&vl) {
+        Ok(cov) => return Ok((vl, cov)),
+        Err(e) => e,
+    };
+    let Some(other) = toolchain
+        .backends()
+        .into_iter()
+        .find(|b| b.which("verilator_coverage").is_some() && b.which("verilator").is_some())
+    else {
+        return Err(err);
+    };
+    let vl = ResolvedTool {
+        name: "verilator".into(),
+        program: other.which("verilator").expect("checked above"),
+        backend: other,
+    };
+    let cov = coverage_tool(&vl)?;
+    Ok((vl, cov))
 }
 
 /// `verilator_coverage` on the backend that built the simulation, so it reads the same
@@ -393,5 +425,56 @@ mod wave_tests {
             .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
             .collect();
         assert_eq!(names, ["waves.vcd", "trace.FST", "waveform.vcd"]);
+    }
+}
+
+#[cfg(test)]
+mod coverage_pair_tests {
+    use super::*;
+    use indie_exec::{NativeBackend, Toolchain};
+
+    fn dir_with(root: &Path, name: &str, tools: &[&str]) -> PathBuf {
+        let d = root.join(name);
+        std::fs::create_dir_all(&d).unwrap();
+        let ext = if cfg!(windows) { ".exe" } else { "" };
+        for t in tools {
+            std::fs::write(d.join(format!("{t}{ext}")), "").unwrap();
+        }
+        d
+    }
+
+    #[test]
+    fn a_verilator_without_verilator_coverage_gives_way_to_a_backend_with_both() {
+        let tmp = tempfile::tempdir().unwrap();
+        let native = dir_with(tmp.path(), "native", &["verilator"]);
+        let wsl = dir_with(tmp.path(), "wsl", &["verilator", "verilator_coverage"]);
+        let tc = Toolchain::new(
+            Arc::new(NativeBackend::with_search_dirs(vec![native.clone()])),
+            Some(Arc::new(NativeBackend::with_search_dirs(vec![wsl.clone()]))),
+            Default::default(),
+        );
+        let vl = tc.resolve("verilator").unwrap();
+        assert!(vl.program.starts_with(&*native.to_string_lossy()));
+        let (vl, cov) = coverage_pair(&tc, vl).unwrap();
+        assert!(
+            vl.program.starts_with(&*wsl.to_string_lossy()),
+            "{}",
+            vl.program
+        );
+        assert!(
+            cov.program.starts_with(&*wsl.to_string_lossy()),
+            "{}",
+            cov.program
+        );
+
+        // nowhere with both: the plain message
+        let only = Toolchain::new(
+            Arc::new(NativeBackend::with_search_dirs(vec![native])),
+            None,
+            Default::default(),
+        );
+        let vl = only.resolve("verilator").unwrap();
+        let err = format!("{:#}", coverage_pair(&only, vl).unwrap_err());
+        assert!(err.contains("verilator_coverage not found"), "{err}");
     }
 }

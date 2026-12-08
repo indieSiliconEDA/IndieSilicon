@@ -77,6 +77,7 @@ function fakeFlow(): FlowBridge {
     run: vi.fn(async () => result),
     cancel: vi.fn(async () => true),
     runs: vi.fn(async () => parseRuns(flowFx("runs.json"))),
+    last: vi.fn(async () => null),
     diff: vi.fn(async () => {
       throw new Error("no diff");
     }),
@@ -291,14 +292,21 @@ describe("Synthesis browser and inspector", () => {
     expect(within(last).getByText("Passing")).toBeTruthy();
   });
 
-  it("asks to build the schematic when there is none, then lists the module hierarchy", async () => {
+  it("builds the schematic on its own when there is none (once: a failure is not retried), then lists the module hierarchy", async () => {
     const generate = vi.fn(async () => {
       throw new Error("no yosys here");
     });
     setSchematicBridge({ generate, cancel: vi.fn(async () => true) });
-    render(<SynthesisBrowser />);
-    fireEvent.click(screen.getByRole("button", { name: "Build schematic" }));
-    await waitFor(() => expect(generate).toHaveBeenCalled());
+    const w = window as unknown as Record<string, unknown>;
+    w.__TAURI_INTERNALS__ = {}; // the desktop app: there is a Yosys to ask
+    try {
+      render(<SynthesisBrowser />);
+      await waitFor(() => expect(schematicStore.get().status).toBe("error"));
+    } finally {
+      delete w.__TAURI_INTERNALS__;
+    }
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Build schematic" })).toBeTruthy();
 
     load(wrapData());
     const tree = await screen.findByRole("list", { name: "Module hierarchy" });

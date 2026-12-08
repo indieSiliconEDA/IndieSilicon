@@ -138,7 +138,15 @@ export function handleRunEvent(runId: string, event: CoreEvent): void {
 /** Records the end of a run. Idempotent per run id. */
 export function handleRunFinished(payload: RunFinishedPayload): void {
   const current = runsStore.get().current;
-  if (!current || current.runId !== payload.run_id) return;
+  if (!current || current.runId !== payload.run_id) {
+    // A run started elsewhere (an autopilot step): the stages update, the live output is left alone.
+    const record = payload.run_id === "autopilot" ? payload.record : undefined;
+    if (record) {
+      runsStore.set((s) => ({ ...s, latest: { ...s.latest, [record.op]: record }, last: { op: record.op, record } }));
+      for (const l of [...finishedListeners]) l(record);
+    }
+    return;
+  }
   flushOutput();
   const { record, error } = payload;
   if (record) {

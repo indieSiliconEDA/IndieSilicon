@@ -913,3 +913,19 @@ fn no_local_model_named_takes_a_downloaded_one() {
     let s = resolve_with(None, Some(remote), None, || unreachable!());
     assert_eq!(s.local.model, "");
 }
+
+#[test]
+fn a_finished_autopilot_step_is_announced_as_a_finished_run() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("runs/synth/20261208-194513");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("run.json"), r#"{"op":"synth","ok":true}"#).unwrap();
+    let step = |run_dir: Value| json!({"run": 1, "ts_ms": 1, "event": {"type": "step_finished", "step": "synth", "ok": true, "skipped": false, "summary": "", "run_dir": run_dir, "duration_ms": 1}});
+    let got = step_run(tmp.path(), &step(json!("runs/synth/20261208-194513"))).unwrap();
+    assert_eq!(got["run_id"], "autopilot");
+    assert_eq!(got["record"]["op"], "synth");
+    // an absolute run folder works too; a skipped step (no folder) and other events are not runs
+    assert!(step_run(tmp.path(), &step(json!(dir.to_string_lossy()))).is_some());
+    assert!(step_run(tmp.path(), &step(Value::Null)).is_none());
+    assert!(step_run(tmp.path(), &json!({"event": {"type": "model_request"}})).is_none());
+}

@@ -37,6 +37,7 @@ const flow: FlowBridge = {
   runs: vi.fn(async () => []),
   diff: vi.fn(),
   onEvent: vi.fn(async () => () => undefined),
+  last: vi.fn(async () => null),
 };
 
 beforeEach(() => {

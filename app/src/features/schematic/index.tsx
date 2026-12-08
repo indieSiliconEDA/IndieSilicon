@@ -36,9 +36,10 @@ registerFeature({
     },
   ],
   init() {
-    // A synthesis run means the sources changed or just built: keep an open schematic current.
+    // A synthesis run means the sources changed or just built: keep a shown schematic current.
     const offRuns = onRunFinished((record) => {
-      if (record.op === "synth" && isSchematicOpen() && schematicStore.get().status !== "running") void generateSchematic();
+      const s = schematicStore.get();
+      if (record.op === "synth" && (isSchematicOpen() || s.data !== null) && s.status !== "running") void generateSchematic();
     });
     let offEditor: (() => void) | undefined;
     let stopped = false;
