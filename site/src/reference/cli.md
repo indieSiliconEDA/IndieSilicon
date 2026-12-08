@@ -159,6 +159,7 @@ indie build [OPTIONS] [PROMPT]
 | `--approve-all` | Approve every proposed file without asking. For unattended runs; printed at the start and recorded in the run record. Only .v/.sv/.vh/.svh files and a missing [sim] section can be written. |
 | `--provider <PROVIDER>` | Which model: `claude` (cloud, needs a key) or `local` (Ollama or another local server) One of: claude, local. |
 | `--model <MODEL>` | Model ID for this run (overrides `INDIE_MODEL` / `INDIE_LOCAL_MODEL` and `[agent]`) |
+| `--check` | Show which steps would run now and what the others need (a PDK, a clock, a testbench), then exit. Nothing runs and no model is asked. |
 
 ## `indie auth`
 

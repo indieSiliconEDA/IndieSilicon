@@ -11,6 +11,7 @@ import type { TreeNode } from "../../ipc/index.ts";
 import { decideBatch, newRun, openModelManager, runError, startRun, stopRun, useModel, useRun } from "./api.ts";
 import { STEP_LABEL, STEP_WORD, budgetRows, elapsed, nextAction } from "./run.ts";
 import type { RunState, StepView } from "./run.ts";
+import { Readiness } from "./Readiness.tsx";
 import { UnifiedDiff } from "./UnifiedDiff.tsx";
 import { stateOf } from "./view.ts";
 import { useStore } from "../../core/store.ts";
@@ -295,6 +296,7 @@ function StartForm() {
           </label>
         </div>
       )}
+      {root && <Readiness root={root} writesDesign={mode === "describe"} refreshKey={project.info} />}
       {needsModel && ready && ready.tone !== "ok" && (
         <Notice kind="warn" title={`The assistant model is not ready: ${ready.text}.`} next="Open the model picker to set it up, then run again." action={<Button onClick={openModelManager}>Open the model picker</Button>} />
       )}

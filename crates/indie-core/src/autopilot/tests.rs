@@ -22,7 +22,10 @@ fn project(root: &Path, pdk: Option<&str>, extra: &str) -> Workspace {
     std::fs::remove_dir_all(root.join("tb")).unwrap();
     let mut toml = "[project]\nname = \"demo\"\ntop = \"uart_tx\"\n".to_string();
     if let Some(p) = pdk {
-        toml.push_str(&format!("[pdk]\nname = \"{p}\"\n"));
+        // A project that runs the flow has a clock too.
+        toml.push_str(&format!(
+            "[pdk]\nname = \"{p}\"\n[constraints]\nclock_port = \"clk\"\nclock_period_ns = 10.0\n"
+        ));
     }
     toml.push_str(extra);
     std::fs::write(root.join("indie.toml"), toml).unwrap();
@@ -1191,4 +1194,64 @@ fn set_tops_keeps_comments_turns_on_the_sim_sample_and_fixes_a_testbench_glob() 
             .unwrap()
             .contains("testbench = [\"tb/*.v\"] # mine")
     );
+}
+
+// ---- readiness: which steps a run would do, before it starts ----
+
+#[test]
+fn readiness_says_which_steps_run_and_what_the_others_need() {
+    let tmp = tempfile::tempdir().unwrap();
+    let state = |ws: &Workspace, writes: bool| -> Vec<(Step, &'static str, Option<&'static str>)> {
+        readiness(ws, writes)
+            .into_iter()
+            .map(|r| (r.step, r.state, r.note))
+            .collect()
+    };
+
+    // No PDK, no [sim]: design and checks only.
+    let ws = project(&tmp.path().join("a"), None, "");
+    let s = state(&ws, false);
+    assert_eq!(s[0], (Step::Lint, "ready", None));
+    assert_eq!(s[1].1, "needs", "no testbench yet");
+    assert_eq!(
+        s[2],
+        (Step::Formal, "skipped", Some("no assertions in the RTL"))
+    );
+    assert_eq!(s[3], (Step::Synth, "ready", None));
+    assert_eq!(
+        (s[4].0, s[4].1, s[4].2),
+        (
+            Step::Flow,
+            "needs",
+            Some("choose a PDK (Implement, top right)")
+        )
+    );
+    assert_eq!(s[5].1, "needs");
+    // Describing a design: the run writes the testbench, and formal follows the design.
+    let s = state(&ws, true);
+    assert_eq!(s[1], (Step::Sim, "ready", None));
+    assert_eq!(
+        s[2],
+        (
+            Step::Formal,
+            "ready",
+            Some("runs if the design has assertions")
+        )
+    );
+
+    // A PDK without a clock: the flow needs the clock first (it would fail without one).
+    let ws = project(&tmp.path().join("b"), None, "[pdk]\nname = \"sky130A\"\n");
+    assert_eq!(
+        state(&ws, true)[4],
+        (
+            Step::Flow,
+            "needs",
+            Some("set the clock (Implement, Tasks)")
+        )
+    );
+
+    // PDK and clock: everything is ready.
+    let ws = project(&tmp.path().join("c"), Some("sky130A"), "");
+    let s = state(&ws, true);
+    assert!(s.iter().all(|(_, st, _)| *st == "ready"), "{s:?}");
 }

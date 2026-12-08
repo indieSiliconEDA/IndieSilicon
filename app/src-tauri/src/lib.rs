@@ -105,6 +105,7 @@ pub fn run() {
             assistant::autopilot_start,
             assistant::autopilot_decide,
             assistant::autopilot_cancel,
+            assistant::autopilot_readiness,
             waveform::waveform_open,
             waveform::waveform_find_signals,
             waveform::waveform_top_signals,

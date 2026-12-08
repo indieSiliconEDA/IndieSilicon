@@ -39,6 +39,7 @@ indie build \"a UART transmitter, 8N1, parameterized baud divider\"\n  \
 indie build \"an 8-bit counter\" --until sim --approve-all --provider local\n  \
 indie build --rtl rtl/alu.v --tb tb/tb_alu.v      your own files, no model\n  \
 indie build --repair                              your project, the model may fix failures\n  \
+indie build --check                               which steps would run now, what the others need\n  \
 indie --json build \"a FIFO\" --approve-all         one JSON event per line")]
 pub struct Args {
     /// What to build. Omit it to run the pipeline on the project's own files.
@@ -73,12 +74,28 @@ pub struct Args {
     /// Model ID for this run (overrides `INDIE_MODEL` / `INDIE_LOCAL_MODEL` and `[agent]`).
     #[arg(long)]
     model: Option<String>,
+    /// Show which steps would run now and what the others need (a PDK, a clock, a testbench),
+    /// then exit. Nothing runs and no model is asked.
+    #[arg(long)]
+    check: bool,
 }
 
 pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
     let mut ws = Workspace::open(&ctx.dir)?;
     if !args.rtl.is_empty() {
         autopilot::override_sources(&mut ws, &args.rtl, &args.tb)?;
+    }
+    if args.check {
+        let steps = autopilot::readiness(&ws, args.prompt.is_some());
+        if ctx.json {
+            println!("{}", serde_json::to_string(&steps)?);
+        } else {
+            for r in &steps {
+                let note = r.note.map(|n| format!("  {n}")).unwrap_or_default();
+                println!("{:<8} {:<8}{note}", r.step.name(), r.state);
+            }
+        }
+        return Ok(true);
     }
     let budget = Budget::from_section(ws.project.manifest.agent.as_ref());
     let wants_model = args.prompt.is_some() || args.repair;

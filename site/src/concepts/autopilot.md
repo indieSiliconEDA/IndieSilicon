@@ -16,7 +16,9 @@ The steps always run in this order, through the same operations as the single co
 `lint` -> `sim` -> `formal` -> `synth` -> `flow` -> `signoff`
 
 - `formal` runs only when the RTL has assertions (or you pass `--formal`, or set `autopilot_formal = true`).
-- `flow` and `signoff` need a `[pdk]` section; without one they are skipped, not failed.
+- `flow` and `signoff` need a `[pdk]` section and a clock (`[constraints]`); without them they are skipped, not
+  failed. `indie build --check` (and the list above the Run button in the app) shows which steps would run now and
+  what the others need.
 - `--until sim` (or any other step name) stops early. Lint and simulation alone take seconds.
 - The model never chooses the next step. It sees only the tools that read the project and `propose_edit`.
 

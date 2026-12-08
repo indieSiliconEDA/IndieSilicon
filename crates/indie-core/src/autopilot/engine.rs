@@ -294,22 +294,10 @@ impl Engine<'_, '_> {
             .into_iter()
             .filter(|s| *s <= self.req.until)
             .map(|step| {
-                let (skip, optional) = match step {
-                    Step::Sim if m.sim.is_none() => (Some("no [sim] section in indie.toml"), false),
-                    Step::Formal => match formal {
-                        Some(false) => (Some("formal is turned off"), false),
-                        Some(true) => (None, false),
-                        None if has_assertions(self.ws) => (None, true),
-                        None => (Some("no assertions in the RTL"), false),
-                    },
-                    Step::Flow | Step::Signoff if m.pdk.is_none() => {
-                        (Some("no [pdk] section in indie.toml"), false)
-                    }
-                    _ => (None, false),
-                };
+                let (skip, optional) = skip_of(self.ws, step, formal, false);
                 Planned {
                     step,
-                    skip,
+                    skip: skip.map(Skip::reason),
                     optional,
                 }
             })
@@ -902,4 +890,99 @@ pub(crate) fn set_tops(text: &str, top: &str, tb_top: &str) -> Result<String> {
     let out = doc.to_string();
     indie_project::parse_manifest(&out).map_err(|e| anyhow::anyhow!("indie.toml: {e}"))?;
     Ok(out)
+}
+
+/// Why a step will not run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Skip {
+    NoSim,
+    FormalOff,
+    NoAssertions,
+    NoPdk,
+    NoClock,
+}
+
+impl Skip {
+    /// What the run record and the step list say.
+    pub(crate) fn reason(self) -> &'static str {
+        match self {
+            Skip::NoSim => "no [sim] section in indie.toml",
+            Skip::FormalOff => "formal is turned off",
+            Skip::NoAssertions => "no assertions in the RTL",
+            Skip::NoPdk => "no [pdk] section in indie.toml",
+            Skip::NoClock => "no clock: [constraints] in indie.toml",
+        }
+    }
+
+    /// What to do so the step runs, when it is something to do (not a choice like formal off).
+    fn fix(self) -> Option<&'static str> {
+        match self {
+            Skip::NoSim => Some("add a testbench ([sim] in indie.toml)"),
+            Skip::NoPdk => Some("choose a PDK (Implement, top right)"),
+            Skip::NoClock => Some("set the clock (Implement, Tasks)"),
+            Skip::FormalOff | Skip::NoAssertions => None,
+        }
+    }
+}
+
+/// Whether `step` runs and whether it is optional. `writes_sim`: the run writes the testbench and
+/// its `[sim]` section itself (a described design), so no `[sim]` yet is fine.
+pub(crate) fn skip_of(
+    ws: &Workspace,
+    step: Step,
+    formal: Option<bool>,
+    writes_sim: bool,
+) -> (Option<Skip>, bool) {
+    let m = &ws.project.manifest;
+    match step {
+        Step::Sim if m.sim.is_none() && !writes_sim => (Some(Skip::NoSim), false),
+        Step::Formal => match formal {
+            Some(false) => (Some(Skip::FormalOff), false),
+            Some(true) => (None, false),
+            None if has_assertions(ws) => (None, true),
+            None => (Some(Skip::NoAssertions), false),
+        },
+        Step::Flow | Step::Signoff if m.pdk.is_none() => (Some(Skip::NoPdk), false),
+        Step::Flow | Step::Signoff if m.constraints.is_none() => (Some(Skip::NoClock), false),
+        _ => (None, false),
+    }
+}
+
+/// One step of the Autopilot before a run: does it run, and if not, what it needs.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Readiness {
+    pub step: Step,
+    /// `ready`, `needs` (something to do first) or `skipped` (it will not run, by choice or
+    /// because there is nothing for it, such as formal without assertions).
+    pub state: &'static str,
+    /// Short: what to do (`needs`) or why it is left out (`skipped`).
+    pub note: Option<&'static str>,
+}
+
+/// Which steps a run would do now. `writes_design`: the model writes the design and testbench
+/// from a description (formal then depends on what it writes).
+pub fn readiness(ws: &Workspace, writes_design: bool) -> Vec<Readiness> {
+    let formal = ws
+        .project
+        .manifest
+        .agent
+        .as_ref()
+        .and_then(|a| a.autopilot_formal);
+    Step::ALL
+        .into_iter()
+        .map(|step| {
+            let (skip, _) = skip_of(ws, step, formal, writes_design);
+            let (state, note) = match skip {
+                None => ("ready", None),
+                Some(Skip::NoAssertions) if writes_design => {
+                    ("ready", Some("runs if the design has assertions"))
+                }
+                Some(s) => match s.fix() {
+                    Some(fix) => ("needs", Some(fix)),
+                    None => ("skipped", Some(s.reason())),
+                },
+            };
+            Readiness { step, state, note }
+        })
+        .collect()
 }

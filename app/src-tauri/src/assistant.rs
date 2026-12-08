@@ -1002,3 +1002,17 @@ mod app_agent_tests {
         assert!(section_for(c("gemini", None, None, false)).is_err());
     }
 }
+
+/// Which Autopilot steps would run now and what the others need (`indie build --check`).
+/// `writes_design`: the run starts from a description (the model writes the testbench too).
+#[tauri::command]
+pub async fn autopilot_readiness(
+    root: String,
+    writes_design: bool,
+) -> Result<Vec<indie_core::autopilot::Readiness>, String> {
+    blocking(move || {
+        let ws = Workspace::open(Path::new(&root)).map_err(|e| format!("{e:#}"))?;
+        Ok(indie_core::autopilot::readiness(&ws, writes_design))
+    })
+    .await
+}

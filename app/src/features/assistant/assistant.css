@@ -344,3 +344,19 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* Before a run: which steps will run (Readiness.tsx). A note that leads to the stage to set it up. */
+.asst-ready .asst-step {
+  grid-template-columns: 16px 110px auto 1fr;
+}
+.asst-ready__link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--teal);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -29,7 +29,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::CancelToken;
 
-pub use engine::{Io, run};
+pub use engine::{Io, Readiness, readiness, run};
 pub use events::{
     ApprovalRecord, AutopilotEvent, AutopilotRecord, Decision, ModelCallRecord, NextStep, Outcome,
     ProposalBatch, ProposalFile, StepRecord, StopInfo, StopReason,
