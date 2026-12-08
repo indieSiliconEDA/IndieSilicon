@@ -1,11 +1,21 @@
 import { act } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { layoutStore, loadLayouts, panelId, registerStagePreset, setStage, showBottomPanel, stageStore, toggleBottom } from "./layout.ts";
+import { layoutStore, loadLayouts, panelId, registerStagePreset, setStage, showActivity, showBottomPanel, stageStore, toggleBottom } from "./layout.ts";
+import { registerFeature, resetRegistry } from "./registry.ts";
 
 afterEach(() => act(() => setStage("design")));
 
 describe("layout v2", () => {
+  it("showing a side bar view the stage lacks goes to a stage that has it", () => {
+    registerFeature({ id: "t", activities: [{ id: "tests", label: "Tests", icon: null, stages: ["verify"] }] });
+    act(() => setStage("analyze"));
+    act(() => showActivity("left", "tests"));
+    expect(stageStore.get()).toBe("verify");
+    expect(layoutStore.get().leftActivity).toBe("tests");
+    resetRegistry();
+  });
+
   it("starts from defaults, one layout per stage", () => {
     const { stage, layouts } = loadLayouts(null, null);
     expect(stage).toBe("design");

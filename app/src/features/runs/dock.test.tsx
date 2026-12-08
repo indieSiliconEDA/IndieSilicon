@@ -1,15 +1,16 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { layoutStore } from "../../core/layout.ts";
+import { layoutStore, panelId } from "../../core/layout.ts";
 import { parseDockRuns, parseRunLog, setApi, setDockApi } from "../../ipc/index.ts";
-import type { DockApi, DockRun, IndieApi } from "../../ipc/index.ts";
+import type { DockApi, DockRun, IndieApi, RunRecord } from "../../ipc/index.ts";
 import { projectStore } from "../project/api.ts";
 import { runsStore } from "./api.ts";
 import { LIVE, LOG_BYTES, dockStore, pickLogTarget, refreshRuns, runIdOf, visibleRuns } from "./dock.ts";
 import { fmtDuration, fmtStart, splitLog } from "./format.ts";
 import { LogsPanel } from "./LogsPanel.tsx";
 import { RunsPanel } from "./RunsPanel.tsx";
+import { RunStatus } from "./RunsUi.tsx";
 
 const fixtures = import.meta.glob("../../ipc/fixtures/*.json", { eager: true, import: "default" });
 const RUNS: DockRun[] = parseDockRuns(fixtures["../../ipc/fixtures/runs_list.json"]);
@@ -118,6 +119,16 @@ describe("Runs tab", () => {
     expect(dockStore.get().selected).toBe("synth/20261126-100400");
     fireEvent.keyDown(rowOf(/Synthesize/), { key: "ArrowUp" });
     expect(dockStore.get().selected).toBe("synth/20261126-100400");
+  });
+
+  it("clicking the last run in the status bar opens its log", async () => {
+    const record = { op: "sim", ok: false, summary: "FAIL (2 problem(s))", duration_ms: 40, run_dir: "C:/proj/runs/sim/20261208-223912", diagnostics: [], metrics: {}, artifacts: [], commands: [] };
+    runsStore.set((s) => ({ ...s, last: { op: "sim", record: record as unknown as RunRecord } }));
+    layoutStore.set((s) => ({ ...s, bottomPanel: "runs" }));
+    render(<RunStatus />);
+    fireEvent.click(screen.getByRole("button", { name: /sim: FAIL/ }));
+    await waitFor(() => expect(dockStore.get().selected).toBe("sim/20261208-223912"));
+    expect(layoutStore.get().bottomPanel).toBe(panelId("logs"));
   });
 
   it("has empty states and reports a list that could not be read", async () => {

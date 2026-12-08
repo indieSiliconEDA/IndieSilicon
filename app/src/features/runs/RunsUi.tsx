@@ -1,4 +1,6 @@
+import { StatusButton } from "../panel/StatusButton.tsx";
 import { cancelledOf, useRuns } from "./api.ts";
+import { openRun, refreshRuns, runIdOf } from "./dock.ts";
 
 // The Output panel became the dock's Logs tab (U4); the old name stays for importers.
 export { LogsPanel as OutputPanel } from "./LogsPanel.tsx";
@@ -26,9 +28,10 @@ function RunStatusText() {
   if (last.error) return <span className="bad">{last.op}: could not run</span>;
   const r = last.record!;
   const cancelled = cancelledOf(r);
+  const id = runIdOf(r);
   return (
-    <span className={r.ok ? "ok" : cancelled ? "warn" : "bad"} title={r.run_dir}>
+    <StatusButton tone={r.ok ? "ok" : cancelled ? "warn" : "error"} title={`Show the log of ${r.run_dir}`} disabled={!id} onClick={() => id && void refreshRuns().then(() => openRun(id))}>
       {r.op}: {r.summary} ({r.duration_ms} ms)
-    </span>
+    </StatusButton>
   );
 }

@@ -3,6 +3,7 @@
 // always holds the layout of the CURRENT stage, so features keep driving it as before (for
 // example to reveal their bottom panel when a run starts); `setStage` swaps it.
 
+import { contributions } from "./registry.ts";
 import { STAGES } from "./stages.ts";
 import type { Stage } from "./stages.ts";
 import { createStore, safeStorage, useStore } from "./store.ts";
@@ -150,6 +151,9 @@ export function toggleActivity(side: "left" | "right", id: string): void {
 }
 
 export function showActivity(side: "left" | "right", id: string): void {
+  // A left activity the current stage does not show (Tests on Analyze): go to the first stage that does.
+  const stages = side === "left" ? contributions.activities().find((a) => a.id === id)?.stages : undefined;
+  if (stages && !stages.includes(stageStore.get())) setStage(stages[0]!);
   const key = side === "left" ? "leftActivity" : "rightActivity";
   layoutStore.set((s) => ({ ...s, [key]: id }));
 }
