@@ -25,33 +25,48 @@ fn counter_project(dir: &Path, simulator: &str, coverage: Option<bool>) -> Proje
     Project::load(dir).unwrap()
 }
 
+/// A machine without any tool: coverage must say Verilator is missing.
+fn no_tools() -> Toolchain {
+    Toolchain::new(
+        std::sync::Arc::new(indie_exec::NativeBackend::with_search_dirs(vec![])),
+        None,
+        Default::default(),
+    )
+}
+
 #[test]
-fn coverage_with_icarus_is_a_clear_error_and_leaves_no_run_dir() {
+fn coverage_on_an_icarus_project_uses_verilator_and_says_so_when_it_is_missing() {
     let tmp = tempfile::tempdir().unwrap();
     let ws = Workspace::with_toolchain(
         counter_project(&tmp.path().join("p"), "icarus", None),
-        Toolchain::detect(Default::default()),
+        no_tools(),
     );
     let opts = SimOptions {
         coverage: Some(true),
     };
-    let err = ws
-        .sim_with(opts, CancelToken::new(), &|_| {})
-        .unwrap_err()
-        .to_string();
-    assert!(err.contains("coverage needs Verilator"), "{err}");
+    let err = format!(
+        "{:#}",
+        ws.sim_with(opts, CancelToken::new(), &|_| {}).unwrap_err()
+    );
+    assert!(
+        err.contains("coverage needs Verilator, which was not found"),
+        "{err}"
+    );
     assert!(!ws.project.runs_dir().exists());
 }
 
 #[test]
-fn manifest_coverage_with_icarus_is_the_same_error() {
+fn manifest_coverage_on_an_icarus_project_is_the_same() {
     let tmp = tempfile::tempdir().unwrap();
     let ws = Workspace::with_toolchain(
         counter_project(&tmp.path().join("p"), "icarus", Some(true)),
-        Toolchain::detect(Default::default()),
+        no_tools(),
     );
-    let err = ws.sim(CancelToken::new(), &|_| {}).unwrap_err().to_string();
-    assert!(err.contains("coverage needs Verilator"), "{err}");
+    let err = format!("{:#}", ws.sim(CancelToken::new(), &|_| {}).unwrap_err());
+    assert!(
+        err.contains("coverage needs Verilator, which was not found"),
+        "{err}"
+    );
 }
 
 #[test]

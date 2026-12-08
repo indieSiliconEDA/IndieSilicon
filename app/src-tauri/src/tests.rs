@@ -439,7 +439,7 @@ mod checks {
     }
 
     #[test]
-    fn coverage_with_icarus_is_refused_before_anything_runs() {
+    fn coverage_without_verilator_is_refused_before_anything_runs() {
         let tmp = tempfile::tempdir().unwrap();
         let ws = project(&tmp.path().join("p"), "counter", empty_toolchain());
         let runs = ActiveRuns::default();
@@ -451,7 +451,10 @@ mod checks {
             &|_: TestsEventPayload| {},
         )
         .unwrap_err();
-        assert!(e.contains("coverage needs Verilator"), "{e}");
+        assert!(
+            e.contains("coverage needs Verilator, which was not found"),
+            "{e}"
+        );
         assert!(!ws.project.runs_dir().join("sim").exists());
     }
 

@@ -72,7 +72,7 @@ function fakeBridge(report: CoverageReport | null = reportFixture()): TestsBridg
     report,
     list: vi.fn(() => Promise.resolve(parseListing(fixtures["../tests/fixtures/listing_plain.json"]))),
     run: vi.fn(),
-    runSim: vi.fn(() => Promise.reject(new Error("coverage needs Verilator: set `simulator = \"verilator\"` in [sim]"))),
+    runSim: vi.fn(() => Promise.reject(new Error("coverage needs Verilator, which was not found (verilator is not installed)"))),
     cancel: vi.fn(() => Promise.resolve(true)),
     coverage: vi.fn(() => Promise.resolve(b.report)),
     onEvent: vi.fn(() => Promise.resolve(() => undefined)),
@@ -209,11 +209,13 @@ describe("coverage state", () => {
     expect(coverageStore.get().shown).toBe(false);
   });
 
-  it("with no coverage run yet it says what to do", async () => {
+  it("with no coverage run yet there is no error: the empty state says what to do", async () => {
     bridge.report = null;
     await toggleCoverage();
-    expect(coverageStore.get().message).toContain("No coverage yet");
-    expect(coverageStore.get().message).toContain("verilator");
+    expect(coverageStore.get().message).toBeNull();
+    render(<CoverageView />);
+    expect(screen.getByText("No coverage data yet")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("a read error is shown, not swallowed", async () => {
@@ -222,10 +224,10 @@ describe("coverage state", () => {
     expect(coverageStore.get().message).toContain("not a coverage report");
   });
 
-  it("Run Sim with coverage: Icarus is refused with the reason", async () => {
+  it("Run Sim with coverage: when Verilator is missing the reason is shown", async () => {
     await runCoverage();
     expect(bridge.runSim).toHaveBeenCalledWith({ root: ROOT, coverage: true, runId: expect.any(String) });
-    expect(coverageStore.get().message).toContain("coverage needs Verilator");
+    expect(coverageStore.get().message).toContain("coverage needs Verilator, which was not found");
     expect(coverageStore.get().shown).toBe(false);
   });
 
@@ -318,10 +320,10 @@ describe("CoverageView", () => {
     await waitFor(() => expect(tabsStore.get().tabs.some((t) => t.kind === "file" && String(t.params?.["path"]).endsWith("rtl/counter.v"))).toBe(true));
   });
 
-  it("the checkbox toggles it, the button runs with coverage, and Icarus gets a hint", async () => {
+  it("the checkbox toggles it and the button runs with coverage, on an Icarus project too (no hint to change [sim])", async () => {
     await refreshTests();
     render(<CoverageView />);
-    expect(screen.getByText(/Coverage needs Verilator/)).toBeTruthy();
+    expect(screen.queryByText(/set simulator/i)).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: /Show coverage/ }));
     await waitFor(() => expect(coverageStore.get().shown).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "Run Sim with coverage" }));

@@ -14,7 +14,6 @@ export function CoverageView() {
   const testsBusy = useTests((s) => s.run !== null);
   const runsBusy = useRuns((s) => s.current !== null);
   const busy = testsBusy || runsBusy;
-  const simulator = useTests((s) => s.listing?.sim?.simulator);
   const hasSim = useTests((s) => s.listing?.sim != null);
 
   if (!root) {
@@ -54,11 +53,6 @@ export function CoverageView() {
           <input type="checkbox" checked={shown} disabled={loading} onChange={() => void toggleCoverage()} /> Show coverage
         </label>
         {!hasSim && <p className="pf-hint">The project has no [sim] section, so there is no testbench to measure.</p>}
-        {hasSim && simulator === "icarus" && (
-          <p className="pf-hint">
-            Coverage needs Verilator: set <code>simulator = &quot;verilator&quot;</code> under [sim] in indie.toml.
-          </p>
-        )}
         {loading && <ProgressBar label="Reading coverage" />}
         {message && (
           <Notice kind="error" title="Coverage did not finish." next="Fix the cause above, then run the simulation with coverage again.">

@@ -84,8 +84,6 @@ export function subscribeCoverage(cb: () => void): () => void {
 
 // ---- loading and switching --------------------------------------------------------------
 
-const NO_COVERAGE = 'No coverage yet. Run the simulation with coverage (Verilator only: set simulator = "verilator" in [sim]).';
-
 /** Reads the newest coverage report of the open project from disk. */
 export async function reloadCoverage(): Promise<CoverageReport | null> {
   if (!getProjectRoot()) {
@@ -95,7 +93,8 @@ export async function reloadCoverage(): Promise<CoverageReport | null> {
   coverageStore.set((s) => ({ ...s, loading: true }));
   try {
     const report = await loadCoverage();
-    coverageStore.set((s) => ({ ...s, report, loading: false, message: report ? null : NO_COVERAGE }));
+    // No report yet is the empty state the view shows, not an error.
+    coverageStore.set((s) => ({ ...s, report, loading: false, message: null }));
     return report;
   } catch (e) {
     coverageStore.set((s) => ({ ...s, loading: false, message: e instanceof Error ? e.message : String(e) }));

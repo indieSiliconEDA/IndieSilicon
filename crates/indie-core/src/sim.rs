@@ -92,19 +92,27 @@ fn run_with(
     }
 
     let want_coverage = opts.coverage.unwrap_or(sim.coverage);
-    anyhow::ensure!(
-        !want_coverage || sim.simulator == Simulator::Verilator,
-        "coverage needs Verilator: set `simulator = \"verilator\"` in [sim] (Icarus can't collect coverage)"
-    );
+    // Only Verilator measures coverage, so a coverage run uses it whatever [sim] names.
+    let simulator = if want_coverage {
+        Simulator::Verilator
+    } else {
+        sim.simulator
+    };
 
     // Resolve tools before creating the run directory, so a missing tool leaves nothing behind.
-    let tools = match sim.simulator {
+    let tools = match simulator {
         Simulator::Icarus => Tools::Icarus(
             ws.toolchain.resolve("iverilog")?,
             ws.toolchain.resolve("vvp")?,
         ),
         Simulator::Verilator => {
-            let vl = ws.toolchain.resolve("verilator")?;
+            let vl = ws.toolchain.resolve("verilator").map_err(|e| {
+                if want_coverage && sim.simulator == Simulator::Icarus {
+                    anyhow::anyhow!("coverage needs Verilator, which was not found ({e})")
+                } else {
+                    e.into()
+                }
+            })?;
             let cov = want_coverage.then(|| coverage_tool(&vl)).transpose()?;
             Tools::Verilator(vl, cov)
         }
