@@ -3,7 +3,7 @@
 // wizard resumes where it stopped (also after Windows restarted).
 
 import { createStore } from "../../core/store.ts";
-import { openTab } from "../../core/tabs.ts";
+import { closeTab, openTab } from "../../core/tabs.ts";
 import { getProjectRoot, openNewProject } from "../project/api.ts";
 import { getSettings, saveSettings } from "../settings/api.ts";
 import { onboardingBridge } from "./bridge.ts";
@@ -179,8 +179,11 @@ export async function installUpdate(): Promise<void> {
   }
 }
 
-/** "Finish" and "Not now" both end the automatic opening; the wizard stays reachable from the command palette. */
-export const finishWizard = (): Promise<void> => persist({ ...wizardStore.get().state, completed: true });
+/** "Finish" and "Not now" both end the automatic opening and close the tab; the wizard stays reachable from the command palette. */
+export async function finishWizard(): Promise<void> {
+  await persist({ ...wizardStore.get().state, completed: true });
+  closeTab(WIZARD_TAB.id);
+}
 
 /** Start-up: opens the wizard until it has been finished or dismissed. */
 export async function startOnboarding(): Promise<void> {

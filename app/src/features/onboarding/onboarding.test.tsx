@@ -11,7 +11,8 @@ import { closeNewProject, newProjectStore } from "../project/api.ts";
 import { resetSettingsState, settingsStore } from "../settings/api.ts";
 import { setSettingsBridge } from "../settings/bridge.ts";
 import { DEFAULT_SETTINGS } from "../settings/types.ts";
-import { finishWizard, loadWizard, resetWizard, wizardStore } from "./api.ts";
+import { isTabOpen } from "../../core/tabs.ts";
+import { WIZARD_TAB, finishWizard, loadWizard, openWizard, resetWizard, wizardStore } from "./api.ts";
 import { setOnboardingBridge } from "./bridge.ts";
 import type { OnboardingBridge } from "./bridge.ts";
 import {
@@ -344,13 +345,17 @@ describe("the wizard", () => {
     expect(screen.getByRole("heading", { name: "Create a project" })).toBeTruthy();
   });
 
-  it("Not now ends the automatic opening", async () => {
+  it("Not now and Finish end the automatic opening and close the tab", async () => {
     const f = fake(WINDOWS_FRESH);
     await open(f);
+    openWizard();
     await click("Not now");
     expect(f.disk.completed).toBe(true);
+    expect(isTabOpen(WIZARD_TAB.id)).toBe(false);
+    openWizard();
     await act(async () => finishWizard());
     expect(wizardStore.get().state.completed).toBe(true);
+    expect(isTabOpen(WIZARD_TAB.id)).toBe(false);
   });
 
   it("has no accessibility violations in any step (axe in jsdom)", async () => {
