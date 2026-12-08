@@ -118,9 +118,29 @@ pub fn use_local(
     write_agent_values(manifest, keys)
 }
 
-/// `provider = "claude"` (the cloud model, with the person's own key).
-pub fn use_claude(manifest: &Path) -> Result<()> {
-    write_agent_keys(manifest, &[("provider", "claude")])
+/// `provider = "claude"` (the cloud model, with the person's own key), and `model` when one is named
+/// (any id their account offers; none keeps the current one).
+pub fn use_claude(manifest: &Path, model: Option<&str>) -> Result<()> {
+    let mut keys = vec![("provider", "claude")];
+    if let Some(model) = model.map(str::trim).filter(|m| !m.is_empty()) {
+        check_model_id(model)?;
+        keys.push(("model", model));
+    }
+    write_agent_keys(manifest, &keys)
+}
+
+/// A cloud model id: letters, digits and `._-:`, at most 100 characters.
+pub fn check_model_id(model: &str) -> Result<()> {
+    let ok = !model.is_empty()
+        && model.len() <= 100
+        && model
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "._-:".contains(c));
+    if ok {
+        Ok(())
+    } else {
+        bail!("'{model}' is not a model id (letters, digits and . _ - : only)")
+    }
 }
 
 #[cfg(test)]
@@ -220,11 +240,24 @@ mod tests {
             r.contains("allow_remote = true") && r.contains("example.com"),
             "{r}"
         );
-        use_claude(&p).unwrap();
-        assert!(
-            std::fs::read_to_string(&p)
-                .unwrap()
-                .contains("provider = \"claude\"")
+        use_claude(&p, None).unwrap();
+        let c = std::fs::read_to_string(&p).unwrap();
+        assert!(c.contains("provider = \"claude\"") && c.contains("model = \"m\" # keep"));
+    }
+
+    #[test]
+    fn use_claude_takes_any_model_id_the_person_names() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("indie.toml");
+        std::fs::write(&p, SRC).unwrap();
+        use_claude(&p, Some(" claude-opus-5-5 ")).unwrap();
+        let t = std::fs::read_to_string(&p).unwrap();
+        assert!(t.contains("model = \"claude-opus-5-5\" # keep"), "{t}");
+        assert!(use_claude(&p, Some("x; rm -rf /")).is_err());
+        assert_eq!(
+            std::fs::read_to_string(&p).unwrap(),
+            t,
+            "unchanged on refusal"
         );
     }
 }

@@ -390,6 +390,8 @@ function CloudModels({ status }: { status: ModelStatus }) {
   const [busy, setBusy] = useState<"claude" | "codex" | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const claudeInUse = status.provider === "claude" && status.claude_configured;
+  const [claudeModel, setClaudeModel] = useState(status.provider === "claude" ? status.claude_model : "");
+  const claudeModelSame = claudeModel.trim() === status.claude_model;
   const takeError = (fallback: string) => {
     setErr(modelStore.get().choiceError ?? fallback);
     modelStore.set((s) => ({ ...s, choiceError: null }));
@@ -410,7 +412,7 @@ function CloudModels({ status }: { status: ModelStatus }) {
         if (!(await saveKey(claudeKey))) return setErr(keyStore.get().message?.text ?? "The key was not saved.");
         setClaudeKey("");
       }
-      if (!(await chooseModel({ provider: "claude" }))) takeError("Claude was not chosen.");
+      if (!(await chooseModel({ provider: "claude", model: claudeModel.trim() }))) takeError("Claude was not chosen.");
     });
   const pickCodex = () =>
     run("codex", async () => {
@@ -433,10 +435,14 @@ function CloudModels({ status }: { status: ModelStatus }) {
         }}
       >
         <div className="asst-model__main">
-          <strong>Anthropic Claude</strong> <span className="asst-mono">{status.claude_model}</span>
+          <strong>Anthropic Claude</strong>
           <div className="asst-pills">
             {status.claude_configured ? <StatusPill status="ok">Key saved</StatusPill> : <StatusPill status="neutral">No key yet</StatusPill>}
             {claudeInUse && <StatusPill status="ok">In use</StatusPill>}
+          </div>
+          <div className="pf-field">
+            <label htmlFor="asst-claude-model">Model name (any model your Anthropic account offers)</label>
+            <input id="asst-claude-model" spellCheck={false} value={claudeModel} onChange={(e) => setClaudeModel(e.target.value)} />
           </div>
           <div className="pf-field">
             <label htmlFor="asst-claude-key">{status.claude_configured ? "New API key (leave empty to keep the saved one)" : "Anthropic API key"}</label>
@@ -444,7 +450,7 @@ function CloudModels({ status }: { status: ModelStatus }) {
           </div>
         </div>
         <div className="asst-model__act">
-          <Button onClick={pickClaude} disabled={busy !== null || (!status.claude_configured && !claudeKey.trim()) || (claudeInUse && !claudeKey.trim())}>
+          <Button onClick={pickClaude} disabled={busy !== null || !claudeModel.trim() || (!status.claude_configured && !claudeKey.trim()) || (claudeInUse && claudeModelSame && !claudeKey.trim())}>
             {busy === "claude" ? "Saving..." : "Use Claude"}
           </Button>
         </div>

@@ -290,11 +290,15 @@ describe("the model manager: every state shows its next step", () => {
     expect(screen.getAllByText(/is not on this machine/).length).toBeGreaterThan(0);
   });
 
-  it("ready: Claude can be chosen, and the choice is saved through core", async () => {
+  it("ready: Claude can be chosen with any model name the person types, saved through core", async () => {
     openManager("ready");
     const claude = screen.getByRole("form", { name: "Anthropic Claude" });
-    await act(async () => fireEvent.click(within(claude).getByRole("button", { name: "Use Claude" })));
-    expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "claude" });
+    expect(within(claude).queryByText(/sonnet/)).toBeNull(); // no model is named for them
+    const use = within(claude).getByRole("button", { name: "Use Claude" }) as HTMLButtonElement;
+    expect(use.disabled).toBe(true);
+    fireEvent.change(within(claude).getByLabelText(/Model name/), { target: { value: " claude-opus-5-5 " } });
+    await act(async () => fireEvent.click(use));
+    expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "claude", model: "claude-opus-5-5" });
   });
 
   it("three sections: local models, Claude / Codex, others; no bare 'Use Anthropic Claude' button", () => {
@@ -315,11 +319,12 @@ describe("the model manager: every state shows its next step", () => {
     render(<ModelManager />);
     const claude = screen.getByRole("form", { name: "Anthropic Claude" });
     const use = within(claude).getByRole("button", { name: "Use Claude" }) as HTMLButtonElement;
+    fireEvent.change(within(claude).getByLabelText(/Model name/), { target: { value: "claude-x" } });
     expect(use.disabled).toBe(true);
     fireEvent.change(within(claude).getByLabelText("Anthropic API key"), { target: { value: "sk-test" } });
     await act(async () => fireEvent.click(use));
     expect(keySet).toHaveBeenCalledWith("sk-test");
-    expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "claude" });
+    expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "claude", model: "claude-x" });
     expect((within(claude).getByLabelText(/API key/) as HTMLInputElement).value).toBe("");
   });
 
@@ -518,8 +523,10 @@ describe("use my own endpoint", () => {
   it("without a project the choice is saved app-wide", async () => {
     projectStore.set({ info: null, tree: [], loading: false, error: null });
     openManager("ready");
-    await act(async () => fireEvent.click(within(screen.getByRole("form", { name: "Anthropic Claude" })).getByRole("button", { name: "Use Claude" })));
-    expect(bridge.use).toHaveBeenCalledWith(null, { provider: "claude" });
+    const claude = screen.getByRole("form", { name: "Anthropic Claude" });
+    fireEvent.change(within(claude).getByLabelText(/Model name/), { target: { value: "claude-x" } });
+    await act(async () => fireEvent.click(within(claude).getByRole("button", { name: "Use Claude" })));
+    expect(bridge.use).toHaveBeenCalledWith(null, { provider: "claude", model: "claude-x" });
   });
 });
 

@@ -187,10 +187,20 @@ pub fn overlay(
 pub fn section_for(choice: ModelChoice) -> Result<indie_project::AgentSection, String> {
     use indie_project::{AgentProvider, AgentSection};
     match choice.provider.as_str() {
-        "claude" => Ok(AgentSection {
-            provider: Some(AgentProvider::Claude),
-            ..Default::default()
-        }),
+        "claude" => {
+            let model = choice
+                .model
+                .map(|m| m.trim().to_string())
+                .filter(|m| !m.is_empty());
+            if let Some(m) = &model {
+                indie_model::config::check_model_id(m).map_err(|e| e.to_string())?;
+            }
+            Ok(AgentSection {
+                provider: Some(AgentProvider::Claude),
+                model,
+                ..Default::default()
+            })
+        }
         "local" => {
             let model = choice.model.unwrap_or_default().trim().to_string();
             if model.is_empty() {
@@ -616,7 +626,7 @@ pub async fn model_use(root: Option<String>, choice: ModelChoice) -> Result<(), 
     }
     blocking(move || {
         match choice.provider.as_str() {
-            "claude" => indie_model::config::use_claude(&manifest),
+            "claude" => indie_model::config::use_claude(&manifest, choice.model.as_deref()),
             "local" => indie_model::config::use_local(
                 &manifest,
                 choice.endpoint.as_deref(),
