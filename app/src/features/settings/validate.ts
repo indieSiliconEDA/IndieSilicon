@@ -65,7 +65,7 @@ export function validateSettings(input: Settings): SettingsErrors {
   }
 
   if (s.agent_model !== "" && (s.agent_model.length > 100 || !/^[A-Za-z0-9._\-:]+$/.test(s.agent_model))) {
-    errors.agent_model = "Use a model id such as claude-sonnet-5-5, or leave it empty.";
+    errors.agent_model = "Use a model id (letters, digits and . _ - :), or leave it empty.";
   }
   return errors;
 }

@@ -164,7 +164,7 @@ export function SettingsView() {
       </Card>
 
       <Card title="AI assistant">
-        <Field label="Model" htmlFor={f("model")} error={errors.agent_model} hint="Empty uses the project's [agent] model or the default (claude-sonnet-5-5).">
+        <Field label="Model" htmlFor={f("model")} error={errors.agent_model} hint="Any model id your account offers. Empty uses the project's [agent] model.">
           <input id={f("model")} type="text" placeholder="default" value={draft.agent_model} onChange={(e) => set("agent_model", e.target.value)} />
         </Field>
       </Card>

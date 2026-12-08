@@ -172,7 +172,7 @@ fn check_model(v: &str) -> Result<(), String> {
     if ok {
         Ok(())
     } else {
-        Err("agent model must be a model id such as claude-sonnet-5-5".into())
+        Err("agent model must be a model id (letters, digits and . _ - :)".into())
     }
 }
 
