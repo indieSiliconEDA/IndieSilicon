@@ -34,8 +34,8 @@ The steps always run in this order, through the same operations as the single co
    current files, and proposes new file contents. The pipeline then restarts at lint. A failing `flow` or
    `signoff` is reported, not repaired: those need configuration choices from you.
 
-To watch the model work, press **Monitor** in the Autopilot tab. It opens a tab that shows, step by step, the
-model's text as it writes, each tool call (files it reads, files it proposes, shown as code) and each step's
+To watch the model work, open **Autopilot monitor** (the screen icon under the AI assistant in the right-hand
+bar). It shows, step by step, the model's text as it writes, each tool call (files it reads, files it proposes, shown as code) and each step's
 result. In a terminal, `indie build` prints the same text and tool names as they come. A proposed file appears
 when its tool call is complete, not letter by letter.
 

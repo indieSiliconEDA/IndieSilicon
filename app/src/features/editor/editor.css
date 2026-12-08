@@ -30,6 +30,10 @@
   border-top-color: var(--teal);
   color: var(--fg);
 }
+/* The tab a dragged tab will take the place of. */
+.et-tab--drop {
+  box-shadow: inset 2px 0 0 var(--teal);
+}
 .et-tabs .et-tab__label {
   display: inline-flex;
   align-items: center;

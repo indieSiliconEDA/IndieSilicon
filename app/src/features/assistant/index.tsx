@@ -8,7 +8,7 @@ import { icons } from "../../ui/index.ts";
 import { projectStore } from "../project/api.ts";
 import { onManifestChanged } from "../project/manifestWatch.ts";
 import "./assistant.css";
-import { AUTOPILOT_TAB_KIND, MONITOR_TAB_KIND, autostartModel, handleAutopilot, handlePull, openAutopilot, openModelManager, openMonitor, refreshModel, watchModel } from "./api.ts";
+import { AUTOPILOT_TAB_KIND, MONITOR_ACTIVITY, autostartModel, handleAutopilot, handlePull, openAutopilot, openModelManager, openMonitor, refreshModel, watchModel } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
 import { MonitorTab } from "./Monitor.tsx";
 import { assistantBridge } from "./bridge.ts";
@@ -16,12 +16,12 @@ import { AssistantStatus } from "./StatusItem.tsx";
 
 registerFeature({
   id: "assistant",
-  activities: [{ id: "autopilot", label: "Autopilot", icon: <icons.Sparkles size={22} />, order: 13, stages: ["design"], run: openAutopilot }],
-  statusItems: [{ id: "assistant.model", side: "right", order: 10, component: AssistantStatus }],
-  tabViews: [
-    { kind: AUTOPILOT_TAB_KIND, component: AutopilotPanel },
-    { kind: MONITOR_TAB_KIND, component: MonitorTab },
+  activities: [
+    { id: "autopilot", label: "Autopilot", icon: <icons.Sparkles size={22} />, order: 13, stages: ["design"], run: openAutopilot },
+    { id: MONITOR_ACTIVITY, label: "Autopilot monitor", icon: <icons.Monitor size={22} />, side: "right", order: 11, stages: ["design"], view: MonitorTab },
   ],
+  statusItems: [{ id: "assistant.model", side: "right", order: 10, component: AssistantStatus }],
+  tabViews: [{ kind: AUTOPILOT_TAB_KIND, component: AutopilotPanel }],
   commands: [
     { id: "assistant.models", title: "Assistant: choose or set up the model", run: openModelManager },
     { id: "assistant.autopilot", title: "Autopilot: build a design", run: openAutopilot },

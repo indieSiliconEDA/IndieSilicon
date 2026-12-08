@@ -18,7 +18,7 @@ import { projectStore } from "../project/api.ts";
 import { statusStore } from "../stages/api.ts";
 import { LEARNING_PROJECT } from "../stages/fixtures.ts";
 import { barText } from "./view.ts";
-import { addSources, citationStore, handleAutopilot, handlePull, modelStore, onModelChosen, openModelManager, refreshModel, rememberEndpoint, resetAssistantState, runStore, setStatusChoice, watchModel } from "./api.ts";
+import { MONITOR_ACTIVITY, addSources, citationStore, handleAutopilot, handlePull, modelStore, onModelChosen, openModelManager, openMonitor, refreshModel, rememberEndpoint, resetAssistantState, runStore, setStatusChoice, watchModel } from "./api.ts";
 import { AutopilotPanel, stepRunId } from "./AutopilotPanel.tsx";
 import { MonitorTab } from "./Monitor.tsx";
 import { dockStore } from "../runs/dock.ts";
@@ -806,6 +806,11 @@ describe("accessibility (axe in jsdom; colour contrast runs in Edge)", () => {
     expect(await violations()).toEqual([]);
   });
 
+  it("the monitor opens in the right side bar, not as a tab", () => {
+    act(() => openMonitor());
+    expect(layoutStore.get().rightActivity).toBe(MONITOR_ACTIVITY);
+  });
+
   it("the monitor shows the proposed file as code and waits visibly for the first words", async () => {
     render(<MonitorTab />);
     expect(screen.getByText(/No run yet/)).toBeTruthy();
@@ -821,8 +826,6 @@ describe("accessibility (axe in jsdom; colour contrast runs in Edge)", () => {
 
   it("autopilot: form, approval, report, stop", async () => {
     render(<AutopilotPanel />);
-    // Monitor is there before a run starts, not only beside Stop.
-    expect(screen.getByRole("button", { name: /Monitor/ })).toBeTruthy();
     expect(await violations()).toEqual([]);
     act(() => events("autopilot_fab").slice(0, 4).forEach((p) => handleAutopilot(p)));
     expect(await violations()).toEqual([]);

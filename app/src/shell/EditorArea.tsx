@@ -1,6 +1,8 @@
 import { runCommand, useContributions } from "../core/registry.ts";
 import { useStore } from "../core/store.ts";
-import { activateTab, tabsStore } from "../core/tabs.ts";
+import { useRef, useState } from "react";
+
+import { activateTab, moveTab, tabsStore } from "../core/tabs.ts";
 import { Button, EmptyState, icons } from "../ui/index.ts";
 import { requestCloseTab } from "./closeTab.ts";
 
@@ -8,13 +10,53 @@ export function EditorArea() {
   const { tabs, activeId, dirty } = useStore(tabsStore);
   const views = useContributions("tabViews");
   const hasHome = useContributions("commands").some((c) => c.id === "home.open");
+  const dragged = useRef<string | null>(null);
+  const [dropAt, setDropAt] = useState<string | null>(null);
 
   return (
     <div className="editor-area ui-scope">
       <div className="et-tabs" role="tablist">
-        {tabs.map((t) => (
-          <div key={t.id} className={`et-tab${t.id === activeId ? " et-tab--active" : ""}`} role="presentation">
-            <button type="button" role="tab" aria-selected={t.id === activeId} className="et-tab__label" title={String(t.params?.["path"] ?? t.title)} onClick={() => activateTab(t.id)}>
+        {tabs.map((t, i) => (
+          <div
+            key={t.id}
+            className={`et-tab${t.id === activeId ? " et-tab--active" : ""}${t.id === dropAt ? " et-tab--drop" : ""}`}
+            role="presentation"
+            draggable
+            onDragStart={(e) => {
+              dragged.current = t.id;
+              e.dataTransfer.effectAllowed = "move";
+            }}
+            onDragOver={(e) => {
+              if (!dragged.current) return;
+              e.preventDefault();
+              setDropAt(t.id);
+            }}
+            onDragLeave={() => setDropAt((d) => (d === t.id ? null : d))}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (dragged.current) moveTab(dragged.current, i);
+              dragged.current = null;
+              setDropAt(null);
+            }}
+            onDragEnd={() => {
+              dragged.current = null;
+              setDropAt(null);
+            }}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={t.id === activeId}
+              aria-keyshortcuts="Control+Shift+PageUp Control+Shift+PageDown"
+              className="et-tab__label"
+              title={String(t.params?.["path"] ?? t.title)}
+              onClick={() => activateTab(t.id)}
+              onKeyDown={(e) => {
+                if (!e.ctrlKey || !e.shiftKey || (e.key !== "PageUp" && e.key !== "PageDown")) return;
+                e.preventDefault();
+                moveTab(t.id, i + (e.key === "PageUp" ? -1 : 1));
+              }}
+            >
               {t.title}
               {dirty[t.id] && (
                 <span className="et-tab__dirty" role="img" aria-label="unsaved changes">

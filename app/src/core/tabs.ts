@@ -52,6 +52,17 @@ export function closeTab(id: string): void {
   for (const l of [...closedListeners]) l(closed);
 }
 
+/** Moves a tab to position `to` (dragging a tab onto another, or Ctrl+Shift+PageUp/PageDown). */
+export function moveTab(id: string, to: number): void {
+  tabsStore.set((s) => {
+    const from = s.tabs.findIndex((t) => t.id === id);
+    if (from < 0 || to < 0 || to >= s.tabs.length || from === to) return s;
+    const tabs = [...s.tabs];
+    tabs.splice(to, 0, ...tabs.splice(from, 1));
+    return { ...s, tabs };
+  });
+}
+
 export function setTabDirty(id: string, dirty: boolean): void {
   const current = !!tabsStore.get().dirty[id];
   if (current === dirty) return;

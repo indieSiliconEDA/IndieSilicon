@@ -258,6 +258,19 @@ describe("Editor tabs", () => {
     const close = screen.getByRole("button", { name: "Close counter.v" });
     expect(close.tagName).toBe("BUTTON");
   });
+
+  it("tabs move by dragging one onto another, and with Ctrl+Shift+PageUp/PageDown", () => {
+    act(() => ["a", "b", "c"].forEach((id) => openTab({ id, kind: "states-test", title: id.toUpperCase() })));
+    render(<EditorArea />);
+    const order = () => screen.getAllByRole("tab").map((t) => t.textContent);
+    const box = (name: string) => screen.getByRole("tab", { name }).parentElement!;
+    fireEvent.dragStart(box("A"), { dataTransfer: { effectAllowed: "" } });
+    fireEvent.dragOver(box("C"));
+    fireEvent.drop(box("C"));
+    expect(order()).toEqual(["B", "C", "A"]);
+    fireEvent.keyDown(screen.getByRole("tab", { name: "A" }), { key: "PageUp", ctrlKey: true, shiftKey: true });
+    expect(order()).toEqual(["B", "A", "C"]);
+  });
 });
 
 describe("Learning-PDK wording", () => {

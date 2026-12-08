@@ -8,7 +8,7 @@ import { Notice } from "../panel/Notice.tsx";
 import { useProject, useProjectRoot } from "../project/api.ts";
 import { useProjectStatus } from "../stages/api.ts";
 import type { TreeNode } from "../../ipc/index.ts";
-import { decideBatch, newRun, openModelManager, openMonitor, runError, startRun, stopRun, useModel, useRun } from "./api.ts";
+import { decideBatch, newRun, openModelManager, runError, startRun, stopRun, useModel, useRun } from "./api.ts";
 import { STEP_LABEL, STEP_WORD, budgetRows, elapsed, nextAction } from "./run.ts";
 import type { RunState, StepView } from "./run.ts";
 import { Readiness } from "./Readiness.tsx";
@@ -359,10 +359,6 @@ export function AutopilotPanel() {
       <div className="pv__head">
         <h2 className="pv__title">Autopilot</h2>
         {learning && <StatusPill status="learning">{LEARNING_WORDS}</StatusPill>}
-        <Button onClick={openMonitor} title="Watch what the model writes and which tools it calls, live">
-          <icons.Bot size={12} aria-hidden="true" />
-          Monitor
-        </Button>
       </div>
       <div className="asst-auto__body">
         <p className="asst-muted">
