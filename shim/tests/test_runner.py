@@ -391,3 +391,78 @@ def test_a_failing_step_without_its_own_log_quotes_the_run_error_log(tmp_path):
     d = [e["diagnostic"] for e in ev if e["event"] == "diagnostic" and e["id"] == "Checker.SetupViolations"][0]
     assert "Setup violations: wns -3.2" in d["message"]
     assert d["file"].endswith("error.log")
+
+
+# ---- small designs: a utilisation-sized core too narrow for the power grid (PDN-0185) ----
+
+SKY130 = {
+    "FP_SIZING": "relative",
+    "FP_CORE_UTIL": Decimal(50),
+    "FP_ASPECT_RATIO": Decimal(1),
+    "PDN_VOFFSET": Decimal("16.32"),
+    "PDN_VWIDTH": Decimal("1.6"),
+    "PDN_VSPACING": Decimal("1.7"),
+    "PDN_HOFFSET": Decimal("16.65"),
+    "PDN_HWIDTH": Decimal("1.6"),
+    "PDN_HSPACING": Decimal("1.7"),
+}
+
+
+def test_a_tiny_design_gets_a_core_the_power_grid_fits_in():
+    # The real failure: edgedetect, 6 cells, 85.08 um2 at 50 % -> a 13 um core; PDN-0185.
+    new, message = lr.small_design_util(SKY130, {"design__instance__area": 85.0816})
+    assert 0 < new < 50
+    need = lr.pdn_min_core_um(SKY130)
+    assert round(need, 2) == 38.20
+    side = (85.0816 / (new / 100)) ** 0.5
+    assert side >= need * lr.CORE_SLACK - 1e-9
+    assert "FP_CORE_UTIL" in message and "DIE_AREA" in message
+
+
+def test_a_design_big_enough_or_sized_by_hand_is_left_alone():
+    assert lr.small_design_util(SKY130, {"design__instance__area": 5000}) is None  # 100 um core
+    assert lr.small_design_util({**SKY130, "FP_SIZING": "absolute"}, {"design__instance__area": 85}) is None
+    assert lr.small_design_util({**SKY130, "PDN_CFG": "my_pdn.tcl"}, {"design__instance__area": 85}) is None
+    assert lr.small_design_util(SKY130, {}) is None
+    assert lr.small_design_util({"FP_CORE_UTIL": 50}, {"design__instance__area": 85}) is None  # no grid known
+
+
+def test_a_tall_core_is_sized_by_its_narrow_side():
+    cfg = {**SKY130, "FP_ASPECT_RATIO": Decimal(4)}  # height = 4 x width
+    new, _ = lr.small_design_util(cfg, {"design__instance__area": 400})
+    core = 400 / (new / 100)
+    width = (core / 4) ** 0.5
+    assert width >= lr.pdn_min_core_um(cfg) * lr.CORE_SLACK - 1e-9
+
+
+def test_the_floorplan_step_runs_with_the_lower_utilisation_and_warns():
+    seen = {}
+
+    class Config(dict):
+        def copy(self, **overrides):
+            return Config({**self, **overrides})
+
+    class FakeFloorplan(fl.Step):
+        id = lr.FLOORPLAN
+
+        def __init__(self):
+            # Like LibreLane: the step's config has only its own variables; PDN_* is in the flow's.
+            self.config = Config({k: v for k, v in SKY130.items() if k.startswith("FP_")})
+            self.state_in = fl._done(fl.State({"metrics": {"design__instance__area": 85.0816}}))
+
+        def run_impl(self, *a, **kw):
+            seen["util"] = self.config["FP_CORE_UTIL"]
+            return fl.State({"metrics": {}})
+
+    out = io.StringIO()
+    observer = lr.Observer(EventWriter(out), [{"id": lr.FLOORPLAN}], {})
+    original = lr.install_step_hook(fl.Step, observer, SKY130)
+    try:
+        FakeFloorplan().start()
+    finally:
+        fl.Step.start = original
+    assert seen["util"] < 50
+    events = [json.loads(line) for line in out.getvalue().splitlines()]
+    warn = [e for e in events if e["event"] == "diagnostic"]
+    assert warn and warn[0]["diagnostic"]["severity"] == "warning"
+    assert [e["state"] for e in events if e["event"] == "step_finished"] == ["warn"]

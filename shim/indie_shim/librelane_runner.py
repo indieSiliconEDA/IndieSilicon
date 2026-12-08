@@ -21,12 +21,14 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import os
 import re
 import signal
 import sys
 import threading
 import time
+from decimal import Decimal
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from . import PROTOCOL_VERSION
@@ -256,6 +258,12 @@ class Observer:
             self.warnings = 0
             self.reported.add(step.id)
             self.w.step_started(step.id)
+
+    def warn(self, step_id: str, message: str) -> None:
+        """A warning from the shim itself (the step then ends as "warn")."""
+        with self._lock:
+            self.warnings += 1
+            self.w.diagnostic(step_id, {"severity": "warning", "tool": "indie", "code": step_id, "message": message})
 
     def end(self, step: Any, state_out: Any, state_in: Any, started: float) -> None:
         with self._lock:
@@ -499,10 +507,61 @@ class StepHandler(logging.Handler):
             pass  # reporting must never break the flow
 
 
+# --------------------------------------------------------------------------- small designs
+
+FLOORPLAN = "OpenROAD.Floorplan"
+# Rows and sites round the core down, and the margins are taken off it: aim a little above.
+CORE_SLACK = 1.2
+
+
+def pdn_min_core_um(config: Any) -> float:
+    """The narrowest core the PDK's default power grid fits in: one set of straps (two straps and
+    their spacing) with its offset on both sides (sky130: 2 * 16.32 + 2 * 1.6 + 1.7 um)."""
+
+    def need(offset: str, width: str, spacing: str) -> float:
+        o, w, s = config.get(offset), config.get(width), config.get(spacing)
+        if o is None or w is None:
+            return 0.0
+        return 2 * float(o) + 2 * float(w) + float(s or 0)
+
+    return max(need("PDN_VOFFSET", "PDN_VWIDTH", "PDN_VSPACING"), need("PDN_HOFFSET", "PDN_HWIDTH", "PDN_HSPACING"))
+
+
+def small_design_util(config: Any, metrics: Any, grid: Any = None) -> Optional[Tuple[float, str]]:
+    """A lower FP_CORE_UTIL for a design whose utilisation-sized core would be narrower than the
+    power grid needs (OpenROAD PDN-0185 "Insufficient width ... to add straps"), with the warning
+    to show; None when the core is wide enough or the person sized the die or grid themselves.
+    LibreLane has no such adjustment (OpenLane 1 had FP_PDN_AUTO_ADJUST). `grid` is the flow's
+    whole configuration: a step's own `config` holds only that step's variables, not PDN_*."""
+    grid = config if grid is None else grid
+    if str(config.get("FP_SIZING") or "relative") != "relative" or grid.get("PDN_CFG"):
+        return None
+    area, util = metrics.get("design__instance__area"), config.get("FP_CORE_UTIL")
+    if not area or not util or float(area) <= 0 or float(util) <= 0:
+        return None
+    need = pdn_min_core_um(grid) * CORE_SLACK
+    if need <= 0:
+        return None
+    aspect = float(config.get("FP_ASPECT_RATIO") or 1)  # height / width
+    core = float(area) / (float(util) / 100)
+    narrow = min(math.sqrt(core / aspect), math.sqrt(core * aspect))
+    if narrow >= need:
+        return None
+    wanted = need * need * max(aspect, 1 / aspect)  # the core area whose narrow side is `need`
+    new = max(0.01, math.floor(float(area) / wanted * 10000) / 100)
+    message = (
+        f"The design is small ({float(area):.0f} um2 of cells): at FP_CORE_UTIL {float(util):g} % its core "
+        f"would be about {narrow:.0f} um across, narrower than this PDK's power grid needs "
+        f"({need:.0f} um). This run uses FP_CORE_UTIL {new:g} % instead. To choose the size yourself, "
+        'set FP_SIZING = "absolute" and DIE_AREA in [flow.config] of indie.toml.'
+    )
+    return new, message
+
+
 # --------------------------------------------------------------------------- run
 
 
-def install_step_hook(Step: Any, observer: Observer) -> Any:
+def install_step_hook(Step: Any, observer: Observer, flow_config: Any = None) -> Any:
     original = Step.start
 
     def start(step: Any, *args: Any, **kwargs: Any) -> Any:
@@ -516,6 +575,11 @@ def install_step_hook(Step: Any, observer: Observer) -> Any:
             state_in = step.state_in.result()
         except Exception:
             state_in = None
+        if step.id == FLOORPLAN and state_in is not None and getattr(step, "config", None) is not None:
+            adjust = small_design_util(step.config, getattr(state_in, "metrics", {}) or {}, flow_config)
+            if adjust is not None:
+                step.config = step.config.copy(FP_CORE_UTIL=Decimal(str(adjust[0])))
+                observer.warn(step.id, adjust[1])
         try:
             state = original(step, *args, **kwargs)
         except BaseException as e:
@@ -609,7 +673,7 @@ def run(req: Request, writer: EventWriter) -> int:
         )
         return finish(False, f"LibreLane rejected the configuration: {e}")
 
-    install_step_hook(Step, observer)
+    install_step_hook(Step, observer, getattr(flow, "config", None))
 
     runs_root = os.path.join(os.path.abspath(req.design_dir), "runs")
     run_dir = os.path.abspath(req.run_dir)
