@@ -31,8 +31,9 @@ pub enum PdkEvent {
 
 pub type EventSink<'a> = &'a (dyn Fn(&PdkEvent) + Sync);
 
-/// How many times a failed `ciel enable` is retried (large downloads sometimes time out; ciel
-/// removes what it had unpacked, so retrying is safe). Same number as all_free_pdks.
+/// How many times a failed `ciel enable` or `install_pdks.py` is retried (large downloads sometimes
+/// time out or are reset; ciel removes what it had unpacked and install_pdks.py resumes, so retrying
+/// is safe). Same number as all_free_pdks.
 const CIEL_ATTEMPTS: u32 = 3;
 
 /// A host without ciel (a plain WSL distro: often no pip, no ensurepip, no curl) gets a private,
@@ -653,26 +654,37 @@ impl PdkManager {
             Self::require_ok("git checkout all_free_pdks", &out)?;
         }
 
-        sink(&PdkEvent::Step {
-            title: format!("install_pdks.py --only {}", pdk.afp_name),
-        });
         let script = format!("{}/install_pdks.py", lay.afp);
-        let out = self.run(
-            s(&[
-                &python,
-                &script,
-                "--only",
-                &pdk.afp_name,
-                "--skip-space-check",
-            ]),
-            cancel,
-            Some(sink),
-            None,
-        )?;
-        Self::require_ok(
-            "install_pdks.py (run `indie pdk install` again to resume)",
-            &out,
-        )
+        let argv = s(&[
+            &python,
+            &script,
+            "--only",
+            &pdk.afp_name,
+            "--skip-space-check",
+        ]);
+        // A dropped connection (for example "Connection reset by peer") fails the script; it
+        // resumes where it stopped, so retrying is safe.
+        for attempt in 1..=CIEL_ATTEMPTS {
+            sink(&PdkEvent::Step {
+                title: format!(
+                    "install_pdks.py --only {}{}",
+                    pdk.afp_name,
+                    if attempt > 1 {
+                        format!(" (attempt {attempt}/{CIEL_ATTEMPTS})")
+                    } else {
+                        String::new()
+                    }
+                ),
+            });
+            let out = self.run(argv.clone(), cancel, Some(sink), None)?;
+            if out.success() || attempt == CIEL_ATTEMPTS {
+                return Self::require_ok(
+                    "install_pdks.py (run `indie pdk install` again to resume)",
+                    &out,
+                );
+            }
+        }
+        Ok(())
     }
 
     fn disk_usage(&self, pdk: &Pdk, lay: &Layout, cancel: &CancelToken) -> Option<u64> {

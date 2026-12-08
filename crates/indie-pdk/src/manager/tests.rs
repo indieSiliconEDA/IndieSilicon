@@ -32,6 +32,7 @@ struct World {
     remote: bool,
     markers: Vec<String>,
     ciel_failures: u32,
+    python_failures: u32,
     cancel_on: Option<&'static str>,
     on_ciel_ok: Option<Hook>,
     on_python_ok: Option<Hook>,
@@ -163,6 +164,13 @@ impl Fake {
                 ok("enabled")
             }
             "python3" => {
+                if w.python_failures > 0 {
+                    w.python_failures -= 1;
+                    return fail(
+                        1,
+                        "urllib.error.URLError: <urlopen error [Errno 104] Connection reset by peer>",
+                    );
+                }
                 if let Some(h) = w.on_python_ok.take() {
                     h(&mut w);
                 }
@@ -645,6 +653,37 @@ fn git_install_fetches_all_free_pdks_at_its_pin_then_runs_its_installer() {
             "--skip-space-check".into()
         ]
     );
+}
+
+#[test]
+fn install_pdks_is_retried_after_a_dropped_connection() {
+    let mut w = base_world();
+    w.python_failures = 2;
+    w.on_python_ok = Some(Box::new(install_asap7));
+    let fake = Fake::new(w);
+    manager(&fake)
+        .install(
+            "asap7",
+            &InstallOptions::default(),
+            &CancelToken::new(),
+            &no_events(),
+        )
+        .unwrap();
+    assert_eq!(fake.calls_of("/usr/bin/python3").len(), 3);
+
+    let mut w = base_world();
+    w.python_failures = 9;
+    let fake = Fake::new(w);
+    let err = manager(&fake)
+        .install(
+            "asap7",
+            &InstallOptions::default(),
+            &CancelToken::new(),
+            &no_events(),
+        )
+        .unwrap_err();
+    assert_eq!(fake.calls_of("/usr/bin/python3").len(), 3);
+    assert!(err.to_string().contains("Connection reset"), "{err}");
 }
 
 #[test]
