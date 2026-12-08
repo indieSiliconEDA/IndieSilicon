@@ -9,6 +9,10 @@
   overflow: auto;
   box-sizing: border-box;
   background: var(--surface-1);
+  /* Absolutely placed children (sr-only labels) stay inside this scroll box; without it they
+     stretch the tab view, which then scrolls the whole page up over an empty area. */
+  position: relative;
+  container-type: inline-size;
 }
 .wiz__head {
   display: flex;
@@ -137,15 +141,24 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 760px) {
-  .wiz__body {
-    grid-template-columns: 1fr;
-  }
-  .wiz__row {
-    grid-template-columns: 1fr;
-  }
-}
-
 .wiz__main .doc-backends {
   margin-top: var(--space-3);
+}
+
+/* A narrow tab (a window beside another): the steps become a row above the card. */
+@container (max-width: 700px) {
+  .wiz__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .wiz__steps {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .wiz__step {
+    width: auto;
+  }
+  .wiz__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
