@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { runCommand } from "../../core/registry.ts";
 import { useStore } from "../../core/store.ts";
 import { Button, Dialog, ProgressBar, StatusPill, icons } from "../../ui/index.ts";
 import { Notice } from "../panel/Notice.tsx";
+import { keyStore, saveKey } from "../settings/api.ts";
 import { acceptedLicence, cancelPull, changeModelStore, chooseModel, closeModelManager, forgetEndpoint, rememberEndpoint, modelStore, openLink, prepareContext, readLicence, recentEndpointsStore, refreshModel, saveEndpointKey, startPull, useModel } from "./api.ts";
 import type { CatalogModel, LocalStatus, ModelStatus } from "./types.ts";
 import { START_COMMANDS, gb, here, localTone, notConnected, privacyLine, providerName, speed, stateOf } from "./view.ts";
@@ -169,7 +169,8 @@ function DownloadCard() {
 
 function Row({ m, status, recommended, fits }: { m: CatalogModel; status: ModelStatus; recommended: boolean; fits: boolean | null }) {
   const installed = here(status).models.includes(m.tag);
-  const active = installed && status.provider === "local" && status.model === m.tag;
+  // `ollama` is set only when the model that answers is on another server: then no local row is in use.
+  const active = installed && status.provider === "local" && !status.ollama && status.model === m.tag;
   const pulling = useModel((s) => s.pull?.running === true);
   return (
     <li className="asst-model" data-testid={`asst-model-${m.tag}`}>
@@ -216,7 +217,6 @@ function Catalog({ status }: { status: ModelStatus }) {
           {recommend.recommendation.reason} {hw ? `GPU: ${hw.gpu_name ?? "none found"}.` : ""}
         </p>
       )}
-      <RecentEndpoints status={status} />
       <ul className="asst-models" aria-label="Models you can download">
         {catalog.models.map((m) => (
           <Row key={m.tag} m={m} status={status} recommended={recommend?.recommendation.tag === m.tag} fits={recommend?.recommendation.tag === m.tag ? true : fit(m.tag)} />
@@ -339,7 +339,7 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
         save();
       }}
     >
-      <h3 className="asst-h">Other</h3>
+      <h3 className="asst-h">Others</h3>
       <p className="asst-muted">Any server that speaks the OpenAI chat API, on this machine or in the cloud. The address and model are saved in this project's indie.toml; an API key goes to your OS keychain.</p>
       <div className="pf-field">
         <label htmlFor="asst-endpoint">Address</label>
@@ -379,6 +379,111 @@ function OwnEndpoint({ status }: { status: ModelStatus }) {
   );
 }
 
+const OPENAI = "https://api.openai.com/v1";
+
+/** Claude (Anthropic) and Codex (OpenAI), each with the person's own key. A key is saved before the model is chosen, so a click never leaves the assistant without one. */
+function CloudModels({ status }: { status: ModelStatus }) {
+  const [claudeKey, setClaudeKey] = useState("");
+  const [codexKey, setCodexKey] = useState("");
+  const codexInUse = status.provider === "local" && status.local.base_url.replace(/\/+$/, "") === OPENAI;
+  const [codexModel, setCodexModel] = useState(codexInUse ? status.local.configured_model : "");
+  const [busy, setBusy] = useState<"claude" | "codex" | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const claudeInUse = status.provider === "claude" && status.claude_configured;
+  const takeError = (fallback: string) => {
+    setErr(modelStore.get().choiceError ?? fallback);
+    modelStore.set((s) => ({ ...s, choiceError: null }));
+  };
+  const run = (which: "claude" | "codex", work: () => Promise<void>) =>
+    void (async () => {
+      setBusy(which);
+      setErr(null);
+      try {
+        await work();
+      } finally {
+        setBusy(null);
+      }
+    })();
+  const pickClaude = () =>
+    run("claude", async () => {
+      if (claudeKey.trim()) {
+        if (!(await saveKey(claudeKey))) return setErr(keyStore.get().message?.text ?? "The key was not saved.");
+        setClaudeKey("");
+      }
+      if (!(await chooseModel({ provider: "claude" }))) takeError("Claude was not chosen.");
+    });
+  const pickCodex = () =>
+    run("codex", async () => {
+      const model = codexModel.trim();
+      const choice = { provider: "local" as const, model, endpoint: OPENAI, allow_remote: true };
+      if ((codexKey.trim() && !(await saveEndpointKey(OPENAI, codexKey))) || !(await chooseModel(choice))) return takeError("Codex was not chosen.");
+      rememberEndpoint({ endpoint: OPENAI, model, allow_remote: true });
+      setCodexKey("");
+    });
+  return (
+    <section className="asst-stack" aria-label="Claude and Codex">
+      <h3 className="asst-h">Claude / Codex (cloud, your own API key)</h3>
+      <p className="asst-muted">Your questions and the project text the assistant reads go to that company, under your account (its prices apply). Keys are kept in your OS keychain.</p>
+      <form
+        className="asst-model pf"
+        aria-label="Anthropic Claude"
+        onSubmit={(e) => {
+          e.preventDefault();
+          pickClaude();
+        }}
+      >
+        <div className="asst-model__main">
+          <strong>Anthropic Claude</strong> <span className="asst-mono">{status.claude_model}</span>
+          <div className="asst-pills">
+            {status.claude_configured ? <StatusPill status="ok">Key saved</StatusPill> : <StatusPill status="neutral">No key yet</StatusPill>}
+            {claudeInUse && <StatusPill status="ok">In use</StatusPill>}
+          </div>
+          <div className="pf-field">
+            <label htmlFor="asst-claude-key">{status.claude_configured ? "New API key (leave empty to keep the saved one)" : "Anthropic API key"}</label>
+            <input id="asst-claude-key" type="password" autoComplete="off" spellCheck={false} value={claudeKey} onChange={(e) => setClaudeKey(e.target.value)} />
+          </div>
+        </div>
+        <div className="asst-model__act">
+          <Button onClick={pickClaude} disabled={busy !== null || (!status.claude_configured && !claudeKey.trim()) || (claudeInUse && !claudeKey.trim())}>
+            {busy === "claude" ? "Saving..." : "Use Claude"}
+          </Button>
+        </div>
+      </form>
+      <form
+        className="asst-model pf"
+        aria-label="OpenAI Codex"
+        onSubmit={(e) => {
+          e.preventDefault();
+          pickCodex();
+        }}
+      >
+        <div className="asst-model__main">
+          <strong>OpenAI Codex</strong> <span className="asst-mono">{OPENAI}</span>
+          <div className="asst-pills">{codexInUse && <StatusPill status="ok">In use</StatusPill>}</div>
+          <div className="pf-field">
+            <label htmlFor="asst-codex-model">Model name (as in your OpenAI account; it must support chat completions)</label>
+            <input id="asst-codex-model" spellCheck={false} value={codexModel} onChange={(e) => setCodexModel(e.target.value)} />
+          </div>
+          <div className="pf-field">
+            <label htmlFor="asst-codex-key">OpenAI API key (leave empty to keep the saved one)</label>
+            <input id="asst-codex-key" type="password" autoComplete="off" spellCheck={false} value={codexKey} onChange={(e) => setCodexKey(e.target.value)} />
+          </div>
+        </div>
+        <div className="asst-model__act">
+          <Button onClick={pickCodex} disabled={busy !== null || !codexModel.trim()}>
+            {busy === "codex" ? "Saving..." : "Use Codex"}
+          </Button>
+        </div>
+      </form>
+      {err && busy === null && (
+        <Notice kind="error" title="This choice was not saved." role="alert">
+          {err}
+        </Notice>
+      )}
+    </section>
+  );
+}
+
 function Body({ status }: { status: ModelStatus }) {
   const licenceFor = useModel((s) => s.licenceFor);
   const err = useModel((s) => s.choiceError);
@@ -397,39 +502,24 @@ function Body({ status }: { status: ModelStatus }) {
           <icons.ShieldCheck size={12} aria-hidden="true" />
           {privacyLine(status)}
         </p>
-        <div className="asst-actions">
-          <Button disabled={(status.provider === "local" && !status.ollama) || !here(status).configured_model} onClick={() => void chooseModel({ provider: "local", model: here(status).configured_model, endpoint: here(status).base_url })}>
-            Use the local model
-          </Button>
-          <Button disabled={status.provider === "claude" && status.claude_configured} onClick={() => void chooseModel({ provider: "claude" })}>
-            Use Anthropic Claude
-          </Button>
-          {!status.claude_configured && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                closeModelManager();
-                void runCommand("settings.open");
-              }}
-            >
-              Add an Anthropic API key
-            </Button>
-          )}
-        </div>
+        {err && (
+          <Notice kind="error" title="This choice was not saved." role="alert">
+            {err}
+          </Notice>
+        )}
       </section>
-      <section className="asst-stack" aria-label="The local model">
-        <h3 className="asst-h">Local model (Ollama)</h3>
+      <section className="asst-stack" aria-label="Local models">
+        <h3 className="asst-h">Local models (Ollama, on this computer)</h3>
         <NextStepCard status={here(status)} />
         <StoreNote status={here(status)} />
+        <DownloadCard />
+        <Catalog status={status} />
       </section>
-      <DownloadCard />
-      <Catalog status={status} />
-      {err && (
-        <Notice kind="error" title="This choice was not saved.">
-          {err}
-        </Notice>
-      )}
-      <OwnEndpoint status={status} />
+      <CloudModels status={status} />
+      <section className="asst-stack" aria-label="Others">
+        <RecentEndpoints status={status} />
+        <OwnEndpoint status={status} />
+      </section>
     </div>
   );
 }

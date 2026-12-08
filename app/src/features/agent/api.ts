@@ -111,6 +111,12 @@ export async function setTabModel(choice: ModelChoice | null): Promise<void> {
   }
 }
 
+/** The model picker saved a new default: the current chat answers with it, not its own earlier pick. */
+export async function followDefaultModel(): Promise<void> {
+  const t = chatTabsStore.get();
+  if (t.tabs.find((x) => x.id === t.active)?.choice) await setTabModel(null);
+}
+
 // ---- saved chats (ADR-019) ----
 // Rust saves each chat in the project's `.indie/chats/` after every completed turn.
 

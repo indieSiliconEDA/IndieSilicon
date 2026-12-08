@@ -3,7 +3,7 @@ import { registerFeature } from "../../core/registry.ts";
 import { inTauri } from "../../ipc/index.ts";
 import { projectStore } from "../project/api.ts";
 import "./agent.css";
-import { ACTIVITY_ID, askAgent, failedRun, explainRun, handleAgentPayload, refreshStatus, resetChat, stopTurn } from "./api.ts";
+import { ACTIVITY_ID, askAgent, failedRun, explainRun, followDefaultModel, handleAgentPayload, refreshStatus, resetChat, stopTurn } from "./api.ts";
 import { agentBridge } from "./bridge.ts";
 import { AgentPanel } from "./AgentPanel.tsx";
 import { DIFF_TAB_KIND, DiffTab } from "./EditCard.tsx";
@@ -44,7 +44,7 @@ registerFeature({
     });
     void refreshStatus();
     // Choosing Claude or a local model in the model picker changes what the panel needs (a key, or none).
-    const offChoice = onModelChosen(() => void refreshStatus());
+    const offChoice = onModelChosen(() => followDefaultModel().then(refreshStatus));
     return () => {
       offChoice();
       offEditor();

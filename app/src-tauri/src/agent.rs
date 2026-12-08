@@ -584,10 +584,10 @@ impl AgentCore {
     /// This tab's model when it has one, over the project's limits; else [`settings_for`].
     fn settings(&self, ws: Option<&Workspace>) -> AgentSettings {
         match lock(&self.choice).clone() {
-            Some(own) => {
-                let project = ws.and_then(|w| w.project.manifest.agent.as_ref());
-                AgentSettings::from_env(Some(&crate::assistant::overlay(project, own)))
-            }
+            Some(own) => crate::assistant::resolve_settings(
+                ws.and_then(|w| w.project.manifest.agent.as_ref()),
+                Some(own),
+            ),
             None => settings_for(ws),
         }
     }

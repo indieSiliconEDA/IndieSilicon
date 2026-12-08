@@ -8,7 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentPanel } from "../agent/AgentPanel.tsx";
 import { setAgentBridge } from "../agent/bridge.ts";
 import type { AgentBridge } from "../agent/bridge.ts";
-import { agentStore, handleAgentPayload, resetAgentState } from "../agent/api.ts";
+import { agentStore, chatTabsStore, followDefaultModel, handleAgentPayload, resetAgentState } from "../agent/api.ts";
+import { setSettingsBridge } from "../settings/bridge.ts";
+import type { SettingsBridge } from "../settings/bridge.ts";
 import { parseAgentPayload } from "../agent/parse.ts";
 import { Markdown } from "../agent/markdown.tsx";
 import { tabsStore } from "../../core/tabs.ts";
@@ -16,7 +18,7 @@ import { projectStore } from "../project/api.ts";
 import { statusStore } from "../stages/api.ts";
 import { LEARNING_PROJECT } from "../stages/fixtures.ts";
 import { barText } from "./view.ts";
-import { addSources, citationStore, handleAutopilot, handlePull, modelStore, openModelManager, refreshModel, rememberEndpoint, resetAssistantState, runStore, setStatusChoice, watchModel } from "./api.ts";
+import { addSources, citationStore, handleAutopilot, handlePull, modelStore, onModelChosen, openModelManager, refreshModel, rememberEndpoint, resetAssistantState, runStore, setStatusChoice, watchModel } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
 import { setAssistantBridge } from "./bridge.ts";
 import type { AssistantBridge } from "./bridge.ts";
@@ -290,8 +292,66 @@ describe("the model manager: every state shows its next step", () => {
 
   it("ready: Claude can be chosen, and the choice is saved through core", async () => {
     openManager("ready");
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use Anthropic Claude" })));
+    const claude = screen.getByRole("form", { name: "Anthropic Claude" });
+    await act(async () => fireEvent.click(within(claude).getByRole("button", { name: "Use Claude" })));
     expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "claude" });
+  });
+
+  it("three sections: local models, Claude / Codex, others; no bare 'Use Anthropic Claude' button", () => {
+    openManager("ready");
+    expect(screen.getByRole("region", { name: "Local models" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Claude and Codex" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Others" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Use Anthropic Claude" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Use the local model" })).toBeNull();
+  });
+
+  it("Claude without a key: Use Claude waits for a key, saves it to the keychain first, then chooses Claude", async () => {
+    const keySet = vi.fn(() => Promise.resolve({ has_key: true, source: "keychain" as const }));
+    setSettingsBridge({ keySet } as unknown as SettingsBridge);
+    act(() => {
+      modelStore.set((s) => ({ ...s, status: { ...status("ready"), claude_configured: false }, catalog: parseCatalog(fixture("catalog")), recommend: parseRecommend(fixture("recommend")), managerOpen: true }));
+    });
+    render(<ModelManager />);
+    const claude = screen.getByRole("form", { name: "Anthropic Claude" });
+    const use = within(claude).getByRole("button", { name: "Use Claude" }) as HTMLButtonElement;
+    expect(use.disabled).toBe(true);
+    fireEvent.change(within(claude).getByLabelText("Anthropic API key"), { target: { value: "sk-test" } });
+    await act(async () => fireEvent.click(use));
+    expect(keySet).toHaveBeenCalledWith("sk-test");
+    expect(bridge.use).toHaveBeenCalledWith(ROOT, { provider: "claude" });
+    expect((within(claude).getByLabelText(/API key/) as HTMLInputElement).value).toBe("");
+  });
+
+  it("Codex: the key goes to the keychain for api.openai.com only, then the model is chosen", async () => {
+    openManager("ready");
+    const codex = screen.getByRole("form", { name: "OpenAI Codex" });
+    expect((within(codex).getByRole("button", { name: "Use Codex" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(within(codex).getByLabelText(/Model name/), { target: { value: "my-codex" } });
+    fireEvent.change(within(codex).getByLabelText(/OpenAI API key/), { target: { value: "sk-openai" } });
+    await act(async () => fireEvent.click(within(codex).getByRole("button", { name: "Use Codex" })));
+    expect(bridge.setEndpointKey).toHaveBeenCalledWith("https://api.openai.com/v1", "sk-openai");
+    expect(bridge.use).toHaveBeenLastCalledWith(ROOT, { provider: "local", model: "my-codex", endpoint: "https://api.openai.com/v1", allow_remote: true });
+  });
+
+  it("Use this model also moves the open chat off its own model, so the panel and the chat show the new one", async () => {
+    const setModel = vi.fn(() => Promise.resolve());
+    setAgentBridge({ setModel, status: vi.fn(() => Promise.resolve({ configured: true, source: null, model: "m" })) } as unknown as AgentBridge);
+    const off = onModelChosen(followDefaultModel);
+    act(() => chatTabsStore.set((t) => ({ ...t, tabs: t.tabs.map((x) => (x.id === t.active ? { ...x, choice: { provider: "claude" } } : x)) })));
+    setStatusChoice({ provider: "claude" });
+    act(() => {
+      modelStore.set((s) => ({ ...s, status: { ...status("ready"), provider: "claude", model: "claude-x" }, catalog: parseCatalog(fixture("catalog")), recommend: parseRecommend(fixture("recommend")), managerOpen: true }));
+    });
+    render(<ModelManager />);
+    const row = screen.getByTestId("asst-model-qwen2.5-coder:7b");
+    await act(async () => fireEvent.click(within(row).getByRole("button", { name: "Use this model" })));
+    const t = chatTabsStore.get();
+    expect(t.tabs.find((x) => x.id === t.active)!.choice).toBeNull();
+    expect(setModel).toHaveBeenCalledWith(t.active, null);
+    const calls = (bridge.status as ReturnType<typeof vi.fn>).mock.calls;
+    expect(calls[calls.length - 1]).toEqual([ROOT, null]);
+    off();
   });
 
   it("shows where the models are stored, and Change folder saves the picked folder and says to restart Ollama", async () => {
@@ -430,9 +490,9 @@ describe("use my own endpoint", () => {
       modelStore.set((s) => ({ ...s, status: { ...status("endpoint_not_allowed"), allow_remote: true, ollama: status("ready").local }, catalog: parseCatalog(fixture("catalog")), recommend: parseRecommend(fixture("recommend")), managerOpen: true }));
     });
     render(<ModelManager />);
-    const ollama = screen.getByRole("region", { name: "The local model" });
+    const ollama = screen.getByRole("region", { name: "Local models" });
     expect(ollama.textContent).not.toContain("not on this machine");
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use the local model" })));
+    await act(async () => fireEvent.click(within(screen.getByTestId("asst-model-qwen2.5-coder:7b")).getByRole("button", { name: "Use this model" })));
     expect(bridge.use).toHaveBeenLastCalledWith(ROOT, { provider: "local", model: "qwen2.5-coder:7b", endpoint: "http://127.0.0.1:11434" });
     const recent = screen.getByRole("list", { name: "Your endpoint models" });
     expect(recent.textContent).toContain("old/model");
@@ -458,7 +518,7 @@ describe("use my own endpoint", () => {
   it("without a project the choice is saved app-wide", async () => {
     projectStore.set({ info: null, tree: [], loading: false, error: null });
     openManager("ready");
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use Anthropic Claude" })));
+    await act(async () => fireEvent.click(within(screen.getByRole("form", { name: "Anthropic Claude" })).getByRole("button", { name: "Use Claude" })));
     expect(bridge.use).toHaveBeenCalledWith(null, { provider: "claude" });
   });
 });

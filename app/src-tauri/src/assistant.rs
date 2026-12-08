@@ -222,8 +222,43 @@ pub fn section_for(choice: ModelChoice) -> Result<indie_project::AgentSection, S
 
 /// [`effective_section`] with the app-wide file read from disk.
 pub fn agent_settings(project: Option<&indie_project::AgentSection>) -> AgentSettings {
+    resolve_settings(project, None)
+}
+
+/// The one place the settings that answer are made (status, chat and Autopilot all use it, so
+/// what the panel shows is what answers): the project's or the app-wide `[agent]`, a chat tab's
+/// own model laid over that, and, when no local model is named, the best one already
+/// downloaded, so nobody has to write `local_model` by hand.
+pub fn resolve_settings(
+    project: Option<&indie_project::AgentSection>,
+    own: Option<indie_project::AgentSection>,
+) -> AgentSettings {
     let app = APP_AGENT_FILE.get().and_then(|f| app_agent_section(f));
-    AgentSettings::from_env(effective_section(project, app).as_ref())
+    resolve_with(project, app, own, || {
+        let store = PathBuf::from(StatusEnv::from_process().store().path);
+        let catalog = Catalog::builtin();
+        let rec = indie_model::recommend(&indie_model::probe_hardware(), catalog).tag;
+        pick_downloaded(&store, &rec, catalog)
+    })
+}
+
+/// [`resolve_settings`] with the app-wide section and the downloaded-model lookup passed in.
+fn resolve_with(
+    project: Option<&indie_project::AgentSection>,
+    app: Option<indie_project::AgentSection>,
+    own: Option<indie_project::AgentSection>,
+    downloaded: impl FnOnce() -> String,
+) -> AgentSettings {
+    let base = effective_section(project, app);
+    let section = match own {
+        Some(own) => Some(overlay(base.as_ref(), own)),
+        None => base,
+    };
+    let mut settings = AgentSettings::from_env(section.as_ref());
+    if settings.local.model.trim().is_empty() && settings.local.remote_host().is_none() {
+        settings.local.model = downloaded();
+    }
+    settings
 }
 
 /// The settings that answer for `root` (or for no project), and the file a new choice is saved
@@ -328,11 +363,10 @@ pub async fn model_status(
             .as_deref()
             .filter(|r| !r.trim().is_empty())
             .and_then(|r| indie_project::Project::discover(Path::new(r)).ok());
-        let merged = overlay(
+        settings = resolve_settings(
             project.as_ref().and_then(|p| p.manifest.agent.as_ref()),
-            own,
+            Some(own),
         );
-        settings = AgentSettings::from_env(Some(&merged));
     }
     let env = blocking(|| Ok(StatusEnv::from_process())).await?;
     let local = indie_model::status(&settings.local, &env).await;
@@ -740,10 +774,7 @@ fn prepare_run(
     }
     let budget = Budget::from_section(ws.project.manifest.agent.as_ref());
     let project = ws.project.manifest.agent.as_ref();
-    let settings = match args.choice.clone() {
-        Some(choice) => AgentSettings::from_env(Some(&overlay(project, section_for(choice)?))),
-        None => agent_settings(project),
-    };
+    let settings = resolve_settings(project, args.choice.clone().map(section_for).transpose()?);
     let mut req = Request::new(prompt.map(str::to_string));
     req.repair = args.repair;
     req.approve_all = args.approve_all;

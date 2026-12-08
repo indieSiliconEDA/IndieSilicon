@@ -95,14 +95,15 @@ function TabModel() {
   const recent = useStore(recentEndpointsStore);
   const options: { label: string; choice: ModelChoice | null }[] = [
     { label: "Default model", choice: null },
-    { label: "Anthropic Claude", choice: { provider: "claude" } },
+    // Claude is offered once its key is saved (in the model picker); without one it cannot answer.
+    ...(ms?.claude_configured ? [{ label: "Anthropic Claude", choice: { provider: "claude" } as ModelChoice }] : []),
     ...(ms ? here(ms).models : []).map((m) => ({ label: `${m} (local)`, choice: { provider: "local" as const, model: m } })),
     ...recent.map((r) => ({ label: `${r.model} (${cloudHost(r.endpoint) ?? r.endpoint})`, choice: { provider: "local" as const, model: r.model, endpoint: r.endpoint, allow_remote: r.allow_remote } })),
   ];
   const host = ms ? cloudHost(ms.local.base_url) : null;
   const configured: ModelChoice | null = ms && host && ms.local.configured_model ? { provider: "local", model: ms.local.configured_model, endpoint: ms.local.base_url, allow_remote: true } : null;
   if (configured && !options.some((o) => keyOf(o.choice) === keyOf(configured))) options.push({ label: `${configured.model} (${host})`, choice: configured });
-  if (!options.some((o) => keyOf(o.choice) === keyOf(choice))) options.push({ label: choice?.model ?? "Custom", choice });
+  if (!options.some((o) => keyOf(o.choice) === keyOf(choice))) options.push({ label: choice?.provider === "claude" ? "Anthropic Claude" : (choice?.model ?? "Custom"), choice });
   return (
     <div className="agent-tabmodel">
       <select id="agent-tab-model" aria-label="Model for this chat" title="Model for this chat" value={keyOf(choice)} onChange={(e) => void setTabModel(options.find((o) => keyOf(o.choice) === e.target.value)?.choice ?? null)}>

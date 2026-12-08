@@ -557,7 +557,23 @@ describe("chat tabs", () => {
     expect(Array.from(picker.options).some((o) => /this computer/.test(o.textContent ?? ""))).toBe(false);
   });
 
+  it("Anthropic Claude is in the chat's model list only once its key is saved", () => {
+    const st = (n: string) => parseModelStatus(modelFixtures[`../assistant/fixtures/status_${n}.json`]);
+    act(() => modelStore.set((s) => ({ ...s, status: { ...st("ready"), claude_configured: false } })));
+    try {
+      render(<AgentPanel />);
+      const labels = () => Array.from((screen.getByLabelText("Model for this chat") as HTMLSelectElement).options).map((o) => o.textContent);
+      expect(labels()).not.toContain("Anthropic Claude");
+      act(() => modelStore.set((s) => ({ ...s, status: { ...st("ready"), claude_configured: true } })));
+      expect(labels()).toContain("Anthropic Claude");
+    } finally {
+      act(() => modelStore.set((s) => ({ ...s, status: null })));
+    }
+  });
+
   it("each tab is its own conversation with its own model; background events wait in their tab", async () => {
+    const st = (n: string) => parseModelStatus(modelFixtures[`../assistant/fixtures/status_${n}.json`]);
+    act(() => modelStore.set((s) => ({ ...s, status: st("ready") })));
     render(<AgentPanel />);
     emit(1, { type: "text_delta", text: "first tab" });
     fireEvent.click(screen.getByRole("button", { name: "New chat tab" }));

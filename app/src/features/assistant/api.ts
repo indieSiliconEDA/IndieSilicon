@@ -173,10 +173,10 @@ export async function openLink(url: string): Promise<void> {
   }
 }
 
-const chosen = new Set<() => void>();
+const chosen = new Set<() => void | Promise<void>>();
 
-/** Called after the person saved a model choice (the AI panel re-reads which model answers and whether it can). */
-export function onModelChosen(cb: () => void): () => void {
+/** Called after the person saved a model choice (the current chat follows it, the AI panel re-reads which model answers). */
+export function onModelChosen(cb: () => void | Promise<void>): () => void {
   chosen.add(cb);
   return () => chosen.delete(cb);
 }
@@ -227,8 +227,9 @@ export async function chooseModel(choice: ModelChoice): Promise<boolean> {
     // No project, or a project without its own provider: the choice is saved app-wide.
     await assistantBridge.use(getProjectRoot(), choice);
     modelStore.set((s) => ({ ...s, choiceError: null }));
+    // First the chat drops its own model (or the status would still describe that one), then re-read.
+    await Promise.all([...chosen].map((cb) => cb()));
     await refreshModel();
-    for (const cb of [...chosen]) cb();
     return true;
   } catch (e) {
     modelStore.set((s) => ({ ...s, choiceError: message(e) }));

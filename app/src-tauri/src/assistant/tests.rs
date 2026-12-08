@@ -812,3 +812,53 @@ fn closing_the_window_cancels_the_run_and_the_download() {
         .unwrap();
     rt.block_on(async { pull.notified().await });
 }
+
+#[test]
+fn a_chat_with_its_own_model_still_sees_the_default_local_model() {
+    use indie_project::{AgentProvider, AgentSection};
+    // The app-wide choice names the local model; this chat picked Claude for itself.
+    let app = AgentSection {
+        provider: Some(AgentProvider::Local),
+        local_model: Some("qwen2.5-coder:3b".into()),
+        ..Default::default()
+    };
+    let claude = AgentSection {
+        provider: Some(AgentProvider::Claude),
+        ..Default::default()
+    };
+    let s = resolve_with(None, Some(app.clone()), Some(claude), || unreachable!());
+    assert_eq!(s.provider, AgentProvider::Claude);
+    assert_eq!(
+        s.local.model, "qwen2.5-coder:3b",
+        "the panel's local section keeps the default"
+    );
+    // No tab model: the app-wide choice answers.
+    let s = resolve_with(None, Some(app), None, || unreachable!());
+    assert_eq!(s.provider, AgentProvider::Local);
+    assert_eq!(s.active_model(), "qwen2.5-coder:3b");
+}
+
+#[test]
+fn no_local_model_named_takes_a_downloaded_one() {
+    use indie_project::{AgentProvider, AgentSection};
+    let local = AgentSection {
+        provider: Some(AgentProvider::Local),
+        ..Default::default()
+    };
+    let s = resolve_with(None, Some(local), None, || "qwen2.5-coder:7b".into());
+    assert_eq!(s.active_model(), "qwen2.5-coder:7b");
+    let s = resolve_with(None, None, None, || "qwen2.5-coder:7b".into());
+    assert_eq!(
+        s.local.model, "qwen2.5-coder:7b",
+        "nothing configured at all"
+    );
+    // A remote endpoint never gets a local model name made up for it.
+    let remote = AgentSection {
+        provider: Some(AgentProvider::Local),
+        local_base_url: Some("https://integrate.api.nvidia.com/v1".into()),
+        allow_remote: Some(true),
+        ..Default::default()
+    };
+    let s = resolve_with(None, Some(remote), None, || unreachable!());
+    assert_eq!(s.local.model, "");
+}
