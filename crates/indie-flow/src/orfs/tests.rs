@@ -68,6 +68,28 @@ fn config_mk_has_the_derived_variables_and_the_passthrough_wins() {
 }
 
 #[test]
+fn a_project_relative_sdc_file_becomes_its_linux_path() {
+    let root = std::env::temp_dir().join("orfs-cfg");
+    let mut cfg = cfg_in(&root);
+    cfg.engine_config
+        .insert("SDC_FILE".into(), json!("constraints/fifo.sdc"));
+    let mk = orfs_config_mk(&cfg, &handle(&root), "/s.sdc").unwrap();
+    assert!(
+        mk.contains("export SDC_FILE = /work/constraints/fifo.sdc\n"),
+        "{mk}"
+    );
+    assert_eq!(mk.matches("SDC_FILE").count(), 1, "{mk}");
+    // A Linux path is kept; a file outside the project is refused.
+    cfg.engine_config
+        .insert("SDC_FILE".into(), json!("/opt/x.sdc"));
+    let mk = orfs_config_mk(&cfg, &handle(&root), "/s.sdc").unwrap();
+    assert!(mk.contains("export SDC_FILE = /opt/x.sdc\n"), "{mk}");
+    cfg.engine_config
+        .insert("SDC_FILE".into(), json!("../elsewhere.sdc"));
+    assert!(orfs_config_mk(&cfg, &handle(&root), "/s.sdc").is_err());
+}
+
+#[test]
 fn config_mk_defaults_the_utilisation_unless_a_die_area_is_given() {
     let root = std::env::temp_dir().join("orfs-cfg");
     let mut cfg = cfg_in(&root);

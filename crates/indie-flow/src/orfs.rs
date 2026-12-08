@@ -218,7 +218,13 @@ pub fn orfs_config_mk(cfg: &FlowConfig, wd: &WorkdirHandle, sdc: &str) -> Result
         if !valid_var_name(k) {
             bail!("[flow.config] {k:?} is not a make variable name");
         }
-        let value = make_value(k, v)?;
+        let value = match v {
+            // A project-relative (or Windows) SDC path becomes the Linux path, like the sources.
+            Value::String(s) if k == "SDC_FILE" && !s.starts_with('/') => {
+                make_value(k, &Value::String(linux(&wd.host_root.join(s))?))?
+            }
+            _ => make_value(k, v)?,
+        };
         match vars.iter_mut().find(|(name, _)| name == k) {
             Some(slot) => slot.1 = value,
             None => vars.push((k.clone(), value)),

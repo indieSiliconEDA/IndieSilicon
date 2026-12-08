@@ -59,6 +59,11 @@ tool = "auto"              # verilator if available, else icarus
 a type for each. `indie flow vars --set FP_CORE_UTIL=40` edits the file and keeps your
 comments.
 
+`[constraints]` describes one clock. A design with more clocks, such as an asynchronous FIFO,
+needs its own SDC file. With the `orfs` engine, set `SDC_FILE = "constraints/top.sdc"` in
+`[flow.config]`: a path relative to the project works, and indie gives the flow its Linux
+path. With `librelane`, set `PNR_SDC_FILE` and `SIGNOFF_SDC_FILE` to `"dir::constraints/top.sdc"`.
+
 ## Source of truth
 
 Because the project is plain text, it works with git. There is no hidden state. Run folders
