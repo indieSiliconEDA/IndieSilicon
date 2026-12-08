@@ -107,6 +107,14 @@ export async function saveFile(key: string): Promise<void> {
   const snap = buf.capture?.();
   const text = snap?.text ?? buf.savedText;
   if (text === buf.savedText && !tabsStore.get().dirty[tabIdFor(key)]) return;
+  // Changed on disk since it was opened or saved here (the terminal, another program): writing
+  // now would silently undo that change, so the save stops and says so.
+  const disk = await api.readFile(buf.path).catch(() => null);
+  if (disk !== null && disk !== buf.savedText && disk !== text) {
+    const why = `${baseName(buf.path)} was changed outside the editor (for example in the terminal) after you opened it, so it was not saved over that change. Copy your edits, close the tab without saving, open the file again and paste them back.`;
+    editorErrorStore.set(why);
+    throw new Error(why);
+  }
   try {
     await api.writeFile(buf.path, text);
   } catch (e) {
@@ -118,6 +126,27 @@ export async function saveFile(key: string): Promise<void> {
   if (!snap) setTabDirty(tabIdFor(key), false);
   editorErrorStore.set(null);
   void afterSave(buf.path);
+}
+
+/**
+ * Brings open files up to date with the disk (the terminal or another program changed them).
+ * A tab without unsaved edits takes the new text; one with unsaved edits is left alone and the
+ * editor says so (its save would refuse to overwrite, see `saveFile`). Returns the changed keys.
+ */
+export async function syncWithDisk(replace: (buf: FileBuffer, text: string) => void): Promise<string[]> {
+  const changed: string[] = [];
+  for (const buf of allBuffers()) {
+    const disk = await api.readFile(buf.path).catch(() => null);
+    if (disk === null || disk === buf.savedText || buffers.get(buf.key) !== buf) continue;
+    changed.push(buf.key);
+    if (tabsStore.get().dirty[tabIdFor(buf.key)]) {
+      editorErrorStore.set(`${baseName(buf.path)} was changed outside the editor (for example in the terminal) while you have unsaved edits here.`);
+      continue;
+    }
+    replace(buf, disk);
+    buf.savedText = disk;
+  }
+  return changed;
 }
 
 /** Saves every dirty file. Rejects on the first failure. */

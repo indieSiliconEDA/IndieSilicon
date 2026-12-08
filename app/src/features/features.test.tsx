@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { tabsStore } from "../core/tabs.ts";
 import { setApi } from "../ipc/index.ts";
 import type { IndieApi, RunRecord } from "../ipc/index.ts";
-import { getBuffer, openFile, resetEditorState, revealStore, saveFile, tabIdFor } from "./editor/api.ts";
+import { editorErrorStore, getBuffer, openFile, resetEditorState, revealStore, saveFile, syncWithDisk, tabIdFor } from "./editor/api.ts";
+import { checkManifest, onManifestChanged, resetManifestWatch } from "./project/manifestWatch.ts";
 import { ProblemsPanel } from "./problems/ProblemsPanel.tsx";
 import { collectProblems } from "./problems/api.ts";
 import { projectStore } from "./project/api.ts";
@@ -213,5 +214,86 @@ describe("editor api", () => {
     await saveFile(key);
     expect(api.writeFile).toHaveBeenCalledWith("C:/proj/rtl/counter.v", "module counter; // edited\n");
     expect(committed).toBe(true);
+  });
+});
+
+// The terminal and the app work on the same files: neither may silently undo the other.
+describe("files changed in the terminal while open in the app", () => {
+  const key = "c:/proj/rtl/counter.v";
+  const ORIGINAL = "module counter;\nendmodule\n";
+  const FROM_TERMINAL = "module counter; // indie fmt\nendmodule\n";
+
+  function diskApi() {
+    let disk = ORIGINAL;
+    const api = fakeApi({
+      readFile: vi.fn(() => Promise.resolve(disk)),
+      writeFile: vi.fn((_p: string, t: string) => {
+        disk = t;
+        return Promise.resolve();
+      }),
+    });
+    return { api, setDisk: (t: string) => void (disk = t), disk: () => disk };
+  }
+
+  it("a tab without unsaved edits takes the new text from disk", async () => {
+    const d = diskApi();
+    setApi(d.api);
+    await openFile("rtl/counter.v");
+    d.setDisk(FROM_TERMINAL);
+    const replaced: string[] = [];
+    expect(await syncWithDisk((_b, t) => void replaced.push(t))).toEqual([key]);
+    expect(replaced).toEqual([FROM_TERMINAL]);
+    expect(getBuffer(key)!.savedText).toBe(FROM_TERMINAL);
+    // Nothing changed since: nothing to do.
+    expect(await syncWithDisk(() => void replaced.push("again"))).toEqual([]);
+    expect(replaced).toHaveLength(1);
+  });
+
+  it("a tab with unsaved edits is not replaced, and its save does not overwrite the terminal's change", async () => {
+    const d = diskApi();
+    setApi(d.api);
+    await openFile("rtl/counter.v");
+    getBuffer(key)!.capture = () => ({ text: "module counter; // typed here\nendmodule\n", commit: () => undefined });
+    tabsStore.set((s) => ({ ...s, dirty: { [tabIdFor(key)]: true } }));
+    d.setDisk(FROM_TERMINAL);
+    const replaced: string[] = [];
+    await syncWithDisk((_b, t) => void replaced.push(t));
+    expect(replaced).toEqual([]);
+    expect(editorErrorStore.get()).toMatch(/changed outside the editor/);
+    await expect(saveFile(key)).rejects.toThrow(/not saved over that change/);
+    expect(d.api.writeFile).not.toHaveBeenCalled();
+    expect(d.disk()).toBe(FROM_TERMINAL);
+  });
+
+  it("a save is still written when the disk is what the editor last read", async () => {
+    const d = diskApi();
+    setApi(d.api);
+    await openFile("rtl/counter.v");
+    getBuffer(key)!.capture = () => ({ text: FROM_TERMINAL, commit: () => undefined });
+    tabsStore.set((s) => ({ ...s, dirty: { [tabIdFor(key)]: true } }));
+    await saveFile(key);
+    expect(d.disk()).toBe(FROM_TERMINAL);
+  });
+
+  it("indie.toml changed by the terminal reloads the project and tells every listener; the first read only remembers it", async () => {
+    let toml = '[project]\nname = "counter"\n';
+    const api = fakeApi({
+      readFile: vi.fn(() => Promise.resolve(toml)),
+      openProject: vi.fn(() => Promise.resolve({ name: "counter", root: ROOT, top: "counter", backends: [] })),
+      projectTree: vi.fn(() => Promise.resolve([])),
+    });
+    setApi(api);
+    resetManifestWatch();
+    const heard = vi.fn();
+    const off = onManifestChanged(heard);
+    expect(await checkManifest()).toBe(false);
+    expect(await checkManifest()).toBe(false);
+    expect(heard).not.toHaveBeenCalled();
+    toml += '\n[pdk]\nname = "gf180mcuD"\n';
+    expect(await checkManifest()).toBe(true);
+    expect(api.openProject).toHaveBeenCalledWith(ROOT);
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(await checkManifest()).toBe(false);
+    off();
   });
 });

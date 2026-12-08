@@ -1,7 +1,8 @@
 import { registerFeature } from "../../core/registry.ts";
 import { inTauri } from "../../ipc/index.ts";
 import { useProjectRoot } from "../project/api.ts";
-import { FLOW_TAB_KIND, cancelFlow, openFlow, runFlow, startFlowEvents } from "./api.ts";
+import { onManifestChanged } from "../project/manifestWatch.ts";
+import { FLOW_TAB_KIND, cancelFlow, flowStore, loadFlow, openFlow, runFlow, startFlowEvents } from "./api.ts";
 import { FlowTab } from "./FlowTab.tsx";
 import { icons } from "../../ui/index.ts";
 import { TasksView } from "../workspaces/synth-impl-analyze/TasksPanel.tsx";
@@ -31,6 +32,12 @@ registerFeature({
   init() {
     // Without Tauri (a plain browser, jsdom) there is no backend to stream from.
     if (!inTauri()) return;
-    return startFlowEvents();
+    const offEvents = startFlowEvents();
+    // indie.toml changed outside the app ([pdk], flow variables): read the steps again, not during a run.
+    const offManifest = onManifestChanged(() => (flowStore.get().run ? undefined : loadFlow()));
+    return () => {
+      offEvents();
+      offManifest();
+    };
   },
 });

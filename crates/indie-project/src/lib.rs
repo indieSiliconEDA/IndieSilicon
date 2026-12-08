@@ -148,6 +148,30 @@ impl Project {
     }
 }
 
+/// Parses indie.toml text, for editors that check a change before writing it.
+pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
+    toml::from_str(text).map_err(|e| e.to_string())
+}
+
+/// Writes a small file (indie.toml) so that a reader at the same moment, such as the app while
+/// `indie` runs in a terminal, sees the old text or the new one, never half of it: a temporary
+/// file next to it, then a rename. The temporary name carries the process id, so the app and the
+/// CLI never share one. When the rename is refused (Windows, the file held open without delete
+/// sharing) it falls back to a plain write.
+pub fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let tmp = path.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
+    std::fs::write(&tmp, text)?;
+    if std::fs::rename(&tmp, path).is_err() {
+        let _ = std::fs::remove_file(&tmp);
+        std::fs::write(path, text)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -156,6 +180,23 @@ mod tests {
         let p = dir.join(rel);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(p, text).unwrap();
+    }
+
+    #[test]
+    fn write_atomic_replaces_the_file_and_leaves_no_temporary() {
+        let tmp = tempfile::tempdir().unwrap();
+        let p = tmp.path().join(MANIFEST_FILE);
+        write_atomic(&p, "[project]\nname = \"a\"\n").unwrap();
+        write_atomic(&p, "[project]\nname = \"b\"\n").unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&p).unwrap(),
+            "[project]\nname = \"b\"\n"
+        );
+        let names: Vec<_> = std::fs::read_dir(tmp.path())
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert_eq!(names, [MANIFEST_FILE], "no temporary file left behind");
     }
 
     #[test]

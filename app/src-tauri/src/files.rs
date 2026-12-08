@@ -137,6 +137,14 @@ pub fn write_file(root: &Path, path: &str, contents: &str) -> Result<()> {
     if full.is_dir() {
         bail!("{path} is a directory");
     }
+    // indie.toml is read by the CLI and the app at any moment: never leave it half written.
+    if full
+        .file_name()
+        .is_some_and(|n| n == indie_project::MANIFEST_FILE)
+    {
+        return indie_project::write_atomic(&full, contents)
+            .with_context(|| format!("writing {path}"));
+    }
     std::fs::write(&full, contents).with_context(|| format!("writing {path}"))
 }
 
@@ -293,7 +301,7 @@ pub fn set_top(root: &Path, path: &str, role: &str, module: Option<&str>) -> Res
     let out = doc.to_string();
     toml::from_str::<indie_project::Manifest>(&out)
         .context("the change would make indie.toml invalid")?;
-    std::fs::write(&manifest, out).context("writing indie.toml")?;
+    indie_project::write_atomic(&manifest, &out).context("writing indie.toml")?;
     Ok(module)
 }
 

@@ -65,7 +65,8 @@ fn write_agent_values(manifest: &Path, keys: Vec<(&str, toml_edit::Value)>) -> R
     let text = std::fs::read_to_string(manifest)
         .with_context(|| format!("reading {}", manifest.display()))?;
     let out = set_agent_values(&text, keys)?;
-    std::fs::write(manifest, out).with_context(|| format!("writing {}", manifest.display()))
+    indie_project::write_atomic(manifest, &out)
+        .with_context(|| format!("writing {}", manifest.display()))
 }
 
 /// `indie model use`: point the project at an own endpoint and model name. The endpoint must be on

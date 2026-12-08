@@ -6,6 +6,7 @@ import { registerFeature } from "../../core/registry.ts";
 import { inTauri } from "../../ipc/index.ts";
 import { icons } from "../../ui/index.ts";
 import { projectStore } from "../project/api.ts";
+import { onManifestChanged } from "../project/manifestWatch.ts";
 import "./assistant.css";
 import { AUTOPILOT_TAB_KIND, autostartModel, handleAutopilot, handlePull, openAutopilot, openModelManager, refreshModel, watchModel } from "./api.ts";
 import { AutopilotPanel } from "./AutopilotPanel.tsx";
@@ -35,7 +36,10 @@ registerFeature({
     });
     void refreshModel().then(autostartModel);
     const unwatch = watchModel();
+    // `indie model use` in the terminal (or a hand edit) changed [agent]: show the model that answers now.
+    const offManifest = onManifestChanged(() => refreshModel(true));
     return () => {
+      offManifest();
       unwatch();
       off();
       void pull.then((u) => u());
