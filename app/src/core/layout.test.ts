@@ -49,6 +49,16 @@ describe("layout v2", () => {
     expect(saved.layouts.design.bottomOpen).toBe(designBottom);
     act(() => toggleBottom()); // put it back
   });
+
+  it("a stage never opens the AI assistant on its own: the right panel stays as the user left it", () => {
+    act(() => setStage("analyze"));
+    act(() => layoutStore.set((s) => ({ ...s, rightActivity: "agent" }))); // opened once on Analyze
+    act(() => setStage("implement"));
+    expect(layoutStore.get().rightActivity).toBe("agent");
+    act(() => layoutStore.set((s) => ({ ...s, rightActivity: null }))); // closed on Implement
+    act(() => setStage("analyze"));
+    expect(layoutStore.get().rightActivity).toBeNull();
+  });
 });
 
 describe("dock tab ids renamed by U4", () => {

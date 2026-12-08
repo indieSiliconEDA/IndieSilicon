@@ -125,14 +125,16 @@ export function useStage(): Stage {
   return useStore(stageStore);
 }
 
-/** Switches the stage and restores the layout that stage had. */
+/** Switches the stage and restores the layout that stage had. The right panel (AI assistant) stays as it
+ * is: a stage never opens it on its own. */
 export function setStage(next: Stage): void {
   const from = stageStore.get();
   if (next === from) return;
-  parked[from] = layoutStore.get();
+  const current = layoutStore.get();
+  parked[from] = current;
   switching = true;
   stageStore.set(next);
-  layoutStore.set(parked[next]);
+  layoutStore.set({ ...parked[next], rightActivity: current.rightActivity });
   switching = false;
   persist();
 }

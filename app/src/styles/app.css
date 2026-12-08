@@ -203,6 +203,12 @@ h3 {
   overflow: hidden;
 }
 
+/* A view that is only an empty state takes the whole width, so the message is centred. */
+.sidebar > .ui-empty {
+  flex: 1;
+  min-width: 0;
+}
+
 .sidebar-body {
   flex: 1;
   min-width: 0;
