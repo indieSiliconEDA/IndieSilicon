@@ -46,7 +46,6 @@ interface ChatTabs {
 
 const FIRST_TAB = "main";
 export const chatTabsStore = createStore<ChatTabs>({ tabs: [{ id: FIRST_TAB, choice: null }], active: FIRST_TAB, saved: {} });
-let nextTab = 2;
 
 const activeTab = (): string => chatTabsStore.get().active;
 
@@ -54,49 +53,6 @@ export function useChatTabs(): ChatTabs {
   return useStore(chatTabsStore);
 }
 
-/** Shows tab `id`, keeping the current one's conversation and draft. */
-export function switchTab(id: string): void {
-  const t = chatTabsStore.get();
-  if (id === t.active || !t.tabs.some((x) => x.id === id)) return;
-  const keep = { state: agentStore.get(), draft: draftStore.get() };
-  const next = t.saved[id];
-  const status = agentStore.get().status;
-  const saved = { ...t.saved, [t.active]: keep };
-  delete saved[id];
-  chatTabsStore.set({ ...t, active: id, saved });
-  agentStore.set(next?.state ?? { ...initialState(), status });
-  draftStore.set(next?.draft ?? "");
-  setStatusChoice(t.tabs.find((x) => x.id === id)?.choice ?? null);
-  void refreshStatus();
-}
-
-/** Opens a new chat tab with the same model as the current one. */
-export function newTab(): void {
-  const t = chatTabsStore.get();
-  const choice = t.tabs.find((x) => x.id === t.active)?.choice ?? null;
-  const id = `chat-${nextTab++}`;
-  chatTabsStore.set({ ...t, tabs: [...t.tabs, { id, choice }] });
-  if (choice) void agentBridge.setModel(id, choice).catch(() => undefined);
-  switchTab(id);
-}
-
-/** Closes a tab (stops its answer). The last tab is never closed; it starts over instead. */
-export async function closeTab(id: string): Promise<void> {
-  const t = chatTabsStore.get();
-  if (t.tabs.length === 1) return resetChat();
-  const i = t.tabs.findIndex((x) => x.id === id);
-  if (i < 0) return;
-  if (id === t.active) switchTab((t.tabs[i + 1] ?? t.tabs[i - 1])!.id);
-  const after = chatTabsStore.get();
-  const saved = { ...after.saved };
-  delete saved[id];
-  chatTabsStore.set({ ...after, tabs: after.tabs.filter((x) => x.id !== id), saved });
-  try {
-    await agentBridge.close(id);
-  } catch {
-    // Already gone in Rust.
-  }
-}
 
 /** Sets the current tab's model (null: the project's or the app-wide choice). */
 export async function setTabModel(choice: ModelChoice | null): Promise<void> {
@@ -153,27 +109,18 @@ export function showChatHistory(open: boolean): void {
   if (open) void refreshChatHistory();
 }
 
-/** Continues a saved chat: in this tab when it is empty, else in a new tab. A chat already open
- * in a tab is shown there instead (two tabs must not write one file). */
+/** Continues a saved chat in place of the current one (which stays in the history). Refused while
+ * an answer is still coming. */
 export async function openSavedChat(id: string): Promise<void> {
   const root = getProjectRoot();
   if (!root) return;
-  const t = chatTabsStore.get();
-  const cur = agentStore.get();
-  const here = cur.items.length === 0 && !cur.busy;
-  const session = here ? t.active : `chat-${nextTab++}`;
+  if (agentStore.get().busy) {
+    chatHistoryStore.set((h) => ({ ...h, error: "The assistant is still answering: stop it first." }));
+    return;
+  }
   try {
-    const r = await agentBridge.openChat(root, session, id);
-    if (r.kind === "already_open") {
-      if (t.tabs.some((x) => x.id === r.session)) switchTab(r.session);
-    } else {
-      const items = itemsFromMessages(r.chat.messages);
-      if (!here) {
-        chatTabsStore.set((s) => ({ ...s, tabs: [...s.tabs, { id: session, choice: null }] }));
-        switchTab(session);
-      }
-      agentStore.set((s) => ({ ...s, items }));
-    }
+    const r = await agentBridge.openChat(root, activeTab(), id);
+    if (r.kind === "opened") agentStore.set((s) => ({ ...s, items: itemsFromMessages(r.chat.messages) }));
     chatHistoryStore.set((h) => ({ ...h, open: false }));
   } catch (e) {
     chatHistoryStore.set((h) => ({ ...h, error: message(e) }));
@@ -413,6 +360,5 @@ export function resetAgentState(): void {
   agentStore.set(initialState());
   draftStore.set("");
   chatTabsStore.set({ tabs: [{ id: FIRST_TAB, choice: null }], active: FIRST_TAB, saved: {} });
-  nextTab = 2;
   chatHistoryStore.set({ open: false, list: null, error: null });
 }

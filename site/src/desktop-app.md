@@ -85,10 +85,10 @@ one you have downloaded; you never have to edit `local_model` by hand.
 API keys go to the OS keychain (one per host), and the page can never read them back. See
 [the agent and MCP security model](concepts/agent-security.md).
 
-### Chat tabs
+### The chat
 
-The AI panel has tabs. Each tab is its own conversation with its own model: Claude in one, a local model in
-another. A tab in the background keeps answering. Code blocks in answers have a **Copy** button.
+The AI panel holds one conversation. The list next to **Send** picks the model for it; **Clear** starts a new one,
+and **Chat history** reopens an earlier one in its place. Code blocks in answers have a **Copy** button.
 
 ### Chat history
 
@@ -133,7 +133,7 @@ do next. See [Autopilot](concepts/autopilot.md) and [Local assistant setup](loca
 
 You can also start a run from the assistant chat: type `/autopilot` followed by what to build (type `/` and press
 **Tab** to complete the command). The text goes to
-Autopilot, not to the chat, and the run uses the chat tab's model. Only a message that starts with `/autopilot` does
+Autopilot, not to the chat, and the run uses the chat's model. Only a message that starts with `/autopilot` does
 this; everything else is a normal chat question.
 
 ## The terminal and the app together

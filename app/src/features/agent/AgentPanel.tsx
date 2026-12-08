@@ -11,7 +11,7 @@ import { SourcesUsed } from "../assistant/Sources.tsx";
 import { Notice } from "../panel/Notice.tsx";
 import { useProblems } from "../problems/api.ts";
 import { useProjectRoot } from "../project/api.ts";
-import { closeTab, deleteSavedChat, newTab, openSavedChat, refreshChatHistory, setTabModel, showChatHistory, switchTab, useChatHistory, useChatTabs } from "./api.ts";
+import { deleteSavedChat, openSavedChat, refreshChatHistory, setTabModel, showChatHistory, useChatHistory, useChatTabs } from "./api.ts";
 import { draftStore, slashSuggestion, explainProblem, explainRun, refreshStatus, resetChat, sendDraft, sendMessage, stopTurn, useAgent, useDraft, useFailedRun } from "./api.ts";
 import type { ChatItem } from "./chat.ts";
 import { EditCard } from "./EditCard.tsx";
@@ -56,32 +56,6 @@ export function NoKeyState() {
         <Button onClick={() => void refreshStatus()}>Check again</Button>
       </div>
     </div>
-  );
-}
-
-const tabNumber = (id: string): string => (id === "main" ? "1" : (id.split("-")[1] ?? id));
-
-/** The chat tabs: each is its own conversation, and may use its own model. */
-function ChatTabs() {
-  const { tabs, active } = useChatTabs();
-  return (
-    <nav className="agent-tabs" aria-label="Chats">
-      {tabs.map((t) => (
-        <span key={t.id} className="agent-tab" data-active={t.id === active ? "true" : undefined}>
-          <button type="button" className="agent-tab__btn" aria-current={t.id === active ? "page" : undefined} onClick={() => switchTab(t.id)}>
-            Chat {tabNumber(t.id)}
-          </button>
-          {tabs.length > 1 && (
-            <Button variant="icon" label={`Close chat ${tabNumber(t.id)}`} onClick={() => void closeTab(t.id)}>
-              <icons.X size={12} aria-hidden="true" />
-            </Button>
-          )}
-        </span>
-      ))}
-      <Button variant="icon" label="New chat tab" onClick={newTab}>
-        <icons.Plus size={14} aria-hidden="true" />
-      </Button>
-    </nav>
   );
 }
 
@@ -370,7 +344,6 @@ export function AgentPanel() {
 
   return (
     <div className="pv pf agent">
-      <ChatTabs />
       <div className="pv__head">
         <h2 className="pv__title" title={status?.model}>
           AI assistant

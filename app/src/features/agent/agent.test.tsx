@@ -42,7 +42,6 @@ import {
   sendMessage,
   chatTabsStore,
   slashSuggestion,
-  switchTab,
 } from "./api.ts";
 
 // Monaco cannot run in jsdom. The diff view is replaced by a stub that shows both sides.
@@ -401,21 +400,24 @@ describe("saved chats (ADR-019)", () => {
     expect(chatTabsStore.get().tabs).toHaveLength(1);
   });
 
-  it("a chat is opened in a new tab when this one has messages, and an open chat is not opened twice", async () => {
-    agentStore.set((s) => ({ ...s, items: [{ kind: "user", id: "u0", text: "busy here" }] }));
+  it("one chat, no numbered tabs: a saved chat replaces the current one, but not while it is answering", async () => {
+    agentStore.set((s) => ({ ...s, items: [{ kind: "user", id: "u0", text: "earlier question" }] }));
     render(<AgentPanel />);
+    expect(screen.queryByRole("navigation", { name: "Chats" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "New chat tab" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Chat history" }));
     await act(async () => fireEvent.click(await screen.findByRole("button", { name: /^Why does sim fail\?/ })));
-    expect(bridge.openChat).toHaveBeenCalledWith(ROOT, "chat-2", "chat-1765000000000-ab12");
-    expect(chatTabsStore.get()).toMatchObject({ active: "chat-2" });
-    expect(chatTabsStore.get().tabs).toHaveLength(2);
+    expect(bridge.openChat).toHaveBeenCalledWith(ROOT, "main", "chat-1765000000000-ab12");
+    expect(screen.queryByText("earlier question")).toBeNull();
+    expect(screen.getByText("The counter steps by 2.")).toBeTruthy();
+    expect(chatTabsStore.get().tabs).toHaveLength(1);
 
-    act(() => switchTab("main"));
-    vi.mocked(bridge.openChat).mockResolvedValueOnce({ kind: "already_open", session: "chat-2" });
+    vi.mocked(bridge.openChat).mockClear();
+    act(() => agentStore.set((s) => ({ ...s, busy: true })));
     fireEvent.click(screen.getByRole("button", { name: "Chat history" }));
     await act(async () => fireEvent.click(await screen.findByRole("button", { name: /^Why does sim fail\?/ })));
-    expect(chatTabsStore.get()).toMatchObject({ active: "chat-2" });
-    expect(chatTabsStore.get().tabs).toHaveLength(2);
+    expect(bridge.openChat).not.toHaveBeenCalled();
+    expect(screen.getByText(/still answering/)).toBeTruthy();
   });
 
   it("deleting a chat asks first, then removes it", async () => {
@@ -553,16 +555,15 @@ describe("the panel", () => {
   });
 });
 
-describe("chat tabs", () => {
-  it("tabs come first, then the assistant header; the model picker sits by Send and lists this computer and saved online models", async () => {
+describe("the chat's model", () => {
+  it("the panel starts with the assistant header (no chat tabs); the model picker sits by Send and lists this computer and saved online models", async () => {
     const st = (n: string) => parseModelStatus(modelFixtures[`../assistant/fixtures/status_${n}.json`]);
     rememberEndpoint({ endpoint: "https://integrate.api.nvidia.com/v1", model: "new/model", allow_remote: true });
     act(() => modelStore.set((s) => ({ ...s, status: { ...st("endpoint_not_allowed"), allow_remote: true, ollama: st("ready").local } })));
     try {
       const { container } = render(<AgentPanel />);
-      const tabs = screen.getByRole("button", { name: "Chat 1" });
-      const title = screen.getByRole("heading", { name: /AI assistant/ });
-      expect(tabs.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(container.querySelector(".agent")?.firstElementChild?.classList.contains("pv__head")).toBe(true);
+      expect(screen.queryByRole("button", { name: /^Chat \d/ })).toBeNull();
       const picker = screen.getByLabelText("Model for this chat") as HTMLSelectElement;
       expect(container.querySelector(".agent-composer__bar")?.contains(picker)).toBe(true);
       const labels = Array.from(picker.options).map((o) => o.textContent);
@@ -581,7 +582,6 @@ describe("chat tabs", () => {
     const statusFn = vi.fn(() => Promise.resolve({ configured: true, source: null, model: "m" } as never));
     void statusFn;
     render(<AgentPanel />);
-    fireEvent.click(screen.getByRole("button", { name: "New chat tab" }));
     const picker = screen.getByLabelText("Model for this chat") as HTMLSelectElement;
     expect(Array.from(picker.options).some((o) => /this computer/.test(o.textContent ?? ""))).toBe(false);
   });
@@ -598,28 +598,6 @@ describe("chat tabs", () => {
     } finally {
       act(() => modelStore.set((s) => ({ ...s, status: null })));
     }
-  });
-
-  it("each tab is its own conversation with its own model; background events wait in their tab", async () => {
-    const st = (n: string) => parseModelStatus(modelFixtures[`../assistant/fixtures/status_${n}.json`]);
-    act(() => modelStore.set((s) => ({ ...s, status: st("ready") })));
-    render(<AgentPanel />);
-    emit(1, { type: "text_delta", text: "first tab" });
-    fireEvent.click(screen.getByRole("button", { name: "New chat tab" }));
-    expect(agentStore.get().items).toEqual([]);
-    fireEvent.change(screen.getByLabelText("Model for this chat"), { target: { value: "claude" } });
-    await waitFor(() => expect(bridge.setModel).toHaveBeenCalledWith("chat-2", { provider: "claude" }));
-
-    // The first tab keeps answering in the background.
-    act(() => handleAgentPayload({ ...at(1, { type: "text_delta", text: " more" }), session: "main" }));
-    expect(agentStore.get().items).toEqual([]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Chat 1" }));
-    const text = JSON.stringify(agentStore.get().items);
-    expect(text).toContain("first tab more");
-    fireEvent.click(screen.getByRole("button", { name: "Close chat 2" }));
-    await waitFor(() => expect(bridge.close).toHaveBeenCalledWith("chat-2"));
-    expect(screen.queryByRole("button", { name: "Chat 2" })).toBeNull();
   });
 });
 
