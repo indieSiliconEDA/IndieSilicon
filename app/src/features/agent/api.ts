@@ -262,6 +262,12 @@ export async function resetChat(): Promise<void> {
   }
 }
 
+/** A new, empty chat on the page: the history list closes, the current chat stays saved in it. */
+export function startNewChat(): Promise<void> {
+  showChatHistory(false);
+  return resetChat();
+}
+
 /** Opens the panel and sends `text`; without a configured key it is left in the message box. */
 export async function askAgent(text: string): Promise<void> {
   showActivity("right", ACTIVITY_ID);

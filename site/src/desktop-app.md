@@ -87,7 +87,7 @@ API keys go to the OS keychain (one per host), and the page can never read them 
 
 ### The chat
 
-The AI panel holds one conversation. The list next to **Send** picks the model for it; **Clear** starts a new one,
+The AI panel holds one conversation. The list next to **Send** picks the model for it; **New chat** starts a new, empty one,
 and **Chat history** reopens an earlier one in its place. Code blocks in answers have a **Copy** button.
 
 ### Chat history
@@ -96,7 +96,7 @@ Every chat is saved in the project, in `.indie/chats/`, after each answer. That 
 chats are not committed. The history button (the clock next to **Model**) lists them, newest first. Click one to
 continue it: it opens in the current tab when that tab is empty, otherwise in a new tab, and the model remembers the
 whole conversation. Past edit proposals show as finished tool calls, not as something to apply again. The bin icon
-deletes a chat, after asking. **Clear** starts a new chat; the old one stays in the history. On the command line:
+deletes a chat, after asking. **New chat** starts a new, empty chat (and closes the history); the old one stays in the history. On the command line:
 `indie chats`, `indie chats show <id>`, `indie chats delete <id>`.
 
 ### Which model answers

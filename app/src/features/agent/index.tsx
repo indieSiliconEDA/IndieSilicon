@@ -3,7 +3,7 @@ import { registerFeature } from "../../core/registry.ts";
 import { inTauri } from "../../ipc/index.ts";
 import { projectStore } from "../project/api.ts";
 import "./agent.css";
-import { ACTIVITY_ID, askAgent, failedRun, explainRun, followDefaultModel, handleAgentPayload, refreshStatus, resetChat, stopTurn } from "./api.ts";
+import { ACTIVITY_ID, askAgent, failedRun, explainRun, followDefaultModel, handleAgentPayload, refreshStatus, resetChat, startNewChat, stopTurn } from "./api.ts";
 import { agentBridge } from "./bridge.ts";
 import { AgentPanel } from "./AgentPanel.tsx";
 import { DIFF_TAB_KIND, DiffTab } from "./EditCard.tsx";
@@ -19,7 +19,7 @@ registerFeature({
   tabViews: [{ kind: DIFF_TAB_KIND, component: DiffTab }],
   commands: [
     { id: "agent.open", title: "Open the AI assistant", run: () => showActivity("right", ACTIVITY_ID) },
-    { id: "agent.newChat", title: "AI assistant: new chat", run: () => resetChat() },
+    { id: "agent.newChat", title: "AI assistant: new chat", run: () => startNewChat() },
     { id: "agent.stop", title: "AI assistant: stop", run: () => stopTurn() },
     {
       id: "agent.explainFailure",

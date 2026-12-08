@@ -12,7 +12,7 @@ import { Notice } from "../panel/Notice.tsx";
 import { useProblems } from "../problems/api.ts";
 import { useProjectRoot } from "../project/api.ts";
 import { deleteSavedChat, openSavedChat, refreshChatHistory, setTabModel, showChatHistory, useChatHistory, useChatTabs } from "./api.ts";
-import { draftStore, slashSuggestion, explainProblem, explainRun, refreshStatus, resetChat, sendDraft, sendMessage, stopTurn, useAgent, useDraft, useFailedRun } from "./api.ts";
+import { draftStore, slashSuggestion, explainProblem, explainRun, refreshStatus, sendDraft, startNewChat, sendMessage, stopTurn, useAgent, useDraft, useFailedRun } from "./api.ts";
 import type { ChatItem } from "./chat.ts";
 import { EditCard } from "./EditCard.tsx";
 import { Markdown } from "./markdown.tsx";
@@ -353,8 +353,9 @@ export function AgentPanel() {
         <Button variant="icon" label="Chat history" aria-pressed={historyOpen} onClick={() => showChatHistory(!historyOpen)}>
           <icons.History size={16} aria-hidden="true" />
         </Button>
-        <Button variant="ghost" disabled={!hasItems && !busy} onClick={() => void resetChat()} title="Stop the answer and clear this chat's messages">
-          Clear
+        <Button variant="ghost" disabled={!hasItems && !busy && !historyOpen} onClick={() => void startNewChat()} title="Start a new, empty chat (this one stays in the chat history)">
+          <icons.Plus size={14} aria-hidden="true" />
+          New chat
         </Button>
       </div>
       <ModelStatusLine />

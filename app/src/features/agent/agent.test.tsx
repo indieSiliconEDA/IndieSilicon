@@ -420,6 +420,18 @@ describe("saved chats (ADR-019)", () => {
     expect(screen.getByText(/still answering/)).toBeTruthy();
   });
 
+  it("New chat from the history list gives an empty chat, not the list", async () => {
+    agentStore.set((s) => ({ ...s, items: [{ kind: "user", id: "u0", text: "earlier question" }] }));
+    render(<AgentPanel />);
+    fireEvent.click(screen.getByRole("button", { name: "Chat history" }));
+    expect(await screen.findByTestId("chat-history")).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "New chat" })));
+    expect(screen.queryByTestId("chat-history")).toBeNull();
+    expect(bridge.reset).toHaveBeenCalledWith("main");
+    expect(agentStore.get().items).toEqual([]);
+    expect(screen.queryByText("earlier question")).toBeNull();
+  });
+
   it("deleting a chat asks first, then removes it", async () => {
     render(<AgentPanel />);
     fireEvent.click(screen.getByRole("button", { name: "Chat history" }));
