@@ -269,6 +269,10 @@ const AXE_ONLY = [
   ["signoff-fail", async () => { await showReport("report_fail"); await stage("analyze"); await cmd("signoff.open"); }],
   ["palette-no-match", async () => { await run(`${U}.dialogs.openDialog("palette")`); await run(`(() => { const i = document.querySelector(".palette__input"); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "zzzzqq"); i.dispatchEvent(new Event("input", { bubbles: true })); })()`); }],
   ["dialog-about", async () => run(`${U}.dialogs.openDialog("about")`)],
+  // File > User Manual, each of its three pages.
+  ["manual-app", async () => cmd("help.manual")],
+  ["manual-commands", async () => { await cmd("help.manual"); await run(`[...document.querySelectorAll('.manual [role="tab"]')][1].click()`); }],
+  ["manual-cli", async () => { await cmd("help.manual"); await run(`[...document.querySelectorAll('.manual [role="tab"]')][2].click()`); }],
   // First-run wizard: the check step, the WSL2 step (restart explained), the engine step with an error, the PDK step.
   ["wizard-check", async () => { await run(`${U}.wizard({}, { engine: { current: null, previous: null } })`); await cmd("onboarding.open"); }],
   ["wizard-wsl", async () => { await run(`${U}.wizard({ check: { status: "done", message: null }, tools: { status: "done", message: null } }, { wsl: "not_installed", engine: { current: null, previous: null } })`); await cmd("onboarding.open"); }],
@@ -353,7 +357,9 @@ try {
   for (const theme of ["dark", "light"]) {
     await run(`${U}.theme.setThemePref("${theme}")`);
     // The empty terminal is left out of the baseline (size); axe still visits it.
-    const screens = mode === "axe" ? [...SCREENS, ...AXE_ONLY, ...Q4] : mode === "q4" ? Q4 : SCREENS.filter(([n]) => !n.includes("terminal"));
+    const only = arg("only", null); // q4 --only <prefix>: capture any listed screen, e.g. manual-
+    const screens =
+      mode === "axe" ? [...SCREENS, ...AXE_ONLY, ...Q4] : mode === "q4" ? (only ? [...SCREENS, ...AXE_ONLY, ...Q4].filter(([n]) => n.startsWith(only)) : Q4) : SCREENS.filter(([n]) => !n.includes("terminal"));
     for (const [name, open] of screens) {
       await closeAll();
       await open();

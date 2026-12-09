@@ -1,0 +1,12 @@
+/* User manual tab: one readable column; the Markdown styles come from ../agent/markdown.css. */
+
+.manual {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--space-3) var(--space-4);
+  color: var(--fg);
+}
+.manual .md {
+  max-width: 960px;
+}

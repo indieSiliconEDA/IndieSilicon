@@ -12,6 +12,8 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
     host: host || false,
+    // The User Manual bundles pages of the docs site (../site).
+    fs: { allow: ['..'] },
     watch: {
       // Don't watch src-tauri, it has its own dev-server reload via cargo.
       ignored: ['**/src-tauri/**'],
