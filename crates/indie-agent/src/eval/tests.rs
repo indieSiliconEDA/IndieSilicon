@@ -273,8 +273,8 @@ fn every_reference_design_passes_its_golden_testbench_and_a_mutant_does_not() {
     }
 }
 
-/// An author that writes a fixed RTL file, standing in for a model.
-struct Writes(String);
+/// An author that writes a fixed RTL file (top module, text), standing in for a model.
+struct Writes(&'static str, String);
 
 impl Author for Writes {
     fn author(
@@ -283,11 +283,24 @@ impl Author for Writes {
         _: &CancelToken,
         _: &mut dyn FnMut(indie_core::autopilot::ModelActivity),
     ) -> Result<ModelReply, AuthorError> {
-        let top = task.prompt.split('`').nth(1).unwrap_or("top").to_string();
-        let edit = make_edit(&task.root, &format!("rtl/{top}.v"), &self.0, "eval test")
-            .map_err(|e| AuthorError::Failed(e.to_string()))?;
+        // the autopilot takes a design only with its tb/tb_<top>.v; the eval scores rtl/ alone
+        let top = self.0;
+        let tb = format!(
+            "module tb_{top};
+  initial $finish;
+endmodule
+"
+        );
+        let edits = [
+            (format!("rtl/{top}.v"), self.1.as_str()),
+            (format!("tb/tb_{top}.v"), &tb),
+        ]
+        .into_iter()
+        .map(|(path, text)| make_edit(&task.root, &path, text, "eval test"))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| AuthorError::Failed(e.to_string()))?;
         Ok(ModelReply {
-            edits: vec![edit],
+            edits,
             note: "wrote the reference".into(),
             ..Default::default()
         })
@@ -309,12 +322,11 @@ fn a_try_scores_the_rtl_the_author_wrote_with_the_golden_testbench() {
         &def,
         1,
         &opts,
-        &mut Writes(reference("counter_en")),
+        &mut Writes("counter", reference("counter_en")),
         ("scripted", "reference"),
         &CancelToken::new(),
     );
-    // the author wrote RTL but no testbench, so the autopilot's own sim step cannot pass;
-    // the golden score is independent of that and must pass
+    // the author's testbench checks nothing; the golden score is independent of it and must pass
     assert!(t.sim.as_ref().is_some_and(|s| s.ok), "{t:#?}");
     assert!(t.lint.as_ref().is_some_and(|s| s.ok), "{t:#?}");
     assert_eq!(t.files, ["rtl/counter.v"]);
