@@ -1,5 +1,8 @@
 # Brand assets
 
+**Motto: "Chip design for everyone."** It is set in `make_assets.py` (`MOTTO`) and appears on `og-image.png` and
+`youtube-banner.png`. Positioning and the claims it must not make: `docs/adr/023-positioning-chip-design-for-everyone.md`.
+
 The logo is three EUV rays falling on a die on a silicon wafer. `logo-original.png` is the artwork as drawn
 (white lines on black). Everything else is generated from it by `make_assets.py`, which redraws the artwork as
 vectors from measurements of the original (so it scales and can take any colour).
@@ -17,7 +20,8 @@ vectors from measurements of the original (so it scales and can take any colour)
 Colours: teal `#5eead4`, wafer grey `#a9b5bd`, die white `#e6edf1`, background `#0b0f12`. Fonts: Inter (wordmark),
 JetBrains Mono (taglines), both OFL.
 
-Rebuild: `python brand/make_assets.py` (needs Pillow and Microsoft Edge; set `INDIE_FONT_DIR` if `app/node_modules` is elsewhere).
+Rebuild: `python brand/make_assets.py` (needs Microsoft Edge; set `INDIE_FONT_DIR` if `app/node_modules` is elsewhere).
+`--social-only` redraws just `og-image.png` and `youtube-banner.png` (after changing the motto, also copy `og-image.png` to `website/public/`).
 App icons: `cd app && npx tauri icon ../brand/icon-1024.png -o src-tauri/icons`, then replace `32x32.png`, `Square30x30Logo.png`,
 `Square44x44Logo.png` and the small frames of `icon.ico` with the bold renders (see the git history of this folder for the exact
 commands; `make_assets.write_ico` writes the ico). The in-app mark is `app/src/ui/Logo.tsx` (same drawing, theme colours).

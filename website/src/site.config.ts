@@ -41,8 +41,8 @@ export type SiteConfig = {
 
 export const siteConfig: SiteConfig = {
   name: "IndieSilicon",
-  tagline: "Open-source chip design from RTL to GDS.",
-  siteUrl: "",
+  tagline: "Chip design for everyone.",
+  siteUrl: "https://indiesilicon.netlify.app",
   repo: "indieSiliconEDA/IndieSilicon",
   version: "0.1.0",
   downloads: [

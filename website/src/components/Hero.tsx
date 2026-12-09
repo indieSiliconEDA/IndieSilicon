@@ -67,11 +67,11 @@ export function Hero({ theme }: { theme: Theme }) {
             </p>
           </div>
           <h1 id="hero-title" className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-            AI Enhanced Chip Design from RTL to GDS, with open tools.
+            Chip design for everyone.
           </h1>
           <Verbs />
           <p className="lead">
-            IndieSilicon runs Yosys, Verilator, OpenROAD, KLayout and the other open EDA tools from one project file, one CLI and a desktop app. A local AI model can be set up inside the app to guide you through each step, and it only gets a list of allowed tools and needs your approval for every file write. Eight PDKs are included, from sky130 to learning-only 2 nm kits.
+            Anyone who wants to design a chip can start here, with no licence, no account and no chip-design background. You write Verilog and IndieSilicon takes it from RTL to a GDS layout with Yosys, Verilator, OpenROAD, KLayout and the other open EDA tools, from one project file, a desktop app or the CLI. An AI model, local or cloud and opt-in, can be set up inside the app to guide you through each step, and it only gets a list of allowed tools and needs your approval for every file write. Eight PDKs are included, from sky130 to learning-only 2 nm kits.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#download" className="btn btn-primary">

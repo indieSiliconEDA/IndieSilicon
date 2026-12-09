@@ -1,5 +1,8 @@
 # IndieSilicon
 
+**Chip design for everyone.** IndieSilicon is for anyone who wants to design a chip. You do not
+need a licence, an account or a chip-design background to start.
+
 IndieSilicon is a tool for designing small chips with open-source software. You write
 Verilog or SystemVerilog. IndieSilicon runs the open tools that simulate it, turn it into
 gates, place and route it, and check the layout. You can do all of it from one command-line

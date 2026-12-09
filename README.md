@@ -2,11 +2,18 @@
 
 # IndieSilicon
 
-Open-source chip design from RTL to GDS, developer first. IndieSilicon drives the open
-EDA toolchain (Icarus, Verilator, Yosys, SymbiYosys, OpenROAD, KLayout, ...) through one
-project file, one CLI, a desktop app, and a built-in AI agent.
+**Chip design for everyone.**
 
-> **Status:** 0.1.0 preview. Simulation, formal, synthesis, the RTL-to-GDS flow, signoff checks, a shuttle
+Anyone who wants to design a chip can do it with IndieSilicon. You write Verilog (the code
+that describes a chip) and it takes you from that text file to a finished layout (GDS) with free,
+open tools, on your own laptop. No licence, no account, and you do not need to be a chip engineer
+to start: a staged desktop app, a built-in AI guide and learning PDKs to practise on show you the
+way. The `indie` CLI, CI and MCP are there when you want to script it.
+
+Under the hood it drives the open EDA toolchain (Icarus, Verilator, Yosys, SymbiYosys,
+OpenROAD, KLayout, ...) through one project file, one CLI, a desktop app, and an AI agent.
+
+> **Status:** 0.1.0. Simulation, formal, synthesis, the RTL-to-GDS flow, signoff checks, a shuttle
 > package builder, the desktop app, the AI assistant (Claude, local models through Ollama, or any
 > OpenAI-compatible server), Autopilot and MCP are built. On Windows the installer and one-click setup
 > (tools, the engine in WSL2, PDKs) work; the installer is not signed yet (see

@@ -16,7 +16,7 @@ use crate::output::Printer;
 #[command(
     name = "indie",
     version,
-    about = "Open-source chip design, from RTL to GDS"
+    about = "Chip design for everyone: open-source design from RTL to GDS"
 )]
 struct Cli {
     /// Run as if started in this directory.

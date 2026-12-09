@@ -1,11 +1,19 @@
 # IndieSilicon
 
-**The VLSI suite for every engineer.**
+**Chip design for everyone.**
 
-IndieSilicon is a free, open-source chip design environment. You write Verilog or SystemVerilog,
-and IndieSilicon takes it all the way from RTL to a finished layout (GDS): lint, simulation,
-formal proofs, synthesis, place and route, signoff checks and a shuttle package. It runs on your
-own laptop, with open tools, and Windows is a first-class platform.
+Anyone who wants to design chips can do it with IndieSilicon: students, self-taught makers, FPGA
+hobbyists, software developers who are curious, researchers and small teams. It is a free,
+open-source chip design environment. You write Verilog or SystemVerilog (RTL, the code that
+describes a chip), and IndieSilicon takes it all the way to a finished layout (GDS): lint,
+simulation, formal proofs, synthesis, place and route, signoff checks and a shuttle package. It
+runs on your own laptop, with open tools, and Windows is a first-class platform.
+
+What "everyone" means: nothing blocks you on cost (free, no account) or on hardware (a laptop is
+enough), and you do not have to know the tools first (one project, a staged app, an AI guide and
+learning PDKs). It is a promise of access, not of outcomes. Only the Fab PDKs, a clean signoff and
+a passed shuttle precheck lead to a chip you could submit; see
+[ADR 023](adr/023-positioning-chip-design-for-everyone.md).
 
 It does not reinvent the EDA tools. It drives the proven open ones (Icarus Verilog, Verilator,
 cocotb, Yosys, SymbiYosys, EQY, OpenROAD, LibreLane, OpenROAD-flow-scripts, KLayout, Magic,

@@ -101,6 +101,7 @@ export const localAiSteps = [
 ] as const;
 
 export const faq = [
+  { q: "Who is it for?", a: "Anyone who wants to design a chip: students, makers, FPGA hobbyists, curious software developers, researchers and small teams. You need no licence, no account and no chip-design background to start. If you know a little programming, the desktop app, the tutorials and the AI assistant take you from a first simulation to a layout. \"For everyone\" is about access, not outcomes: it does not mean every design can be manufactured." },
   { q: "Is it really free?", a: "Yes. IndieSilicon is Apache-2.0 and everything the CLI does is free. There is no paid tier on this page and no account. The tools it drives have their own licences and run as separate programs." },
   { q: "Does it work on Windows?", a: "Yes, and Windows is the first target. Simulation and synthesis run natively with the tools that indie setup installs. Place and route needs Linux tools, so it runs in WSL2 or Docker. indie doctor shows what was found. Only the Windows setup was tested end to end; the Linux and macOS tool bundles are pinned by hash but were not run." },
   { q: "Which PDKs can I tape out with?", a: "Only the Fab PDKs: sky130, gf180mcuD and ihp-sg13g2 (icsprout55 is experimental). Even there, a chip is ready only when indie signoff is clean and the shuttle precheck has passed. The Learning PDKs (asap7, nangate45, gt2n, osu025) are predictive, not manufacturable. You can run the full flow on them to learn, but the app shows no tapeout button for them and indie tapeout refuses them." },

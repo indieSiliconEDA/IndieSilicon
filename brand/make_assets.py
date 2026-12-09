@@ -95,21 +95,25 @@ def wordmark(px, tag=None, tagpx=None):
     )
 
 
-def write_pngs():
-    # App icon master (transparent corners) and per-size bold renders.
-    shot(tile(1024, 0.09, MEDIUM), ROOT / "icon-1024.png", 1024, 1024, transparent=True)
-    for s in (16, 24, 32, 48):
-        shot(tile(s, 0.04, BOLD, radius=0.18), ROOT / f"icon-bold-{s}.png", s, s, transparent=True)
-    shot(tile(64, 0.06, MEDIUM, radius=0.2), ROOT / "icon-medium-64.png", 64, 64, transparent=True)
-    # YouTube avatar (800 px, shown as a circle: keep the art inside the middle 80 percent).
-    shot(tile(800, 0.17, MEDIUM, radius=0), ROOT / "youtube-avatar.png", 800, 800)
+MOTTO = "Chip design for everyone."  # the product's positioning line; keep in step with docs/adr/023
+
+
+def write_pngs(social_only=False):
+    if not social_only:
+        # App icon master (transparent corners) and per-size bold renders.
+        shot(tile(1024, 0.09, MEDIUM), ROOT / "icon-1024.png", 1024, 1024, transparent=True)
+        for s in (16, 24, 32, 48):
+            shot(tile(s, 0.04, BOLD, radius=0.18), ROOT / f"icon-bold-{s}.png", s, s, transparent=True)
+        shot(tile(64, 0.06, MEDIUM, radius=0.2), ROOT / "icon-medium-64.png", 64, 64, transparent=True)
+        # YouTube avatar (800 px, shown as a circle: keep the art inside the middle 80 percent).
+        shot(tile(800, 0.17, MEDIUM, radius=0), ROOT / "youtube-avatar.png", 800, 800)
     # Open Graph / GitHub social preview, 1200 x 630.
     og = (
         f"<style>{font_css()}body{{margin:0}}</style>"
         f'<body><div style="width:1200px;height:630px;background:radial-gradient(900px 500px at 25% 40%,#0f2a29 0%,{BG} 70%);'
         'display:flex;align-items:center;gap:56px;padding:0 90px;box-sizing:border-box">'
         + svg(mark("o", TEAL, GREY, WHITE, **MEDIUM), ' width="420" height="420"')
-        + wordmark(86, "Open-source chip design, RTL to layout.", 21) + "</div></body>"
+        + wordmark(86, MOTTO, 25) + "</div></body>"
     )
     shot(og, ROOT / "og-image.png", 1200, 630)
     # YouTube channel banner 2560 x 1440 (the safe area is the centre 1546 x 423).
@@ -118,7 +122,7 @@ def write_pngs():
         f'<body><div style="width:2560px;height:1440px;background:radial-gradient(1400px 800px at 50% 50%,#0f2a29 0%,{BG} 70%);'
         'display:flex;align-items:center;justify-content:center;gap:48px">'
         + svg(mark("b", TEAL, GREY, WHITE, **MEDIUM), ' width="400" height="400"')
-        + wordmark(112, "The VLSI suite for every engineer.", 30) + "</div></body>"
+        + wordmark(112, MOTTO, 34) + "</div></body>"
     )
     shot(bn, ROOT / "youtube-banner.png", 2560, 1440)
 
@@ -138,5 +142,5 @@ def write_ico(path: Path, frames):
 if __name__ == "__main__":
     write_svgs()
     if "--svg-only" not in sys.argv:
-        write_pngs()
+        write_pngs(social_only="--social-only" in sys.argv)
     print("done")

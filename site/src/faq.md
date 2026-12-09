@@ -1,5 +1,14 @@
 # FAQ
 
+## Who is IndieSilicon for?
+
+Anyone who wants to design a chip: students, makers, FPGA hobbyists, software developers who are
+curious, researchers and small teams. You do not need a chip-design background. If you know a
+little programming, the desktop app and the [tutorials](tutorials/01-first-simulation.md) take you
+from a first simulation to a layout, and the AI assistant can explain each step. "For everyone"
+is about access: it costs nothing and runs on a laptop. It does not mean every design can be
+manufactured. See "What is a PDK, and which one should I pick?" below.
+
 ## Do I need to pay for anything?
 
 No for IndieSilicon and the tools it runs: they are open source. The AI assistant is optional. With

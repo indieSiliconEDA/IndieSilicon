@@ -24,6 +24,7 @@ export function ShellDialogs() {
         <p className="about-logo">
           <Logo size={160} title="IndieSilicon logo" />
         </p>
+        <p>Chip design for everyone.</p>
         <p>An open-source chip design environment that drives Yosys, Icarus, Verilator, OpenROAD and KLayout.</p>
         <p>Documentation is in the docs/ folder of the repository.</p>
       </Dialog>
