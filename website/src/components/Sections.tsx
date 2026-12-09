@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Bot, ChevronDown, ChartLine, Circle, Cpu, Crosshair, FileCog, FlaskConical, Layers, MonitorCog, PenLine, Plug, ShieldCheck, SquareTerminal, Workflow } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { facts, faq, features, localAiSteps, pdks, shots, stages, tools } from "../content.ts";
+import { facts, faq, features, localAiSteps, pdks, shots, stages } from "../content.ts";
 import { useReducedMotion } from "../lib/theme.ts";
 import type { Theme } from "../lib/theme.ts";
 import { Terminal } from "./Terminal.tsx";
@@ -74,10 +74,10 @@ export function Replay() {
   return (
     <section className="section" aria-labelledby="replay-title">
       <div className="wrap">
-        <SectionHead id="replay-title" eyebrow="In the terminal" title="Real output, including the failure." lead="Every command takes --json and keeps its log in runs/. This replay is a shortened copy of real runs. It ends with NOT READY on purpose: a flow that finishes is not the same as a chip that is ready." />
+        <SectionHead id="replay-title" eyebrow="In the terminal" title="Real output, including the failure." lead="A shortened replay of real runs. It ends with NOT READY on purpose: a finished flow is not a ready chip." />
         <Terminal />
         <p className="mt-3 text-sm text-subtle">
-          Shortened from the tutorials, run on 1 December 2026: a counter with Icarus and Verilator, then the gcd design on sky130 (the flow took 3 min 41 s). Lines marked ... were left out; no number was changed or added.
+          From the tutorials, run on 1 December 2026. Lines marked ... were left out; no number was changed.
         </p>
       </div>
     </section>
@@ -88,7 +88,7 @@ export function Stages() {
   return (
     <section id="pipeline" className="section" aria-labelledby="pipeline-title" style={{ background: "var(--surface-1)" }}>
       <div className="wrap">
-        <SectionHead id="pipeline-title" eyebrow="Pipeline" title="Five stages, and a gate at the end of each." lead="The app's stage bar and the CLI follow the same order. Each stage shows the state of its last run." />
+        <SectionHead id="pipeline-title" eyebrow="Pipeline" title="Five stages, and a gate at the end of each." lead="The app and the CLI follow the same order." />
         <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-5">
           {stages.map((s) => {
             const Icon = icon(s.icon);
@@ -117,7 +117,7 @@ export function Features() {
   return (
     <section id="features" className="section" aria-labelledby="features-title">
       <div className="wrap">
-        <SectionHead id="features-title" eyebrow="Features" title="One tool around the tools you already know." lead="It wraps the existing open tools and reimplements none of them. What it adds is the glue." />
+        <SectionHead id="features-title" eyebrow="Features" title="One tool around the tools you already know." lead="It adds the glue around the open tools." />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => {
             const Icon = icon(f.icon);
@@ -130,14 +130,6 @@ export function Features() {
             );
           })}
         </div>
-        <p className="mt-8 text-sm text-muted">Wraps:</p>
-        <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
-          {tools.map((t) => (
-            <li key={t} className="chip">
-              {t}
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
@@ -151,7 +143,7 @@ export function LocalAi() {
           id="local-ai-title"
           eyebrow="AI that runs here"
           title="A local AI model that guides you through the flow."
-          lead="Set up a model on your own machine from inside the app. It explains the tools, answers questions about your project with sources, and can draft small blocks and run the checks. Your design never leaves your computer."
+          lead="Set up a model on your own machine from inside the app. Your design never leaves your computer."
         />
         <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-4">
           {localAiSteps.map((s, i) => (
@@ -164,13 +156,13 @@ export function LocalAi() {
         </ol>
         <ul className="m-0 mt-8 grid list-none gap-3 p-0 text-sm text-muted md:grid-cols-3">
           <li className="box !p-4">
-            <strong className="text-fg">You download it, not us.</strong> No model is bundled in the installer. The app shows each model's licence and size first.
+            <strong className="text-fg">You download it, not us.</strong> No model is bundled.
           </li>
           <li className="box !p-4">
-            <strong className="text-fg">Every write needs your approval.</strong> The assistant has no shell and a fixed list of tools. It proposes files; you read the diff and decide.
+            <strong className="text-fg">You approve every write.</strong> No shell, a fixed list of tools.
           </li>
           <li className="box !p-4">
-            <strong className="text-fg">Honest about its limits.</strong> Small models make mistakes. The app tells you which model is answering, and results are checked by the real simulator, not by the model.
+            <strong className="text-fg">Checked by real tools.</strong> The simulator judges the result, not the model.
           </li>
         </ul>
       </div>
@@ -198,13 +190,13 @@ export function Pdks() {
           id="pdks-title"
           eyebrow="PDKs"
           title="Eight process kits, split by what they are for."
-          lead="Fab PDKs are real processes you can send to a shuttle once signoff is clean. Learning PDKs let you run the whole flow on newer or older nodes, but they are predictive: the app shows no tapeout option for them."
+          lead="Fab PDKs are real processes you can send to a shuttle. Learning PDKs are predictive: run the whole flow, but no tapeout."
         />
         <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-subtle">Fab PDKs: real processes</h3>
         <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">{fab.map(card)}</ul>
         <h3 className="mb-3 mt-10 text-sm font-semibold uppercase tracking-wider text-subtle">Learning PDKs: predictive, not manufacturable</h3>
         <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">{learning.map(card)}</ul>
-        <p className="mt-6 text-sm text-muted">icsprout55 is marked experimental. A chip is ready only when the signoff report says so and the shuttle precheck has passed.</p>
+        <p className="mt-6 text-sm text-muted">A chip is ready only when signoff is clean and the shuttle precheck has passed.</p>
       </div>
     </section>
   );
@@ -227,7 +219,7 @@ export function Gallery({ theme }: { theme: Theme }) {
   return (
     <section id="gallery" className="section" aria-labelledby="gallery-title" style={{ background: "var(--surface-1)" }}>
       <div className="wrap">
-        <SectionHead id="gallery-title" eyebrow="The app" title="A workspace built around the pipeline." lead="Screenshots of the running desktop app in both themes, with a real project. The simulation and synthesis were run for these pictures; the Analyze page reads a stored sample run, as its caption says." />
+        <SectionHead id="gallery-title" eyebrow="The app" title="A workspace built around the pipeline." lead="The running desktop app with a real project." />
         <div role="tablist" aria-label="App screenshots" className="mb-4 flex flex-wrap gap-2" onKeyDown={onKey}>
           {shots.map((x, n) => (
             <button
@@ -267,14 +259,14 @@ export function Open() {
           <h2 id="open-title" className="h2">
             Apache-2.0. Everything the CLI does is free.
           </h2>
-          <p className="lead">There is no price list on this page and no account to make. Read the code, run it offline, change it. The tools it drives keep their own licences and run as separate programs.</p>
+          <p className="lead">No price list, no account. Read the code, run it offline, change it.</p>
         </div>
         <div className="box">
           <h3 className="m-0 text-base font-semibold">What it cannot do</h3>
           <ul className="mb-0 mt-3 list-disc space-y-2 pl-5 text-sm text-muted">
             <li>Open PDKs are 130 nm and 180 nm class. This is not a path to advanced nodes.</li>
             <li>No UVM and no full SVA support.</li>
-            <li>The Windows installer is not code-signed, and Linux and macOS tool bundles are less tested than Windows.</li>
+            <li>Linux and macOS are less tested than Windows.</li>
             <li>Small local AI models make many mistakes when they write RTL. Read what you approve.</li>
           </ul>
         </div>
@@ -308,7 +300,7 @@ export function Faq({ tapeoutProven }: { tapeoutProven: boolean }) {
               </h3>
               <div id={`${uid}-a${n}`} role="region" aria-labelledby={`${uid}-q${n}`} hidden={open !== n} className="px-5 pb-4 text-sm text-muted">
                 <p className="m-0">{f.a}</p>
-                {tapeoutProven && n === 2 && <p className="mb-0 mt-3">The project owner has taped out a chip made with IndieSilicon; see the repository for the build story.</p>}
+                {tapeoutProven && f.q.startsWith("Which PDKs") && <p className="mb-0 mt-3">The project owner has taped out a chip made with IndieSilicon; see the repository for the build story.</p>}
               </div>
             </div>
           ))}

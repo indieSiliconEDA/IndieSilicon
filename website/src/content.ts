@@ -37,26 +37,27 @@ export const terminalScript: Line[] = [
 ];
 
 export const stages = [
-  { n: 1, name: "Design", icon: "PenLine", gets: "Write and organise RTL: files, an editor with a language server, hierarchy, live lint markers, and the clock and PDK in indie.toml.", gate: "indie lint reports no errors." },
-  { n: 2, name: "Verify", icon: "FlaskConical", gets: "Lint, simulation (Icarus or Verilator), cocotb tests, waveforms, coverage, formal proofs with SymbiYosys, gate-level simulation.", gate: "The testbench prints PASS and the formal proofs hold." },
-  { n: 3, name: "Synthesize", icon: "Cpu", gets: "Yosys synthesis, a schematic viewer, cell and area statistics, pre-layout timing, and the PDK manager.", gate: "Synthesis succeeds and indie equiv shows the netlist matches the RTL." },
-  { n: 4, name: "Implement", icon: "Layers", gets: "RTL to layout with LibreLane or OpenROAD-flow-scripts: a flow graph, a config editor, a KLayout layout viewer and run history.", gate: "The flow's own checks pass: DRC, LVS, setup and hold timing." },
-  { n: 5, name: "Analyze", icon: "LineChart", gets: "Timing per corner, power, area, a signoff dashboard, reports, run diff, and a shuttle package for Fab PDKs.", gate: "indie signoff --require-ready exits 1 unless the run is clean on a Fab PDK." },
+  { n: 1, name: "Design", icon: "PenLine", gets: "Write RTL with an editor, a language server, live lint and the design hierarchy.", gate: "indie lint reports no errors." },
+  { n: 2, name: "Verify", icon: "FlaskConical", gets: "Simulate with Icarus or Verilator, run cocotb tests, view waveforms, prove properties with SymbiYosys.", gate: "The testbench prints PASS and the proofs hold." },
+  { n: 3, name: "Synthesize", icon: "Cpu", gets: "Yosys synthesis, a schematic viewer, cell and area statistics.", gate: "indie equiv shows the netlist matches the RTL." },
+  { n: 4, name: "Implement", icon: "Layers", gets: "RTL to layout with LibreLane or OpenROAD-flow-scripts, viewed in KLayout.", gate: "DRC, LVS and timing pass." },
+  { n: 5, name: "Analyze", icon: "LineChart", gets: "Timing per corner, power, area, signoff and a shuttle package.", gate: "indie signoff --require-ready passes on a Fab PDK." },
 ] as const;
 
 export const features = [
-  { icon: "FileCog", title: "One project file", body: "indie.toml holds sources, PDK, clock and flow settings. indie setup installs one pinned OSS CAD Suite release and checks its SHA-256." },
-  { icon: "MonitorCog", title: "Windows first", body: "Tools run natively, inside WSL2 or in Docker. indie doctor shows which tool was found on which backend." },
-  { icon: "Crosshair", title: "Cross-probing", body: "Move between the editor, waveform, schematic and layout from a signal, a net or a violation." },
-  { icon: "Workflow", title: "Flow graph and run history", body: "Every run is an immutable folder with its log and run.json. indie runs diff compares two runs." },
-  { icon: "ShieldCheck", title: "Signoff and a hard gate", body: "A signoff dashboard over the reports. There is no flag that skips the gate, and Learning PDKs are never marked ready." },
-  { icon: "Bot", title: "An assistant on a leash", body: "21 allowlisted tools, no shell, no path outside the project, and every file write is a proposal you approve. Use Claude or another cloud model with your own key, or a local model that runs on your machine." },
-  { icon: "Plug", title: "MCP server", body: "indie mcp serves the same tools to Claude Code and other MCP clients, under the same limits." },
-  { icon: "Terminal", title: "Everything is a command", body: "Each operation is a CLI command with --json. The desktop app calls the same operations; it adds no logic of its own." },
+  { icon: "FileCog", title: "One project file", body: "indie.toml holds sources, PDK, clock and flow settings. Tool versions are pinned." },
+  { icon: "MonitorCog", title: "Windows first", body: "Tools run natively, in WSL2 or in Docker. indie doctor shows what was found." },
+  { icon: "Crosshair", title: "Cross-probing", body: "Jump between code, waveform, schematic and layout." },
+  { icon: "Workflow", title: "Run history", body: "Every run is kept with its log. Compare any two runs." },
+  { icon: "ShieldCheck", title: "A signoff gate", body: "A signoff dashboard and a gate no flag can skip." },
+  { icon: "Bot", title: "An assistant on a leash", body: "21 allowed tools, no shell, and you approve every file write. Claude, another cloud model, or a local one." },
+  { icon: "Plug", title: "MCP server", body: "indie mcp gives the same tools to Claude Code and other MCP clients." },
+  { icon: "Terminal", title: "Everything is a command", body: "Every operation is a CLI command with --json. The app uses the same ones." },
 ] as const;
 
-/** Wrapped tools, from README.md and the engine image. The count on the page is this list's length. */
-export const tools = ["Icarus Verilog", "Verilator", "cocotb", "Yosys", "SymbiYosys", "EQY", "OpenROAD", "LibreLane", "OpenROAD-flow-scripts", "KLayout", "Magic", "Netgen", "Surfer"] as const;
+/** Wrapped tools, from README.md and the engine image. The count on the page is this list's length.
+ *  Order is the tool diagram's, clockwise from the top: the longest name sits at index 10 (the left side), where it has room. */
+export const tools = ["Icarus Verilog", "Verilator", "cocotb", "SymbiYosys", "EQY", "Surfer", "Yosys", "OpenROAD", "LibreLane", "KLayout", "OpenROAD-flow-scripts", "Magic", "Netgen"] as const;
 
 /** Counted from the repo on 2026-12-08: site/src/reference/cli.md (commands), site/src/concepts/agent-security.md (agent tools),
  *  site/src/concepts/pdk-classes.md (PDKs). */
@@ -94,21 +95,18 @@ export const pdks = [
 
 /** The guided local-assistant setup, from site/src/local-assistant.md and docs/status/Q1-model-manager.md. */
 export const localAiSteps = [
-  { title: "The app checks what you have", body: "It looks for Ollama and for models you already have, and tells you the next step in plain words." },
-  { title: "You choose a model", body: "It suggests a size from your RAM and graphics memory, and shows each model's licence and download size." },
-  { title: "You start the download", body: "Nothing is downloaded until you accept the licence and click. It checks free disk space first, shows progress, and you can cancel and resume." },
-  { title: "Ask, or let it build", body: "Chat about the app and your project, with sources for every answer. The autopilot can draft a small block and run the checks, and you approve every file it writes." },
+  { title: "It checks what you have", body: "It finds Ollama and the models you already have." },
+  { title: "You choose a model", body: "It suggests a size for your RAM and GPU and shows the licence." },
+  { title: "You start the download", body: "Nothing downloads until you click. You can pause and resume." },
+  { title: "Ask, or let it build", body: "Chat with sources, or let the autopilot draft a block. You approve every file." },
 ] as const;
 
 export const faq = [
-  { q: "Who is it for?", a: "Anyone who wants to design a chip: students, makers, FPGA hobbyists, curious software developers, researchers and small teams. You need no licence, no account and no chip-design background to start. If you know a little programming, the desktop app, the tutorials and the AI assistant take you from a first simulation to a layout. \"For everyone\" is about access, not outcomes: it does not mean every design can be manufactured." },
-  { q: "Is it really free?", a: "Yes. IndieSilicon is Apache-2.0 and everything the CLI does is free. There is no paid tier on this page and no account. The tools it drives have their own licences and run as separate programs." },
-  { q: "Does it work on Windows?", a: "Yes, and Windows is the first target. Simulation and synthesis run natively with the tools that indie setup installs. Place and route needs Linux tools, so it runs in WSL2 or Docker. indie doctor shows what was found. Only the Windows setup was tested end to end; the Linux and macOS tool bundles are pinned by hash but were not run." },
-  { q: "Which PDKs can I tape out with?", a: "Only the Fab PDKs: sky130, gf180mcuD and ihp-sg13g2 (icsprout55 is experimental). Even there, a chip is ready only when indie signoff is clean and the shuttle precheck has passed. The Learning PDKs (asap7, nangate45, gt2n, osu025) are predictive, not manufacturable. You can run the full flow on them to learn, but the app shows no tapeout button for them and indie tapeout refuses them." },
-  { q: "Does my design leave my machine?", a: "No, unless you turn the assistant on. The tools run locally. The assistant is opt-in: with Claude or another cloud model it sends your questions and the parts of the project it reads to the API using your own key. The desktop app has a strict content security policy and there is no telemetry. With a local model (run through Ollama) nothing leaves your machine at all." },
-  { q: "What tools does it wrap?", a: "Icarus Verilog, Verilator, cocotb, Yosys, SymbiYosys, EQY, OpenROAD, LibreLane, OpenROAD-flow-scripts, KLayout, Magic, Netgen and the Surfer waveform viewer. It does not reimplement any of them. The value is the integration: one project file, pinned versions, Windows support, one diagnostic format, and the agent layer." },
-  { q: "Can I use it in CI?", a: "Yes. The repository has a composite GitHub Action that builds indie from source, installs tools and runs commands such as lint, sim and synth with --json, then annotates the pull request. Every command exits 0, 1 (the design failed) or 2 (could not run), so any CI system can use it." },
-  { q: "Is the Windows installer signed?", a: "No. Windows shows \"unknown publisher\" in SmartScreen because the build has no code-signing certificate. You can choose More info, then Run anyway. If you want to check the file, \"Verify your download\" shows how." },
-  { q: "Do I need to download the AI model separately?", a: "Yes, and it is your choice. No model is bundled in the installer. The app guides you: it finds Ollama, suggests a model that fits your machine, shows the licence, and starts the download only when you click. Some models are non-commercial only (for example the 3B Qwen coder), and the app labels that." },
-  { q: "What can it not do?", a: "Small local models make many mistakes when they write RTL, so treat their output as a draft and read what you approve. The open PDKs are 130 nm and 180 nm class, so this is not a route to advanced nodes. There is no UVM and no full SVA support. It does not replace a commercial EDA suite." },
+  { q: "Who is it for?", a: "Anyone who wants to design a chip: students, makers, FPGA hobbyists, software developers, researchers and small teams. \"For everyone\" is about access, not outcomes: not every design can be manufactured." },
+  { q: "Is it really free?", a: "Yes. It is Apache-2.0, with no paid tier and no account. The tools it drives keep their own licences." },
+  { q: "Does it work on Windows?", a: "Yes, Windows comes first. Simulation and synthesis run natively; place and route runs in WSL2 or Docker." },
+  { q: "Which PDKs can I tape out with?", a: "Only the Fab PDKs: sky130, gf180mcuD and ihp-sg13g2 (icsprout55 is experimental), and only once signoff is clean and the shuttle precheck has passed. Learning PDKs are for learning; tapeout is refused for them." },
+  { q: "Does my design leave my machine?", a: "No. The tools run locally and there is no telemetry. Only a cloud AI model, if you turn one on, sees what it reads. A local model keeps everything on your machine." },
+  { q: "Do I need to download the AI model separately?", a: "Yes, and only if you want one. The app finds Ollama, suggests a model that fits your machine, shows its licence and downloads it when you click." },
+  { q: "Can I use it in CI?", a: "Yes. Every command has --json and clear exit codes, and the repository has a GitHub Action." },
 ] as const;

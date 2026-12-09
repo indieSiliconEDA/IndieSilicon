@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { siteConfig } from "../site.config.ts";
 import type { SiteConfig } from "../site.config.ts";
-import { assetName, formatSize, githubUrl, isPlaceholderRepo, parseSha256Sums, releaseUrls, resolveCard } from "./downloads.ts";
+import { assetName, formatSize, formatUpdated, githubUrl, isPlaceholderRepo, parseSha256Sums, releaseUrls, resolveCard } from "./downloads.ts";
 import type { ReleaseData } from "./downloads.ts";
 import { detectOs } from "./os.ts";
 import { Footer } from "../components/Footer.tsx";
@@ -106,5 +106,27 @@ describe("footer", () => {
 describe("honesty", () => {
   it("keeps the tapeout claim off by default", () => {
     expect(siteConfig.tapeoutProven).toBe(false);
+  });
+});
+
+describe("formatUpdated", () => {
+  it("shows the asset time in UTC, and nothing for a missing or bad time", () => {
+    expect(formatUpdated("2026-12-09T05:22:16Z")).toBe("9 Dec 2026, 05:22 UTC");
+    expect(formatUpdated(undefined)).toBe("");
+    expect(formatUpdated("not a date")).toBe("");
+  });
+});
+
+import { mergeOf, toolPos } from "../components/ToolOrbit.tsx";
+describe("tool diagram", () => {
+  it("starts spread out, ends merged, and hides every tool inside the logo at the end", () => {
+    expect(mergeOf(0)).toBe(0);
+    expect(mergeOf(1)).toBe(1);
+    const top = toolPos(0, 13, 0);
+    expect([top.x, top.y, top.shown].map((v) => Math.round(v))).toEqual([50, 8, 1]);
+    for (let i = 0; i < 13; i++) {
+      const p = toolPos(i, 13, 1);
+      expect([p.x, p.y, p.shown]).toEqual([50, 50, 0]);
+    }
   });
 });

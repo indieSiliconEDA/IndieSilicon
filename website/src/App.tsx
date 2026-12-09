@@ -1,10 +1,10 @@
 import { siteConfig } from "./site.config.ts";
 import { useTheme } from "./lib/theme.ts";
-import { Banner } from "./components/Banner.tsx";
 import { Downloads } from "./components/Downloads.tsx";
 import { Footer } from "./components/Footer.tsx";
 import { Hero } from "./components/Hero.tsx";
 import { Nav } from "./components/Nav.tsx";
+import { ToolOrbit } from "./components/ToolOrbit.tsx";
 import { Faq, Facts, Features, Gallery, LocalAi, Open, Pdks, Replay, Stages } from "./components/Sections.tsx";
 
 export default function App() {
@@ -14,11 +14,11 @@ export default function App() {
       <a href="#main" className="skip btn btn-primary fixed left-3 top-3 z-50">
         Skip to the content
       </a>
-      <Banner />
       <Nav theme={theme} onToggle={toggle} />
       <main id="main">
         <Hero theme={theme} />
         <Facts />
+        <ToolOrbit />
         <Replay />
         <Stages />
         <Features />

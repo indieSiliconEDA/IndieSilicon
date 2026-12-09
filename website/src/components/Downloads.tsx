@@ -3,11 +3,10 @@ import { Apple, Download, MonitorSmartphone, Terminal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { siteConfig } from "../site.config.ts";
 import releaseJson from "../release.generated.json";
-import { formatSize, releaseUrls, resolveCard } from "../lib/downloads.ts";
+import { formatSize, formatUpdated, releaseUrls, resolveCard } from "../lib/downloads.ts";
 import type { CardState, ReleaseData } from "../lib/downloads.ts";
 import { currentOs } from "../lib/os.ts";
 import type { Os } from "../lib/os.ts";
-import { CopyButton } from "./Hero.tsx";
 import { SectionHead } from "./Sections.tsx";
 import { ext } from "./Nav.tsx";
 
@@ -27,7 +26,6 @@ function Card({ c, here }: { c: CardState; here: boolean }) {
       <div className="flex items-start justify-between gap-2">
         <Icon size={28} aria-hidden className={muted ? "text-subtle" : "text-tealstrong"} />
         {here && <span className="chip" style={{ borderColor: "var(--teal)" }}>Your system</span>}
-        {muted && <span className="chip">Coming later</span>}
       </div>
       <h3 id={`${t.id}-h`} className="mb-0 mt-3 text-lg font-semibold">
         {t.name}
@@ -41,12 +39,15 @@ function Card({ c, here }: { c: CardState; here: boolean }) {
             <dd className="m-0 font-mono">{v}</dd>
             <dt className="text-subtle">Size</dt>
             <dd className="m-0 font-mono">{formatSize(c.size)}</dd>
-            <dt className="text-subtle">SHA-256</dt>
-            <dd className="m-0 break-all font-mono text-xs leading-5">{c.sha256}</dd>
+            {c.updated && (
+              <>
+                <dt className="text-subtle">Updated</dt>
+                <dd className="m-0 font-mono">
+                  <time dateTime={c.updated}>{formatUpdated(c.updated)}</time>
+                </dd>
+              </>
+            )}
           </dl>
-          <div className="mt-2">
-            <CopyButton text={c.sha256} label={`Copy the SHA-256 of ${t.name}`} />
-          </div>
           {/* Same tab, no target: the browser starts the download. */}
           <a href={c.url} className="btn btn-primary mt-4" download>
             <Download size={18} aria-hidden /> Download<span className="sr-only"> for {t.name}</span>
@@ -60,7 +61,7 @@ function Card({ c, here }: { c: CardState; here: boolean }) {
           </span>
         </>
       ) : (
-        <p className="mb-0 mt-4 text-sm text-muted">No build yet. It is on the list, with no date.</p>
+        <p className="mb-0 mt-4 text-sm text-muted">Coming soon.</p>
       )}
 
       {t.enabled && (
@@ -92,7 +93,7 @@ function Verify() {
       <summary className="cursor-pointer text-base font-semibold">Verify your download</summary>
       <div className="mt-4 grid gap-4 text-sm md:grid-cols-2">
         <div>
-          <p className="mt-0 text-muted">Windows (PowerShell). The hash must equal the SHA-256 on the card, and the line for this file in SHA256SUMS on the release.</p>
+          <p className="mt-0 text-muted">Windows (PowerShell). The hash must match the line for this file in SHA256SUMS on the release.</p>
           <pre tabIndex={0} className="code overflow-x-auto">{`Get-FileHash .\\${win} -Algorithm SHA256`}</pre>
         </div>
         <div>

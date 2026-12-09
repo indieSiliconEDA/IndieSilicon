@@ -46,7 +46,7 @@ for (const t of siteConfig.downloads.filter((d) => d.enabled)) {
     missing++;
     continue;
   }
-  assets[file] = { size: a.size, sha256: sums[file] };
+  assets[file] = { size: a.size, sha256: sums[file], updated: a.updated_at };
   console.log(`  ${file}: ${a.size} bytes, ${sums[file]}`);
 }
 if (missing) fail(`${missing} expected asset(s) missing. Nothing was written.`);

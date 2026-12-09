@@ -237,6 +237,13 @@ body {
   .mark .ray { stroke-dashoffset: 0; }
 }
 
+/* Tool orbit: dashes run along each line into the logo. */
+.orbit-flow { stroke-dasharray: 4 8; animation: flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) {
+  .orbit-flow { animation: none; }
+}
+
 /* Faux terminal: stays dark in both themes, like a real one. */
 .term {
   background: #080b0e;

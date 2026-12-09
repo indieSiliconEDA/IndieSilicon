@@ -77,7 +77,7 @@ async function load({ theme, width, reduced }) {
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }, { name: "prefers-color-scheme", value: theme }] });
   await send("Page.navigate", { url: "about:blank" });
   // Seed the stored theme (the site's own key) before any page script runs.
-  const { identifier } = await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("indiesilicon.site.theme", "${theme}"); localStorage.removeItem("indiesilicon.site.banner"); } catch (e) {}` });
+  const { identifier } = await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("indiesilicon.site.theme", "${theme}"); } catch (e) {}` });
   await send("Page.navigate", { url });
   await sleep(1500);
   await run("document.fonts.ready.then(() => 1)");

@@ -71,7 +71,7 @@ export function Hero({ theme }: { theme: Theme }) {
           </h1>
           <Verbs />
           <p className="lead">
-            Anyone who wants to design a chip can start here, with no licence, no account and no chip-design background. You write Verilog and IndieSilicon takes it from RTL to a GDS layout with Yosys, Verilator, OpenROAD, KLayout and the other open EDA tools, from one project file, a desktop app or the CLI. An AI model, local or cloud and opt-in, can be set up inside the app to guide you through each step, and it only gets a list of allowed tools and needs your approval for every file write. Eight PDKs are included, from sky130 to learning-only 2 nm kits.
+            Write Verilog, and IndieSilicon takes it to a GDS layout with free, open tools on your own laptop. No licence, no account, no chip-design background needed. An optional AI guide helps at each step and asks before it changes a file.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#download" className="btn btn-primary">

@@ -2,7 +2,7 @@
 // Imports use explicit .ts extensions so that Node can load this file directly (type stripping).
 import type { DownloadTarget, SiteConfig } from "../site.config.ts";
 
-export type ReleaseAsset = { size: number; sha256: string };
+export type ReleaseAsset = { size: number; sha256: string; updated?: string };
 export type ReleaseData = { tag: string | null; repo: string | null; assets: Record<string, ReleaseAsset> };
 
 export const PLACEHOLDER_REPO = "OWNER/REPO";
@@ -27,7 +27,7 @@ export function releaseUrls(cfg: Pick<SiteConfig, "repo" | "version">) {
 
 export type CardState =
   | { live: false; reason: "coming-later" | "not-released"; target: DownloadTarget }
-  | { live: true; target: DownloadTarget; file: string; url: string; size: number; sha256: string };
+  | { live: true; target: DownloadTarget; file: string; url: string; size: number; sha256: string; updated?: string };
 
 /**
  * A card is live only when the repo is real, the target is enabled and the size and SHA-256 are known
@@ -43,7 +43,7 @@ export function resolveCard(cfg: SiteConfig, release: ReleaseData, t: DownloadTa
   const size = t.size ?? fromRelease?.size;
   const sha256 = (t.sha256 ?? fromRelease?.sha256)?.toLowerCase();
   if (!size || size <= 0 || !sha256 || !SHA_RE.test(sha256)) return { live: false, reason: "not-released", target: t };
-  return { live: true, target: t, file, url: urls.download(file), size, sha256 };
+  return { live: true, target: t, file, url: urls.download(file), size, sha256, updated: fromRelease?.updated };
 }
 
 /** Parses a `sha256sum` style file: "<64 hex>  <name>" or "<64 hex> *<name>". Later lines win. */
@@ -59,4 +59,13 @@ export function parseSha256Sums(text: string): Record<string, string> {
 export function formatSize(bytes: number): string {
   const mib = bytes / (1024 * 1024);
   return mib >= 1024 ? `${(mib / 1024).toFixed(2)} GiB` : `${mib.toFixed(1)} MiB`;
+}
+
+/** "9 Dec 2026, 05:22 UTC" from an ISO time; UTC so every visitor reads the same time. Empty when missing or invalid. */
+export function formatUpdated(iso: string | undefined): string {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return "";
+  const date = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+  return `${date}, ${time} UTC`;
 }
