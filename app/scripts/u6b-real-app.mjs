@@ -476,6 +476,15 @@ async function site() {
   }
   const want = (n) => !args.only || String(args.only).split(",").includes(n);
   launch({ fresh: true });
+  // The demo project is made by the CLI and opened from Home's Recent designs, which lists only the two demo projects
+  // (no folder picker: the page cannot answer the native one any more). Back up and restore the real recent.json yourself.
+  const indie = String(args.indie ?? "F:/IndieSilicon-downloads/target-install/debug/indie.exe");
+  const counter = join(PARENT, "my_counter");
+  execFileSync(indie, ["new", counter, "--template", "counter", "--quiet"], { stdio: "ignore" });
+  const appData = join(process.env.APPDATA, "dev.indiesilicon.studio");
+  mkdirSync(appData, { recursive: true });
+  const at = (minAgo) => new Date(Date.now() - minAgo * 60000).toISOString();
+  writeFileSync(join(appData, "recent.json"), JSON.stringify({ projects: [{ path: counter, opened_at: at(0) }, ...(args["spm-run"] ? [{ path: spm, opened_at: at(90) }] : [])] }));
   const c = await connect();
   const h = helpers(c);
   c.listeners.push((m) => {
@@ -513,11 +522,14 @@ async function site() {
   const bar = `(document.querySelector('.statusbar')?.textContent ?? '')`;
   const idle = `!/running/.test(${bar})`;
 
-  // 1. New project from the counter template (the app's own form). It opens counter.v by itself.
-  await h.clickByName("New project");
-  await sleep(500);
-  await h.clickByName("Choose folder and create");
-  done("project open", await h.waitFor(`document.body.textContent.includes('is open.')`, 20000));
+  // 1. The counter project from Recent designs.
+  const openRecent = async (name) => {
+    await h.clickByName("Home", "[role=tablist]");
+    await sleep(800);
+    return c.evaluate(`(() => { const r = [...document.querySelectorAll('[role=row]')].find((e) => e.textContent.includes(${JSON.stringify(name)})); r?.click(); return !!r; })()`);
+  };
+  done("my_counter row", await openRecent("my_counter"));
+  done("project open", await h.waitFor(`${bar}.includes('my_counter')`, 20000));
   await sleep(1500);
 
   // 2. Verify: real iverilog run (lint, then the testbench), the Tests list, the Logs and the Surfer waveform.
@@ -525,9 +537,12 @@ async function site() {
   await h.clickByName("Lint");
   await sleep(1500);
   done("lint done", await h.waitFor(idle, 60000));
-  await h.clickByName("Compile and run the testbench");
+  // The Tests view's Waveform box saves a waveform with the run.
+  await h.clickByName("Waveform");
+  await sleep(400);
+  await h.clickByName("Run", ".actionstrip");
   await sleep(1000);
-  done("sim passed", await h.waitFor(`document.body.textContent.includes('sim passed')`, 60000));
+  done("sim passed", await h.waitFor(`${bar}.includes('sim: PASS')`, 60000));
   await sleep(1500);
   await dock("Logs");
   await h.clickByName("Open waveform");
@@ -544,11 +559,16 @@ async function site() {
   await sleep(2000);
   done("schematic drawn", await h.waitFor(`!document.body.textContent.includes('Building the schematic')`, 120000));
   await sleep(2500);
+  await dock("Runs"); // the Yosys log line shows the tool's install path, which can hold the user's name
   await both("synthesize");
 
   // 4. Design with the stage pills filled in and the Runs dock; then Home, with the project's last run cards.
   await stage("Design");
-  await h.clickByName("counter.v", "[role=tablist]");
+  const openTree = (name) => c.evaluate(`[...document.querySelectorAll('.pt-row')].find((e) => e.textContent.trim() === ${JSON.stringify(name)})?.click()`);
+  await openTree("rtl");
+  await sleep(500);
+  await openTree("counter.v");
+  await sleep(2500);
   await dock("Runs");
   await both("design");
   // The command palette over the Design stage (the stage bar's own button; Monaco swallows Ctrl+K as a chord).
@@ -574,10 +594,8 @@ async function site() {
 
   // 6. The spm project with a stored real LibreLane run, Analyze (signoff). Implement is not shot: the flow graph does not load the
   // step states of a stored run (all steps read "pending") and the engine is not installed here, so there is no honest Implement screen.
-  await answerPicker(c, spm);
   await stage("Design");
-  await h.clickByName("Home", "[role=tablist]");
-  await h.clickByName("Open Project");
+  done("spm row", await openRecent("spm"));
   done("spm open", await h.waitFor(`${bar}.includes('spm')`, 20000));
   await sleep(2000);
   await stage("Analyze");

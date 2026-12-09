@@ -110,10 +110,10 @@ export function Hero({ theme }: { theme: Theme }) {
               <span className="ml-3 font-mono text-xs text-subtle">IndieSilicon Studio</span>
             </div>
             <img
-              src={`./assets/signoff-${theme}.webp`}
-              width={1360}
-              height={860}
-              alt="The IndieSilicon desktop app on the Analyze stage: a signoff dashboard with timing, DRC, LVS, antenna, slew and power cards, and a banner reading Predictive PDK, not manufacturable."
+              src={`./assets/verify-${theme}.webp`}
+              width={1440}
+              height={900}
+              alt="The IndieSilicon desktop app on the Verify stage: the counter testbench passed, its waveform open in the built-in viewer, and the simulation log below."
               className="block h-auto w-full"
             />
           </div>
