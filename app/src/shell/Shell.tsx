@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Logo } from "../ui/index.ts";
 import { LIMITS, layoutStore, setSize, useStage } from "../core/layout.ts";
 import { inStage } from "../core/stages.ts";
@@ -26,6 +27,11 @@ export function Shell() {
   const activities = useContributions("activities");
   const inspectors = useContributions("inspectors").filter((i) => inStage(i, stage));
   const leftOpen = activities.some((a) => a.id === layout.leftActivity && (a.side ?? "left") === "left" && a.view && inStage(a, stage));
+  // The left bar always has a view selected: a stage that has one, but none open (a layout saved collapsed, a stage switch), opens its first.
+  const firstLeft = activities.find((a) => (a.side ?? "left") === "left" && a.view && inStage(a, stage))?.id;
+  useEffect(() => {
+    if (!leftOpen && firstLeft) layoutStore.set((s) => ({ ...s, leftActivity: firstLeft }));
+  }, [leftOpen, firstLeft]);
   const rightOpen = activities.some((a) => a.id === layout.rightActivity && a.side === "right" && a.view);
 
   return (

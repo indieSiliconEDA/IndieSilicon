@@ -40,9 +40,10 @@ export function visibleGroups(report: SignoffReport): Group[] {
   return groupChecks(report).filter((g) => report.manufacturable || g.kind !== "precheck");
 }
 
-/** The card the page shows: the picked one, else the first that did not pass, else the first. */
+/** The card the page shows: the picked one, else the first that did not pass, else the first. The shuttle precheck is never run by signoff, so it is never the default. */
 export function shownGroup(groups: Group[], kind: CheckKind | null): Group | undefined {
-  return groups.find((g) => g.kind === kind) ?? groups.find((g) => g.status !== "pass") ?? groups[0];
+  const real = groups.filter((g) => g.kind !== "precheck");
+  return groups.find((g) => g.kind === kind) ?? real.find((g) => g.status !== "pass") ?? real[0] ?? groups[0];
 }
 
 /** The check the page is showing for `report` (and so the one the inspector describes). */

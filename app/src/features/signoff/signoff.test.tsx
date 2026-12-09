@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../agent/api.ts", () => ({ askAgent: vi.fn(() => Promise.resolve()) }));
 
 import { askAgent } from "../agent/api.ts";
+import { shownGroup } from "./selection.ts";
 import { loadSignoff, resetSignoffState, setInputs, signoffStore } from "./api.ts";
 import { setSignoffBridge } from "./bridge.ts";
 import type { SignoffBridge } from "./bridge.ts";
@@ -74,6 +75,15 @@ describe("model", () => {
     const sta = groupChecks(load("report_fail.json")).find((g) => g.kind === "sta")!;
     expect(activeCheck(sta, undefined).status).not.toBe("pass");
     expect(activeCheck(sta, sta.checks[sta.checks.length - 1]!.scope).scope).toBe(sta.checks[sta.checks.length - 1]!.scope);
+  });
+
+  it("shows a real check by default, never the shuttle precheck that signoff does not run", () => {
+    const groups = [
+      { kind: "drc", status: "pass", checks: [] },
+      { kind: "precheck", status: "not_run", checks: [] },
+    ] as unknown as ReturnType<typeof groupChecks>;
+    expect(shownGroup(groups, null)!.kind).toBe("drc");
+    expect(shownGroup(groups, "precheck")!.kind).toBe("precheck");
   });
 
   it("reads the worst paths with their stages", () => {

@@ -2,13 +2,12 @@ import { icons } from "../../ui/index.ts";
 import { registerFeature } from "../../core/registry.ts";
 import { inTauri } from "../../ipc/index.ts";
 import { useFlow } from "../flow/api.ts";
-import { LAYOUT_TAB_ID, LAYOUT_VIEW_KIND, clearThumbnails, latestFinishedRun, openLayoutTab, openLayoutViewer, startPolling } from "./api.ts";
+import { LAYOUT_VIEW_KIND, clearThumbnails, latestFinishedRun, openLayoutTab, openLayoutViewer, startPolling } from "./api.ts";
 import { LayoutView } from "./LayoutView.tsx";
 import { LayoutViewer } from "./LayoutViewer.tsx";
 
 registerFeature({
   id: "layout",
-  activities: [{ id: LAYOUT_TAB_ID, label: "Layout", icon: <icons.Cpu size={22} />, order: 28, stages: ["implement"], run: openLayoutTab }],
   tabViews: [
     { kind: "layout", component: () => <LayoutView /> },
     { kind: LAYOUT_VIEW_KIND, component: LayoutViewer },

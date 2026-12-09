@@ -1,7 +1,7 @@
-// The shell renders whatever features register. This test registers a throwaway feature,
+﻿// The shell renders whatever features register. This test registers a throwaway feature,
 // which is also the smallest example of how a Wave 2 feature plugs in.
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { layoutStore } from "../core/layout.ts";
@@ -46,14 +46,21 @@ describe("Shell", () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
-  it("switches bottom panels and collapses the side bar", () => {
+  it("switches bottom panels, and the left side bar stays open when its icon is clicked again", () => {
     render(<Shell />);
     fireEvent.click(screen.getByRole("tab", { name: "Other" }));
     expect(screen.getByText("other panel body")).toBeTruthy();
     expect(screen.queryByText("demo panel body")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Demo" }));
-    expect(screen.queryByText("demo side bar")).toBeNull();
+    expect(screen.getByText("demo side bar")).toBeTruthy();
+  });
+
+  it("opens the stage's first left view when none is open", () => {
+    act(() => layoutStore.set((s) => ({ ...s, leftActivity: null })));
+    render(<Shell />);
+    expect(screen.getByText("demo side bar")).toBeTruthy();
+    expect(layoutStore.get().leftActivity).toBe("demo");
   });
 
   it("opens the right side bar from its own activity bar", () => {

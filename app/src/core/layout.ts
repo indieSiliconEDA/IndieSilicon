@@ -144,10 +144,10 @@ export function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
 }
 
-/** Opens `id` in its side bar, or collapses the bar when it is already open. */
+/** Opens `id` in its side bar. The right bar (the assistant) collapses when `id` is already open; the left one never does: one view always stays selected. */
 export function toggleActivity(side: "left" | "right", id: string): void {
   const key = side === "left" ? "leftActivity" : "rightActivity";
-  layoutStore.set((s) => ({ ...s, [key]: s[key] === id ? null : id }));
+  layoutStore.set((s) => ({ ...s, [key]: side === "right" && s[key] === id ? null : id }));
 }
 
 export function showActivity(side: "left" | "right", id: string): void {

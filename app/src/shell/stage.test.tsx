@@ -91,15 +91,15 @@ describe("stage bar", () => {
   it("restores each stage's own layout", () => {
     render(<Shell />);
     expect(screen.getByText("explorer view")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Explorer" })); // collapse in Design
-    expect(screen.queryByText("explorer view")).toBeNull();
+    act(() => layoutStore.set((s) => ({ ...s, leftWidth: 333 }))); // widen in Design
     fireEvent.click(stageButton("Verify"));
-    act(() => layoutStore.set((s) => ({ ...s, leftActivity: "tests" })));
     expect(screen.getByText("tests view")).toBeTruthy();
+    expect(layoutStore.get().leftWidth).not.toBe(333);
     fireEvent.click(stageButton("Design"));
-    expect(screen.queryByText("explorer view")).toBeNull(); // Design is still collapsed
-    fireEvent.click(stageButton("Verify"));
-    expect(screen.getByText("tests view")).toBeTruthy();
+    expect(screen.getByText("explorer view")).toBeTruthy();
+    expect(layoutStore.get().leftWidth).toBe(333); // Design kept its own width
+    fireEvent.click(screen.getByRole("button", { name: "Explorer" })); // the left bar never collapses
+    expect(screen.getByText("explorer view")).toBeTruthy();
   });
 
   it("is reachable from the keyboard: real buttons that stay in the tab order", () => {
