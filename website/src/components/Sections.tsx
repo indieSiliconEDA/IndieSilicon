@@ -274,7 +274,7 @@ export function Open() {
           <ul className="mb-0 mt-3 list-disc space-y-2 pl-5 text-sm text-muted">
             <li>Open PDKs are 130 nm and 180 nm class. This is not a path to advanced nodes.</li>
             <li>No UVM and no full SVA support.</li>
-            <li>It is a preview. The Windows installer is unsigned and Linux and macOS tool bundles are less tested than Windows.</li>
+            <li>The Windows installer is not code-signed, and Linux and macOS tool bundles are less tested than Windows.</li>
             <li>Small local AI models make many mistakes when they write RTL. Read what you approve.</li>
           </ul>
         </div>

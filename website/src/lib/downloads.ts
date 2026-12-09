@@ -15,7 +15,8 @@ export function isPlaceholderRepo(repo: string): boolean {
 }
 
 export const githubUrl = (repo: string): string | null => (isPlaceholderRepo(repo) ? null : `https://github.com/${repo}`);
-export const tag = (version: string) => `v${version}`;
+/** App releases are tagged `app-<version>` (a `v*` tag would start the CI release workflow). */
+export const tag = (version: string) => `app-${version}`;
 export const assetName = (t: DownloadTarget, version: string): string | null => (t.file ? t.file.replaceAll("{version}", version) : null);
 
 export function releaseUrls(cfg: Pick<SiteConfig, "repo" | "version">) {

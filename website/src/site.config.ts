@@ -27,11 +27,9 @@ export type SiteConfig = {
   /** GitHub `owner/name`. "OWNER/REPO" is the placeholder: no link to GitHub is rendered until it is replaced. */
   repo: string;
   version: string;
-  /** Free text in the banner, e.g. "preview". */
-  releaseStatus: "preview";
   downloads: DownloadTarget[];
   links: {
-    /** Docs site (the mdBook in site/ once published). Empty: falls back to the repo's site/ folder, or hidden. */
+    /** Docs site (the mdBook in site/, on GitHub Pages). Empty: falls back to the repo's site/ folder, or hidden. */
     docs: string;
     youtube: string;
     discord: string;
@@ -47,7 +45,6 @@ export const siteConfig: SiteConfig = {
   siteUrl: "",
   repo: "indieSiliconEDA/IndieSilicon",
   version: "0.1.0",
-  releaseStatus: "preview",
   downloads: [
     {
       id: "windows-x64",
@@ -57,14 +54,14 @@ export const siteConfig: SiteConfig = {
       enabled: true,
       file: "IndieSilicon-{version}-windows-x64-setup.exe",
       requirements: ["Windows 10 or 11, 64-bit (needs WebView2, already part of Windows 11)", "Simulation and synthesis need only the tools that indie setup installs", "Place and route needs Docker Desktop or a WSL2 distro with the tools"],
-      install: ["Run the installer.", "SmartScreen says \"unknown publisher\" because the build is not signed yet. Choose More info, then Run anyway."],
+      install: ["Run the installer.", "If SmartScreen says \"unknown publisher\", choose More info, then Run anyway."],
     },
     {
       id: "fedora-x86_64",
       os: "linux",
       name: "Fedora Linux",
       kind: "x86_64 package (.rpm)",
-      enabled: true,
+      enabled: false,
       file: "IndieSilicon-{version}-linux-x86_64.rpm",
       requirements: ["Fedora, x86_64", "The tools run natively: indie setup installs a pinned set, or use your own", "Place and route also needs a PDK (see Getting started)"],
       install: ["sudo dnf install ./IndieSilicon-{version}-linux-x86_64.rpm"],
@@ -89,7 +86,7 @@ export const siteConfig: SiteConfig = {
     },
   ],
   links: {
-    docs: "",
+    docs: "https://indiesiliconeda.github.io/IndieSilicon/",
     youtube: "",
     discord: "",
   },

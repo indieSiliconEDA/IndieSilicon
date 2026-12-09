@@ -63,7 +63,7 @@ export function Hero({ theme }: { theme: Theme }) {
           <div className="mb-4 flex items-center gap-4">
             <Mark size={120} animate />
             <p className="eyebrow !mb-0">
-              v{siteConfig.version} {siteConfig.releaseStatus}
+              v{siteConfig.version}
             </p>
           </div>
           <h1 id="hero-title" className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">

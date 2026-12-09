@@ -10,10 +10,11 @@ import { Footer } from "../components/Footer.tsx";
 
 const SHA = "a".repeat(64);
 const empty: ReleaseData = { tag: null, repo: null, assets: {} };
+const placeholder: SiteConfig = { ...siteConfig, repo: "OWNER/REPO" };
 const real: SiteConfig = { ...siteConfig, repo: "acme/indiesilicon", version: "1.2.3" };
 const win = real.downloads[0];
 const winFile = "IndieSilicon-1.2.3-windows-x64-setup.exe";
-const data: ReleaseData = { tag: "v1.2.3", repo: "acme/indiesilicon", assets: { [winFile]: { size: 1234567, sha256: SHA } } };
+const data: ReleaseData = { tag: "app-1.2.3", repo: "acme/indiesilicon", assets: { [winFile]: { size: 1234567, sha256: SHA } } };
 
 describe("repo and URLs", () => {
   it("treats the placeholder and malformed repos as placeholders", () => {
@@ -23,21 +24,21 @@ describe("repo and URLs", () => {
   it("builds GitHub Releases URLs from repo, version and file", () => {
     expect(githubUrl("acme/indiesilicon")).toBe("https://github.com/acme/indiesilicon");
     const u = releaseUrls(real)!;
-    expect(u.download(winFile)).toBe("https://github.com/acme/indiesilicon/releases/download/v1.2.3/IndieSilicon-1.2.3-windows-x64-setup.exe");
-    expect(u.notes).toBe("https://github.com/acme/indiesilicon/releases/tag/v1.2.3");
+    expect(u.download(winFile)).toBe("https://github.com/acme/indiesilicon/releases/download/app-1.2.3/IndieSilicon-1.2.3-windows-x64-setup.exe");
+    expect(u.notes).toBe("https://github.com/acme/indiesilicon/releases/tag/app-1.2.3");
     expect(u.all).toBe("https://github.com/acme/indiesilicon/releases");
     expect(assetName(win, "1.2.3")).toBe(winFile);
   });
   it("builds no URLs for a placeholder repo", () => {
-    expect(githubUrl(siteConfig.repo)).toBeNull();
-    expect(releaseUrls(siteConfig)).toBeNull();
+    expect(githubUrl(placeholder.repo)).toBeNull();
+    expect(releaseUrls(placeholder)).toBeNull();
   });
 });
 
 describe("resolveCard", () => {
   it("is live with a real repo and release data", () => {
     const c = resolveCard(real, data, win);
-    expect(c.live && c.url).toBe(`https://github.com/acme/indiesilicon/releases/download/v1.2.3/${winFile}`);
+    expect(c.live && c.url).toBe(`https://github.com/acme/indiesilicon/releases/download/app-1.2.3/${winFile}`);
     expect(c.live && c.size).toBe(1234567);
   });
   it("is live from the target's own size and sha256", () => {
@@ -51,8 +52,8 @@ describe("resolveCard", () => {
   });
   it("never renders a placeholder repo as live, even with complete data", () => {
     const full = { ...win, size: 10, sha256: SHA };
-    expect(resolveCard(siteConfig, empty, full).live).toBe(false);
-    expect(resolveCard({ ...siteConfig, repo: "OWNER/REPO" }, { tag: "v0.1.0", repo: "OWNER/REPO", assets: {} }, full).live).toBe(false);
+    expect(resolveCard(placeholder, empty, full).live).toBe(false);
+    expect(resolveCard(placeholder, { tag: "app-0.1.0", repo: "OWNER/REPO", assets: {} }, full).live).toBe(false);
   });
   it("keeps disabled targets as coming later", () => {
     const later = real.downloads.filter((t) => !t.enabled);
@@ -69,8 +70,8 @@ describe("resolveCard", () => {
       }
     }
   });
-  it("uses only the two live targets the owner chose", () => {
-    expect(siteConfig.downloads.filter((t) => t.enabled).map((t) => t.id)).toEqual(["windows-x64", "fedora-x86_64"]);
+  it("offers only what is published: the Windows installer", () => {
+    expect(siteConfig.downloads.filter((t) => t.enabled).map((t) => t.id)).toEqual(["windows-x64"]);
   });
 });
 
@@ -95,8 +96,10 @@ describe("detectOs", () => {
 });
 
 describe("footer", () => {
-  it("has no github.com link while the repo is a placeholder", () => {
-    expect(renderToStaticMarkup(createElement(Footer))).not.toMatch(/github\.com|OWNER/);
+  it("links to the real repository, never a placeholder", () => {
+    const html = renderToStaticMarkup(createElement(Footer));
+    expect(html).toContain(`https://github.com/${siteConfig.repo}`);
+    expect(html).not.toMatch(/OWNER/);
   });
 });
 

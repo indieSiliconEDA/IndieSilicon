@@ -71,7 +71,7 @@ export function Footer() {
         <div className="wrap flex flex-col gap-1 py-4 text-xs text-subtle sm:flex-row sm:justify-between">
           <p className="m-0">Apache-2.0. Site layout and effects adapted from hak3r (MIT).</p>
           <p className="m-0">
-            Version {siteConfig.version} ({siteConfig.releaseStatus}) · built {__BUILD_DATE__}
+            Version {siteConfig.version} · built {__BUILD_DATE__}
           </p>
         </div>
       </div>

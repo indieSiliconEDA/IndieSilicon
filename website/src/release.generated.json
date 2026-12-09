@@ -1,1 +1,10 @@
-{ "tag": null, "repo": null, "assets": {} }
+{
+  "tag": "app-0.1.0",
+  "repo": "indieSiliconEDA/IndieSilicon",
+  "assets": {
+    "IndieSilicon-0.1.0-windows-x64-setup.exe": {
+      "size": 20714698,
+      "sha256": "a929d3677629ddf1ed48070cfa87e2dead50876f6dbbe204ece086280becf71f"
+    }
+  }
+}
