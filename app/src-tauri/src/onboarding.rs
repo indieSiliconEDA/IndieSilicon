@@ -21,7 +21,7 @@ use std::sync::Mutex;
 use indie_core::CancelToken;
 use indie_core::diagnostics::{self, Options, Redactor};
 use indie_exec::runner::{Runner, SystemRunner};
-use indie_pdk::{BackendKind, Catalog, OpenOptions, PdkClass, PdkEvent, PdkManager, PdkStatus};
+use indie_pdk::{BackendKind, Catalog, OpenOptions, PdkEvent, PdkManager, PdkStatus};
 use indie_setup::engine::{self, EnableOutcome, Record, WslState};
 use indie_setup::{DEFAULT_BUNDLE, InstallOptions, Installer, Progress};
 use serde::{Deserialize, Serialize};
@@ -404,7 +404,7 @@ pub async fn onboarding_setup_everything(
     step(&state, move |cancel| {
         let lock = indie_setup::engine_release::pinned()
             .ok_or("this build has no engine release pinned yet")?;
-        let offered = fab_catalog();
+        let offered = offered_pdks();
         if let Some(bad) = pdks.iter().find(|n| !offered.iter().any(|p| &p.name == *n)) {
             return Err(format!("'{bad}' is not a PDK the wizard installs"));
         }
@@ -511,17 +511,10 @@ pub async fn onboarding_setup_everything(
 
 // ---------------------------------------------------------------------------------- PDKs
 
-/// The Fab PDKs the wizard offers. Learning PDKs are not listed here: they need no wizard step
-/// and are never presented as manufacturable (CLAUDE.md rule 5).
-pub fn fab_pdks(all: Vec<PdkStatus>) -> Vec<PdkStatus> {
-    all.into_iter()
-        .filter(|p| matches!(p.class, PdkClass::Fab | PdkClass::FabExperimental))
-        .collect()
-}
-
-/// The Fab PDKs the wizard offers, without install status.
-pub fn fab_catalog() -> Vec<PdkStatus> {
-    fab_pdks(indie_pdk::manager::status_list(Catalog::embedded(), None))
+/// Every PDK of the catalog, without install status. Learning PDKs carry their class label and
+/// are never presented as manufacturable (CLAUDE.md rule 5).
+pub fn offered_pdks() -> Vec<PdkStatus> {
+    indie_pdk::manager::status_list(Catalog::embedded(), None)
 }
 
 /// The offered PDKs with `installed` read from the engine's PDK store; unknown (`null`) when the
@@ -538,8 +531,7 @@ pub async fn onboarding_pdk_list() -> Result<Vec<PdkStatus>, String> {
             },
         )
         .and_then(|m| m.list(&CancelToken::new()))
-        .map(fab_pdks)
-        .unwrap_or_else(|_| fab_catalog())
+        .unwrap_or_else(|_| offered_pdks())
     })
     .await
     .map_err(|e| format!("background task failed: {e}"))
@@ -552,7 +544,7 @@ pub async fn onboarding_pdk_install(
     name: String,
 ) -> Result<serde_json::Value, String> {
     step(&state, move |cancel| {
-        if !fab_catalog().iter().any(|p| p.name == name) {
+        if !offered_pdks().iter().any(|p| p.name == name) {
             return Err(format!("'{name}' is not a PDK the wizard installs"));
         }
         let toolchain = indie_exec::Toolchain::detect(Default::default());
@@ -690,6 +682,7 @@ mod tests {
     use indie_exec::runner::{Canned, FakeRunner};
 
     use super::*;
+    use indie_pdk::PdkClass;
 
     #[test]
     fn state_round_trips_and_bad_files_mean_a_fresh_wizard() {
@@ -782,13 +775,21 @@ mod tests {
     }
 
     #[test]
-    fn the_wizard_offers_fab_pdks_only() {
-        let list = fab_catalog();
-        assert!(!list.is_empty());
-        assert!(list.iter().all(|p| p.class != PdkClass::Learning));
-        for learning in ["asap7", "nangate45", "gt2n", "osu025"] {
-            assert!(list.iter().all(|p| p.name != learning));
+    fn the_wizard_offers_every_pdk_with_its_class() {
+        let list = offered_pdks();
+        for name in [
+            "sky130A",
+            "gf180mcuD",
+            "ihp-sg13g2",
+            "asap7",
+            "nangate45",
+            "gt2n",
+            "osu025",
+        ] {
+            assert!(list.iter().any(|p| p.name == name), "{name}");
         }
+        let asap7 = list.iter().find(|p| p.name == "asap7").unwrap();
+        assert_eq!(asap7.class, PdkClass::Learning);
     }
 
     /// The Rust side writes `app/src/features/onboarding/fixtures/onboarding.json`; the vitest

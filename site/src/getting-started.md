@@ -95,7 +95,7 @@ by itself. Use `INDIE_WSL_DISTRO` to pick a distro.
 In the desktop app, the setup wizard's **Set up everything** card downloads IndieSilicon's engine: a
 pinned Linux system with the whole layout toolchain, published as a release in SHA-256-checked parts
 (about 2.9 GB, about 10 GB installed). It imports it as its own WSL2 distro (`indie-engine-<version>`)
-on the drive you choose, uses it for every Linux tool, and installs the Fab PDKs you tick into it.
+on the drive you choose, uses it for every Linux tool, and installs the PDKs you tick into it (the Fab ones are ticked at first; the Learning ones are listed too).
 Your own WSL distros are never used or changed. On the command line: `indie engine status`,
 `indie engine import`, `indie engine rollback`.
 
@@ -136,7 +136,7 @@ If that prints `PASS`, the basics work. Continue with the
 
 A PDK (process design kit) describes a manufacturing process: cell libraries, layers, design
 rules. Place and route cannot run without one. `indie pdk list` shows the PDKs IndieSilicon knows
-and their class. On Windows, **Set up everything** installs the Fab PDKs you tick into the engine.
+and their class. On Windows, **Set up everything** installs the PDKs you tick into the engine, Learning ones included.
 `indie pdk install sky130A --lean` does the same from the command line; it brings its own pinned
 `ciel` and changes nothing else on the system. **A full PDK install has not been run end to end by
 the authors** (several GB on a slow link), so treat it as unverified.

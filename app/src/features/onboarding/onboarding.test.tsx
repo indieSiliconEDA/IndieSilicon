@@ -305,6 +305,22 @@ describe("the wizard", () => {
     expect(call.split(" ")[2]?.split(",").filter(Boolean)).toHaveLength(all.length - 1);
   });
 
+  it("Learning PDKs are listed too, unticked until chosen", async () => {
+    const f = fake(detect({ wsl: "ready", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
+    const [fab] = parsePdks(fx["pdks"]);
+    if (!fab) throw new Error("fixture has no PDK");
+    const asap7 = { ...fab, name: "asap7", title: "ASAP7 (predictive 7 nm)", class_label: "Learning", installed: false };
+    f.pdkList = async () => [{ ...fab, installed: false }, asap7];
+    await open(f);
+    const box = () => screen.getByRole("checkbox", { name: /ASAP7/ }) as HTMLInputElement;
+    await waitFor(() => expect(box().checked).toBe(false));
+    expect(box().parentElement?.textContent).toMatch(/Learning/);
+    fireEvent.click(box());
+    await click("Set up everything");
+    const call = f.calls.find((c) => c.startsWith("setupEverything")) ?? "";
+    expect(call.split(" ")[2]?.split(",")).toEqual([fab.name, "asap7"]);
+  });
+
   it("one click needs WSL2 on first", async () => {
     const f = fake(detect({ wsl: "not_installed", tools: tools(true), engine: NO_ENGINE }), setStep(FRESH_STATE, "check", "done"));
     await open(f);

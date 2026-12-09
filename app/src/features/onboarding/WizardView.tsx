@@ -47,7 +47,7 @@ const ENGINE_DOWNLOAD_GB = 2.9;
 /** The engine's disk once imported. */
 const ENGINE_DISK_GB = 10;
 
-/** One click for the engine and the chosen Fab PDKs, on the chosen drive. Shown until the engine is set up. */
+/** One click for the engine and the chosen PDKs (Fab ones ticked at first), on the chosen drive. Shown until the engine is set up. */
 function EverythingCard({ ui, d }: { ui: WizardUi; d: Detect }) {
   const [drives, setDrives] = useState<Drive[]>([]);
   const [drive, setDrive] = useState("");
@@ -65,7 +65,7 @@ function EverythingCard({ ui, d }: { ui: WizardUi; d: Detect }) {
   if (!isWindows(d.os) || ui.state.steps.engine?.status === "done") return null;
   const wslReady = d.wsl === "ready";
   const todo = ui.pdks.filter((p) => p.installed !== true);
-  const chosen = picked ?? todo.map((p) => p.name);
+  const chosen = picked ?? todo.filter((p) => p.class_label !== "Learning").map((p) => p.name);
   const toggle = (name: string) => setPicked(chosen.includes(name) ? chosen.filter((n) => n !== name) : [...chosen, name]);
   const pdkGb = todo.filter((p) => chosen.includes(p.name)).reduce((sum, p) => sum + p.size_gb, 0);
   const needGb = ENGINE_DISK_GB + pdkGb * 1.2;
@@ -94,12 +94,12 @@ function EverythingCard({ ui, d }: { ui: WizardUi; d: Detect }) {
               p.installed === true ? (
                 <label key={p.name} className="wiz__check">
                   <input type="checkbox" checked disabled />
-                  {p.title} <span className="pf-hint">{p.node}, installed</span>
+                  {p.title} <span className="pf-hint">{p.node}, {p.class_label}, installed</span>
                 </label>
               ) : (
                 <label key={p.name} className="wiz__check">
                   <input type="checkbox" checked={chosen.includes(p.name)} onChange={() => toggle(p.name)} />
-                  {p.title} <span className="pf-hint">{p.node}, about {p.size_gb} GB</span>
+                  {p.title} <span className="pf-hint">{p.node}, {p.class_label}, about {p.size_gb} GB</span>
                 </label>
               ),
             )}
