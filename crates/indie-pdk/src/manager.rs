@@ -647,11 +647,23 @@ impl PdkManager {
                 git_argv(
                     &git,
                     &lay.afp,
-                    &["checkout", "-q", "--detach", "FETCH_HEAD"],
+                    &["checkout", "-q", "-f", "--detach", "FETCH_HEAD"],
                 ),
                 cancel,
             )?;
             Self::require_ok("git checkout all_free_pdks", &out)?;
+        }
+
+        // all_free_pdks pins ORFS 75ac7bc with patches made for it. The engine's OpenROAD is built
+        // from meta.orfs_commit, whose scripts run unpatched (docs/status/6B-orfs.md), so its
+        // pdks.json is pointed there before its installer runs.
+        if pdk.requires.iter().any(|r| r == "orfs") {
+            let manifest = format!("{}/pdks.json", lay.afp);
+            let out = self.query(
+                s(&[&python, "-c", REPIN_ORFS, &manifest, &meta.orfs_commit]),
+                cancel,
+            )?;
+            Self::require_ok("pinning OpenROAD-flow-scripts for the engine", &out)?;
         }
 
         let script = format!("{}/install_pdks.py", lay.afp);
@@ -959,6 +971,18 @@ impl PdkManager {
 }
 
 /// `git -C <dir> -c advice.detachedHead=false <args>`.
+/// `python3 -c REPIN_ORFS <pdks.json> <commit>`: sets all_free_pdks's ORFS commit, drops its patches.
+const REPIN_ORFS: &str = "import json, sys
+path, commit = sys.argv[1], sys.argv[2]
+with open(path) as f:
+    cfg = json.load(f)
+orfs = cfg['pdks']['orfs']
+orfs['commit'] = commit
+orfs['patches'] = []
+with open(path, 'w') as f:
+    f.write(json.dumps(cfg, indent=2) + '\\n')
+";
+
 fn git_argv(git: &str, dir: &str, args: &[&str]) -> Vec<String> {
     let mut v = s(&[git, "-C", dir, "-c", "advice.detachedHead=false"]);
     v.extend(args.iter().map(|a| a.to_string()));

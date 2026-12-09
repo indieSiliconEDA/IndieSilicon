@@ -36,7 +36,12 @@ struct World {
     cancel_on: Option<&'static str>,
     on_ciel_ok: Option<Hook>,
     on_python_ok: Option<Hook>,
+    /// The ORFS commit in all_free_pdks's pdks.json (set by the re-pin; empty: its own pin).
+    afp_orfs_pin: String,
 }
+
+/// all_free_pdks's own ORFS pin, which the engine cannot use.
+const AFP_ORFS: &str = "75ac7bc7036bd0f42f5ebcbe010bc6479937c8c1";
 
 struct Fake {
     kind: BackendKind,
@@ -163,6 +168,10 @@ impl Fake {
                 }
                 ok("enabled")
             }
+            "python3" if a[1] == "-c" => {
+                w.afp_orfs_pin = a[4].to_string();
+                ok("")
+            }
             "python3" => {
                 if w.python_failures > 0 {
                     w.python_failures -= 1;
@@ -252,6 +261,14 @@ fn base_world() -> World {
         tools: vec!["ciel", "git", "python3"],
         ..Default::default()
     }
+}
+
+/// The `install_pdks.py` runs (not the ORFS re-pin).
+fn installer_runs(fake: &Fake) -> Vec<Vec<String>> {
+    fake.calls_of("/usr/bin/python3")
+        .into_iter()
+        .filter(|c| c[1].ends_with("install_pdks.py"))
+        .collect()
 }
 
 fn abs(rel: &str) -> String {
@@ -585,7 +602,13 @@ fn install_asap7(w: &mut World) {
     w.paths.insert(abs("asap7"));
     w.paths.insert(abs("asap7/config.mk"));
     w.paths.insert(abs("orfs"));
-    w.git_heads.insert(abs("orfs"), ORFS.into());
+    // install_pdks.py checks ORFS out at whatever its pdks.json says.
+    let pin = if w.afp_orfs_pin.is_empty() {
+        AFP_ORFS.to_string()
+    } else {
+        w.afp_orfs_pin.clone()
+    };
+    w.git_heads.insert(abs("orfs"), pin);
     w.inventory = [
         "lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz",
         "lef/asap7sc7p5t_28_R_1x_220121a.lef",
@@ -642,7 +665,10 @@ fn git_install_fetches_all_free_pdks_at_its_pin_then_runs_its_installer() {
         git_of("remote").unwrap()[6..],
         ["get-url", "origin"].map(String::from)
     );
-    let py = &fake.calls_of("/usr/bin/python3")[0];
+    let repin = &fake.calls_of("/usr/bin/python3")[0];
+    assert_eq!(repin[1..2], ["-c".to_string()]);
+    assert_eq!(repin[3..], [format!("{afp}/pdks.json"), ORFS.to_string()]);
+    let py = &installer_runs(&fake)[0];
     assert_eq!(
         py[..],
         [
@@ -669,7 +695,7 @@ fn install_pdks_is_retried_after_a_dropped_connection() {
             &no_events(),
         )
         .unwrap();
-    assert_eq!(fake.calls_of("/usr/bin/python3").len(), 3);
+    assert_eq!(installer_runs(&fake).len(), 3);
 
     let mut w = base_world();
     w.python_failures = 9;
@@ -682,7 +708,7 @@ fn install_pdks_is_retried_after_a_dropped_connection() {
             &no_events(),
         )
         .unwrap_err();
-    assert_eq!(fake.calls_of("/usr/bin/python3").len(), 3);
+    assert_eq!(installer_runs(&fake).len(), 3);
     assert!(err.to_string().contains("Connection reset"), "{err}");
 }
 
@@ -709,7 +735,7 @@ fn git_install_resumes_without_refetching_a_checkout_already_at_the_pin() {
         .filter(|c| c.iter().any(|x| x == "fetch"))
         .count();
     assert_eq!(fetches, 0);
-    assert_eq!(fake.calls_of("/usr/bin/python3").len(), 1);
+    assert_eq!(installer_runs(&fake).len(), 1);
 }
 
 #[test]
