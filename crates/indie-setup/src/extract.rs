@@ -232,7 +232,12 @@ mod tests {
         }
         h.set_entry_type(kind);
         h.set_size(data.len() as u64);
-        h.set_mode(0o644);
+        // a directory needs its execute bit on Unix, or nothing can be created inside it
+        h.set_mode(if kind == EntryType::Directory {
+            0o755
+        } else {
+            0o644
+        });
         h.set_cksum();
         out.extend_from_slice(h.as_bytes());
         out.extend_from_slice(data);
