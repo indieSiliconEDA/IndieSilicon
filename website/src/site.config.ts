@@ -44,7 +44,7 @@ export const siteConfig: SiteConfig = {
   tagline: "Chip design for everyone.",
   siteUrl: "https://indiesilicon.netlify.app",
   repo: "indieSiliconEDA/IndieSilicon",
-  version: "0.1.0",
+  version: "0.1.1",
   downloads: [
     {
       id: "windows-x64",
