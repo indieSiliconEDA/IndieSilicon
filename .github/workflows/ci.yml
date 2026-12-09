@@ -38,7 +38,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: sudo apt-get update && sudo apt-get install -y iverilog verilator libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev libayatana-appindicator3-dev libxdo-dev
       - run: pip install yowasp-yosys
-      - run: cargo test --workspace -- --ignored
+      # Only the ignored tests whose tools this runner installs (Icarus, Verilator, YoWASP Yosys). The rest need
+      # Docker images, WSL, KLayout, slang, Verible, SymbiYosys, cocotb, Ollama or an API key, and run by hand.
+      - name: Tests that need Icarus, Verilator or Yosys
+        run: |
+          cargo test -p indie-agent --lib -- --ignored real_icarus eval::tests
+          cargo test -p indie-core -- --ignored toolhost::tests::lint_runs toolhost::tests::simulate_reports toolhost::tests::synthesize_reports toolhost::tests::a_cancelled_run counter_template_simulates verilator_sim_of_the_counter functional_bug_fails syntax_error_is_reported_with_host counter_template_gives_coarse counter_template_coverage_through_verilator
+          cargo test -p indie-app --lib -- --ignored seeded_bug_is_fixed sim_streams_tagged cancel_stops_a_long generate_runs_yosys the_plain_testbench
       - name: CLI smoke test
         run: |
           cargo build -p indie-cli

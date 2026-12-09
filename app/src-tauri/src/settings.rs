@@ -616,7 +616,7 @@ mod tests {
             "keybinding_preset": "emacs",
             "wsl_distro": "-d evil",
             "docker_image": "ghcr.io/x/engine:1.2",
-            "tool_path_extras": ["C:/tools", "  ", "C:/tools", "D:/more"],
+            "tool_path_extras": ["/opt/tools", "  ", "/opt/tools", "/opt/more"],
             "agent_model": "claude opus",
             "unknown": 1
         }"#;
@@ -630,7 +630,7 @@ mod tests {
         assert_eq!(s.docker_image, "ghcr.io/x/engine:1.2");
         assert_eq!(s.agent_model, "");
         // Blank and repeated entries are dropped; the others kept in order.
-        assert_eq!(s.tool_path_extras, vec!["C:/tools", "D:/more"]);
+        assert_eq!(s.tool_path_extras, vec!["/opt/tools", "/opt/more"]);
         for field in [
             "editor_font_size",
             "editor_font_family",
@@ -681,7 +681,7 @@ mod tests {
         let good = Settings {
             theme: "light".into(),
             wsl_distro: " Ubuntu ".into(),
-            tool_path_extras: vec!["C:/oss".into()],
+            tool_path_extras: vec!["/opt/oss".into()],
             ..Settings::default()
         };
         let saved = save_to(&dir, good).unwrap();
