@@ -20,10 +20,10 @@ export function toolPos(i: number, n: number, e: number) {
   return { x: 50 + r * Math.cos(a), y: 50 + r * Math.sin(a), shown: smooth((r - 15) / 8) };
 }
 
-/** The open tools around the IndieSilicon mark; scrolling through the pinned section pulls them into it. Static under reduced motion. */
+/** The open tools around the IndieSilicon mark; they merge into it as the diagram scrolls up the screen (no pinning, the page never pauses). Static under reduced motion. */
 export function ToolOrbit() {
   const reduced = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [p, setP] = useState(0);
   useEffect(() => {
     if (reduced) return;
@@ -32,9 +32,10 @@ export function ToolOrbit() {
       raf = 0;
       const el = ref.current;
       if (!el) return;
+      // 0 while the diagram's centre is at or below 65% of the screen height, 1 once it has risen to 25%
       const r = el.getBoundingClientRect();
-      const span = r.height - window.innerHeight;
-      setP(span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0);
+      const vh = window.innerHeight;
+      setP(Math.min(1, Math.max(0, (0.65 * vh - (r.top + r.height / 2)) / (0.4 * vh))));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -51,8 +52,8 @@ export function ToolOrbit() {
   const e = reduced ? 0 : mergeOf(p);
   const n = tools.length;
   return (
-    <section id="tools" ref={ref} aria-labelledby="tools-title" style={reduced ? undefined : { height: "240vh" }}>
-      <div className={reduced ? "section" : "sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-16"}>
+    <section id="tools" aria-labelledby="tools-title" className="section overflow-hidden">
+      <div>
         <div className="wrap text-center">
           <p className="eyebrow">Under the hood</p>
           <h2 id="tools-title" className="h2">
@@ -60,6 +61,7 @@ export function ToolOrbit() {
           </h2>
         </div>
         <div
+          ref={ref}
           role="img"
           aria-label={`The IndieSilicon logo in the centre, linked to the open tools it drives: ${tools.join(", ")}.`}
           className="relative mx-auto mt-4"
@@ -106,7 +108,6 @@ export function ToolOrbit() {
             );
           })}
         </div>
-        <p className="wrap mt-4 text-center text-muted">IndieSilicon wraps them; it reimplements none.</p>
       </div>
     </section>
   );
