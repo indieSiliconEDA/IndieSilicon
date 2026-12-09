@@ -34,6 +34,7 @@ mod pdk;
 mod runs;
 mod schematic;
 mod setup;
+mod share;
 mod signoff;
 mod sta;
 mod status;
@@ -131,6 +132,7 @@ pub enum Command {
     Status(status::Args),
     /// Show name, PDK, top module, language, last run and key numbers of the project.
     Info(info::Args),
+    Share(share::Args),
     Docs(docs::Args),
     /// Search the documentation and your project's latest results (offline).
     Guide(guide::Args),
@@ -176,6 +178,7 @@ pub fn run(ctx: &Ctx, command: &Command) -> Result<bool> {
         Command::Ci(a) => ci::run(ctx, a),
         Command::Status(a) => status::run(ctx, a),
         Command::Info(a) => info::run(ctx, a),
+        Command::Share(a) => share::run(ctx, a),
         Command::Docs(a) => docs::run(ctx, a),
         Command::Guide(a) => guide::run(ctx, a),
         Command::Eval(a) => eval::run(ctx, a),

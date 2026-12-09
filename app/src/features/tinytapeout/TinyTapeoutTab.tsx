@@ -5,7 +5,7 @@ import { Button, EmptyState, icons } from "../../ui/index.ts";
 import { UnifiedDiff } from "../assistant/UnifiedDiff.tsx";
 import { Notice } from "../panel/Notice.tsx";
 import { useProjectRoot } from "../project/api.ts";
-import { approveExport, cancelExport, prepareExport, revealPackage, setRemote, useTt } from "./api.ts";
+import { approveExport, cancelExport, prepareExport, revealPackage, setRemote, shareExport, useTt } from "./api.ts";
 
 import "../viewer-chrome.css";
 import "./tinytapeout.css";
@@ -128,12 +128,18 @@ export function TinyTapeoutTab() {
             kind={s.outcome.ready.ready ? "ok" : "warn"}
             title={s.outcome.ready.ready ? "Package built" : "Package built, with problems"}
             next="Push the repository to GitHub, check that its Actions pass, then submit it on tinytapeout.com."
-            action={<Button onClick={() => void revealPackage()}>Open folder</Button>}
+            action={
+              <>
+                <Button onClick={() => void revealPackage()}>Open folder</Button>
+                <Button onClick={() => void shareExport()}>Share to community</Button>
+              </>
+            }
           >
             <code>{s.outcome.package}</code>
             {[...s.outcome.ready.blockers, ...s.outcome.ready.notes].map((b) => (
               <p key={b}>{b}</p>
             ))}
+            {s.error && <p role="alert">{s.error}</p>}
           </Notice>
         )}
 

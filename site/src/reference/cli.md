@@ -49,6 +49,7 @@ Every command accepts the global options below. Exit codes: 0 success, 1 the ope
 - [`indie hierarchy`](#indie-hierarchy)
 - [`indie status`](#indie-status)
 - [`indie info`](#indie-info)
+- [`indie share`](#indie-share)
 - [`indie guide`](#indie-guide)
 - [`indie eval`](#indie-eval)
 
@@ -760,6 +761,9 @@ indie tapeout [OPTIONS] [SHUTTLE]
 | `--checklist` | Print the shuttle's checklist and exit. |
 | `--info-feed <URL>` | An https URL of a shuttle-info JSON feed (plain GET, nothing about you is sent). Falls back to the bundled data. |
 | `-v, --verbose` | Print the tools' output. |
+| `--prepare` | Tiny Tapeout: put the design into its shape (a tt_um_ wrapper on its pins, info.yaml, git) and print the files. Nothing is written without --apply. |
+| `--remote <URL>` | With --prepare: the GitHub repository (https://github.com/&lt;you&gt;/&lt;repo&gt;) the commit names as origin. Default: the project's origin. |
+| `--apply` | With --prepare: write the files, then git init (if needed) and commit. Never pushes. |
 
 ## `indie runs`
 
@@ -925,6 +929,14 @@ Show name, PDK, top module, language, last run and key numbers of the project
 
 ```text
 indie info [OPTIONS]
+```
+
+## `indie share`
+
+Print the address of a prefilled "Show and tell" post about this project (nothing is sent)
+
+```text
+indie share [OPTIONS]
 ```
 
 ## `indie guide`

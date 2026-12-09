@@ -7,6 +7,7 @@
 import { createStore, useStore } from "../../core/store.ts";
 import { openTab } from "../../core/tabs.ts";
 import { saveAll } from "../editor/api.ts";
+import { shareToCommunity } from "../home/api.ts";
 import { getProjectRoot } from "../project/api.ts";
 import { tapeoutBridge, type Outcome, type Prepared, type TtStatus } from "./bridge.ts";
 
@@ -88,6 +89,14 @@ export async function cancelExport(): Promise<void> {
   const { phase } = ttStore.get();
   if (phase === "review") ttStore.set((s) => ({ ...s, phase: "idle", prepared: null }));
   else if (phase === "preparing" || phase === "exporting") await tapeoutBridge.cancel();
+}
+
+export async function shareExport(): Promise<void> {
+  try {
+    await shareToCommunity();
+  } catch (e) {
+    ttStore.set((s) => ({ ...s, error: message(e) }));
+  }
 }
 
 export async function revealPackage(): Promise<void> {

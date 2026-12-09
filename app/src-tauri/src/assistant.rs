@@ -683,12 +683,18 @@ pub fn assistant_open_link(url: String) -> Result<(), String> {
     if !allowed_link(&url) {
         return Err("this address is not one the assistant opens".into());
     }
+    open_in_browser(&url)
+}
+
+/// Opens `url` in the default browser (argument vector, no shell). Callers decide which
+/// addresses are allowed.
+pub fn open_in_browser(url: &str) -> Result<(), String> {
     let (program, args): (&str, Vec<&str>) = if cfg!(windows) {
-        ("rundll32.exe", vec!["url.dll,FileProtocolHandler", &url])
+        ("rundll32.exe", vec!["url.dll,FileProtocolHandler", url])
     } else if cfg!(target_os = "macos") {
-        ("open", vec![&url])
+        ("open", vec![url])
     } else {
-        ("xdg-open", vec![&url])
+        ("xdg-open", vec![url])
     };
     std::process::Command::new(program)
         .args(args)

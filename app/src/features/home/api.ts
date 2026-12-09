@@ -1,6 +1,8 @@
 // State of the Home page. Everything shown comes from the core (`project_summary`, the recent list);
 // nothing is computed here (hard rule 3). A failed call reads as "nothing known": empty list, no summary.
 
+import { invoke } from "@tauri-apps/api/core";
+
 import { createStore, useStore } from "../../core/store.ts";
 import { activateTab, openTab } from "../../core/tabs.ts";
 import { api } from "../../ipc/index.ts";
@@ -56,6 +58,17 @@ export async function removeRecent(path: string): Promise<void> {
 }
 
 export const openRecent = (path: string): Promise<boolean> => openProjectDir(path);
+
+/** Share to community (ADR-022): the browser opens a prefilled GitHub Discussions post; nothing is sent. */
+export async function shareToCommunity(): Promise<void> {
+  const root = getProjectRoot();
+  if (!root) return;
+  try {
+    await invoke("community_share", { root });
+  } catch (e) {
+    throw new Error(e instanceof Error ? e.message : String(e));
+  }
+}
 
 /** Opens the Home tab on launch and keeps the summary and the recent list current. */
 export function startHome(): () => void {

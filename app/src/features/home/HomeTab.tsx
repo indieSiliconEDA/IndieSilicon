@@ -2,7 +2,7 @@ import { runCommand } from "../../core/registry.ts";
 import { openNewProject, pickAndOpenProject, useProject, useProjectRoot } from "../project/api.ts";
 import { opStatus } from "../runs/status.ts";
 import { useProjectStatus } from "../stages/api.ts";
-import { openRecent, removeRecent, useRecent, useSummary } from "./api.ts";
+import { openRecent, removeRecent, shareToCommunity, useRecent, useSummary } from "./api.ts";
 import { CurrentProjectCard, HealthCard, LastRunCard, LearningBanner, QuickStart, RecentTable, Welcome } from "./cards.tsx";
 
 const useSimStatus = opStatus("sim");
@@ -39,7 +39,7 @@ export function HomeTab() {
       <RecentTable rows={recent} onOpen={(p) => void openRecent(p)} onRemove={(p) => void removeRecent(p)} />
       {root && (
         <div className="home-grid">
-          <CurrentProjectCard summary={summary} />
+          <CurrentProjectCard summary={summary} onShare={root ? shareToCommunity : undefined} />
           <LastRunCard summary={summary} />
           <HealthCard status={status} />
         </div>

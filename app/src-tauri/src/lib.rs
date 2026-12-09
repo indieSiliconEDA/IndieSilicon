@@ -169,6 +169,7 @@ pub fn run() {
             home::recent_add,
             home::recent_remove,
             home::project_summary,
+            home::community_share,
             lsp::lsp_start,
             lsp::lsp_send,
             lsp::lsp_stop,

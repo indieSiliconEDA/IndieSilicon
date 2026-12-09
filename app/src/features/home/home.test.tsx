@@ -49,6 +49,22 @@ afterEach(() => {
 });
 
 describe("cards", () => {
+  it("Share to community opens the post through the app, and says so when the browser cannot open", async () => {
+    const onShare = vi.fn(async () => undefined);
+    const { unmount } = render(<CurrentProjectCard summary={summary("mixed")} onShare={onShare} />);
+    fireEvent.click(screen.getByRole("button", { name: "Share to community" }));
+    expect(onShare).toHaveBeenCalledOnce();
+    unmount();
+    render(<CurrentProjectCard summary={summary("mixed")} onShare={async () => Promise.reject(new Error("no browser"))} />);
+    fireEvent.click(screen.getByRole("button", { name: "Share to community" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("no browser");
+  });
+
+  it("no Share button without a project", () => {
+    render(<CurrentProjectCard summary={null} onShare={async () => undefined} />);
+    expect(screen.queryByRole("button", { name: "Share to community" })).toBeNull();
+  });
+
   it("empty project: every number is a dash, nothing passes", () => {
     render(
       <>

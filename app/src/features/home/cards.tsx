@@ -1,6 +1,7 @@
 // The cards of the Home page. They take plain data and callbacks, so each one is tested with a fixture.
 // Rule 5: nothing here says a design is ready for production; the Learning note comes from the core.
 
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import type { ProjectStatus, ProjectSummary, RecentProject, StageState } from "../../ipc/index.ts";
@@ -125,10 +126,16 @@ export function RecentTable({ rows, onOpen, onRemove }: { rows: RecentProject[];
   );
 }
 
-export function CurrentProjectCard({ summary }: { summary: ProjectSummary | null }) {
+export function CurrentProjectCard({ summary, onShare }: { summary: ProjectSummary | null; onShare?: () => Promise<void> }) {
   const clock = summary?.constraints ? `${summary.constraints.clock_port} at ${summary.constraints.clock_period_ns} ns` : DASH;
+  const [shareError, setShareError] = useState<string | null>(null);
+  const share = onShare && summary && (
+    <Button title="Opens a prefilled post on GitHub Discussions in your browser; nothing is sent until you post it" onClick={() => onShare().then(() => setShareError(null), (e: Error) => setShareError(e.message))}>
+      Share to community
+    </Button>
+  );
   return (
-    <Card title="Current project">
+    <Card title="Current project" actions={share}>
       <KeyValueList
         items={[
           { label: "Name", value: orDash(summary?.name) },
@@ -138,6 +145,7 @@ export function CurrentProjectCard({ summary }: { summary: ProjectSummary | null
           { label: "Constraints", value: clock },
         ]}
       />
+      {shareError && <p role="alert">Could not open the browser: {shareError}</p>}
     </Card>
   );
 }

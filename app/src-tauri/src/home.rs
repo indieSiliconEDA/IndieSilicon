@@ -169,6 +169,17 @@ pub async fn project_summary(root: String) -> Result<ProjectSummary, String> {
     blocking(move || summary_of(Path::new(&root))).await
 }
 
+/// Share to community (ADR-022): opens a prefilled GitHub Discussions post about the project.
+/// The address is built here from the summary, so the webview cannot open another page.
+#[tauri::command]
+pub async fn community_share(root: String) -> Result<(), String> {
+    blocking(move || {
+        let url = indie_core::community::share_url(&summary_of(Path::new(&root))?);
+        crate::assistant::open_in_browser(&url)
+    })
+    .await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

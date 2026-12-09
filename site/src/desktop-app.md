@@ -143,6 +143,15 @@ The built-in terminal and the app work on the same files. When `indie.toml` chan
 flow steps and the model shown follow it. An open editor tab without unsaved edits takes the new text from disk. A tab
 with unsaved edits is left alone, and saving it is refused rather than silently undoing the terminal's change.
 
+## Share to community
+
+**Share to community** on the Home page (and after a Tiny Tapeout export) opens a new post in the
+project's GitHub Discussions, category "Show and tell", in your browser. The title and text are filled
+in from the project: name, top module, language, PDK and the synthesis and timing numbers, never a
+file path. Nothing is sent: you edit it and post it with your own GitHub account, or close the page.
+`indie share` prints the same address. IndieSilicon has no telemetry; this is the only way it learns
+what people build.
+
 ## Learning PDKs
 
 For ASAP7, Nangate45, GT2N and OSU025 the app shows a "Predictive PDK, not manufacturable"

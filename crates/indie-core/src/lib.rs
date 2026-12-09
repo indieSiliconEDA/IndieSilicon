@@ -3,6 +3,7 @@
 
 pub mod autopilot;
 pub mod chats;
+pub mod community;
 pub mod constraints;
 pub mod diagnostics;
 pub mod doctor;
