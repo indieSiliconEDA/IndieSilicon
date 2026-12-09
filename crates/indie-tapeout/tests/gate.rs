@@ -416,7 +416,9 @@ fn without_package_only_the_shuttles_flow_runs_first_and_in_order() {
     assert!(pos("--create-user-config") < pos("--harden"));
     assert!(pos("--harden") < pos("--create-tt-submission"));
     assert!(pos("--create-tt-submission") < pos("Tiny Tapeout precheck"));
-    assert_eq!(out.run_dir, f.root.join("runs/wokwi"));
+    // Canonical on both sides: a CI temp dir can be an 8.3 short path (`RUNNER~1`).
+    let canon = |p: &std::path::Path| std::fs::canonicalize(p).unwrap();
+    assert_eq!(canon(&out.run_dir), canon(&f.root.join("runs").join("wokwi")));
     assert!(out.ready.ready);
 }
 
