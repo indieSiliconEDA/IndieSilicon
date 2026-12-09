@@ -191,7 +191,6 @@ describe("the wizard", () => {
     expect(screen.queryByRole("heading", { name: "Add the engine" })).toBeNull();
     expect(await screen.findByRole("heading", { name: "Choose a PDK" })).toBeTruthy();
     expect(screen.getAllByText(/SkyWater 130 nm/).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/asap7|nangate45|gt2n|osu025/)).toBeNull();
     await click("Continue");
     expect(screen.getByRole("heading", { name: "Create a project" })).toBeTruthy();
     await click(/Create the sample project/);
@@ -319,6 +318,19 @@ describe("the wizard", () => {
     await click("Set up everything");
     const call = f.calls.find((c) => c.startsWith("setupEverything")) ?? "";
     expect(call.split(" ")[2]?.split(",")).toEqual([fab.name, "asap7"]);
+  });
+
+  it("after the engine is set up, the PDK step offers Learning PDKs with an Install button", async () => {
+    const [fab] = parsePdks(fx["pdks"]);
+    if (!fab) throw new Error("fixture has no PDK");
+    const f = fake(detect({ wsl: "ready", tools: tools(true), engine: NO_ENGINE }), setStep(setStep(FRESH_STATE, "check", "done"), "engine", "done"));
+    f.pdkList = async () => [{ ...fab, installed: true }, { ...fab, name: "asap7", title: "ASAP7 (predictive 7 nm)", class_label: "Learning", installed: false }];
+    await open(f);
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Choose a PDK" })).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "Set up everything" })).toBeNull();
+    expect(screen.getByText("ASAP7 (predictive 7 nm)").parentElement?.textContent).toMatch(/Learning/);
+    await click(/Install asap7/);
+    expect(f.calls).toContain("pdkInstall asap7");
   });
 
   it("one click needs WSL2 on first", async () => {

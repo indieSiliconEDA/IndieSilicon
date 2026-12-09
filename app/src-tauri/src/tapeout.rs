@@ -63,17 +63,10 @@ pub async fn tt_status(root: String) -> Result<TtStatus, String> {
     blocking(move || {
         let ws = open(&root)?;
         let pdk = ws.project.manifest.pdk.as_ref().map(|p| p.name.clone());
-        let origin = std::process::Command::new("git")
-            .args(["-C", &root, "config", "--get", "remote.origin.url"])
-            .output()
-            .ok()
-            .filter(|o| o.status.success())
-            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-            .filter(|s| !s.is_empty());
         Ok(TtStatus {
             supported: supported(pdk.as_deref()),
             pdk,
-            origin,
+            origin: prepare::origin(ws.project.root()),
         })
     })
     .await
@@ -87,19 +80,23 @@ pub async fn tt_prepare(
     remote: Option<String>,
 ) -> Result<Prepared, String> {
     let st = state.inner().clone();
-    blocking(move || {
+    let cancel = CancelToken::new();
+    *st.cancel.lock().unwrap_or_else(|e| e.into_inner()) = Some(cancel.clone());
+    let result = blocking(move || {
         let ws = open(&root)?;
         let pdk = ws.project.manifest.pdk.as_ref().map(|p| p.name.as_str());
         if !supported(pdk) {
             return Err("Tiny Tapeout export needs a Fab PDK that Tiny Tapeout builds on (sky130A, ihp-sg13g2 or gf180mcuD)".into());
         }
-        let p = prepare::prepare(&ws, remote.as_deref(), CancelToken::new(), &|_| {})
+        let p = prepare::prepare(&ws, remote.as_deref(), cancel, &|_| {})
             .map_err(|e| format!("{e:#}"))?;
         *st.prepared.lock().unwrap_or_else(|e| e.into_inner()) =
             Some((ws.project.root().to_path_buf(), p.clone()));
         Ok(p)
     })
-    .await
+    .await;
+    *state.cancel.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    result
 }
 
 /// Writes the approved proposal and commits it (never a push).
@@ -193,6 +190,9 @@ pub fn tt_reveal(root: String, path: String) -> Result<(), String> {
     } else {
         target.parent().map(Path::to_path_buf).unwrap_or(root)
     };
+    // canonicalize gives `\\?\C:\...` on Windows, which explorer does not open.
+    let shown = dir.to_string_lossy();
+    let shown = shown.strip_prefix(r"\\?\").unwrap_or(&shown).to_string();
     let program = if cfg!(windows) {
         "explorer.exe"
     } else if cfg!(target_os = "macos") {
@@ -201,7 +201,7 @@ pub fn tt_reveal(root: String, path: String) -> Result<(), String> {
         "xdg-open"
     };
     std::process::Command::new(program)
-        .arg(dir)
+        .arg(shown)
         .spawn()
         .map(|_| ())
         .map_err(|e| format!("could not open the folder: {e}"))

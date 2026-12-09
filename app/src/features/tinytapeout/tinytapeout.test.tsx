@@ -110,9 +110,25 @@ describe("the tab", () => {
     render(<TinyTapeoutTab />);
     expect(screen.getByLabelText("GitHub repository for this design")).toHaveProperty("value", PREPARED.remote);
     fireEvent.click(screen.getByRole("button", { name: /Export to Tiny Tapeout/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    await screen.findByText("tt_um_you_counter");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(b.apply).not.toHaveBeenCalled();
     expect(ttStore.get().phase).toBe("idle");
+  });
+
+  it("Cancel while reading the design stops it (rule 6)", async () => {
+    let fail: (e: Error) => void = () => undefined;
+    const b = fakeBridge({ prepare: vi.fn(() => new Promise<Prepared>((_, reject) => (fail = reject))) });
+    b.cancel = vi.fn(async () => fail(new Error("cancelled")));
+    setTapeoutBridge(b);
+    await act(() => openTinyTapeout());
+    render(<TinyTapeoutTab />);
+    fireEvent.change(screen.getByLabelText("GitHub repository for this design"), { target: { value: PREPARED.remote } });
+    fireEvent.click(screen.getByRole("button", { name: /Export to Tiny Tapeout/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(ttStore.get().phase).toBe("failed"));
+    expect(b.cancel).toHaveBeenCalled();
+    expect(b.apply).not.toHaveBeenCalled();
   });
 
   it("shows why it stopped", async () => {

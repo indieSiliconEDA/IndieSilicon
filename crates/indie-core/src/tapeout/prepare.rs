@@ -276,6 +276,13 @@ pub fn apply(root: &Path, p: &Prepared) -> Result<String> {
     Ok(message)
 }
 
+/// The project's git `origin`, if it has one (no console window: [`git_out`]).
+pub fn origin(root: &Path) -> Option<String> {
+    git_out(root, &["config", "--get", "remote.origin.url"])
+        .ok()
+        .filter(|s| !s.is_empty())
+}
+
 /// `git <args>` in `root`, trimmed stdout; an error with git's message when it fails.
 fn git_out(root: &Path, args: &[&str]) -> Result<String> {
     let mut cmd = Command::new("git");

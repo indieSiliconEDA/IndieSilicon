@@ -65,7 +65,14 @@ export function TinyTapeoutTab() {
           </div>
         )}
 
-        {s.phase === "preparing" && <EmptyState icon={<icons.LoaderCircle size={32} className="vw-spin" />} title="Reading the design" hint="Synthesizing to find the ports and clocks." />}
+        {s.phase === "preparing" && (
+          <>
+            <EmptyState icon={<icons.LoaderCircle size={32} className="vw-spin" />} title="Reading the design" hint="Synthesizing to find the ports and clocks." />
+            <div className="tt-actions">
+              <Button onClick={() => void cancelExport()}>Cancel</Button>
+            </div>
+          </>
+        )}
 
         {s.phase === "review" && s.prepared && (
           <section className="tt-review" aria-label="Changes to approve">

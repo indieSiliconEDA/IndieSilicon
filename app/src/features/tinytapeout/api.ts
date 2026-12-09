@@ -2,7 +2,7 @@
 //   openTinyTapeout()   opens the tab and reads the project's PDK and git origin
 //   prepareExport()     saves the editors, proposes the wrapper, info.yaml and the rest (nothing written)
 //   approveExport()     writes and commits the approved proposal (never a push), then runs the export
-//   cancelExport()      drops the proposal, or cancels the running export (rule 6)
+//   cancelExport()      drops the proposal, or cancels the running prepare or export (rule 6)
 
 import { createStore, useStore } from "../../core/store.ts";
 import { openTab } from "../../core/tabs.ts";
@@ -87,7 +87,7 @@ export async function approveExport(): Promise<void> {
 export async function cancelExport(): Promise<void> {
   const { phase } = ttStore.get();
   if (phase === "review") ttStore.set((s) => ({ ...s, phase: "idle", prepared: null }));
-  else if (phase === "exporting") await tapeoutBridge.cancel();
+  else if (phase === "preparing" || phase === "exporting") await tapeoutBridge.cancel();
 }
 
 export async function revealPackage(): Promise<void> {
