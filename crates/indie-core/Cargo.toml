@@ -15,6 +15,7 @@ indie-toolhost.workspace = true
 indie-wave.workspace = true
 indie-flow.workspace = true
 indie-signoff.workspace = true
+indie-tapeout.workspace = true
 toml_edit.workspace = true
 anyhow.workspace = true
 serde.workspace = true

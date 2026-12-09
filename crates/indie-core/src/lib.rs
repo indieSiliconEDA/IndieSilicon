@@ -20,6 +20,7 @@ pub mod sta;
 pub mod status;
 pub mod summary;
 pub mod synth;
+pub mod tapeout;
 pub mod test;
 pub mod toolhost;
 pub mod tops;

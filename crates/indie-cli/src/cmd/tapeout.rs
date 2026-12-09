@@ -4,20 +4,18 @@
 //! There is no option that skips or overrides the gate (CLAUDE.md rule 5). Nothing is
 //! submitted: no login, no upload.
 
-use std::cell::RefCell;
-use std::collections::VecDeque;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Result, anyhow, bail};
 use clap::Parser;
-use indie_exec::{CancelToken, ResolvedTool, Toolchain};
-use indie_pdk::{Catalog, OpenOptions, Pdk, PdkManager};
+use indie_core::tapeout::BackendEnv;
+use indie_pdk::Catalog;
 use indie_project::Project;
 use indie_tapeout::pipeline::{Options, default_out_dir, tapeout};
-use indie_tapeout::shuttle::{Env, StepOutput, ToolStep, all, by_id};
-use indie_tapeout::tools::{self, ToolSpec};
+use indie_tapeout::shuttle::{all, by_id};
+use indie_tapeout::tools;
 use indie_tapeout::{Refusal, info};
 use serde_json::json;
 
@@ -136,16 +134,32 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
         slot: args.slot.clone(),
     };
 
-    let env = BackendEnv {
-        ctx,
-        project: &project,
-        pdk: &pdk,
-        toolchain: Arc::new(indie_core::toolchain_for(&project)),
-        cancel: cancel_on_ctrl_c(),
-        pdk_root_arg: args.pdk_root.clone(),
-        pdk_root: RefCell::new(None),
-        verbose: args.verbose,
+    let verbose = args.verbose && !ctx.json;
+    let line = move |l: &str| {
+        if verbose {
+            println!("      {l}");
+        }
     };
+    let flow = || -> Result<PathBuf> {
+        let mut argv = vec!["flow".to_string()];
+        if let Some(root) = &args.pdk_root {
+            argv.extend(["--pdk-root".into(), root.clone()]);
+        }
+        let flow = FlowOnly::try_parse_from(argv)?.args;
+        if !super::flow::run(ctx, &flow)? {
+            bail!("indie flow failed; fix it and run again (or use --package-only on a clean run)");
+        }
+        indie_core::flowrun::latest_flow_run(&project)
+    };
+    let env = BackendEnv::new(
+        &project,
+        &pdk,
+        Arc::new(indie_core::toolchain_for(&project)),
+        cancel_on_ctrl_c(),
+        args.pdk_root.clone(),
+        &line,
+        Some(&flow),
+    );
     let progress = |m: &str| {
         if ctx.json {
             println!("{}", json!({"event": "tapeout_step", "message": m}));
@@ -260,107 +274,4 @@ fn list(ctx: &Ctx, info: &info::Loaded) -> Result<bool> {
         }
     }
     Ok(true)
-}
-
-/// The shuttles' view of this machine: the Linux backend, the PDK root, `indie flow`.
-struct BackendEnv<'a> {
-    ctx: &'a Ctx,
-    project: &'a Project,
-    pdk: &'a Pdk,
-    toolchain: Arc<Toolchain>,
-    cancel: CancelToken,
-    pdk_root_arg: Option<String>,
-    pdk_root: RefCell<Option<String>>,
-    verbose: bool,
-}
-
-impl Env for BackendEnv<'_> {
-    fn run(&self, step: &ToolStep) -> Result<StepOutput> {
-        let ll = self
-            .toolchain
-            .resolve("librelane")
-            .context("the Linux backend (engine image or WSL) is not available; the shuttles' tools run there")?;
-        let tool = ResolvedTool {
-            name: "env".into(),
-            program: "/usr/bin/env".into(),
-            backend: ll.backend.clone(),
-        };
-        let tail = Mutex::new(VecDeque::<String>::new());
-        let json = self.ctx.json;
-        let verbose = self.verbose;
-        let out = tool
-            .run(&step.args, &step.cwd, None, &self.cancel, &|_, line| {
-                if verbose && !json {
-                    println!("      {line}");
-                }
-                let mut t = tail.lock().unwrap();
-                if t.len() == 12 {
-                    t.pop_front();
-                }
-                t.push_back(line.to_string());
-            })
-            .map_err(|e| anyhow!("{e}"))?;
-        if out.cancelled {
-            bail!("cancelled");
-        }
-        Ok(StepOutput {
-            code: out.exit_code,
-            tail: tail
-                .into_inner()
-                .unwrap()
-                .into_iter()
-                .collect::<Vec<_>>()
-                .join("\n"),
-        })
-    }
-
-    fn tool_dir(&self, spec: &ToolSpec) -> Result<PathBuf> {
-        match spec.git_dir {
-            Some(dir) => tools::ensure_git(spec, &self.project.root().join(dir)),
-            None => tools::ensure(spec, &tools::cache_dir(self.project.root()), &|u| {
-                tools::http_get(u, Duration::from_secs(120), 200 << 20)
-            }),
-        }
-    }
-
-    fn pdk_root(&self) -> Result<String> {
-        if let Some(r) = &self.pdk_root_arg {
-            return Ok(r.clone());
-        }
-        if let Some(r) = self.pdk_root.borrow().as_ref() {
-            return Ok(r.clone());
-        }
-        let ll = self.toolchain.resolve("librelane")?;
-        let opts = OpenOptions {
-            backend: Some(ll.backend.kind()),
-            docker_dir: None,
-        };
-        let lib = self
-            .project
-            .manifest
-            .pdk
-            .as_ref()
-            .and_then(|p| p.std_cell_lib.clone())
-            .unwrap_or_else(|| self.pdk.default_std_cell_lib.clone());
-        let root = PdkManager::open(&self.toolchain, &opts)?
-            .paths(&self.pdk.name, Some(&lib), &self.cancel)?
-            .root;
-        *self.pdk_root.borrow_mut() = Some(root.clone());
-        Ok(root)
-    }
-
-    fn run_indie_flow(&self) -> Result<PathBuf> {
-        let mut argv = vec!["flow".to_string()];
-        if let Some(root) = &self.pdk_root_arg {
-            argv.extend(["--pdk-root".into(), root.clone()]);
-        }
-        let flow = FlowOnly::try_parse_from(argv)?.args;
-        if !super::flow::run(self.ctx, &flow)? {
-            bail!("indie flow failed; fix it and run again (or use --package-only on a clean run)");
-        }
-        let base = self.project.runs_dir().join(indie_flow::rundir::OP);
-        let name =
-            std::fs::read_to_string(base.join("latest")).context("reading runs/flow/latest")?;
-        Ok(base.join(name.trim()))
-    }
 }
