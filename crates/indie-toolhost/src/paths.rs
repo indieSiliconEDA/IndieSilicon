@@ -18,8 +18,12 @@ pub enum PathError {
 /// canonical form) lies outside `root`.
 pub fn resolve_within_root(root: &Path, relative: &str) -> Result<PathBuf, PathError> {
     let escape = || PathError::Escape(relative.to_string());
-    let rel = Path::new(relative);
-    if relative.is_empty() || rel.is_absolute() || rel.has_root() {
+    // The same rules on every OS: `\` is a separator and `C:` a drive, also on Linux.
+    let normalized = relative.replace('\\', "/");
+    let b = normalized.as_bytes();
+    let drive = b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':';
+    let rel = Path::new(&normalized);
+    if normalized.is_empty() || drive || rel.is_absolute() || rel.has_root() {
         return Err(escape());
     }
     for c in rel.components() {
@@ -98,16 +102,17 @@ mod tests {
                 "{bad:?} should be rejected"
             );
         }
-        let abs = if cfg!(windows) {
-            "C:\\Windows\\win.ini"
-        } else {
-            "/etc/passwd"
-        };
-        assert!(resolve_within_root(t.path(), abs).is_err());
-        if cfg!(windows) {
-            assert!(resolve_within_root(t.path(), "C:relative").is_err());
-            assert!(resolve_within_root(t.path(), "\\x").is_err());
+        // Windows forms are refused on every OS
+        for bad in [
+            "C:\\Windows\\win.ini",
+            "C:relative",
+            "\\x",
+            "..\\secret",
+            "rtl\\..\\..\\x",
+        ] {
+            assert!(resolve_within_root(t.path(), bad).is_err(), "{bad:?}");
         }
+        assert!(resolve_within_root(t.path(), "rtl\\a.v").is_ok());
     }
 
     #[test]
