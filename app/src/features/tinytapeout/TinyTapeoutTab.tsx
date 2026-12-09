@@ -39,11 +39,25 @@ export function TinyTapeoutTab() {
     <div className="tt-tab vw ui-scope">
       <div className="tt-body">
         <h2 className="tt-title">Export to Tiny Tapeout</h2>
-        <p className="tt-lead">
-          Makes the project ready for a Tiny Tapeout repository: a <code>tt_um_</code> wrapper on Tiny Tapeout's pins, <code>info.yaml</code>, a git commit, then Tiny
-          Tapeout's own build and precheck, and a package. Nothing is pushed or submitted: you push the repository and submit on tinytapeout.com yourself. The first
-          run downloads Tiny Tapeout's tools and can take a while.
-        </p>
+        <p className="tt-lead">Makes the project ready for a Tiny Tapeout repository. Nothing is pushed or submitted: you push the repository and submit on tinytapeout.com yourself.</p>
+
+        <details className="tt-how" open>
+          <summary>How to do it</summary>
+          <ol>
+            <li>On github.com, create an empty repository for this design (no README), and paste its address below.</li>
+            <li>
+              Click <b>Export to Tiny Tapeout</b>. The app wraps your design on Tiny Tapeout's pins (<code>tt_um_</code> wrapper), writes <code>info.yaml</code>, commits to git on your computer, runs
+              Tiny Tapeout's own build and precheck, and makes a package. The first run downloads Tiny Tapeout's tools and can take a while. git must know your name and email.
+            </li>
+            <li>
+              Push the project to your repository: in the project folder run <code>git push -u origin main</code> (or <code>master</code>, whichever branch it is on).
+            </li>
+            <li>
+              Copy <code>.github/workflows/gds.yaml</code> from Tiny Tapeout's official template repository into yours. Their check runs there, and its result is the one that counts.
+            </li>
+            <li>Submit the repository at app.tinytapeout.com. Check the shuttle's deadline and price on tinytapeout.com first.</li>
+          </ol>
+        </details>
 
         <label className="tt-field">
           <span>GitHub repository for this design</span>

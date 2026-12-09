@@ -41,7 +41,7 @@ describe("source sweep", () => {
     // Tiny Tapeout export (ADR-021): its toolbar button is hidden unless the PDK is Fab and one TT
     // builds on (index.tsx, tested), and the tab renders no shuttle wording otherwise (tinytapeout.test.tsx).
     "../features/index.ts": { hits: 1, why: "the `import \"./tinytapeout\"` line" },
-    "../features/tinytapeout/TinyTapeoutTab.tsx": { hits: 8, why: "the tab, after its `supported` check" },
+    "../features/tinytapeout/TinyTapeoutTab.tsx": { hits: 10, why: "the tab, after its `supported` check" },
     "../features/tinytapeout/api.ts": { hits: 10, why: "the tab's store" },
     "../features/tinytapeout/bridge.ts": { hits: 6, why: "the tab's Tauri commands" },
     "../features/tinytapeout/index.tsx": { hits: 8, why: "the toolbar button, hidden unless the PDK is Fab and TT-supported" },

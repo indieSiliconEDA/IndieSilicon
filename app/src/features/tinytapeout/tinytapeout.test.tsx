@@ -77,6 +77,16 @@ describe("toolbar button (rule 5)", () => {
 });
 
 describe("the tab", () => {
+  it("lists the steps to do, from creating the repository to submitting", async () => {
+    setTapeoutBridge(fakeBridge());
+    await act(() => openTinyTapeout());
+    render(<TinyTapeoutTab />);
+    const steps = screen.getByText("How to do it").closest("details")!;
+    expect(steps.querySelectorAll("li")).toHaveLength(5);
+    expect(steps.textContent).toContain("git push -u origin main");
+    expect(steps.textContent).toContain("gds.yaml");
+  });
+
   it("proposes, waits for approval, then commits and exports", async () => {
     const b = fakeBridge();
     setTapeoutBridge(b);
