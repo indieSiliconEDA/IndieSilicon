@@ -25,3 +25,4 @@
 - [Using indie in CI](ci.md)
 - [Using indie from an MCP client](mcp.md)
 - [FAQ](faq.md)
+- [Downloads](stats.md)
