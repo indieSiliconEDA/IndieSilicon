@@ -195,6 +195,18 @@ pub fn librelane_config(cfg: &FlowConfig, wd: &WorkdirHandle) -> Result<Map<Stri
     }
     c.insert("CLOCK_PORT".into(), json!(cfg.design.clock_port));
     c.insert("CLOCK_PERIOD".into(), json!(cfg.design.clock_period_ns));
+    // LibreLane skips KLayout DRC on gf180mcuD unless it is given the PDK's deck, and the deck checks almost
+    // nothing unless its FEOL and BEOL rule groups are turned on. The metal stack is gf180mcuD's (5 layers, 11K top).
+    if cfg.pdk == "gf180mcuD" {
+        c.insert(
+            "KLAYOUT_DRC_RUNSET".into(),
+            json!("pdk_dir::libs.tech/klayout/tech/drc/gf180mcu.drc"),
+        );
+        c.insert(
+            "KLAYOUT_DRC_DEFINES".into(),
+            json!({"feol": "true", "beol": "true", "offgrid": "true", "run_mode": "deep", "metal_level": "5LM", "metal_top": "11K"}),
+        );
+    }
     for (k, v) in &cfg.engine_config {
         c.insert(k.clone(), v.clone());
     }

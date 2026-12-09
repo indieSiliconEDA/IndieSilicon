@@ -228,6 +228,29 @@ fn step_ids_resolve_from_what_a_user_types() {
 // --------------------------------------------------------------------------------- the config
 
 #[test]
+fn gf180mcud_gets_its_klayout_drc_deck_with_feol_and_beol_on() {
+    let s = setup();
+    let mut cfg = s.req.config.clone();
+    let c = librelane_config(&cfg, &s.req.workdir).unwrap();
+    assert!(c.get("KLAYOUT_DRC_RUNSET").is_none(), "{}", cfg.pdk);
+    cfg.pdk = "gf180mcuD".into();
+    let c = librelane_config(&cfg, &s.req.workdir).unwrap();
+    assert_eq!(
+        c["KLAYOUT_DRC_RUNSET"],
+        "pdk_dir::libs.tech/klayout/tech/drc/gf180mcu.drc"
+    );
+    assert_eq!(c["KLAYOUT_DRC_DEFINES"]["feol"], "true");
+    assert_eq!(c["KLAYOUT_DRC_DEFINES"]["beol"], "true");
+    cfg.engine_config
+        .insert("KLAYOUT_DRC_RUNSET".into(), json!("dir::my.drc"));
+    let c = librelane_config(&cfg, &s.req.workdir).unwrap();
+    assert_eq!(
+        c["KLAYOUT_DRC_RUNSET"], "dir::my.drc",
+        "[flow.config] still wins"
+    );
+}
+
+#[test]
 fn the_librelane_config_comes_from_the_project_and_passthrough_wins() {
     let s = setup();
     let mut cfg = s.req.config.clone();
