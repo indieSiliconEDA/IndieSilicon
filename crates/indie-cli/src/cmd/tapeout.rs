@@ -66,6 +66,17 @@ pub struct Args {
     /// Print the tools' output.
     #[arg(short, long)]
     verbose: bool,
+    /// Tiny Tapeout: put the design into its shape (a tt_um_ wrapper on its pins, info.yaml,
+    /// git) and print the files. Nothing is written without --apply.
+    #[arg(long)]
+    prepare: bool,
+    /// With --prepare: the GitHub repository (https://github.com/<you>/<repo>) the commit names
+    /// as origin. Default: the project's origin.
+    #[arg(long, value_name = "URL", requires = "prepare")]
+    remote: Option<String>,
+    /// With --prepare: write the files, then git init (if needed) and commit. Never pushes.
+    #[arg(long, requires = "prepare")]
+    apply: bool,
 }
 
 #[derive(Parser)]
@@ -108,6 +119,9 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
     // info, no network).
     if let Err(r) = indie_tapeout::gate::admit(shuttle, &pdk) {
         return Ok(print_refusal(ctx, &r));
+    }
+    if args.prepare {
+        return prepare(ctx, args, shuttle.id());
     }
     let info = load_info();
     let out_dir = args
@@ -272,6 +286,53 @@ fn list(ctx: &Ctx, info: &info::Loaded) -> Result<bool> {
                 );
             }
         }
+    }
+    Ok(true)
+}
+
+/// `--prepare`: the proposals, printed; written and committed with `--apply`.
+fn prepare(ctx: &Ctx, args: &Args, shuttle: &str) -> Result<bool> {
+    if shuttle != "tinytapeout" {
+        bail!("--prepare is for tinytapeout");
+    }
+    let ws = indie_core::Workspace::open(&ctx.dir)?;
+    let p = indie_core::tapeout::prepare::prepare(
+        &ws,
+        args.remote.as_deref(),
+        cancel_on_ctrl_c(),
+        &|_| {},
+    )?;
+    let message = if args.apply {
+        Some(indie_core::tapeout::prepare::apply(ws.project.root(), &p)?)
+    } else {
+        None
+    };
+    if ctx.json {
+        println!(
+            "{}",
+            json!({"event": "tapeout_prepared", "prepared": p, "committed": message})
+        );
+        return Ok(true);
+    }
+    if p.already {
+        println!("{} is already in Tiny Tapeout's shape.", p.name);
+    } else {
+        println!("Tiny Tapeout top: {}", p.name);
+        for l in &p.mapping {
+            println!("  {l}");
+        }
+    }
+    for e in &p.edits {
+        println!("\n{}: {}\n{}", e.path, e.rationale, e.unified_diff);
+    }
+    match message {
+        Some(m) => println!(
+            "Written and committed (\"{m}\"), origin {}. Nothing was pushed.\nNext: indie tapeout tinytapeout",
+            p.remote
+        ),
+        None => println!(
+            "Nothing written. Run again with --apply to write these files and commit them."
+        ),
     }
     Ok(true)
 }

@@ -137,6 +137,7 @@ fn the_options_are_exactly_these_and_none_is_an_override() {
         .collect();
     flags.sort();
     let expected = [
+        "--apply",
         "--checklist",
         "--dir",
         "--help",
@@ -146,7 +147,9 @@ fn the_options_are_exactly_these_and_none_is_an_override() {
         "--out",
         "--package-only",
         "--pdk-root",
+        "--prepare",
         "--quiet",
+        "--remote",
         "--run",
         "--slot",
         "--verbose",

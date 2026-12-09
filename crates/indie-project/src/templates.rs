@@ -179,6 +179,14 @@ fn files(template: &str) -> Option<TemplateFiles> {
     }
 }
 
+/// One file of a template as shipped (`{{name}}` not filled in), e.g. `("tt_sky130", "info.yaml")`.
+pub fn template_file(template: &str, rel: &str) -> Option<&'static str> {
+    files(template)?
+        .iter()
+        .find(|(r, _)| *r == rel)
+        .map(|(_, text)| *text)
+}
+
 /// Project names become module/file names in generated configs, so keep them simple.
 pub fn validate_name(name: &str) -> Result<(), ProjectError> {
     let ok = !name.is_empty()
