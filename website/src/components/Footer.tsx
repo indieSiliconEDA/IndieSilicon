@@ -9,7 +9,7 @@ export function Footer() {
   const gh = githubUrl(siteConfig.repo);
   const rel = releaseUrls(siteConfig);
   const docs = docsUrl();
-  const { youtube, discord } = siteConfig.links;
+  const { youtube, discord, email } = siteConfig.links;
   const cols: { title: string; items: Item[] }[] = [
     {
       title: "Product",
@@ -34,6 +34,7 @@ export function Footer() {
         ...(gh ? [{ label: "GitHub", href: gh, external: true }] : []),
         ...(siteConfig.showYoutube && youtube ? [{ label: "YouTube", href: youtube, external: true }] : []),
         ...(discord ? [{ label: "Discord", href: discord, external: true }] : []),
+        ...(email ? [{ label: email, href: `mailto:${email}` }] : []),
       ],
     },
   ];

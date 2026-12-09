@@ -33,6 +33,8 @@ export type SiteConfig = {
     docs: string;
     youtube: string;
     discord: string;
+    /** Public contact address. */
+    email: string;
   };
   showYoutube: boolean;
   /** Stays false until the owner has a chip that was made with IndieSilicon and manufactured. It unlocks one line in the FAQ. */
@@ -80,6 +82,7 @@ export const siteConfig: SiteConfig = {
     docs: "https://indiesiliconeda.github.io/IndieSilicon/",
     youtube: "",
     discord: "",
+    email: "indiesilicon@gmail.com",
   },
   showYoutube: false,
   tapeoutProven: false,
