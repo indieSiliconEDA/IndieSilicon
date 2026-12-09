@@ -2281,6 +2281,7 @@ dependencies = [
  "indie-project",
  "indie-setup",
  "indie-signoff",
+ "indie-tapeout",
  "indie-toolhost",
  "indie-tools",
  "indie-wave",
@@ -2295,6 +2296,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "toml 0.8.23",
+ "toml_edit 0.22.27",
 ]
 
 [[package]]
@@ -2338,6 +2340,7 @@ dependencies = [
  "indie-pdk",
  "indie-project",
  "indie-signoff",
+ "indie-tapeout",
  "indie-toolhost",
  "indie-tools",
  "indie-wave",
