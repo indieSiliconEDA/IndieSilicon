@@ -13,7 +13,7 @@ way. The `indie` CLI, CI and MCP are there when you want to script it.
 Under the hood it drives the open EDA toolchain (Icarus, Verilator, Yosys, SymbiYosys,
 OpenROAD, KLayout, ...) through one project file, one CLI, a desktop app, and an AI agent.
 
-> **Status:** 0.1.0. Simulation, formal, synthesis, the RTL-to-GDS flow, signoff checks, a shuttle
+> **Status:** 0.1.1. Simulation, formal, synthesis, the RTL-to-GDS flow, signoff checks, a shuttle
 > package builder, the desktop app, the AI assistant (Claude, local models through Ollama, or any
 > OpenAI-compatible server), Autopilot and MCP are built. On Windows the installer and one-click setup
 > (tools, the engine in WSL2, PDKs) work; the installer is not signed yet (see

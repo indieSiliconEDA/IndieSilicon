@@ -59,21 +59,12 @@ export const siteConfig: SiteConfig = {
     {
       id: "fedora-x86_64",
       os: "linux",
-      name: "Fedora Linux",
+      name: "Linux",
       kind: "x86_64 package (.rpm)",
       enabled: false,
       file: "IndieSilicon-{version}-linux-x86_64.rpm",
       requirements: ["Fedora, x86_64", "The tools run natively: indie setup installs a pinned set, or use your own", "Place and route also needs a PDK (see Getting started)"],
       install: ["sudo dnf install ./IndieSilicon-{version}-linux-x86_64.rpm"],
-    },
-    {
-      id: "linux-other",
-      os: "linux",
-      name: "Other Linux",
-      kind: "AppImage, .deb",
-      enabled: false,
-      requirements: [],
-      install: [],
     },
     {
       id: "macos",

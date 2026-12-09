@@ -97,7 +97,7 @@ function Verify() {
           <pre tabIndex={0} className="code overflow-x-auto">{`Get-FileHash .\\${win} -Algorithm SHA256`}</pre>
         </div>
         <div>
-          <p className="mt-0 text-muted">Fedora. Put the .rpm and SHA256SUMS in one folder, then run:</p>
+          <p className="mt-0 text-muted">Linux. Put the .rpm and SHA256SUMS in one folder, then run:</p>
           <pre tabIndex={0} className="code overflow-x-auto">{`sha256sum -c --ignore-missing SHA256SUMS\n# expected: ${rpm}: OK`}</pre>
         </div>
       </div>
@@ -115,7 +115,7 @@ export function Downloads() {
     <section id="download" className="section" aria-labelledby="download-title">
       <div className="wrap">
         <SectionHead id="download-title" eyebrow="Download" title={`IndieSilicon ${siteConfig.version}`} lead="Downloads come from GitHub Releases." />
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-3">
           {list.map((c) => (
             <Card key={c.target.id} c={c} here={highlight(c.target)} />
           ))}
