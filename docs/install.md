@@ -1,8 +1,7 @@
 # Install IndieSilicon Studio
 
-Download from the releases page of the repository. Check every file against `SHA256SUMS` first.
-All builds are **unsigned** for now (see "Code signing" below), so Windows and macOS show a warning
-the first time.
+Download from the releases page of the repository. Builds are not code-signed (see "Code signing"
+below), so Windows and macOS show a warning the first time.
 
 | Platform | File | What it is |
 |---|---|---|
@@ -131,19 +130,12 @@ look through the zip before you attach it, because automatic redaction can miss 
 
 ## Code signing
 
-Unsigned builds work. What they cost the user, and what fixing it costs the project (prices are
-approximate and change; check before buying):
+IndieSilicon does not code-sign its builds (decided 2026-12-09). Unsigned builds work; the first start
+asks once:
 
-| Platform | What the user sees unsigned | Option | Cost |
-|---|---|---|---|
-| Windows | SmartScreen "Windows protected your PC", *More info*, *Run anyway* | Azure Trusted Signing | about US$10 per month, individuals in some countries only |
-| | | OV code-signing certificate | about US$200 to 400 per year; SmartScreen reputation builds with downloads |
-| | | EV certificate | about US$300 to 600 per year plus a hardware token or cloud HSM |
-| | | SignPath Foundation | free for qualifying open-source projects (application and review) |
-| macOS | Gatekeeper blocks the app; *Open anyway* | Apple Developer Program, Developer ID, notarization | US$99 per year |
-| Linux | none for rpm/deb/AppImage | GPG-sign the rpm and `SHA256SUMS` | free |
-
-None of these is set up. The installer, the release notes and this page say the builds are unsigned.
+- Windows: SmartScreen says "Windows protected your PC". Choose *More info*, then *Run anyway*.
+- macOS: Gatekeeper blocks the app. Choose *Open anyway* in System Settings > Privacy & Security.
+- Linux: no warning for rpm, deb or AppImage.
 
 ## Signing keys and updates (maintainers)
 

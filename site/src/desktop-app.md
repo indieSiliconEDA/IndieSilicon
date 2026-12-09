@@ -6,7 +6,7 @@ can do with `indie`. It has no features of its own that the CLI lacks.
 ## How to get it
 
 On Windows, run the installer (`IndieSilicon-<version>-windows-x64-setup.exe`; see `docs/install.md`).
-It is not code-signed yet, so SmartScreen asks once: *More info*, *Run anyway*. The installer holds the
+It is not code-signed, so SmartScreen asks once: *More info*, *Run anyway*. The installer holds the
 app and the `indie` command, no tools and no models.
 
 To build it from the repository instead, with Rust and Node:

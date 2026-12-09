@@ -6,7 +6,7 @@ first-run wizard in the desktop app walks through all three.
 ## 1. Install IndieSilicon
 
 Download the installer for your system from the releases page and check it against `SHA256SUMS`.
-The builds are **not signed** yet, so Windows and macOS warn the first time.
+The builds are not code-signed, so Windows and macOS warn the first time.
 
 | System | File | Install |
 |---|---|---|
