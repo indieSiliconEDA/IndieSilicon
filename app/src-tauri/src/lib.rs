@@ -19,6 +19,7 @@ pub mod schematic;
 pub mod settings;
 pub mod signoff;
 pub mod status;
+pub mod tapeout;
 pub mod tests;
 pub mod waveform;
 
@@ -51,6 +52,7 @@ pub fn run() {
         .manage(pty::PtyState::default())
         .manage(tests::TestsState::default())
         .manage(flow::FlowState::default())
+        .manage(std::sync::Arc::new(tapeout::TapeoutState::default()))
         .manage(lsp::LspHost::default())
         // Closing the window stops the language server and its process tree (rule 6).
         .on_window_event(|window, event| {
@@ -65,6 +67,12 @@ pub fn run() {
         .manage(layout::LayoutState::default())
         .invoke_handler(tauri::generate_handler![
             commands::open_project,
+            tapeout::tt_status,
+            tapeout::tt_prepare,
+            tapeout::tt_apply,
+            tapeout::tt_export,
+            tapeout::tt_cancel,
+            tapeout::tt_reveal,
             commands::new_project,
             commands::list_templates,
             commands::project_tree,

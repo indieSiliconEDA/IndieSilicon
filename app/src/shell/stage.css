@@ -128,6 +128,10 @@
 .actionstrip__item {
   display: inline-flex;
 }
+/* A hidden action (status.hidden) leaves no gap or separator. */
+.actionstrip__item:empty {
+  display: none;
+}
 .actionstrip__item--sep {
   margin-left: var(--space-2);
   padding-left: var(--space-3);

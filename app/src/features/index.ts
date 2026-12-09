@@ -30,3 +30,4 @@ import "./onboarding";
 import "./workspaces/synth-impl-analyze";
 import "./workspaces/design-verify";
 import "./assistant";
+import "./tinytapeout";

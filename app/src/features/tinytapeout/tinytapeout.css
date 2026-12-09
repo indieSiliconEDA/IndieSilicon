@@ -1,0 +1,63 @@
+/* Tiny Tapeout tab. Toolbar, inputs and notices: ../viewer-chrome.css. */
+
+.tt-tab {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.tt-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 900px;
+  padding: var(--space-4);
+  color: var(--fg);
+}
+.tt-title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.tt-lead,
+.tt-why {
+  margin: 0;
+  color: var(--fg-muted);
+}
+.tt-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.tt-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.tt-review,
+.tt-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.tt-review h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+.tt-mapping,
+.tt-steps {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+.tt-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.tt-log {
+  max-height: 240px;
+  margin: 0;
+  overflow: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}

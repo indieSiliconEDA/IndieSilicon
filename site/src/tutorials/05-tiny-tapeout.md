@@ -191,6 +191,32 @@ Things that may go wrong, from the authors' notes:
   KLayout 0.30.4, LibreLane 3.0.14). A pass is a strong hint, not proof.
 - A check that did not run counts as a failure, never as a pass.
 
+### Your own design, from the app
+
+A design that did not start from the `tt_*` template can be exported too, on sky130A, ihp-sg13g2 or
+gf180mcuD. On a Learning PDK the button does not exist.
+
+1. Open the **Analyze** stage and click **Tiny Tapeout**.
+2. Type the GitHub address of the repository you will push to (for example
+   `https://github.com/<you>/my_tile`; it is filled in if the project already has a git `origin`) and
+   click **Export to Tiny Tapeout**.
+3. The app synthesizes the design to read its ports, then shows what it will write, as diffs:
+   - a wrapper `src/tt_um_<you>_<design>.v` on Tiny Tapeout's pins: the clock on `clk`, a reset on
+     `rst_n` (inverted if yours is active high), inputs on `ui_in` then `uio_in`, outputs on `uo_out`
+     then `uio_out`, unused pins tied off;
+   - `info.yaml` from Tiny Tapeout's template, your design files copied into `src/`, `indie.toml`'s
+     top set to the wrapper, and a `.gitignore`.
+
+   It refuses `inout` ports, more pins than Tiny Tapeout has, and a second clock.
+4. **Approve and export** writes the files, runs `git init` if needed, sets `origin`, and commits the
+   whole project. Then it runs the steps of section 5 and shows the package with **Open folder**.
+   Nothing is pushed. git must know your name and email (`git config --global user.name` and
+   `user.email`).
+
+The same from the command line: `indie tapeout tinytapeout --prepare --remote <address>` shows the
+diffs, and `--apply` added to it writes and commits them. **Not verified end to end**: the wrapper,
+the files and the commit were checked on a real design; the hardening after them was not run.
+
 ## 6. Submit (your job)
 
 IndieSilicon does not log in or upload anything. When your local checks look good:

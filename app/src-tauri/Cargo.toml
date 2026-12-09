@@ -27,6 +27,7 @@ indie-exec.workspace = true
 indie-flow.workspace = true
 indie-pdk.workspace = true
 indie-signoff.workspace = true
+indie-tapeout.workspace = true
 indie-layout.workspace = true
 indie-setup.workspace = true
 anyhow.workspace = true

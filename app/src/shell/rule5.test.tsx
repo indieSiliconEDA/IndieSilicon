@@ -38,6 +38,13 @@ describe("source sweep", () => {
     "../features/gallery/Gallery.tsx": { hits: 1, why: "dev-only gallery (import.meta.env.DEV, not in the build); the text says 'not for tapeout'" },
     "../features/signoff/SignoffView.tsx": { hits: 1, why: "the 'Manufacturing-ready' banner, shown only when verdictOf() says ready, which needs report.manufacturable (model.ts)" },
     "../features/signoff/types.ts": { hits: 1, why: "'Shuttle precheck' label; selection.ts drops that group when the PDK is not manufacturable" },
+    // Tiny Tapeout export (ADR-021): its toolbar button is hidden unless the PDK is Fab and one TT
+    // builds on (index.tsx, tested), and the tab renders no shuttle wording otherwise (tinytapeout.test.tsx).
+    "../features/index.ts": { hits: 1, why: "the `import \"./tinytapeout\"` line" },
+    "../features/tinytapeout/TinyTapeoutTab.tsx": { hits: 8, why: "the tab, after its `supported` check" },
+    "../features/tinytapeout/api.ts": { hits: 10, why: "the tab's store" },
+    "../features/tinytapeout/bridge.ts": { hits: 6, why: "the tab's Tauri commands" },
+    "../features/tinytapeout/index.tsx": { hits: 8, why: "the toolbar button, hidden unless the PDK is Fab and TT-supported" },
   };
 
   it("finds the forbidden wording only where it is gated", () => {

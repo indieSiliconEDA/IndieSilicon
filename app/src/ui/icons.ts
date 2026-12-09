@@ -43,6 +43,6 @@ export type { LucideIcon as IconType } from "lucide-react";
 // U3b (Tasks panel, Synthesis and Signoff browsers).
 export { Circle, CircleSlash, LoaderCircle, Network, RotateCcw, ShieldCheck, SkipForward } from "lucide-react";
 // Q4 (assistant screens).
-export { Monitor, Sparkles } from "lucide-react";
+export { Monitor, Sparkles, Upload } from "lucide-react";
 // Saved chats (ADR-019).
 export { History, Trash2 } from "lucide-react";
