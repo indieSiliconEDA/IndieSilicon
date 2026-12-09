@@ -425,14 +425,17 @@ mod tests {
 
     #[test]
     fn parses_reg_output_and_version() {
-        let reg = "\r\nHKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\KLayout\r\n    UninstallString    REG_SZ    C:\\Users\\a b\\AppData\\Roaming\\KLayout\\klayout-uninstall.exe\r\n";
-        assert_eq!(
-            parse_reg_uninstall_dir(reg).unwrap(),
-            Path::new("C:\\Users\\a b\\AppData\\Roaming\\KLayout")
-        );
         assert_eq!(parse_reg_uninstall_dir("nothing"), None);
         assert_eq!(parse_version("KLayout 0.30.7\n").as_deref(), Some("0.30.7"));
         assert_eq!(parse_version("garbage"), None);
+        // `reg query` runs on Windows only, and only there do paths split on '\'
+        if cfg!(windows) {
+            let reg = "\r\nHKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\KLayout\r\n    UninstallString    REG_SZ    C:\\Users\\a b\\AppData\\Roaming\\KLayout\\klayout-uninstall.exe\r\n";
+            assert_eq!(
+                parse_reg_uninstall_dir(reg).unwrap(),
+                Path::new("C:\\Users\\a b\\AppData\\Roaming\\KLayout")
+            );
+        }
     }
 
     #[test]
