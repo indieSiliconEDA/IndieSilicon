@@ -197,7 +197,12 @@ fn build_a_uart_with_the_local_model() {
         // SAFETY: before any other thread of this test exists.
         unsafe { std::env::set_var("PATH", format!("{prefix}{sep}{path}")) };
     }
-    let dir = std::path::PathBuf::from(std::env::var("INDIE_TRY_DIR").expect("INDIE_TRY_DIR"));
+    // CI has no Ollama: the test runs only when a try directory is given
+    let Ok(dir) = std::env::var("INDIE_TRY_DIR") else {
+        eprintln!("skipped: set INDIE_TRY_DIR (and run Ollama with qwen2.5-coder:3b)");
+        return;
+    };
+    let dir = std::path::PathBuf::from(dir);
     let _ = std::fs::remove_dir_all(&dir);
     indie_project::templates::create(&dir, "uart_try", "blank").unwrap();
     std::fs::remove_file(dir.join("rtl/top.sv")).unwrap();

@@ -102,8 +102,8 @@ impl WslMirror {
         self
     }
 
-    /// Pretends the distro has `rsync` without asking it (tests).
-    #[cfg(test)]
+    /// Pretends the distro has `rsync` without asking it (tests; the flow tests are Windows only).
+    #[cfg(all(test, windows))]
     fn with_rsync(self) -> Self {
         let _ = self.rsync.set(true);
         self
