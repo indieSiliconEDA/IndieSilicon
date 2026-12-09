@@ -17,7 +17,7 @@ if (isPlaceholderRepo(repo)) fail(`repo is "${repo}", a placeholder. Set the rea
 const get = async (url, accept) => {
   let r;
   try {
-    r = await fetch(url, { headers: { Accept: accept, "User-Agent": "indiesilicon-site-sync" }, redirect: "follow" });
+    r = await fetch(url, { headers: { Accept: accept, "User-Agent": "indiesilicon-site-sync", ...(process.env.GITHUB_TOKEN && url.startsWith("https://api.github.com/") ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) }, redirect: "follow" });
   } catch (e) {
     fail(`could not reach ${url}: ${e.message}`);
   }
