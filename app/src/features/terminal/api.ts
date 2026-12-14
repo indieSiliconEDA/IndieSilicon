@@ -26,6 +26,10 @@ export interface TerminalEntry {
   status: TerminalStatus;
   exitCode: number | null;
   error: string | null;
+  /** The folder the shell was started in: the project root, or null when no project was open. */
+  cwd: string | null;
+  /** Something was typed into it. */
+  typed: boolean;
 }
 
 export interface TerminalState {
@@ -79,6 +83,13 @@ export async function loadProfiles(): Promise<void> {
   }
 }
 
+let profilesLoaded: Promise<void> | null = null;
+
+/** The profile list, read once: a terminal opened before the panel asked for it still knows the WSL distros. */
+function ensureProfiles(): Promise<void> {
+  return (profilesLoaded ??= loadProfiles());
+}
+
 export function chooseProfile(profile: string): void {
   terminalStore.set((s) => ({ ...s, profile }));
 }
@@ -96,14 +107,16 @@ function defaultProfile(state: TerminalState): string {
 /** Opens a terminal in the project root (or the app's directory without a project). */
 export async function newTerminal(profileId?: string): Promise<string> {
   const state = terminalStore.get();
-  const profile = profileId ?? defaultProfile(state);
+  let profile = profileId ?? defaultProfile(state);
   const label = state.profiles.find((p) => p.id === profile)?.label ?? profile;
   const key = `term-${nextKey++}`;
-  const entry: TerminalEntry = { key, sessionId: null, title: label, profile, status: "starting", exitCode: null, error: null };
+  const entry: TerminalEntry = { key, sessionId: null, title: label, profile, status: "starting", exitCode: null, error: null, cwd: getProjectRoot(), typed: false };
   terminalStore.set((s) => ({ ...s, tabs: [...s.tabs, entry], activeKey: key }));
 
   ensureTerm(key, currentTermOptions(), {
     onData: (data) => {
+      // Escape sequences are the shell's own queries (cursor position) answered by xterm, not the person typing.
+      if (!data.startsWith("\x1b")) update(key, { typed: true });
       const id = terminalStore.get().tabs.find((t) => t.key === key)?.sessionId;
       if (id) void ptyBridge.write(id, data).catch(() => undefined);
     },
@@ -114,6 +127,15 @@ export async function newTerminal(profileId?: string): Promise<string> {
   });
 
   try {
+    if (!profileId) {
+      // The WSL distros are known once the profile list is read; a project inside the engine gets its shell.
+      await ensureProfiles();
+      const better = defaultProfile(terminalStore.get());
+      if (better !== profile) {
+        profile = better;
+        update(key, { profile, title: terminalStore.get().profiles.find((p) => p.id === profile)?.label ?? profile });
+      }
+    }
     const size = getTermSize(key) ?? { cols: 80, rows: 24 };
     const spawned = await ptyBridge.spawn(profile, getProjectRoot(), size.cols, size.rows);
     if (!terminalStore.get().tabs.some((t) => t.key === key)) {
@@ -211,6 +233,18 @@ export async function ensureTerminal(): Promise<void> {
   if (terminalStore.get().tabs.length === 0) await newTerminal();
 }
 
+/**
+ * A project opened after the terminal's first shell was started (the panel was already showing): that shell is in no
+ * project and untouched, so it is replaced by one in the project (inside the engine for an engine project).
+ */
+export async function adoptProject(): Promise<void> {
+  const { tabs } = terminalStore.get();
+  const only = tabs[0];
+  if (!getProjectRoot() || tabs.length !== 1 || !only || only.cwd !== null || only.typed) return;
+  closeTerminal(only.key);
+  await newTerminal();
+}
+
 export function showTerminal(): void {
   showBottomPanel(TERMINAL_PANEL_ID);
 }
@@ -242,4 +276,5 @@ export function resetTerminalState(): void {
   terminalStore.set({ tabs: [], activeKey: null, profiles: [{ id: HOST, label: "Shell (host)" }], profile: HOST });
   pending.clear();
   closed.clear();
+  profilesLoaded = null;
 }

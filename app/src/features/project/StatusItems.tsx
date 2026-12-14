@@ -9,7 +9,7 @@ export function ProjectStatus() {
   return (
     <StatusText title={info.engine ? `In the engine: ${info.engine.distro}:${info.engine.path}` : info.root} tone="info" icon={<icons.FolderOpen size={12} aria-hidden="true" />}>
       {info.name} <span className="sb-sub">({info.top})</span>
-      {info.engine && <span className="sb-sub"> {info.engine.distro}:{info.engine.path}</span>}
+      {info.engine && <span className="sb-sub"> {info.engine.path} ({info.engine.distro})</span>}
     </StatusText>
   );
 }

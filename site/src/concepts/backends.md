@@ -66,6 +66,20 @@ mirror = "auto"    # "auto" (default) | "always" | "never"
 `indie flow --dry-run` and `indie doctor` print which backend and strategy a flow would use, and
 why.
 
+### Which distro, and projects inside the engine
+
+With several distros installed, `indie` picks the one that runs the tools in this order: the distro a
+project's files live on (`\\wsl.localhost\<distro>\...`), then `INDIE_WSL_DISTRO` (Settings sets it), then the
+engine that `indie setup` recorded in `%LOCALAPPDATA%\indie\engine.json`, then the first usable distro. A plain
+`Ubuntu` installed beside the engine is never picked over it.
+
+A project can live **inside** the engine (for example `/home/me/chip`, which Windows shows as
+`\\wsl.localhost\<distro>\home\me\chip`). Nothing is copied to Windows. For such a project every tool that
+`[backends]` does not name runs in that distro (Windows tools cannot read those paths), so `indie.toml`
+needs no `[backends]` table. A tool the distro lacks is reported as not found, not run on Windows. The CLI
+accepts either spelling: `indie -C /home/me/chip lint` or `indie -C \\wsl.localhost\<distro>\home\me\chip lint`.
+ADR-025 has the reasons.
+
 ## Cancelling
 
 Ctrl+C in the CLI cancels the run and kills the whole process tree of the tool: children,

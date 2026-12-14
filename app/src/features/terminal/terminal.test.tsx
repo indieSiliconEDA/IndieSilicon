@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { layoutStore } from "../../core/layout.ts";
 import { projectStore } from "../project/api.ts";
 import {
+  adoptProject,
   chooseProfile,
   closeTerminal,
   handleExit,
@@ -165,6 +166,29 @@ describe("terminal sessions", () => {
     projectStore.set({ info: { name: "p", root: "C:/proj", top: "t", backends: [] }, tree: [], loading: false, error: null });
     await newTerminal();
     expect(bridge.spawned[2]!.profile).toBe("host");
+  });
+
+  it("replaces an untouched shell that started before the project opened, and leaves a used one alone", async () => {
+    const bridge = fakeBridge();
+    setPtyBridge(bridge);
+    projectStore.set({ info: null, tree: [], loading: false, error: null });
+    const first = await newTerminal(); // the panel's first shell, no project open
+    expect(terminalStore.get().tabs[0]!.cwd).toBeNull();
+    projectStore.set({ info: { name: "p", root: "C:/proj", top: "t", backends: [] }, tree: [], loading: false, error: null });
+    await adoptProject();
+    expect(terminalStore.get().tabs.map((t) => t.cwd)).toEqual(["C:/proj"]);
+    expect(bridge.killed).toEqual(["pty-1"]);
+    expect(terminalStore.get().tabs[0]!.key).not.toBe(first);
+    // A shell the person already typed into is theirs.
+    callbacks[terminalStore.get().tabs[0]!.key]!.onData("ls\r");
+    projectStore.set({ info: null, tree: [], loading: false, error: null });
+    resetTerminalState();
+    await newTerminal();
+    callbacks[terminalStore.get().tabs[0]!.key]!.onData("x");
+    projectStore.set({ info: { name: "p", root: "C:/proj", top: "t", backends: [] }, tree: [], loading: false, error: null });
+    await adoptProject();
+    expect(terminalStore.get().tabs).toHaveLength(1);
+    expect(bridge.killed).toEqual(["pty-1"]);
   });
 
   it("keeps output that arrives before the session id is known", async () => {

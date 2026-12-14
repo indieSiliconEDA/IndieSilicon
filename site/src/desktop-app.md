@@ -136,6 +136,15 @@ You can also start a run from the assistant chat: type `/autopilot` followed by 
 Autopilot, not to the chat, and the run uses the chat's model. Only a message that starts with `/autopilot` does
 this; everything else is a normal chat question.
 
+## A project stored inside the engine
+
+Open it with **File > Open Engine Project...** or the **Engine files** tile on Home (shown when the machine has an engine).
+Type the Linux path (`/home/me/chip`) or the `\\wsl.localhost\<distro>\...` path, or choose **Browse engine files...**, which
+starts in the engine user's home. The files are not copied: the Explorer, the editor and every Run work on them in
+place, with the tools running in the engine. The Explorer header, the status bar and the Recent designs list show the
+distro and the Linux path. The terminal opens a shell in the engine, in the project's directory. Changes made in
+the engine by another program appear after **Refresh file tree**: Windows does not tell the app about them.
+
 ## The terminal and the app together
 
 The built-in terminal and the app work on the same files. When `indie.toml` changes outside the app (for example

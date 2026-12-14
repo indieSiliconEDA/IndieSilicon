@@ -17,7 +17,7 @@ import { AssistantStatus } from "./StatusItem.tsx";
 registerFeature({
   id: "assistant",
   activities: [
-    { id: "autopilot", label: "Autopilot", icon: <icons.Sparkles size={22} />, order: 13, stages: ["design"], run: openAutopilot },
+    { id: "autopilot", label: "Autopilot", icon: <icons.Sparkles size={22} />, order: 13, stages: ["design"], run: openAutopilot, tab: "autopilot" },
     { id: MONITOR_ACTIVITY, label: "Autopilot monitor", icon: <icons.Monitor size={22} />, side: "right", order: 11, stages: ["design"], view: MonitorTab },
   ],
   statusItems: [{ id: "assistant.model", side: "right", order: 10, component: AssistantStatus }],

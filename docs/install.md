@@ -182,6 +182,19 @@ archives for the three platforms, and `SHA256SUMS`.
 - **Fedora build prerequisites** (to build the rpm yourself on Fedora, not to run it):
   `sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget file libappindicator-gtk3-devel librsvg2-devel libxdo-devel rpm-build`.
 
+## Run the app from source (developers)
+
+```powershell
+cd app
+npm ci                  # once, and after package-lock.json changes
+npx tauri dev           # starts Vite on :1420, builds indie-app (the first build takes a few minutes) and opens the window
+```
+
+Needs Node 22 or newer, the Rust toolchain from `rust-toolchain.toml` and the WebView2 runtime. Set `CARGO_TARGET_DIR` to keep
+the build off your system drive. A source run shares the installed app's settings and recent list
+(`%APPDATA%\dev.indiesilicon.studio`), so close the installed app first. Front-end edits reload the window, which
+forgets the open project; Rust edits rebuild and restart the app. `cd app && npm test` runs the front-end tests.
+
 ## Fedora and Windows runtime packages at a glance
 
 | | Needs | Installed by |

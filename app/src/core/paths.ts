@@ -1,10 +1,11 @@
 // Path helpers for the UI. Rust sends absolute host paths (Windows or POSIX); diagnostics
 // may use either slash style, and a Windows drive letter's case is not reliable.
 
-/** Forward slashes, no `\\?\` prefix, no trailing slash. */
+/** Forward slashes, no `\\?\` prefix (`\\?\UNC\host\share` is `//host/share`), no trailing slash. */
 export function normalizePath(p: string): string {
   let s = p.replace(/\\/g, "/");
-  if (s.startsWith("//?/")) s = s.slice(4);
+  if (s.startsWith("//?/UNC/")) s = `//${s.slice(8)}`;
+  else if (s.startsWith("//?/")) s = s.slice(4);
   if (s.length > 1 && s.endsWith("/")) s = s.slice(0, -1);
   return s;
 }

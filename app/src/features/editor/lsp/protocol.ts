@@ -164,7 +164,10 @@ export function toLspChanges(changes: readonly MonacoChange[], isFlush: boolean,
  * accepts any spelling.
  */
 export function pathToUri(path: string): string {
-  const p = path.replace(/\\/g, "/");
+  let p = path.replace(/\\/g, "/");
+  // The verbatim forms canonicalize gives: `\\?\UNC\host\share` is `//host/share`, `\\?\C:\x` is `C:/x`.
+  if (p.startsWith("//?/UNC/")) p = `//${p.slice(8)}`;
+  else if (p.startsWith("//?/")) p = p.slice(4);
   const drive = /^([A-Za-z]):(\/.*)?$/.exec(p);
   const enc = (s: string) => s.split("/").map(encodeURIComponent).join("/");
   if (drive) return `file:///${drive[1]!.toLowerCase()}%3A${enc(drive[2] ?? "/")}`;

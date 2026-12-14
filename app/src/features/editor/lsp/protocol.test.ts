@@ -40,6 +40,9 @@ describe("file URIs", () => {
     expect(pathToUri("/home/me/a#b.sv")).toBe("file:///home/me/a%23b.sv");
     expect(uriToPath("file:///home/me/a%23b.sv")).toBe("/home/me/a#b.sv");
     expect(uriToPath(pathToUri("//wsl.localhost/Ubuntu/home/x.sv"))).toBe("//wsl.localhost/Ubuntu/home/x.sv");
+    // A project on a distro's disk, as the backend reports its root (\\?\UNC\...): the host is wsl.localhost, not "?".
+    expect(pathToUri("\\\\?\\UNC\\wsl.localhost\\engine\\home\\me\\p")).toBe("file://wsl.localhost/engine/home/me/p");
+    expect(pathToUri("\\\\?\\C:\\x\\a.v")).toBe("file:///c%3A/x/a.v");
   });
 
   it("returns null for other schemes", () => {

@@ -1,6 +1,7 @@
 import { useStore } from "../core/store.ts";
 import { layoutStore, toggleActivity, useStage } from "../core/layout.ts";
 import { useContributions } from "../core/registry.ts";
+import { tabsStore } from "../core/tabs.ts";
 import type { ActivityContribution } from "../core/registry.ts";
 import { inStage } from "../core/stages.ts";
 
@@ -9,6 +10,7 @@ export function ActivityBar({ side }: { side: "left" | "right" }) {
   const stage = useStage();
   const all = useContributions("activities");
   const open = useStore(layoutStore, (s) => (side === "left" ? s.leftActivity : s.rightActivity));
+  const frontTab = useStore(tabsStore, (s) => s.activeId);
   const items = all.filter((a) => (a.side ?? "left") === side && (side === "right" || a.position === "bottom" || inStage(a, stage)));
   if (items.length === 0 && side === "right") return null;
 
@@ -16,10 +18,10 @@ export function ActivityBar({ side }: { side: "left" | "right" }) {
     <button
       key={a.id}
       type="button"
-      className={`activity-btn${open === a.id && a.view ? " active" : ""}`}
+      className={`activity-btn${(open === a.id && a.view) || (a.tab !== undefined && a.tab === frontTab) ? " active" : ""}`}
       title={a.label}
       aria-label={a.label}
-      aria-pressed={a.view ? open === a.id : undefined}
+      aria-pressed={a.view ? open === a.id : a.tab !== undefined ? a.tab === frontTab : undefined}
       onClick={() => (a.view ? toggleActivity(side, a.id) : a.run?.())}
     >
       {a.icon}

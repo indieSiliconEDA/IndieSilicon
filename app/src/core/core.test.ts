@@ -10,6 +10,13 @@ describe("paths", () => {
     expect(normalizePath("C:\\proj\\rtl\\a.v")).toBe("C:/proj/rtl/a.v");
     expect(normalizePath("\\\\?\\C:\\proj")).toBe("C:/proj");
     expect(normalizePath("/home/me/proj/")).toBe("/home/me/proj");
+    // A project on a WSL distro's disk: what canonicalize returns (`\\?\UNC\...`) is the UNC path, not a relative one.
+    expect(normalizePath("\\\\?\\UNC\\wsl.localhost\\engine\\home\\me\\p")).toBe("//wsl.localhost/engine/home/me/p");
+    expect(normalizePath("\\\\wsl.localhost\\engine\\home\\me\\p\\")).toBe("//wsl.localhost/engine/home/me/p");
+    const unc = "\\\\?\\UNC\\wsl.localhost\\engine\\home\\me\\p";
+    expect(resolveAgainst(unc, "rtl/a.v")).toBe("//wsl.localhost/engine/home/me/p/rtl/a.v");
+    expect(resolveAgainst(unc, `${unc}\\rtl\\a.v`)).toBe("//wsl.localhost/engine/home/me/p/rtl/a.v");
+    expect(relativeTo(unc, `${unc}\\rtl\\a.v`)).toBe("rtl/a.v");
   });
 
   it("compares Windows paths case-insensitively but POSIX paths exactly", () => {

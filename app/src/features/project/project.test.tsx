@@ -137,10 +137,10 @@ describe("a project inside the engine", () => {
   it("shows the distro and the Linux path in the Explorer header and the status bar", () => {
     projectStore.set({ info: ENGINE_INFO, tree: [], loading: false, error: null });
     const { container } = render(<ProjectSideBar />);
-    expect(container.querySelector(".pv__where")?.textContent).toBe("indie-engine-1:/home/indie/reflex-s1");
+    expect(container.querySelector(".pv__where")?.textContent).toBe("/home/indie/reflex-s1 (indie-engine-1)");
     cleanup();
     render(<ProjectStatus />);
-    expect(screen.getByText(/indie-engine-1:\/home\/indie\/reflex-s1/)).toBeTruthy();
+    expect(screen.getByText(/\/home\/indie\/reflex-s1 \(indie-engine-1\)/)).toBeTruthy();
   });
 
   it("a project on a Windows drive shows no engine line", () => {

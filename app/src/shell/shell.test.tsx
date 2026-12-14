@@ -80,3 +80,20 @@ describe("Shell", () => {
     });
   });
 });
+
+describe("rail buttons that open a tab", () => {
+  it("is lit while its tab is in front and not otherwise", () => {
+    registerFeature({
+      id: "tabbtn",
+      activities: [{ id: "dash", label: "Dashboard", icon: <span>H</span>, tab: "dash-tab", run: () => openTab({ id: "dash-tab", kind: "demo", title: "Dash" }) }],
+    });
+    render(<Shell />);
+    const btn = () => screen.getByRole("button", { name: "Dashboard" });
+    expect(btn().className).not.toContain("active");
+    fireEvent.click(btn());
+    expect(btn().className).toContain("active");
+    expect(btn().getAttribute("aria-pressed")).toBe("true");
+    act(() => openTab({ id: "other", kind: "demo", title: "Other" }));
+    expect(btn().className).not.toContain("active");
+  });
+});

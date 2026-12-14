@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 
 import { useTheme } from "../../core/theme.ts";
 import { useSettings } from "../settings/api.ts";
+import { useProjectRoot } from "../project/api.ts";
 import {
+  adoptProject,
   chooseProfile,
   closeTerminal,
   ensureTerminal,
@@ -48,6 +50,10 @@ export function TerminalPanel() {
     void loadProfiles();
     void ensureTerminal();
   }, []);
+  const root = useProjectRoot();
+  useEffect(() => {
+    if (root) void adoptProject();
+  }, [root]);
 
   // Fonts from settings and colours from the theme apply to open terminals too.
   useEffect(() => {

@@ -7,7 +7,7 @@ import { HomeTab } from "./HomeTab.tsx";
 registerFeature({
   id: "home",
   tabViews: [{ kind: HOME_TAB.kind, component: HomeTab }],
-  activities: [{ id: "home", label: "Project dashboard", icon: <icons.LayoutDashboard size={22} />, order: 5, stages: ["design"], run: openHome }],
+  activities: [{ id: "home", label: "Project dashboard", icon: <icons.LayoutDashboard size={22} />, order: 5, stages: ["design"], run: openHome, tab: HOME_TAB.id }],
   commands: [{ id: "home.open", title: "Project dashboard", run: openHome }],
   init: startHome,
 });

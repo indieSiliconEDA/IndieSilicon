@@ -31,6 +31,8 @@ export interface ActivityContribution {
   position?: "top" | "bottom";
   view?: ComponentType;
   run?: () => void;
+  /** With `run`: the id of the tab `run` opens. The button is lit while that tab is the one in front. */
+  tab?: string;
   /** Stages whose left rail shows it. Absent: every stage. Right-side activities show in all stages. */
   stages?: Stage[];
 }
