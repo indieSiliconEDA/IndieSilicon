@@ -50,6 +50,20 @@ pub struct ProjectInfo {
     pub has_tests: bool,
     /// The simulation testbench's top module (`[sim] top`), if any.
     pub sim_top: Option<String>,
+    /// Where the files live when the project is inside a WSL distro (the engine): the distro and the Linux path.
+    pub engine: Option<EngineLocation>,
+}
+
+/// A project stored inside a WSL distro: `distro` and the path as Linux sees it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct EngineLocation {
+    pub distro: String,
+    pub path: String,
+}
+
+/// The distro and Linux path of a project root on a WSL disk, `None` for a Windows drive.
+pub fn engine_location(root: &str) -> Option<EngineLocation> {
+    indie_exec::wsl::engine_location(root).map(|(distro, path)| EngineLocation { distro, path })
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -104,6 +118,7 @@ fn project_info(ws: &Workspace) -> ProjectInfo {
         has_sim: ws.project.manifest.sim.is_some(),
         has_tests: ws.project.manifest.test.is_some(),
         sim_top: ws.project.manifest.sim.as_ref().map(|s| s.top.clone()),
+        engine: engine_location(&ws.project.root().to_string_lossy()),
         backends: ws
             .toolchain
             .backends()
@@ -119,7 +134,13 @@ fn project_info(ws: &Workspace) -> ProjectInfo {
 /// Opens the project containing `dir` (the nearest `indie.toml` upwards).
 #[tauri::command]
 pub async fn open_project(state: State<'_, AppState>, dir: String) -> Result<ProjectInfo, String> {
-    let dir = PathBuf::from(dir);
+    // A Linux path (`/home/me/chip`) names a project inside the WSL engine; Windows opens it through \\wsl.localhost.
+    let dir = blocking(move || {
+        Ok(PathBuf::from(indie_exec::wsl::normalize_project_input(
+            &dir,
+        )))
+    })
+    .await?;
     let ws = blocking(move || Workspace::open(&dir).map_err(|e| err_chain(&e))).await?;
     let ws = Arc::new(ws);
     let info = {
@@ -128,6 +149,12 @@ pub async fn open_project(state: State<'_, AppState>, dir: String) -> Result<Pro
     };
     state.set_workspace(Some(ws));
     Ok(info)
+}
+
+/// Where the "Engine files" browser starts: the engine user's home as a Windows path, or none off Windows.
+#[tauri::command]
+pub async fn engine_files_dir() -> Result<Option<String>, String> {
+    blocking(|| Ok(indie_exec::wsl::engine_files_dir())).await
 }
 
 #[tauri::command]

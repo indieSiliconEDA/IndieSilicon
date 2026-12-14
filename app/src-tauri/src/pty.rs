@@ -137,6 +137,20 @@ pub fn profiles() -> Vec<ProfileInfo> {
     out
 }
 
+/// The `--cd` argument: the Linux path for a project that lives on a WSL disk (`\\wsl.localhost\<distro>\home\me\p`
+/// becomes `/home/me/p`, so the shell starts where the files are with no translation by wsl.exe), else the Windows
+/// path, which `wsl.exe --cd` translates itself (`F:\p` becomes `/mnt/f/p`).
+fn wsl_cwd(distro: &str, dir: &Path) -> std::ffi::OsString {
+    let simple = dunce::simplified(dir);
+    let text = simple.to_string_lossy();
+    if indie_exec::wsl::distro_of_path(&text).is_some()
+        && let Some(linux) = indie_exec::wsl::windows_to_wsl(&text, Some(distro))
+    {
+        return linux.into();
+    }
+    simple.as_os_str().to_os_string()
+}
+
 /// The command for a profile, opened in `cwd` when given.
 pub fn build_command(profile: &Profile, cwd: Option<&Path>) -> CommandBuilder {
     let mut cmd = match profile {
@@ -145,9 +159,8 @@ pub fn build_command(profile: &Profile, cwd: Option<&Path>) -> CommandBuilder {
             let mut c = CommandBuilder::new("wsl.exe");
             c.args(["-d", distro.as_str()]);
             if let Some(dir) = cwd {
-                // `--cd` takes a Windows path and translates it.
                 c.arg("--cd");
-                c.arg(dunce::simplified(dir));
+                c.arg(wsl_cwd(distro, dir));
             }
             c
         }
@@ -593,6 +606,30 @@ mod tests {
         assert_eq!(
             cmd.get_cwd().map(|c| c.to_string_lossy().into_owned()),
             Some(dunce::simplified(tmp.path()).to_string_lossy().into_owned())
+        );
+    }
+
+    #[test]
+    fn a_shell_for_a_project_inside_the_engine_starts_in_its_linux_directory() {
+        let unc = Path::new(r"\\wsl.localhost\indie-engine-1\home\indie\reflex-s1");
+        assert_eq!(
+            wsl_cwd("indie-engine-1", unc),
+            std::ffi::OsString::from("/home/indie/reflex-s1")
+        );
+        let verbatim = Path::new(r"\\?\UNC\wsl.localhost\indie-engine-1\home\indie\reflex-s1");
+        assert_eq!(
+            wsl_cwd("indie-engine-1", verbatim),
+            std::ffi::OsString::from("/home/indie/reflex-s1")
+        );
+        // A project on a Windows drive, or on another distro, is left for wsl.exe to translate.
+        let drive = Path::new(r"F:\Projects\chip");
+        assert_eq!(
+            wsl_cwd("indie-engine-1", drive),
+            std::ffi::OsString::from(dunce::simplified(drive))
+        );
+        assert_eq!(
+            wsl_cwd("Ubuntu", unc),
+            std::ffi::OsString::from(dunce::simplified(unc))
         );
     }
 

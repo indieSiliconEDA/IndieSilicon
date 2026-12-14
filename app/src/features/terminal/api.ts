@@ -6,7 +6,7 @@
 
 import { showBottomPanel, layoutStore, toggleBottom } from "../../core/layout.ts";
 import { createStore, useStore } from "../../core/store.ts";
-import { getProjectRoot } from "../project/api.ts";
+import { getProjectRoot, projectStore } from "../project/api.ts";
 import { getSettings } from "../settings/api.ts";
 import { ptyBridge } from "./bridge.ts";
 import type { ProfileInfo, PtyExit, PtyOutput } from "./bridge.ts";
@@ -83,10 +83,20 @@ export function chooseProfile(profile: string): void {
   terminalStore.set((s) => ({ ...s, profile }));
 }
 
+/**
+ * The profile a new terminal uses. A project stored inside the engine gets a shell in that distro (its files are Linux
+ * files and its tools live there), unless the user chose another WSL distro in the profile picker.
+ */
+function defaultProfile(state: TerminalState): string {
+  const engine = projectStore.get().info?.engine;
+  if (engine && !state.profile.startsWith("wsl:") && state.profiles.some((p) => p.id === `wsl:${engine.distro}`)) return `wsl:${engine.distro}`;
+  return state.profile;
+}
+
 /** Opens a terminal in the project root (or the app's directory without a project). */
 export async function newTerminal(profileId?: string): Promise<string> {
   const state = terminalStore.get();
-  const profile = profileId ?? state.profile;
+  const profile = profileId ?? defaultProfile(state);
   const label = state.profiles.find((p) => p.id === profile)?.label ?? profile;
   const key = `term-${nextKey++}`;
   const entry: TerminalEntry = { key, sessionId: null, title: label, profile, status: "starting", exitCode: null, error: null };

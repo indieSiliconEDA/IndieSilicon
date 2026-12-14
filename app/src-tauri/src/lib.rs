@@ -67,6 +67,7 @@ pub fn run() {
         .manage(layout::LayoutState::default())
         .invoke_handler(tauri::generate_handler![
             commands::open_project,
+            commands::engine_files_dir,
             tapeout::tt_status,
             tapeout::tt_prepare,
             tapeout::tt_apply,

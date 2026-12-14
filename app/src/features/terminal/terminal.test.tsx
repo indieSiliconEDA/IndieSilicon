@@ -8,9 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { layoutStore } from "../../core/layout.ts";
 import { projectStore } from "../project/api.ts";
 import {
+  chooseProfile,
   closeTerminal,
   handleExit,
   handleOutput,
+  loadProfiles,
   newTerminal,
   resetTerminalState,
   restartTerminal,
@@ -133,6 +135,36 @@ describe("terminal sessions", () => {
     await newTerminal("wsl:Ubuntu");
     expect(bridge.spawned[0]).toMatchObject({ profile: "wsl:Ubuntu", cwd: "C:/proj" });
     expect(terminalStore.get().tabs[0]!.title).toBe("wsl: Ubuntu");
+  });
+
+  it("opens a shell inside the engine for a project that lives in it, unless another distro was chosen", async () => {
+    const bridge = fakeBridge();
+    bridge.profiles = vi.fn(() =>
+      Promise.resolve([
+        { id: "host", label: "powershell (host)" },
+        { id: "wsl:indie-engine-1", label: "WSL: indie-engine-1" },
+        { id: "wsl:Ubuntu", label: "WSL: Ubuntu" },
+      ]),
+    );
+    setPtyBridge(bridge);
+    await loadProfiles();
+    const root = "\\\\wsl.localhost\\indie-engine-1\\home\\indie\\reflex-s1";
+    projectStore.set({
+      info: { name: "reflex", root, top: "t", backends: [], engine: { distro: "indie-engine-1", path: "/home/indie/reflex-s1" } },
+      tree: [],
+      loading: false,
+      error: null,
+    });
+    await newTerminal(); // the picker still says host
+    expect(bridge.spawned[0]).toMatchObject({ profile: "wsl:indie-engine-1", cwd: root });
+    chooseProfile("wsl:Ubuntu");
+    await newTerminal(); // an explicit WSL choice is kept
+    expect(bridge.spawned[1]!.profile).toBe("wsl:Ubuntu");
+    // A project on a Windows drive keeps the host shell.
+    chooseProfile("host");
+    projectStore.set({ info: { name: "p", root: "C:/proj", top: "t", backends: [] }, tree: [], loading: false, error: null });
+    await newTerminal();
+    expect(bridge.spawned[2]!.profile).toBe("host");
   });
 
   it("keeps output that arrives before the session id is known", async () => {

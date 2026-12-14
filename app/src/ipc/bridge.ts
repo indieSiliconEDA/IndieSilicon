@@ -155,6 +155,36 @@ export const dockApi: DockApi = {
   runLog: (...a) => currentDock.runLog(...a),
 };
 
+/**
+ * The "Engine files" browser: where it starts, and a folder picker that opens there. A separate object (like
+ * `DockApi`) so the many `IndieApi` test doubles stay unchanged; tests replace it with `setEngineApi`.
+ */
+export interface EngineApi {
+  /** The engine user's home as a Windows path (`\\wsl.localhost\<distro>\home\<user>`), or null when there is no engine. */
+  filesDir(): Promise<string | null>;
+  /** Native folder picker that starts in `startAt`. Resolves to null when the user cancels. */
+  pickDirectory(title: string, startAt: string): Promise<string | null>;
+}
+
+export const tauriEngineApi: EngineApi = {
+  filesDir: () => call("engine_files_dir", {}, (v) => (typeof v === "string" && v ? v : null)),
+  pickDirectory: async (title, startAt) => {
+    const picked = await open({ directory: true, multiple: false, title, defaultPath: startAt });
+    return typeof picked === "string" ? picked : null;
+  },
+};
+
+let currentEngine: EngineApi = tauriEngineApi;
+
+export function setEngineApi(next: EngineApi): void {
+  currentEngine = next;
+}
+
+export const engineApi: EngineApi = {
+  filesDir: () => currentEngine.filesDir(),
+  pickDirectory: (...a) => currentEngine.pickDirectory(...a),
+};
+
 /** True inside the Tauri webview, false in a plain browser (`npm run dev` alone). */
 export function inTauri(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

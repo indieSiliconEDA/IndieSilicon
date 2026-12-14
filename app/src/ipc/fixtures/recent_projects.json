@@ -1,5 +1,9 @@
 [
   {
+    "engine": {
+      "distro": "indie-engine-1",
+      "path": "/home/indie/uart_tx"
+    },
     "name": "uart_tx",
     "opened_at": "2026-11-26T10:00:01+00:00",
     "path": "C:/work/uart_tx",
@@ -34,6 +38,7 @@
     }
   },
   {
+    "engine": null,
     "name": "counter",
     "opened_at": "2026-11-26T10:00:01+00:00",
     "path": "C:/work/counter",
@@ -68,6 +73,7 @@
     }
   },
   {
+    "engine": null,
     "name": "blink",
     "opened_at": "2026-11-26T10:00:01+00:00",
     "path": "C:/work/blink",
@@ -86,6 +92,7 @@
     }
   },
   {
+    "engine": null,
     "name": "old",
     "opened_at": "2026-11-26T10:00:01+00:00",
     "path": "C:/work/old",

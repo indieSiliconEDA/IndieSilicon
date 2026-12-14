@@ -13,6 +13,7 @@ export const MENUS: { label: string; entries: Entry[] }[] = [
     entries: [
       { command: "project.new", label: "New Project" },
       { command: "project.open", label: "Open Project..." },
+      { command: "project.openEngine", label: "Open Engine Project..." },
       { command: "editor.save", label: "Save", hint: "Ctrl+S" },
       { command: "editor.saveAll", label: "Save All" },
       { command: "tab.close", label: "Close Tab" },

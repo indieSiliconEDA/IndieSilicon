@@ -240,8 +240,9 @@ export function ProjectSideBar() {
   return (
     <div className="pv pf">
       <div className="pv__head">
-        <h2 className="pv__title" title={info.root}>
+        <h2 className="pv__title" title={info.engine ? `${info.engine.distro}:${info.engine.path}` : info.root}>
           {info.name}
+          {info.engine && <span className="pv__where">{info.engine.distro}:{info.engine.path}</span>}
         </h2>
         <Button variant="icon" label="New file" onClick={() => setAsk({ kind: "new-file", dir: "rtl" })}>
           <icons.FilePlus size={14} aria-hidden="true" />

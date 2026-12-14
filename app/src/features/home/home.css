@@ -101,3 +101,8 @@
   align-items: center;
   justify-content: space-between;
 }
+
+.home-where {
+  color: var(--fg-muted);
+  font-size: var(--text-xs, 11px);
+}

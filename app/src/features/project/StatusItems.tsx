@@ -7,8 +7,9 @@ export function ProjectStatus() {
   if (loading) return <StatusText icon={<icons.LoaderCircle size={12} aria-hidden="true" />}>Opening project...</StatusText>;
   if (!info) return <StatusText icon={<icons.FolderOpen size={12} aria-hidden="true" />}>No project</StatusText>;
   return (
-    <StatusText title={info.root} tone="info" icon={<icons.FolderOpen size={12} aria-hidden="true" />}>
+    <StatusText title={info.engine ? `In the engine: ${info.engine.distro}:${info.engine.path}` : info.root} tone="info" icon={<icons.FolderOpen size={12} aria-hidden="true" />}>
       {info.name} <span className="sb-sub">({info.top})</span>
+      {info.engine && <span className="sb-sub"> {info.engine.distro}:{info.engine.path}</span>}
     </StatusText>
   );
 }

@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
+
 import { runCommand } from "../../core/registry.ts";
-import { openNewProject, pickAndOpenProject, useProject, useProjectRoot } from "../project/api.ts";
+import { hasEngineFiles, openEngineDialog, openNewProject, pickAndOpenProject, useProject, useProjectRoot } from "../project/api.ts";
 import { opStatus } from "../runs/status.ts";
 import { useProjectStatus } from "../stages/api.ts";
 import { openRecent, removeRecent, shareToCommunity, useRecent, useSummary } from "./api.ts";
@@ -22,6 +24,14 @@ export function HomeTab() {
   const recent = useRecent();
   const sim = useSimStatus();
   const synth = useSynthStatus();
+  const [engine, setEngine] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void hasEngineFiles().then((has) => live && setEngine(has));
+    return () => {
+      live = false;
+    };
+  }, []);
   const learning = summary?.pdk_class === "learning" || status.pdk_class === "learning";
 
   return (
@@ -33,6 +43,7 @@ export function HomeTab() {
         synthReason={reason(root, synth.enabled)}
         onNew={openNewProject}
         onOpen={() => void pickAndOpenProject()}
+        onEngine={engine ? openEngineDialog : undefined}
         onSim={() => void runCommand("run.sim")}
         onSynth={() => void runCommand("run.synth")}
       />

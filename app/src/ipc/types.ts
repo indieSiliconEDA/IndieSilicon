@@ -105,6 +105,8 @@ export interface ProjectInfo {
   has_tests?: boolean;
   /** The testbench top module (`[sim] top`). */
   sim_top?: string | null;
+  /** Set when the project is stored inside a WSL distro (the engine): the distro and the Linux path of the project. */
+  engine?: { distro: string; path: string } | null;
 }
 
 /** A top module named in indie.toml that no source file declares (`missing_tops`). */
@@ -167,6 +169,8 @@ export interface RecentProject {
   name: string;
   opened_at: string;
   summary: ProjectSummary | null;
+  /** Set when the project is stored inside a WSL distro (the engine): the distro and the Linux path. */
+  engine?: { distro: string; path: string } | null;
 }
 
 export type DockRunStatus = "ok" | "failed" | "cancelled" | "incomplete" | "corrupt";

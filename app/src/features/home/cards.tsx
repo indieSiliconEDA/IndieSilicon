@@ -56,6 +56,8 @@ export interface QuickStartProps {
   synthReason: string | null;
   onNew: () => void;
   onOpen: () => void;
+  /** Opens the "project in the engine" dialog. Set only when the machine has an engine to browse. */
+  onEngine?: () => void;
   onSim: () => void;
   onSynth: () => void;
 }
@@ -66,6 +68,7 @@ export function QuickStart(p: QuickStartProps) {
       <ul className="home-tiles">
         <Tile icon={<icons.Plus size={20} />} title="New Project" hint="Start from a template" onClick={p.onNew} />
         <Tile icon={<icons.FolderOpen size={20} />} title="Open Project" hint="Pick a folder with indie.toml" onClick={p.onOpen} />
+        {p.onEngine && <Tile icon={<icons.HardDrive size={20} />} title="Engine files" hint="Open a project stored in the engine" onClick={p.onEngine} />}
         <Tile icon={<icons.Play size={20} />} title="Run Simulation" hint="Compile and run the testbench" reason={p.simReason} onClick={p.onSim} />
         <Tile icon={<icons.Cpu size={20} />} title="Run Synthesis" hint="Generic Yosys synthesis" reason={p.synthReason} onClick={p.onSynth} />
       </ul>
@@ -81,7 +84,13 @@ function lastRunPill(s: ProjectSummary | null): { status: Status; text: string }
 
 export function RecentTable({ rows, onOpen, onRemove }: { rows: RecentProject[]; onOpen: (path: string) => void; onRemove: (path: string) => void }) {
   const columns: Column<RecentProject>[] = [
-    { header: "Project", width: "minmax(0,1.2fr)", cell: (r) => <span title={r.path}>{r.name}</span> },
+    { header: "Project", width: "minmax(0,1.2fr)", cell: (r) => (
+        <span title={r.engine ? `${r.engine.distro}:${r.engine.path}` : r.path}>
+          {r.name}
+          {r.engine && <span className="home-where"> engine: {r.engine.path}</span>}
+        </span>
+      ),
+    },
     { header: "Last modified", width: "minmax(0,140px)", cell: (r) => when(r.summary?.modified) },
     {
       header: "Target PDK",

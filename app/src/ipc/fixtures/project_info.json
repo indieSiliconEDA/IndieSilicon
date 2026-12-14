@@ -9,6 +9,10 @@
       "label": "wsl:Ubuntu"
     }
   ],
+  "engine": {
+    "distro": "indie-engine-1",
+    "path": "/home/indie/counter"
+  },
   "has_sim": true,
   "has_tests": false,
   "name": "counter",

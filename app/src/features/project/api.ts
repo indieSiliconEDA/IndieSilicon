@@ -2,7 +2,7 @@
 // feature's components or store.
 
 import { createStore, useStore } from "../../core/store.ts";
-import { api } from "../../ipc/index.ts";
+import { api, engineApi } from "../../ipc/index.ts";
 import type { MissingTop, ProjectInfo, TreeNode } from "../../ipc/index.ts";
 
 export interface ProjectState {
@@ -131,6 +131,30 @@ export async function setTopModule(path: string, role: "design" | "testbench", m
 export async function pickAndOpenProject(): Promise<boolean> {
   const dir = await api.pickDirectory("Open an IndieSilicon project folder");
   return dir ? openProjectDir(dir) : false;
+}
+
+/** Whether the "Open a project in the engine" dialog is open (shown by `OpenEngineDialog`, opened by the `project.openEngine` command). */
+export const openEngineStore = createStore<boolean>(false);
+export const openEngineDialog = (): void => openEngineStore.set(true);
+export const closeEngineDialog = (): void => openEngineStore.set(false);
+
+/** Whether this machine has an engine to browse (a WSL distro); `false` until known and off Windows. */
+export async function hasEngineFiles(): Promise<boolean> {
+  try {
+    return (await engineApi.filesDir()) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The "Engine files" browser: the native folder picker, started in the engine user's home. Resolves to the chosen folder
+ * (a `\\wsl.localhost\<distro>\...` path), null when cancelled, and throws a plain sentence when there is no engine.
+ */
+export async function browseEngineFiles(): Promise<string | null> {
+  const start = await engineApi.filesDir();
+  if (!start) throw new Error("No engine was found. Run Set up everything first, or type the folder's \\wsl.localhost path.");
+  return engineApi.pickDirectory("Open a project in the engine", start);
 }
 
 /** Whether the New Project dialog is open (shown by `NewProjectDialog`, opened by the `project.new` command). */

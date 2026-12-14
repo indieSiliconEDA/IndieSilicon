@@ -243,6 +243,10 @@ fn ipc_fixtures_doctor_and_project() {
             has_sim: true,
             has_tests: false,
             sim_top: Some("tb_counter".into()),
+            engine: Some(crate::commands::EngineLocation {
+                distro: "indie-engine-1".into(),
+                path: "/home/indie/counter".into(),
+            }),
         },
     );
     check(
@@ -543,24 +547,31 @@ fn ipc_fixtures_project_summary() {
             name: "uart_tx".into(),
             opened_at: AT.into(),
             summary: Some(mixed),
+            engine: Some(crate::commands::EngineLocation {
+                distro: "indie-engine-1".into(),
+                path: "/home/indie/uart_tx".into(),
+            }),
         },
         RecentProject {
             path: "C:/work/counter".into(),
             name: "counter".into(),
             opened_at: AT.into(),
             summary: Some(learning),
+            engine: None,
         },
         RecentProject {
             path: "C:/work/blink".into(),
             name: "blink".into(),
             opened_at: AT.into(),
             summary: Some(empty),
+            engine: None,
         },
         RecentProject {
             path: "C:/work/old".into(),
             name: "old".into(),
             opened_at: AT.into(),
             summary: None,
+            engine: None,
         },
     ];
     check("recent_projects.json", &recent);

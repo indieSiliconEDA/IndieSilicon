@@ -33,6 +33,8 @@ pub struct RecentProject {
     pub name: String,
     pub opened_at: String,
     pub summary: Option<ProjectSummary>,
+    /// The distro and Linux path when the project is stored inside a WSL distro (the engine).
+    pub engine: Option<crate::commands::EngineLocation>,
 }
 
 fn file(dir: &Path) -> PathBuf {
@@ -119,6 +121,7 @@ fn rows(dir: &Path) -> Vec<RecentProject> {
                 |s| s.name.clone(),
             );
             RecentProject {
+                engine: crate::commands::engine_location(&e.path),
                 path: e.path,
                 name,
                 opened_at: e.opened_at,

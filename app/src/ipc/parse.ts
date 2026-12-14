@@ -223,6 +223,13 @@ export function parseDoctorReport(v: unknown, where = "DoctorReport"): DoctorRep
   };
 }
 
+/** `{ distro, path }` when the project is stored inside a WSL distro, else null (absent in old fixtures). */
+function parseEngine(v: unknown, where: string): { distro: string; path: string } | null {
+  if (v === null || v === undefined) return null;
+  const o = obj(v, where);
+  return { distro: str(o, "distro", where), path: str(o, "path", where) };
+}
+
 export function parseProjectInfo(v: unknown, where = "ProjectInfo"): ProjectInfo {
   const o = obj(v, where);
   return {
@@ -233,6 +240,7 @@ export function parseProjectInfo(v: unknown, where = "ProjectInfo"): ProjectInfo
     has_sim: o["has_sim"] !== false,
     has_tests: o["has_tests"] === true,
     sim_top: typeof o["sim_top"] === "string" ? o["sim_top"] : null,
+    engine: parseEngine(o["engine"], `${where}.engine`),
   };
 }
 
@@ -380,6 +388,7 @@ export function parseRecentProjects(v: unknown, where = "RecentProject[]"): Rece
       name: str(o, "name", w),
       opened_at: str(o, "opened_at", w),
       summary: o["summary"] === null ? null : parseProjectSummary(o["summary"], `${w}.summary`),
+      engine: parseEngine(o["engine"], `${w}.engine`),
     };
   });
 }

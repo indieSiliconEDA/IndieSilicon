@@ -15,6 +15,7 @@ export {
   FileText,
   FlaskConical,
   FolderOpen,
+  HardDrive,
   Hammer,
   GraduationCap,
   Info,
