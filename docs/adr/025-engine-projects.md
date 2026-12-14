@@ -32,8 +32,8 @@ The desktop app could only open a project through the native folder picker, and 
    (`file://host/share`), not to a relative path and not to host `?`.
 
 ## Consequences
-- No mirror copy and no Windows-side copy of the project. A change made in the engine by another program is not
-  announced to the app (Windows gives no change events for `\\wsl.localhost`); Refresh file tree reads it again.
+- No mirror copy and no Windows-side copy of the project. A change made in the engine by another program may not be
+  announced to the app (not verified: Windows does not reliably report changes on `\\wsl.localhost`); Refresh file tree reads it again.
 - The files are read through the 9p share, which is slower than a Windows drive for big trees. Tools run on the distro's
   own disk, at full speed.
 - Not done: installing a PDK into the engine from the app for a project there (the PDK pages already target the engine),

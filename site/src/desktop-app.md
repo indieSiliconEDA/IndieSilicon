@@ -143,7 +143,8 @@ Type the Linux path (`/home/me/chip`) or the `\\wsl.localhost\<distro>\...` path
 starts in the engine user's home. The files are not copied: the Explorer, the editor and every Run work on them in
 place, with the tools running in the engine. The Explorer header, the status bar and the Recent designs list show the
 distro and the Linux path. The terminal opens a shell in the engine, in the project's directory. Changes made in
-the engine by another program appear after **Refresh file tree**: Windows does not tell the app about them.
+the engine by another program may not show until you press **Refresh file tree**: Windows does not reliably report changes on
+that share.
 
 ## The terminal and the app together
 
