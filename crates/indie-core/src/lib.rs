@@ -83,11 +83,12 @@ impl Workspace {
 }
 
 /// The toolchain for a project: its `[backends]` tool preferences plus its Docker settings,
-/// with the Docker `/work` mount rooted at this project (not the process's current dir).
+/// with the Docker `/work` mount rooted at this project (not the process's current dir), and the WSL distro
+/// chosen for where the project lives (a project on a distro's disk runs its tools in that distro).
 pub fn toolchain_for(project: &Project) -> Toolchain {
     let backends = &project.manifest.backends;
     let docker = indie_exec::DockerConfig::from_section(backends.docker.as_ref(), project.root());
-    Toolchain::detect_with(backends.tool_prefs(), docker)
+    Toolchain::detect_in(backends.tool_prefs(), docker, Some(project.root()))
 }
 
 /// `-D` and `-I` arguments shared by Icarus and Verilator.

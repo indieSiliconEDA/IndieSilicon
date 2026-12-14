@@ -35,7 +35,10 @@ struct Cli {
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let ctx = Ctx {
-        dir: cli.dir,
+        // `-C /home/me/chip` names a project inside the WSL engine; Windows opens it through \\wsl.localhost.
+        dir: PathBuf::from(indie_exec::wsl::normalize_project_input(
+            &cli.dir.to_string_lossy(),
+        )),
         json: cli.json,
         quiet: cli.quiet,
         printer: Printer::new(cli.json, cli.quiet),

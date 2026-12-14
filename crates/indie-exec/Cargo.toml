@@ -9,6 +9,7 @@ rust-version.workspace = true
 [dependencies]
 dunce.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 indie-project.workspace = true
 

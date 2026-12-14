@@ -195,6 +195,8 @@ pub struct Toolchain {
     wsl: Option<Arc<dyn Backend>>,
     docker: Option<Arc<dyn Backend>>,
     prefs: BTreeMap<String, BackendChoice>,
+    /// The project lives on a WSL distro's disk: `auto` resolves in that distro only (see [`Toolchain::detect_in`]).
+    engine_only: bool,
     cache: Mutex<HashMap<String, Option<ResolvedTool>>>,
 }
 
@@ -209,16 +211,36 @@ impl Toolchain {
 
     /// Like [`Toolchain::detect`], with explicit Docker settings (project root, image, mounts).
     pub fn detect_with(prefs: BTreeMap<String, BackendChoice>, docker: DockerConfig) -> Self {
-        let wsl = WslBackend::detect();
+        Self::detect_in(prefs, docker, None)
+    }
+
+    /// Like [`Toolchain::detect_with`], for the project at `root`. The WSL distro is then the one the project is
+    /// stored on, else the engine `indie setup` recorded (never a plain `Ubuntu` beside it). A project on a
+    /// distro's disk (`\\wsl.localhost\<distro>\...`) runs every `auto` tool in that distro: the Windows tools
+    /// cannot read those paths, so `[backends]` needs no entry for it. An explicit `[backends]` choice still wins.
+    pub fn detect_in(
+        prefs: BTreeMap<String, BackendChoice>,
+        docker: DockerConfig,
+        root: Option<&Path>,
+    ) -> Self {
+        let wsl = WslBackend::detect_for(root);
         let wsl: Option<Arc<dyn Backend>> = if wsl.is_available() {
             Some(Arc::new(wsl))
         } else {
             None
         };
+        let on_wsl_disk = root.is_some_and(|r| wsl::distro_of_path(&r.to_string_lossy()).is_some());
         // Always present so `indie doctor` can show it; whether the daemon is reachable
         // is only probed (with a timeout) when the backend is asked.
         let docker: Arc<dyn Backend> = Arc::new(DockerBackend::from_config(docker));
-        Self::new(Arc::new(NativeBackend::from_env()), wsl, prefs).with_docker(docker)
+        let chain = Self::new(Arc::new(NativeBackend::from_env()), wsl, prefs).with_docker(docker);
+        chain.project_on_wsl_disk(on_wsl_disk)
+    }
+
+    /// Marks the project as stored on a WSL distro's disk: `auto` then resolves in WSL only (when WSL exists).
+    pub fn project_on_wsl_disk(mut self, on_disk: bool) -> Self {
+        self.engine_only = on_disk && self.wsl.is_some();
+        self
     }
 
     pub fn new(
@@ -231,6 +253,7 @@ impl Toolchain {
             wsl,
             docker: None,
             prefs,
+            engine_only: false,
             cache: Mutex::new(HashMap::new()),
         }
     }
@@ -241,8 +264,11 @@ impl Toolchain {
         self
     }
 
-    /// Native, WSL (if present), Docker (if configured): the `auto` order.
+    /// Native, WSL (if present), Docker (if configured): the `auto` order. For a project on a WSL disk: WSL only.
     pub fn backends(&self) -> Vec<Arc<dyn Backend>> {
+        if self.engine_only {
+            return self.wsl.clone().into_iter().collect();
+        }
         let mut v = vec![self.native.clone()];
         v.extend(self.wsl.clone());
         v.extend(self.docker.clone());
@@ -360,6 +386,52 @@ mod tests {
             })),
             prefs.iter().map(|(k, v)| (k.to_string(), *v)).collect(),
         )
+    }
+
+    #[test]
+    fn a_project_on_a_wsl_disk_resolves_every_auto_tool_in_the_engine() {
+        // Native has iverilog and vvp, WSL has iverilog and verilator: with the project on the distro's disk the
+        // Windows copy must not be chosen, whatever it can run.
+        let tc = chain(&[]).project_on_wsl_disk(true);
+        assert_eq!(
+            tc.resolve("iverilog").unwrap().backend.kind(),
+            BackendKind::Wsl
+        );
+        assert_eq!(
+            tc.resolve("verilator").unwrap().backend.kind(),
+            BackendKind::Wsl
+        );
+        // A tool only the Windows side has is not found, instead of failing later on a path it cannot read.
+        assert!(matches!(
+            tc.resolve("vvp"),
+            Err(ExecError::ToolNotFound { .. })
+        ));
+        assert_eq!(tc.backends().len(), 1);
+        // An explicit [backends] entry still wins.
+        let pinned = chain(&[("vvp", BackendChoice::Native)]).project_on_wsl_disk(true);
+        assert_eq!(
+            pinned.resolve("vvp").unwrap().backend.kind(),
+            BackendKind::Native
+        );
+        // Without WSL there is nothing to prefer, and a project on a Windows drive keeps the old order.
+        let no_wsl = Toolchain::new(
+            Arc::new(FakeBackend {
+                kind: BackendKind::Native,
+                tools: vec!["iverilog"],
+            }),
+            None,
+            BTreeMap::new(),
+        )
+        .project_on_wsl_disk(true);
+        assert_eq!(
+            no_wsl.resolve("iverilog").unwrap().backend.kind(),
+            BackendKind::Native
+        );
+        let drive = chain(&[]).project_on_wsl_disk(false);
+        assert_eq!(
+            drive.resolve("iverilog").unwrap().backend.kind(),
+            BackendKind::Native
+        );
     }
 
     #[test]
