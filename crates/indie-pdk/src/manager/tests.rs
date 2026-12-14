@@ -850,7 +850,7 @@ fn list_and_doctor_use_the_top_level_entries() {
     let fake = Fake::new(w);
     let m = manager(&fake);
     let rows = m.list(&CancelToken::new()).unwrap();
-    assert_eq!(rows.len(), 8);
+    assert_eq!(rows.len(), 9);
     let installed: Vec<_> = rows
         .iter()
         .filter(|r| r.installed == Some(true))
@@ -924,5 +924,30 @@ fn unknown_names_list_the_known_ones() {
     assert!(
         msg.contains("sky131") && msg.contains("gf180mcuD") && msg.contains("osu025"),
         "{msg}"
+    );
+}
+
+#[test]
+fn removing_one_pdk_of_a_shared_ciel_family_keeps_the_other() {
+    // ihp-sg13g2 and ihp-sg13cmos5l share ciel's ihp-sg13 family (ADR-024): removing one must
+    // delete only its own pinned version and link, never the family directory.
+    let cat = Catalog::embedded();
+    for (name, other) in [
+        ("ihp-sg13cmos5l", "ihp-sg13g2"),
+        ("ihp-sg13g2", "ihp-sg13cmos5l"),
+    ] {
+        let p = cat.find(name).unwrap();
+        let v = &p.ciel.as_ref().unwrap().version;
+        let r = remove_paths(p, cat);
+        assert_eq!(r, [format!("ciel/ihp-sg13/versions/{v}"), name.to_string()]);
+        assert!(
+            !r.iter().any(|x| x == "ciel/ihp-sg13" || x == other),
+            "{r:?}"
+        );
+    }
+    // A family with one catalogue PDK keeps the old behaviour.
+    assert_eq!(
+        remove_paths(cat.find("sky130A").unwrap(), cat),
+        ["ciel/sky130", "sky130A", "sky130B"]
     );
 }

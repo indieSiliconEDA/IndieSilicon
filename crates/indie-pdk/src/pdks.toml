@@ -143,6 +143,48 @@ tech_lef = ['^libs\.ref/{lib}/lef/sg13g2_tech\.lef$']
 gds = ['^libs\.ref/{lib}/gds/{lib}\.gds$']
 lyp = ['libs.tech/klayout/tech/sg13g2.lyp']
 
+# Not in all_free_pdks. Pin = the hash LibreLane 3.1.0rc1 resolves for ihp-sg13cmos5l, which is what
+# tt-gds-action@ttihp27a installs (ADR-024). Same ciel family as ihp-sg13g2: one enabled version at a time.
+[[pdk]]
+name = "ihp-sg13cmos5l"
+aliases = ["cmos5l", "sg13cmos5l"]
+title = "IHP SG13CMOS5L (5-metal CMOS)"
+vendor = "IHP"
+node = "130 nm"
+class = "Fab"
+flow = "librelane"
+installer = "ciel"
+afp_name = "ihp-sg13cmos5l"
+probe = "ihp-sg13cmos5l"
+dir = "ihp-sg13cmos5l"
+size_gb = 1.0
+default_std_cell_lib = "sg13cmos5l_stdcell"
+shuttles = "Tiny Tapeout IHP (the ttihp template default since ttihp27a)"
+notes = "Shares ciel's ihp-sg13 family with ihp-sg13g2; installing one enables its version, and `indie pdk install` of the other switches back without a new download."
+
+[pdk.ciel]
+family = "ihp-sg13"
+version = "e73adb4045731ddec21634146d536380057f6a26"
+lean_libraries = ["sg13cmos5l_io", "sg13cmos5l_sram", "sg13cmos5l_stdcell"]
+extra_libraries = []
+variants = ["ihp-sg13cmos5l"]
+
+[pdk.license]
+id = "Apache-2.0"
+url = "https://github.com/IHP-GmbH/IHP-Open-PDK/blob/main/LICENSE"
+commercial_use = "yes"
+restrictions = []
+
+[pdk.paths]
+liberty_typical = ['^libs\.ref/{lib}/lib/{lib}_typ_1p20V_25C\.lib$']
+liberty_fast = ['^libs\.ref/{lib}/lib/{lib}_fast_1p32V_m40C\.lib$']
+liberty_slow = ['^libs\.ref/{lib}/lib/{lib}_slow_1p08V_125C\.lib$']
+lef = ['^libs\.ref/{lib}/lef/{lib}\.lef$']
+tech_lef = ['^libs\.ref/{lib}/lef/sg13cmos5l_tech\.lef$']
+gds = ['^libs\.ref/{lib}/gds/{lib}\.gds$']
+verilog = ['^libs\.ref/{lib}/verilog/{lib}\.v$']
+lyp = ['libs.tech/klayout/tech/sg13cmos5l.lyp']
+
 [[pdk]]
 name = "icsprout55"
 aliases = ["ics55"]

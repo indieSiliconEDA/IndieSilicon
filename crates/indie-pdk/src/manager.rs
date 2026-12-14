@@ -700,8 +700,8 @@ impl PdkManager {
     }
 
     fn disk_usage(&self, pdk: &Pdk, lay: &Layout, cancel: &CancelToken) -> Option<u64> {
-        let rels: Vec<String> = match &pdk.ciel {
-            Some(c) => vec![format!("ciel/{}", c.family)],
+        let rels: Vec<String> = match ciel_own_dir(pdk, &self.catalog) {
+            Some(d) => vec![d],
             None => pdk.git_checks.iter().map(|g| g.dest.clone()).collect(),
         };
         let mut argv = s(&["du", "-sk", "--"]);
@@ -944,7 +944,7 @@ impl PdkManager {
         if !present.contains(&pdk.probe) {
             return Err(PdkError::NotInstalled(pdk.name));
         }
-        let rels = remove_paths(&pdk);
+        let rels = remove_paths(&pdk, &self.catalog);
         let mut argv = s(&["rm", "-rf", "--"]);
         argv.extend(rels.iter().map(|r| lay.at(r)));
         let out = self.query(argv, cancel)?;
@@ -1017,10 +1017,25 @@ pub fn ciel_enable_argv(
     v
 }
 
+/// The ciel directory that belongs to `pdk` alone: the whole family, or only its pinned version
+/// when another catalogue PDK shares the family (ihp-sg13g2 and ihp-sg13cmos5l, ADR-024).
+fn ciel_own_dir(pdk: &Pdk, catalog: &Catalog) -> Option<String> {
+    let c = pdk.ciel.as_ref()?;
+    let shared = catalog
+        .pdks
+        .iter()
+        .any(|p| p.name != pdk.name && p.ciel.as_ref().is_some_and(|o| o.family == c.family));
+    Some(if shared {
+        format!("ciel/{}/versions/{}", c.family, c.version)
+    } else {
+        format!("ciel/{}", c.family)
+    })
+}
+
 /// Paths (relative to PDK_ROOT) that `remove` deletes.
-fn remove_paths(pdk: &Pdk) -> Vec<String> {
-    if let Some(c) = &pdk.ciel {
-        let mut v = vec![format!("ciel/{}", c.family)];
+fn remove_paths(pdk: &Pdk, catalog: &Catalog) -> Vec<String> {
+    if let (Some(c), Some(dir)) = (&pdk.ciel, ciel_own_dir(pdk, catalog)) {
+        let mut v = vec![dir];
         v.extend(c.variants.iter().cloned());
         return v;
     }

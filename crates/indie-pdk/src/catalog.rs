@@ -413,10 +413,10 @@ mod tests {
     #[test]
     fn embedded_catalogue_parses_and_matches_roadmap_3_1() {
         let cat = Catalog::embedded();
-        assert_eq!(cat.pdks.len(), 8);
+        assert_eq!(cat.pdks.len(), 9);
         assert_eq!(
             names(cat, PdkClass::Fab),
-            ["sky130A", "gf180mcuD", "ihp-sg13g2"]
+            ["sky130A", "gf180mcuD", "ihp-sg13g2", "ihp-sg13cmos5l"]
         );
         assert_eq!(names(cat, PdkClass::FabExperimental), ["icsprout55"]);
         assert_eq!(
@@ -448,7 +448,13 @@ mod tests {
             assert!(!p.is_manufacturable(), "{name}");
             assert_eq!(p.class.label(), "Learning");
         }
-        for name in ["sky130A", "gf180mcuD", "ihp-sg13g2", "icsprout55"] {
+        for name in [
+            "sky130A",
+            "gf180mcuD",
+            "ihp-sg13g2",
+            "ihp-sg13cmos5l",
+            "icsprout55",
+        ] {
             assert!(cat.find(name).unwrap().is_manufacturable(), "{name}");
         }
     }
@@ -494,6 +500,11 @@ mod tests {
             ciel("ihp-sg13g2"),
             "c4b8b4e5e7a05f375cca3815d51b3a37721fbf5c"
         );
+        // Not in all_free_pdks: the hash LibreLane 3.1.0rc1 resolves, as tt-gds-action@ttihp27a uses (ADR-024).
+        assert_eq!(
+            ciel("ihp-sg13cmos5l"),
+            "e73adb4045731ddec21634146d536380057f6a26"
+        );
         let commit = |n: &str, dest: &str| {
             cat.find(n)
                 .unwrap()
@@ -533,6 +544,7 @@ mod tests {
         assert_eq!(family("sky130A"), "sky130");
         assert_eq!(family("gf180mcuD"), "gf180mcu");
         assert_eq!(family("ihp-sg13g2"), "ihp-sg13");
+        assert_eq!(family("ihp-sg13cmos5l"), "ihp-sg13");
     }
 
     #[test]
@@ -558,7 +570,7 @@ mod tests {
             sky.libraries(false)
                 .contains(&"sky130_fd_sc_hs".to_string())
         );
-        for n in ["gf180mcu", "ihp-sg13g2"] {
+        for n in ["gf180mcu", "ihp-sg13g2", "ihp-sg13cmos5l"] {
             let c = cat.find(n).unwrap().ciel.as_ref().unwrap();
             assert_eq!(c.libraries(true), c.libraries(false), "{n}");
         }

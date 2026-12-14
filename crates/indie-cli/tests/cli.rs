@@ -97,7 +97,7 @@ fn pdk_list_and_info_work_without_a_linux_backend() {
     assert!(out.status.success());
     let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     let pdks = v["pdks"].as_array().unwrap();
-    assert_eq!(pdks.len(), 8);
+    assert_eq!(pdks.len(), 9);
     for p in pdks {
         let learning = p["class_label"] == "Learning";
         // CLAUDE.md rule 5: Learning PDKs are never manufacturable and carry the banner.
