@@ -98,7 +98,15 @@ pub fn parse_distro_list(bytes: &[u8]) -> Vec<String> {
 
 /// `F:\Projects\x` → `/mnt/f/Projects/x`; `\\wsl.localhost\<distro>\home\u` → `/home/u`.
 pub fn windows_to_wsl(path: &str, distro: Option<&str>) -> Option<String> {
-    let p = path.strip_prefix(r"\\?\").unwrap_or(path);
+    // Verbatim forms: `\\?\C:\x` is `C:\x`, and `\\?\UNC\host\share` is `\\host\share` (what canonicalize gives a
+    // project that lives on a WSL distro's disk).
+    let unc;
+    let p = if let Some(r) = path.strip_prefix(r"\\?\UNC\") {
+        unc = format!(r"\\{r}");
+        unc.as_str()
+    } else {
+        path.strip_prefix(r"\\?\").unwrap_or(path)
+    };
     let bytes = p.as_bytes();
     if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
         let drive = (bytes[0] as char).to_ascii_lowercase();
@@ -243,6 +251,26 @@ mod tests {
             r"\\wsl.localhost\Ubuntu\home\me\p"
         );
         assert!(wsl_to_windows("relative/x.v", Some("Ubuntu")).is_none());
+    }
+
+    #[test]
+    fn verbatim_unc_paths_from_canonicalize_map_too() {
+        // A project on a distro's disk, after std::fs::canonicalize
+        assert_eq!(
+            windows_to_wsl(
+                r"\\?\UNC\wsl.localhost\Ubuntu\home\me\p\src\a.v",
+                Some("Ubuntu")
+            )
+            .unwrap(),
+            "/home/me/p/src/a.v"
+        );
+        assert!(windows_to_wsl(r"\\?\UNC\wsl.localhost\Debian\home", Some("Ubuntu")).is_none());
+        // Verbatim drive paths still work, and a non-WSL share is not mistaken for a distro
+        assert_eq!(
+            windows_to_wsl(r"\\?\F:\Projects\x", None).unwrap(),
+            "/mnt/f/Projects/x"
+        );
+        assert!(windows_to_wsl(r"\\?\UNC\fileserver\share\x", None).is_none());
     }
 
     #[test]
