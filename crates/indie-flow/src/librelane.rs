@@ -234,6 +234,7 @@ fn shim_request(
         "to": req.to_step,
         "skip": req.skip,
         "resume_from": resume,
+        "audit_checkpoint": req.audit_checkpoint,
     })
 }
 
@@ -439,7 +440,17 @@ impl Flow for LibreLaneFlow {
     ) -> Result<FlowResult> {
         check_runnable(&req.config)?;
         let steps = self.steps(&req.config);
-        plan_steps(&steps, &req).map_err(|e| anyhow!("{e}"))?;
+        if req.recipe.is_some() {
+            anyhow::ensure!(
+                req.from_step.is_none()
+                    && req.resume_from.is_none()
+                    && req.skip.is_empty()
+                    && !req.audit_checkpoint,
+                "custom recipes must start from a clean state with all configured steps"
+            );
+        } else {
+            plan_steps(&steps, &req).map_err(|e| anyhow!("{e}"))?;
+        }
         let paths = req.config.pdk_paths.clone().ok_or_else(|| {
             anyhow!(
                 "the {} PDK is not installed in the Linux backend (`indie pdk install {}`)",
@@ -467,13 +478,19 @@ impl Flow for LibreLaneFlow {
             .with_context(|| format!("creating {}", req.run_dir.display()))?;
         let config = librelane_config(&req.config, wd)?;
         write_json(&req.run_dir.join("config.json"), &Value::Object(config))?;
-        let request = shim_request(
+        let mut request = shim_request(
             &req,
             &root,
             &paths.root,
             &run_linux,
             resume_linux.as_deref(),
         );
+        if let Some(recipe) = &req.recipe {
+            let plugin = recipe.plugin.as_ref().map(|plugin| -> Result<Value> {
+                Ok(json!({"path": to_linux(&plugin.path, "the approved plugin")?, "sha256": plugin.sha256}))
+            }).transpose()?;
+            request["recipe"] = json!({"substitutions":recipe.substitutions, "plugin":plugin});
+        }
         write_json(&req.run_dir.join("request.json"), &request)?;
         std::fs::write(
             req.run_dir.join("reproduce.txt"),

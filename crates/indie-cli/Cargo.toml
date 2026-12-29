@@ -29,11 +29,13 @@ chrono.workspace = true
 indie-model.workspace = true
 anyhow.workspace = true
 clap.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 ctrlc = "3"
 tokio = { version = "1", features = ["rt", "time", "signal"] }
 rpassword = "7"
 
-[dev-dependencies]
 tempfile.workspace = true
+
+[dev-dependencies]
 indie-agent = { workspace = true, features = ["test-util"] }

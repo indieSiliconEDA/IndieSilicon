@@ -66,9 +66,23 @@ pub struct Manifest {
     /// Equivalence checking (4B).
     #[serde(default)]
     pub equiv: Option<EquivSection>,
+    #[serde(default)]
+    pub optimization: OptimizationSection,
     /// AI agent settings (1A).
     #[serde(default)]
     pub agent: Option<AgentSection>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct OptimizationSection {
+    /// Additional project-relative test inputs, such as vectors or Python helpers.
+    #[serde(default)]
+    pub verification_inputs: Vec<String>,
+    /// Project-relative functional cell and macro models, in compile order.
+    /// Setting this list requires running the project's testbench against every routed netlist.
+    #[serde(default)]
+    pub routed_cell_models: Vec<String>,
 }
 
 #[cfg(test)]

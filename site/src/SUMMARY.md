@@ -20,6 +20,7 @@
 - [What open tools can and can't do](tools.md)
 - [CLI reference](reference/cli.md)
 - [Desktop app guide](desktop-app.md)
+- [IndieHarness physical optimization](indieharness.md)
 - [Local assistant setup](local-assistant.md)
 - [Evaluating a model](eval.md)
 - [Using indie in CI](ci.md)

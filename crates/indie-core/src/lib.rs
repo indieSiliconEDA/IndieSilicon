@@ -11,6 +11,7 @@ pub mod equiv;
 pub mod flowrun;
 pub mod formal;
 pub mod gls;
+pub mod harness;
 pub mod hierarchy;
 pub mod lint;
 pub mod pdk;

@@ -54,10 +54,10 @@ struct ReadWaveformInput {
 }
 
 /// An opened waveform and where it came from.
-struct Opened {
-    wave: Waveform,
+pub(super) struct Opened {
+    pub wave: Waveform,
     /// Project-relative, '/'-separated.
-    rel: String,
+    pub rel: String,
     /// Other waveforms in the same run (project-relative), for the output.
     others: Vec<String>,
 }
@@ -264,7 +264,7 @@ fn others_line(others: &[String]) -> String {
 }
 
 /// Finds and opens the requested waveform.
-fn open_wave(
+pub(super) fn open_wave(
     ws: &Workspace,
     op: Option<&str>,
     run_id: Option<&str>,

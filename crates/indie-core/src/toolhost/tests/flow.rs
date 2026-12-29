@@ -46,6 +46,7 @@ fn fake_factory(flow: FakeFlow) -> (FlowFactory, Seen) {
         let workdir = PassThrough::at(project.root().to_string_lossy().into_owned())
             .prepare(project, cancel)?;
         Ok(FlowSetup {
+            recipe: None,
             flow: Box::new(flow.clone()),
             cfg,
             workdir,
@@ -180,6 +181,7 @@ fn a_learning_pdk_run_carries_the_banner_and_no_fabrication_wording() {
         let workdir = PassThrough::at(project.root().to_string_lossy().into_owned())
             .prepare(project, cancel)?;
         Ok(FlowSetup {
+            recipe: None,
             flow: Box::new(FakeFlow::sample()),
             cfg,
             workdir,

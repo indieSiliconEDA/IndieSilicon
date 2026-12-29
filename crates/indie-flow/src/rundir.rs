@@ -17,16 +17,23 @@ pub const OP: &str = "flow";
 /// `Project::runs_dir()`.
 pub fn create(runs_root: &Path) -> Result<PathBuf> {
     let base = runs_root.join(OP);
+    std::fs::create_dir_all(&base)?;
     let stamp = Local::now().format("%Y%m%d-%H%M%S").to_string();
-    let mut dir = base.join(&stamp);
-    let mut n = 2;
-    while dir.exists() {
-        dir = base.join(format!("{stamp}-{n}"));
-        n += 1;
+    for n in 1.. {
+        let name = if n == 1 {
+            stamp.clone()
+        } else {
+            format!("{stamp}-{n}")
+        };
+        let dir = base.join(name);
+        match std::fs::create_dir(&dir) {
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            result => result.with_context(|| format!("creating {}", dir.display()))?,
+        }
+        std::fs::File::create(dir.join("log.txt")).context("creating log.txt")?;
+        return Ok(dir);
     }
-    std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;
-    std::fs::File::create(dir.join("log.txt")).context("creating log.txt")?;
-    Ok(dir)
+    unreachable!()
 }
 
 /// Writes `run.json` into the result's run directory and updates `runs/flow/latest`. A run with

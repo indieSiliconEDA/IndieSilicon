@@ -8,10 +8,12 @@
 mod agent;
 mod ask;
 mod auth;
+mod bench;
 mod build;
 mod chats;
 mod ci;
 mod constraints;
+mod debug;
 mod diagnostics;
 mod docs;
 mod doctor;
@@ -30,6 +32,7 @@ mod mcp;
 mod model;
 mod new;
 mod ops;
+mod optimize;
 mod pdk;
 mod runs;
 mod schematic;
@@ -116,6 +119,12 @@ pub enum Command {
     Schematic(schematic::Args),
     /// Run the RTL-to-GDS flow.
     Flow(flow::Args),
+    /// Plan and run isolated physical-design optimization campaigns.
+    Optimize(optimize::Args),
+    /// Query elaborated RTL, recorded waveforms and formal traces.
+    Debug(debug::Args),
+    /// Compare agent tool profiles on controlled chip-design tasks.
+    Bench(bench::Args),
     /// Show or set the clock the flow times against ([constraints] of indie.toml).
     Constraints(constraints::Args),
     /// Signoff checks and the manufacturing-ready gate.
@@ -169,6 +178,9 @@ pub fn run(ctx: &Ctx, command: &Command) -> Result<bool> {
         Command::Layout(a) => layout::run(ctx, a),
         Command::Schematic(a) => schematic::run(ctx, a),
         Command::Flow(a) => flow::run(ctx, a),
+        Command::Optimize(a) => optimize::run(ctx, a),
+        Command::Debug(a) => debug::run(ctx, a),
+        Command::Bench(a) => bench::run(ctx, a),
         Command::Constraints(a) => constraints::run(ctx, a),
         Command::Signoff(a) => signoff::run(ctx, a),
         Command::Tapeout(a) => tapeout::run(ctx, a),

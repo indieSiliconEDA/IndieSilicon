@@ -29,7 +29,7 @@ pub const KIND: &str = "wsl-mirror";
 
 /// Directories (at the project root) and names (at any depth) that are never mirrored.
 /// `runs/` holds the results, which come back through `sync_back`, not go out.
-const ROOT_EXCLUDES: &[&str] = &["runs"];
+const ROOT_EXCLUDES: &[&str] = &["runs", ".indie"];
 const ANY_EXCLUDES: &[&str] = &[
     ".git",
     "target",

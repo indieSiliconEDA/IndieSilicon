@@ -401,9 +401,17 @@ impl Engine<'_, '_> {
         };
         self.emit(AutopilotEvent::StepStarted { step, attempt });
         let t0 = Instant::now();
+        let flow_run = self
+            .steps
+            .iter()
+            .rev()
+            .find(|record| record.step == Step::Flow && record.ok && !record.skipped)
+            .and_then(|record| record.run_dir.as_deref())
+            .map(|path| self.ws.project.root().join(path));
         let cx = StepContext {
             cancel: &self.io.cancel,
             report_dir: &self.run_dir,
+            flow_run: flow_run.as_deref(),
             optional,
         };
         let result = self.io.runner.run(step, self.ws, &cx);

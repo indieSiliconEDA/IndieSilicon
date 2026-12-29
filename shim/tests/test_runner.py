@@ -160,6 +160,70 @@ def test_from_step_without_a_usable_earlier_run_is_an_error(tmp_path):
         lr.run(lr.Request(raw), EventWriter(io.StringIO()))
 
 
+@pytest.mark.parametrize("restart,setting", [
+    ("OpenROAD.RepairDesignPostGRT", "RUN_POST_GRT_DESIGN_REPAIR"),
+    ("OpenROAD.ResizerTimingPostGRT", "RUN_POST_GRT_RESIZER_TIMING"),
+])
+def test_audited_restart_reuses_only_matching_checkpoint(tmp_path, monkeypatch, restart, setting):
+    steps = [fl.make_step("Yosys.Synthesis", "Synthesis"), fl.make_step(restart, "Repair")]
+    _, _, _, parent = run_request(tmp_path, steps)
+    parent_config = os.path.join(parent, "config.json")
+    with open(parent_config, "w", encoding="utf-8") as file:
+        json.dump({"CLOCK_PERIOD": 10, setting: False}, file)
+    with open(os.path.join(parent, "checkpoint-proof.json"), "w", encoding="utf-8") as file:
+        json.dump({restart: {"state": "original"}}, file)
+    monkeypatch.setattr(lr, "checkpoint_proof", lambda req, ids, prev, target: {"state": "original"})
+
+    def rerun(tag, clock):
+        raw = base_request(tmp_path, tag)
+        raw.update({"from": restart, "resume_from": parent, "audit_checkpoint": True})
+        with open(raw["config"], "w", encoding="utf-8") as file:
+            json.dump({"CLOCK_PERIOD": clock, setting: True}, file)
+        _, events, _, directory = run_request(tmp_path, steps, raw)
+        result = lr.read_json(os.path.join(directory, "checkpoint-result.json"))
+        return [e["id"] for e in events if e["event"] == "step_started"], result
+
+    ran, result = rerun("valid", 10)
+    assert ran == [restart]
+    assert result["reused"]
+
+    ran, result = rerun("upstream-changed", 20)
+    assert ran == ["Yosys.Synthesis", restart]
+    assert not result["reused"]
+
+    monkeypatch.setattr(lr, "checkpoint_proof", lambda req, ids, prev, target: {"state": "changed"})
+    ran, result = rerun("tampered", 10)
+    assert ran == ["Yosys.Synthesis", restart]
+    assert not result["reused"]
+
+
+def test_recipe_refuses_a_plugin_changed_after_approval(tmp_path):
+    plugin = tmp_path / "custom.py"
+    plugin.write_text("raise AssertionError('unapproved bytes ran')", encoding="utf-8")
+    fl.install(steps_ok())
+    raw = base_request(tmp_path)
+    raw["recipe"] = {"plugin": {"path": str(plugin), "sha256": "0" * 64}}
+    with pytest.raises(lr.ShimError, match="plugin changed after approval"):
+        lr.run(lr.Request(raw), EventWriter(io.StringIO()))
+
+
+def test_recipe_normalizes_legacy_boolean_values_only(tmp_path):
+    from types import SimpleNamespace
+
+    raw = base_request(tmp_path)
+    raw["recipe"] = {}
+    with open(raw["config"], "w", encoding="utf-8") as file:
+        json.dump({"RUN_CTS": 1, "INTEGER": 0, "BAD_BOOL": 2}, file)
+    flow = SimpleNamespace(get_all_config_variables=lambda: [
+        SimpleNamespace(name="RUN_CTS", type=bool),
+        SimpleNamespace(name="INTEGER", type=int),
+        SimpleNamespace(name="BAD_BOOL", type=bool),
+    ])
+    config = lr.read_json(lr.recipe_config(lr.Request(raw), flow))
+    assert config["RUN_CTS"] is True
+    assert type(config["INTEGER"]) is int and config["INTEGER"] == 0
+    assert config["BAD_BOOL"] == 2
+
 def test_unknown_step_ids_are_rejected(tmp_path):
     fl.install(steps_ok())
     base = base_request(tmp_path)

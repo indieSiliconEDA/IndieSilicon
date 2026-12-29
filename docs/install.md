@@ -167,6 +167,10 @@ archives for the three platforms, and `SHA256SUMS`.
 - **Release:** bump the version in `Cargo.toml` and `app/src-tauri/tauri.conf.json` (the workflow checks
   that they equal the tag), then push the tag `vX.Y.Z`. The workflow creates a **draft** release; a person
   reads it, checks the files and publishes.
+- **Windows website release:** publish the tested Windows x64 installer and its
+  `SHA256SUMS` under the tag `app-X.Y.Z`. Set the website version in
+  `website/src/site.config.ts`, run `npm run sync:release` from `website/`, and
+  commit the generated metadata. The website uses this tag for its download card.
 - **Local Windows build** (what the workflow runs, without the updater):
 
   ```powershell

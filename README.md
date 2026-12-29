@@ -13,11 +13,9 @@ way. The `indie` CLI, CI and MCP are there when you want to script it.
 Under the hood it drives the open EDA toolchain (Icarus, Verilator, Yosys, SymbiYosys,
 OpenROAD, KLayout, ...) through one project file, one CLI, a desktop app, and an AI agent.
 
-> **Status:** 0.1.1. Simulation, formal, synthesis, the RTL-to-GDS flow, signoff checks, a shuttle
-> package builder, the desktop app, the AI assistant (Claude, local models through Ollama, or any
-> OpenAI-compatible server), Autopilot and MCP are built. On Windows the installer and one-click setup
-> (tools, the engine in WSL2, PDKs) work; the installer is not signed yet (see
-> [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)). Learning PDKs (asap7, nangate45, gt2n, osu025) are never reported as manufacturable.
+> [**Download IndieSilicon Studio 0.2.0 for Windows**](https://github.com/indieSiliconEDA/IndieSilicon/releases/tag/app-0.2.0).
+> The release includes IndieHarness. One-click setup installs the tools, WSL2 engine, and
+> selected PDKs. The installer is unsigned. See the [code signing policy](CODE_SIGNING_POLICY.md).
 >
 > **The whole thing on one page:** [docs/OVERVIEW.md](docs/OVERVIEW.md).
 
@@ -30,6 +28,7 @@ OpenROAD, KLayout, ...) through one project file, one CLI, a desktop app, and an
 | `indie formal`, `equiv` | SymbiYosys proofs, RTL-versus-netlist equivalence |
 | `indie pdk`, `sta`, `gls`, `schematic` | PDKs, static timing, gate-level simulation, schematics |
 | `indie flow`, `signoff`, `tapeout` | RTL to GDS, signoff checks and gate, shuttle package |
+| `indie optimize`, `debug`, `bench` | IndieHarness campaigns, local failure history, RTL debugging and model benchmarks |
 | `indie runs`, `status`, `info` | run history and diffs, project state |
 | `indie ask`, `build`, `chats` | AI agent, Autopilot (prompt to signoff), saved chats |
 | `indie model` | local model status, catalogue, download |
@@ -53,6 +52,29 @@ indie synth      # generic Yosys synthesis with cell statistics
 
 Every command accepts `--json` for scripts, CI and agents, and writes an immutable run
 directory (`runs/<op>/<timestamp>/`) with the full log and a `run.json` record.
+
+## IndieHarness
+
+IndieHarness runs physical-design experiments for standard LibreLane projects.
+Open a project in Studio and choose **Implement → Flow → Optimization**, or start
+with `indie optimize plan`. A local worker runs a baseline and isolated trials
+within the approved budget. Reopen Studio or use `indie optimize status` to
+reconnect and review timing, power, area and verification changes.
+
+- Compare trials against the baseline or against each other. Configured
+  functional checks can block qualification. Confirm the trial you choose in a
+  clean run, then review and approve the settings diff.
+- Reuse validated checkpoints for supported post-global-route settings. The
+  worker starts a fresh flow when a checkpoint cannot be validated.
+- Import project bug logs for local keyword and EDA concept search. The
+  `pd` MCP profile exposes memory, campaign status and trial comparisons.
+- Run trusted custom LibreLane recipes explicitly with `indie flow --recipe`.
+  Compare archived results with `indie optimize compare`, trace RTL drivers with
+  `indie debug`, and measure model-assisted diagnosis with `indie bench`.
+
+See the [IndieHarness guide](site/src/indieharness.md) for commands, verification
+setup, and the scope of custom-flow support. The [0.2.0 release notes](docs/releases/0.2.0.md)
+summarize the Windows update.
 
 ## Getting the tools
 

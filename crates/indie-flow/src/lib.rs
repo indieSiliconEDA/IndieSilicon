@@ -39,7 +39,7 @@ pub use indie_exec::CancelToken;
 pub use indie_tools::{Diagnostic, Severity};
 pub use metrics::{FlowMetrics, LIBRELANE_METRICS, MetricMap, ORFS_METRICS};
 pub use plan::{PlanError, PlannedStep, StepAction, plan_steps};
-pub use request::FlowRequest;
+pub use request::{FlowRequest, RecipeOptions, RecipePlugin};
 pub use result::{FlowArtifact, FlowResult, ResultBuilder, StepResult, artifact_kind};
 pub use step::{StepInfo, StepState};
 pub use variables::{

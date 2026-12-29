@@ -7,6 +7,19 @@ use serde::Serialize;
 use crate::config::FlowConfig;
 use crate::workdir::WorkdirHandle;
 
+#[derive(Debug, Clone, Serialize)]
+pub struct RecipePlugin {
+    /// Absolute host path resolved inside the project by the recipe loader.
+    pub path: PathBuf,
+    pub sha256: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct RecipeOptions {
+    pub substitutions: serde_json::Map<String, serde_json::Value>,
+    pub plugin: Option<RecipePlugin>,
+}
+
 /// One run of a flow. The caller (the `indie flow` command, the app or the agent tool) creates
 /// the run directory with [`crate::rundir::create`], prepares the workdir with a
 /// [`crate::LinuxWorkdir`] and builds the config with [`FlowConfig::from_project`].
@@ -23,6 +36,9 @@ pub struct FlowRequest {
     /// are taken from. Required when `from_step` is not the first step. It must be inside the
     /// project, so it is inside the workdir too.
     pub resume_from: Option<PathBuf>,
+    /// Record or validate a checkpoint for an isolated optimizer run.
+    pub audit_checkpoint: bool,
+    pub recipe: Option<RecipeOptions>,
     /// The new run directory on the host, `<project>/runs/flow/<timestamp>` (created by
     /// [`crate::rundir::create`]). Must be inside `workdir.host_root`.
     pub run_dir: PathBuf,

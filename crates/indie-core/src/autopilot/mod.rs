@@ -287,6 +287,8 @@ pub struct StepContext<'a> {
     pub cancel: &'a CancelToken,
     /// The autopilot run folder, for reports a step produces.
     pub report_dir: &'a std::path::Path,
+    /// The successful physical run produced by this Autopilot invocation.
+    pub flow_run: Option<&'a std::path::Path>,
     /// The step is optional (formal that was not asked for): a missing tool means skip.
     pub optional: bool,
 }

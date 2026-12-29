@@ -15,16 +15,31 @@ use indie_toolhost::ToolHost;
 use super::Ctx;
 
 #[derive(clap::Args)]
-pub struct Args {}
+pub struct Args {
+    #[arg(long, value_enum, default_value = "legacy")]
+    profile: Profile,
+}
 
-pub fn run(ctx: &Ctx, _args: &Args) -> Result<bool> {
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum Profile {
+    Legacy,
+    Pd,
+    Debug,
+}
+
+pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
     // Open first: a bad project path is reported on stderr before any frame is written.
     let ws = Arc::new(Workspace::open(&ctx.dir)?);
     eprintln!(
         "indie mcp: serving {} over stdio",
         ws.project.root().display()
     );
-    let host: Arc<dyn ToolHost> = Arc::new(IndieToolHost::shared(ws));
+    let host = IndieToolHost::shared(ws);
+    let host: Arc<dyn ToolHost> = Arc::new(match args.profile {
+        Profile::Legacy => host,
+        Profile::Pd => host.with_physical_profile(),
+        Profile::Debug => host.with_debug_profile(),
+    });
     let stdin = io::stdin().lock();
     indie_mcp::serve(host, stdin, io::stdout()).context("MCP server I/O failed")?;
     Ok(true)

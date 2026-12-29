@@ -1,7 +1,7 @@
 // The Flow tab: toolbar, the PDK banner and the graph. A step's detail is in the Implement inspector
 // (its log tail opens from there), so this tab has no drawer of its own.
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { runCommand } from "../../core/registry.ts";
 import { Button, EmptyState, StatusPill, icons } from "../../ui/index.ts";
@@ -9,6 +9,7 @@ import type { Status } from "../../ui/index.ts";
 import { useProjectRoot } from "../project/api.ts";
 import { cancelFlow, loadFlow, runFlow, useFlow } from "./api.ts";
 import { GraphView } from "./GraphView.tsx";
+import { OptimizationPanel } from "./OptimizationPanel.tsx";
 
 import "../viewer-chrome.css";
 import "./flow.css";
@@ -20,6 +21,7 @@ export function FlowTab() {
   const error = useFlow((s) => s.error);
   const run = useFlow((s) => s.run);
   const model = useFlow((s) => s.model);
+  const [showOptimization, setShowOptimization] = useState(false);
 
   useEffect(() => {
     void loadFlow();
@@ -83,6 +85,9 @@ export function FlowTab() {
           </span>
         )}
         <span className="vw-spacer" />
+        <Button aria-pressed={showOptimization} onClick={() => setShowOptimization((open) => !open)}>
+          {showOptimization ? "Flow steps" : "Optimization"}
+        </Button>
         <span aria-live="polite">{status && <StatusPill status={status.pill}>{status.text}</StatusPill>}</span>
       </div>
 
@@ -116,7 +121,7 @@ export function FlowTab() {
         </div>
       )}
 
-      <div className="flow-body">
+      {showOptimization ? <OptimizationPanel key={root} root={root} /> : <div className="flow-body">
         {model.steps.length > 0 ? (
           <GraphView />
         ) : loading ? (
@@ -140,7 +145,7 @@ export function FlowTab() {
             </div>
           )
         )}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 //! (`run_flow`, `explore_config`) share (CLAUDE.md rule 3). Picks the engine from the PDK,
 //! finds the Linux backend, maps the project into it, resolves step names and runs the flow.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -38,6 +38,7 @@ pub struct FlowSetup {
     pub cfg: FlowConfig,
     pub workdir: WorkdirHandle,
     pub ram: RamAssessment,
+    pub recipe: Option<indie_flow::RecipeOptions>,
 }
 
 /// Builds a [`FlowSetup`]. `overrides` replace entries of `[flow.config]` (and `clock_period_ns`) for this setup
@@ -63,6 +64,196 @@ pub fn prepare_flow(
     cancel: &CancelToken,
 ) -> Result<FlowSetup> {
     prepare_flow_with(project, pdk_root, overrides, cancel, true)
+}
+
+/// A user-selected LibreLane Classic recipe. Relative inputs in a recipe are based at
+/// its parent directory, while the generated LibreLane config uses the design root.
+pub fn prepare_recipe(
+    project: &Project,
+    recipe: &Path,
+    plugin: Option<(&Path, &str)>,
+    pdk_root: Option<&str>,
+    cancel: &CancelToken,
+    copy: bool,
+) -> Result<FlowSetup> {
+    use indie_toolhost::paths::resolve_within_root;
+    let root = project.root();
+    let relative = if recipe.is_absolute() {
+        recipe.strip_prefix(root)?
+    } else {
+        recipe
+    };
+    let file = resolve_within_root(root, relative.to_str().context("invalid recipe path")?)?;
+    anyhow::ensure!(
+        std::fs::metadata(&file)?.len() < 4 * 1024 * 1024,
+        "recipe is too large"
+    );
+    let mut config: Map<String, Value> =
+        serde_json::from_slice(&std::fs::read(&file)?).context("reading LibreLane recipe JSON")?;
+    config.remove("//");
+    let mut options = indie_flow::RecipeOptions::default();
+    if let Some(meta) = config.remove("meta") {
+        let meta = meta.as_object().context("recipe meta must be an object")?;
+        anyhow::ensure!(
+            meta.keys()
+                .all(|key| matches!(key.as_str(), "version" | "flow" | "substituting_steps"))
+                && meta
+                    .get("flow")
+                    .is_none_or(|flow| flow.as_str() == Some("Classic"))
+                && meta
+                    .get("version")
+                    .is_none_or(|version| version.as_u64() == Some(2)),
+            "recipe must use LibreLane Classic v2"
+        );
+        if let Some(substitutions) = meta.get("substituting_steps") {
+            options.substitutions = substitutions
+                .as_object()
+                .context("substituting_steps must be an object")?
+                .clone();
+            anyhow::ensure!(
+                options.substitutions.len() <= 32
+                    && options
+                        .substitutions
+                        .values()
+                        .all(|step| step.is_null() || step.is_string()),
+                "expected at most 32 named step substitutions"
+            );
+        }
+    }
+    if let Some((path, digest)) = plugin {
+        let relative = if path.is_absolute() {
+            path.strip_prefix(root)?
+        } else {
+            path
+        };
+        let path = resolve_within_root(root, relative.to_str().context("invalid plugin path")?)?;
+        anyhow::ensure!(
+            path.extension().is_some_and(|ext| ext == "py")
+                && std::fs::metadata(&path)?.len() <= 4 * 1024 * 1024,
+            "plugin must be a Python source file under 4 MiB"
+        );
+        let actual = indie_toolhost::edit::sha256_hex(&std::fs::read(&path)?);
+        anyhow::ensure!(
+            actual.eq_ignore_ascii_case(digest),
+            "approved LibreLane plugin hash does not match"
+        );
+        options.plugin = Some(indie_flow::RecipePlugin {
+            path,
+            sha256: actual,
+        });
+    }
+    for key in [
+        "PDK",
+        "PDK_ROOT",
+        "STD_CELL_LIBRARY",
+        "DESIGN_DIR",
+        "DESIGN_NAME",
+    ] {
+        anyhow::ensure!(
+            !config.contains_key(key),
+            "{key} is selected by the IndieSilicon project"
+        );
+    }
+    let base = file
+        .parent()
+        .context("missing recipe parent")?
+        .strip_prefix(root)?;
+    for value in config.values_mut() {
+        rebase_recipe_value(root, base, value)?;
+    }
+    for key in ["PNR_SDC_FILE", "SIGNOFF_SDC_FILE"] {
+        if let Some(value) = config.get(key) {
+            anyhow::ensure!(
+                value
+                    .as_str()
+                    .is_some_and(|s| s.starts_with("dir::") && s.ends_with(".sdc")),
+                "{key} must name a project-relative SDC with dir::"
+            );
+        }
+    }
+    let name = project
+        .manifest
+        .pdk
+        .as_ref()
+        .context("project has no PDK")?
+        .name
+        .as_str();
+    let catalog = Catalog::embedded();
+    let selected = FlowConfig::from_project(project, catalog.find(name)?, None)?;
+    anyhow::ensure!(
+        selected.engine == EngineKind::Librelane,
+        "recipes require LibreLane"
+    );
+    // Raw recipes enter solely through this user-facing entry point.
+    let mut setup = prepare_flow_with(project, pdk_root, &config, cancel, copy)?;
+    setup.recipe = Some(options);
+    Ok(setup)
+}
+
+fn rebase_recipe_value(root: &Path, base: &Path, value: &mut Value) -> Result<()> {
+    match value {
+        Value::String(text) => {
+            if let Some(path) = text.strip_prefix("dir::") {
+                anyhow::ensure!(
+                    !path.contains(['*', '?', '[', ']']),
+                    "recipe paths must name exact files"
+                );
+                let normalized = path.replace('\\', "/");
+                anyhow::ensure!(
+                    !normalized.contains(':') && !normalized.starts_with('/'),
+                    "recipe dir:: paths must be relative"
+                );
+                let mut relative = base.to_path_buf();
+                for component in normalized.split('/') {
+                    match component {
+                        "" | "." => {}
+                        ".." => {
+                            anyhow::ensure!(relative.pop(), "recipe input escapes the design root")
+                        }
+                        part => relative.push(part),
+                    }
+                }
+                let full =
+                    indie_toolhost::paths::resolve_within_root(root, &relative.to_string_lossy())?;
+                anyhow::ensure!(full.exists(), "recipe input does not exist: {path}");
+                *text = format!(
+                    "dir::{}",
+                    full.strip_prefix(root)?
+                        .to_string_lossy()
+                        .replace('\\', "/")
+                );
+            } else if let Some(path) = text
+                .strip_prefix("pdk_dir::")
+                .or_else(|| text.strip_prefix("scl_dir::"))
+            {
+                anyhow::ensure!(
+                    !path.starts_with(['/', '\\'])
+                        && !path.contains(':')
+                        && !path.split(['/', '\\']).any(|part| part == ".."),
+                    "PDK recipe paths must stay inside the selected PDK"
+                );
+            } else {
+                anyhow::ensure!(
+                    !text.starts_with(['/', '\\'])
+                        && !text.contains("::")
+                        && text.as_bytes().get(1) != Some(&b':'),
+                    "recipe references must use dir:: or pdk_dir::"
+                );
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                rebase_recipe_value(root, base, item)?;
+            }
+        }
+        Value::Object(items) => {
+            for item in items.values_mut() {
+                rebase_recipe_value(root, base, item)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 /// The Linux backend a flow would run on and the workdir strategy chosen for it. Nothing is
@@ -211,6 +402,7 @@ pub fn prepare_flow_with(
         cfg,
         workdir: handle,
         ram,
+        recipe: None,
     })
 }
 
@@ -264,10 +456,26 @@ pub fn run_prepared(
     events: &(dyn Fn(&FlowEvent) + Sync),
     cancel: &CancelToken,
 ) -> Result<FlowResult> {
+    run_prepared_with_checkpoint(project, setup, range, false, events, cancel)
+}
+
+pub(crate) fn run_prepared_with_checkpoint(
+    project: &Project,
+    setup: FlowSetup,
+    range: &StepRange,
+    audit_checkpoint: bool,
+    events: &(dyn Fn(&FlowEvent) + Sync),
+    cancel: &CancelToken,
+) -> Result<FlowResult> {
     let steps = setup.flow.steps(&setup.cfg);
     let resolve = |s: &Option<String>| s.as_deref().map(|s| resolve_step_id(&steps, s)).transpose();
     let from_step = resolve(&range.from)?;
-    let to_step = resolve(&range.to)?;
+    let to_step = if setup.recipe.is_some() {
+        // The shim validates exact step IDs against the substituted runtime flow.
+        range.to.clone()
+    } else {
+        resolve(&range.to)?
+    };
     let skip = range
         .skip
         .iter()
@@ -284,6 +492,8 @@ pub fn run_prepared(
     };
     let run_dir = rundir::create(&project.runs_dir())?;
     let req = FlowRequest {
+        audit_checkpoint,
+        recipe: setup.recipe,
         from_step,
         to_step,
         skip,
@@ -366,6 +576,7 @@ mod tests {
             .prepare(project, &CancelToken::new())
             .unwrap();
         FlowSetup {
+            recipe: None,
             flow,
             cfg,
             workdir,

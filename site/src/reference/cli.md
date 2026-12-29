@@ -41,6 +41,9 @@ Every command accepts the global options below. Exit codes: 0 success, 1 the ope
 - [`indie layout`](#indie-layout)
 - [`indie schematic`](#indie-schematic)
 - [`indie flow`](#indie-flow)
+- [`indie optimize`](#indie-optimize)
+- [`indie debug`](#indie-debug)
+- [`indie bench`](#indie-bench)
 - [`indie constraints`](#indie-constraints)
 - [`indie signoff`](#indie-signoff)
 - [`indie tapeout`](#indie-tapeout)
@@ -294,6 +297,10 @@ Serve this project's tools over MCP (stdio)
 ```text
 indie mcp [OPTIONS]
 ```
+
+| Option | Description |
+|---|---|
+| `--profile <PROFILE>` | One of: legacy, pd, debug. Default: `legacy`. |
 
 ## `indie lsp`
 
@@ -693,6 +700,9 @@ indie flow [OPTIONS] [COMMAND]
 | `--check-ram` | Compare the Linux backend's memory with the flow's estimate and exit (status 1 when the run would probably run out of memory) |
 | `--dry-run` | Print which backend runs the flow and whether the project is mirrored onto the distro's own disk (and why), then exit. Starts nothing and copies nothing. |
 | `--pdk-root <DIR>` | Use PDKs that are already installed at this path in the Linux backend (for example /foss/pdks in IIC-OSIC-TOOLS) instead of the ones `indie pdk install` manages. |
+| `--recipe <JSON>` | Execute a trusted project-local LibreLane Classic v2 JSON recipe. |
+| `--plugin <PLUGIN>` | Register steps from an explicitly approved project-local Python plugin. |
+| `--plugin-sha256 <PLUGIN_SHA256>` | SHA-256 of the reviewed plugin source. |
 | `-v, --verbose` | Print the tools' own output of every step. |
 
 ### `indie flow vars`
@@ -710,6 +720,243 @@ indie flow vars [OPTIONS]
 | `--check` | Check `[flow.config]` against the variable types (status 1 on a type error) |
 | `--set <NAME=VALUE>` | Set a key in `[flow.config]`. The value is TOML (`60`, `0.5`, `true`, `"text"`, `[0, 0, 90, 90]`) |
 | `--unset <NAME>` | Remove a key from `[flow.config]` (back to the default) |
+
+## `indie optimize`
+
+Plan and run isolated physical-design optimization campaigns
+
+```text
+indie optimize [OPTIONS] <COMMAND>
+```
+
+### `indie optimize plan`
+
+Preview the scope and budget without running tools
+
+```text
+indie optimize plan [OPTIONS]
+```
+
+| Option | Description |
+|---|---|
+| `--runs <RUNS>` | Default: `6`. |
+| `--hours <HOURS>` | Default: `12`. |
+
+### `indie optimize start`
+
+Authorize an isolated campaign and start its local worker
+
+```text
+indie optimize start [OPTIONS] <ID>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) |  |
+| `--runs <RUNS>` | Default: `6`. |
+| `--hours <HOURS>` | Default: `12`. |
+| `--foreground` |  |
+| `--yes` | Explicitly authorize the campaign in a script. |
+
+### `indie optimize status`
+
+Show recorded attempts, remaining budget, and the complete tradeoff frontier
+
+```text
+indie optimize status [OPTIONS] [ID]
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` |  |
+
+### `indie optimize cancel`
+
+Ask a campaign to stop
+
+```text
+indie optimize cancel [OPTIONS] <ID>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) |  |
+
+### `indie optimize pause`
+
+Finish the active trial and stop before starting another one
+
+```text
+indie optimize pause [OPTIONS] <ID>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) |  |
+
+### `indie optimize resume`
+
+Restart a paused search in a local worker
+
+```text
+indie optimize resume [OPTIONS] <ID>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) |  |
+
+### `indie optimize recover`
+
+Recover campaign bookkeeping after the worker and its EDA children have stopped
+
+```text
+indie optimize recover [OPTIONS] --tools-stopped <ID>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) |  |
+| `--tools-stopped` (required) | Confirm that you checked the native or WSL backend for orphan EDA processes. |
+
+### `indie optimize confirm`
+
+Run the user's selected candidate again from the beginning
+
+```text
+indie optimize confirm [OPTIONS] <ID> <CANDIDATE>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) |  |
+| `<CANDIDATE>` (required) |  |
+
+### `indie optimize propose`
+
+Show the confirmed change for review
+
+```text
+indie optimize propose [OPTIONS] <ID>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) |  |
+| `--apply` | Apply after an interactive review. |
+
+### `indie optimize inspect`
+
+Read an archived LibreLane run as historical evidence
+
+```text
+indie optimize inspect [OPTIONS] <RUN>
+```
+
+| Option | Description |
+|---|---|
+| `<RUN>` (required) |  |
+
+### `indie optimize compare`
+
+Compare two LibreLane run directories, saved trials, or extracted acceptance reports
+
+```text
+indie optimize compare [OPTIONS] <BEFORE> <AFTER>
+```
+
+| Option | Description |
+|---|---|
+| `<BEFORE>` (required) |  |
+| `<AFTER>` (required) |  |
+
+### `indie optimize compare-trials`
+
+Compare two recorded trials in a local campaign
+
+```text
+indie optimize compare-trials [OPTIONS] <ID> <BEFORE> <AFTER>
+```
+
+| Option | Description |
+|---|---|
+| `<ID>` (required) |  |
+| `<BEFORE>` (required) |  |
+| `<AFTER>` (required) |  |
+
+### `indie optimize import`
+
+Save archived results to project-local history
+
+```text
+indie optimize import [OPTIONS] <RUN>
+```
+
+| Option | Description |
+|---|---|
+| `<RUN>` (required) |  |
+| `--hosted` |  |
+
+### `indie optimize import-memory`
+
+Import numbered bug log rows as local historical observations
+
+```text
+indie optimize import-memory [OPTIONS] <SOURCE>
+```
+
+| Option | Description |
+|---|---|
+| `<SOURCE>` (required) |  |
+
+### `indie optimize memory`
+
+Search project-local bug log observations
+
+```text
+indie optimize memory [OPTIONS] <QUERY>
+```
+
+| Option | Description |
+|---|---|
+| `<QUERY>` (required) |  |
+
+## `indie debug`
+
+Query elaborated RTL, recorded waveforms and formal traces
+
+```text
+indie debug [OPTIONS] <TOOL> [INPUT]
+```
+
+| Option | Description |
+|---|---|
+| `<TOOL>` (required) | One of: design_overview, find_signal, trace_back, wave_find, formal_cex. |
+| `<INPUT>` | JSON arguments with the same names as the MCP tools. Default: `{}`. |
+| `--signal <SIGNAL>` | Full hierarchical signal name. |
+| `--path <PATH>` | Project-relative VCD or FST file. |
+| `--time <TIME>` | Trace sample time, for example 25ns. |
+| `--depth <DEPTH>` | Maximum structural trace depth. |
+| `--from <FROM>` | First time in a waveform window. |
+| `--to <TO>` | Last time in a waveform window. |
+| `--equals <EQUALS>` | Show changes to this binary value. |
+| `--run-id <RUN_ID>` | Formal run id. |
+
+## `indie bench`
+
+Compare agent tool profiles on controlled chip-design tasks
+
+```text
+indie bench [OPTIONS]
+```
+
+| Option | Description |
+|---|---|
+| `--fixtures-only` | Verify the seeded fixtures and mechanical grader without model calls. |
+| `--provider <PROVIDER>` | One of: local, claude. Default: `local`. |
+| `--model <MODEL>` |  |
+| `--tries <TRIES>` | Default: `1`. |
+| `--sangam-history <SANGAM_ROOT>` | Replay Electrical C and D using this local SANGAM archive. |
 
 ## `indie constraints`
 

@@ -1,11 +1,12 @@
 # Using IndieSilicon from an MCP client
 
-`indie mcp` runs a Model Context Protocol server on stdin/stdout. An external agent (Claude
-Code, or any MCP client) gets the same tools as the built-in `indie ask` agent, nothing more
-(ADR-006). The protocol details are in ADR-011.
+`indie mcp` runs a Model Context Protocol server on stdin/stdout. The default
+`legacy` profile serves the built-in agent's tools. IndieHarness also offers
+profiles for physical-design evidence and RTL debugging. The protocol details
+are in ADR-011.
 
 ```
-indie mcp [-C <project dir>]
+indie -C <project-dir> mcp [--profile legacy|pd|debug]
 ```
 
 `-C` is the global `--dir` flag. It defaults to the current directory, and `indie` looks for
@@ -43,6 +44,20 @@ Any client that launches a stdio server works. The generic JSON form used by mos
 
 One server serves one project. To work on several projects, register one server per project
 under different names.
+
+## IndieHarness profiles
+
+- `pd` adds `memory_search`, `optimization_status`, and
+  `optimization_compare` for the project's imported observations and recorded
+  campaigns. This profile omits `run_flow`, `explore_config`, `propose_edit`,
+  and `propose_config_change`. Start and authorize campaigns in Studio or with
+  `indie optimize`.
+- `debug` adds `design_overview`, `find_signal`, `trace_back`, `wave_find`,
+  and `formal_cex`. Run `indie hierarchy` before querying structural drivers.
+  For waveform queries, use a project-relative VCD or FST path.
+
+For a physical-design client, use arguments such as
+`["-C", "/path/to/your/project", "mcp", "--profile", "pd"]`.
 
 ## Tools
 

@@ -18,7 +18,7 @@ use super::util::{
 use crate::Workspace;
 
 /// Directories no file tool looks into (same set the project's source globbing skips).
-const SKIP_DIRS: &[&str] = &["runs", ".git", "target", "node_modules"];
+const SKIP_DIRS: &[&str] = &["runs", ".git", ".indie", "target", "node_modules"];
 
 const DEFAULT_LIST_LIMIT: u32 = 200;
 const MAX_LIST_LIMIT: u32 = 1000;
@@ -37,7 +37,7 @@ const DIFF_LINES: usize = 600;
 fn is_secret_path(rel: &str) -> bool {
     rel.split('/').any(|c| {
         let c = c.to_ascii_lowercase();
-        c == ".git" || c == ".env" || c.starts_with(".env.")
+        c == ".git" || c == ".indie" || c == ".env" || c.starts_with(".env.")
     })
 }
 

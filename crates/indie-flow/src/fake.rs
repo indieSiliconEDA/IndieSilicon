@@ -282,6 +282,8 @@ pub fn sample_request_for(run_dir: PathBuf, pdk: &str, class: PdkClass) -> FlowR
         to_step: None,
         skip: Vec::new(),
         resume_from: None,
+        audit_checkpoint: false,
+        recipe: None,
         run_dir,
         workdir: WorkdirHandle {
             kind: "pass-through".into(),

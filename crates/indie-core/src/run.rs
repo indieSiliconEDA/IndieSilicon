@@ -95,14 +95,22 @@ impl<'a> RunCtx<'a> {
     ) -> Result<Self> {
         let started = Local::now();
         let base = runs_root.join(op);
+        std::fs::create_dir_all(&base)?;
         let stamp = started.format("%Y%m%d-%H%M%S").to_string();
         let mut dir = base.join(&stamp);
         let mut n = 2;
-        while dir.exists() {
-            dir = base.join(format!("{stamp}-{n}"));
-            n += 1;
+        loop {
+            match std::fs::create_dir(&dir) {
+                Ok(()) => break,
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                    dir = base.join(format!("{stamp}-{n}"));
+                    n += 1;
+                }
+                Err(error) => {
+                    return Err(error).with_context(|| format!("creating {}", dir.display()));
+                }
+            }
         }
-        std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;
         let log = File::create(dir.join("log.txt")).context("creating log.txt")?;
         sink(&Event::RunStarted {
             op: op.to_string(),

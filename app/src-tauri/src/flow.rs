@@ -201,6 +201,8 @@ fn prepare(
     };
     let run_dir = rundir::create(&project.runs_dir())?;
     let req = FlowRequest {
+        audit_checkpoint: false,
+        recipe: None,
         from_step,
         to_step,
         skip,

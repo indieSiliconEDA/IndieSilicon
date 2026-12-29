@@ -14,7 +14,7 @@ use walkdir::WalkDir;
 pub const MANIFEST_FILE: &str = "indie.toml";
 
 /// Directories never scanned for sources.
-const SKIP_DIRS: &[&str] = &["runs", ".git", "target", "node_modules"];
+const SKIP_DIRS: &[&str] = &["runs", ".git", ".indie", "target", "node_modules"];
 
 #[derive(Debug, thiserror::Error)]
 pub enum ProjectError {

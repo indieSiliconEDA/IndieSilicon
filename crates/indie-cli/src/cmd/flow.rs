@@ -63,6 +63,15 @@ pub struct Args {
     /// /foss/pdks in IIC-OSIC-TOOLS) instead of the ones `indie pdk install` manages.
     #[arg(long, value_name = "DIR")]
     pdk_root: Option<String>,
+    /// Execute a trusted project-local LibreLane Classic v2 JSON recipe.
+    #[arg(long, value_name = "JSON", conflicts_with_all = ["from", "skip", "resume_from", "list_steps", "dry_run"])]
+    recipe: Option<PathBuf>,
+    /// Register steps from an explicitly approved project-local Python plugin.
+    #[arg(long, requires_all = ["recipe", "plugin_sha256"])]
+    plugin: Option<PathBuf>,
+    /// SHA-256 of the reviewed plugin source.
+    #[arg(long, requires = "plugin")]
+    plugin_sha256: Option<String>,
     /// Print the tools' own output of every step.
     #[arg(short, long)]
     verbose: bool,
@@ -87,14 +96,25 @@ pub fn run(ctx: &Ctx, args: &Args) -> Result<bool> {
         return dry_run(ctx, &project);
     }
     let cancel = cancel_on_ctrl_c();
-    let setup = prepare_flow_with(
-        &project,
-        args.pdk_root.as_deref(),
-        &Default::default(),
-        &cancel,
-        // --check-ram only reads the setup: do not copy the project into a WSL mirror for it.
-        !args.check_ram,
-    )?;
+    let setup = if let Some(recipe) = &args.recipe {
+        indie_core::flowrun::prepare_recipe(
+            &project,
+            recipe,
+            args.plugin.as_deref().zip(args.plugin_sha256.as_deref()),
+            args.pdk_root.as_deref(),
+            &cancel,
+            !args.check_ram,
+        )?
+    } else {
+        prepare_flow_with(
+            &project,
+            args.pdk_root.as_deref(),
+            &Default::default(),
+            &cancel,
+            // --check-ram only reads the setup: do not copy the project into a WSL mirror for it.
+            !args.check_ram,
+        )?
+    };
     if args.check_ram {
         if ctx.json {
             println!("{}", serde_json::to_string_pretty(&setup.ram)?);

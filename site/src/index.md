@@ -18,6 +18,8 @@ reads their output, and keeps every run in a folder you can look at.
   [first simulation](tutorials/01-first-simulation.md). It takes about ten minutes.
 - Want a layout? Do the [first GDS](tutorials/03-first-gds.md). You need Docker and a
   PDK, and the run takes a few minutes.
+- Want to try physical-design settings? Use [IndieHarness](indieharness.md) to run
+  bounded trials, compare verification and layout results, and review your chosen change.
 - Want to know what is real and what is not? Read
   [What open tools can and can't do](tools.md) and the "Not verified" notes in each tutorial.
 

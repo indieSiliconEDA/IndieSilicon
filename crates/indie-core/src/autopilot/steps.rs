@@ -80,7 +80,12 @@ impl StepRunner for CoreSteps {
             }
             Step::Synth => Ok(from_record(ws.synth(cancel, &no_events)?)),
             Step::Flow => self.flow(ws, cx),
-            Step::Signoff => signoff(ws, cx.report_dir),
+            Step::Signoff => signoff(
+                ws,
+                cx.report_dir,
+                cx.flow_run
+                    .context("Autopilot has no successful flow run")?,
+            ),
         }
     }
 }
@@ -126,12 +131,11 @@ impl CoreSteps {
     }
 }
 
-/// Reads the reports of the latest flow run and writes an HTML signoff report into `report_dir`.
+/// Reads the reports of this invocation's flow run and writes an HTML report.
 /// The verdict `ok` means every required check passed; `ready` also needs a manufacturable PDK.
-fn signoff(ws: &Workspace, report_dir: &Path) -> Result<StepOutcome> {
+fn signoff(ws: &Workspace, report_dir: &Path, run_dir: &Path) -> Result<StepOutcome> {
     let project = &ws.project;
-    let run_dir = crate::flowrun::latest_flow_run(project)?;
-    if rundir::recorded_no_steps(&run_dir) {
+    if rundir::recorded_no_steps(run_dir) {
         return Err(anyhow!(
             "{} recorded no flow steps, so there is nothing to check",
             run_dir.display()
@@ -145,11 +149,11 @@ fn signoff(ws: &Workspace, report_dir: &Path) -> Result<StepOutcome> {
         .name;
     let catalog = Catalog::embedded();
     let pdk = catalog.find(pdk_name)?;
-    let result = collect(&run_dir);
+    let result = collect(run_dir);
     let clean = gate(&result, pdk.class, Require::Clean);
     let verdict = manufacturing_ready(&result, pdk.class);
 
-    let meta = RunMeta::from_run_dir(&run_dir);
+    let meta = RunMeta::from_run_dir(run_dir);
     let html = render_html(&ReportInput {
         design: &project.manifest.project.top,
         pdk: &pdk.name,
@@ -184,7 +188,7 @@ fn signoff(ws: &Workspace, report_dir: &Path) -> Result<StepOutcome> {
     Ok(StepOutcome {
         ok: clean.pass,
         summary,
-        run_dir: Some(run_dir),
+        run_dir: Some(run_dir.to_path_buf()),
         reports: vec![path],
         signoff: Some(SignoffInfo {
             ready: verdict.ready,

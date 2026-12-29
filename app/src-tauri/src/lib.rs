@@ -13,6 +13,7 @@ pub mod layout;
 pub mod lsp;
 pub mod onboarding;
 pub mod ops;
+pub mod optimization;
 pub mod pty;
 pub mod runs_dock;
 pub mod schematic;
@@ -159,6 +160,7 @@ pub fn run() {
             flow::flow_runs,
             flow::flow_last,
             flow::flow_diff,
+            optimization::optimization,
             flow_config::flow_config_vars,
             flow_config::flow_config_edit,
             flow_config::flow_config_check,

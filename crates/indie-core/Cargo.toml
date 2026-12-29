@@ -26,6 +26,8 @@ globset.workspace = true
 walkdir.workspace = true
 zip = { version = "2", default-features = false, features = ["deflate"] }
 
-[dev-dependencies]
 tempfile.workspace = true
+sysinfo = "0.37"
+
+[dev-dependencies]
 indie-flow = { workspace = true, features = ["test-util"] }

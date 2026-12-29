@@ -1,5 +1,23 @@
 /* Flow page: graph, node cards, context menu, minimap, log dialog and the run history. New tokens only
    (styles/theme.css); state is also shown by icon and word. Toolbar and states: ../viewer-chrome.css. */
+.flow-optimization {
+  flex: 1;
+  overflow: auto;
+}
+.flow-opt-section {
+  margin: 12px 16px;
+  overflow-x: auto;
+}
+.flow-opt-table {
+  border-collapse: collapse;
+  margin-block: 8px;
+  width: 100%;
+}
+.flow-opt-table :is(th, td) {
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
 
 .flow-tab {
   flex: 1;

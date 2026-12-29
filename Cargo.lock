@@ -2244,7 +2244,7 @@ dependencies = [
 
 [[package]]
 name = "indie-agent"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2265,7 +2265,7 @@ dependencies = [
 
 [[package]]
 name = "indie-app"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2301,7 +2301,7 @@ dependencies = [
 
 [[package]]
 name = "indie-cli"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2323,6 +2323,7 @@ dependencies = [
  "indie-toolhost",
  "indie-wave",
  "rpassword",
+ "serde",
  "serde_json",
  "tempfile",
  "tokio",
@@ -2330,7 +2331,7 @@ dependencies = [
 
 [[package]]
 name = "indie-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2347,6 +2348,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+ "sysinfo",
  "tempfile",
  "toml_edit 0.22.27",
  "walkdir",
@@ -2355,7 +2357,7 @@ dependencies = [
 
 [[package]]
 name = "indie-exec"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "dunce",
  "indie-project",
@@ -2367,7 +2369,7 @@ dependencies = [
 
 [[package]]
 name = "indie-flow"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2386,7 +2388,7 @@ dependencies = [
 
 [[package]]
 name = "indie-layout"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "dunce",
  "getrandom 0.3.4",
@@ -2400,7 +2402,7 @@ dependencies = [
 
 [[package]]
 name = "indie-lsp"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "dunce",
@@ -2418,7 +2420,7 @@ dependencies = [
 
 [[package]]
 name = "indie-mcp"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "indie-toolhost",
  "serde_json",
@@ -2426,7 +2428,7 @@ dependencies = [
 
 [[package]]
 name = "indie-model"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "dunce",
@@ -2446,7 +2448,7 @@ dependencies = [
 
 [[package]]
 name = "indie-pdk"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "indie-exec",
  "regex",
@@ -2459,7 +2461,7 @@ dependencies = [
 
 [[package]]
 name = "indie-project"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "dunce",
  "globset",
@@ -2472,7 +2474,7 @@ dependencies = [
 
 [[package]]
 name = "indie-setup"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "flate2",
  "indie-exec",
@@ -2489,7 +2491,7 @@ dependencies = [
 
 [[package]]
 name = "indie-signoff"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "indie-pdk",
  "regex",
@@ -2500,7 +2502,7 @@ dependencies = [
 
 [[package]]
 name = "indie-tapeout"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2521,7 +2523,7 @@ dependencies = [
 
 [[package]]
 name = "indie-toolhost"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "dunce",
  "indie-exec",
@@ -2535,7 +2537,7 @@ dependencies = [
 
 [[package]]
 name = "indie-tools"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "regex",
  "serde",
@@ -2544,7 +2546,7 @@ dependencies = [
 
 [[package]]
 name = "indie-wave"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",

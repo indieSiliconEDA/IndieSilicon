@@ -32,6 +32,7 @@ const EXIT_BUILD: i32 = 4;
 /// Directories never searched for test modules.
 const SKIP_DIRS: &[&str] = &[
     ".git",
+    ".indie",
     ".scratch",
     ".venv",
     "venv",

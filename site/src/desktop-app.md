@@ -65,6 +65,15 @@ Across all stages:
 - A status bar shows the project, the backends and the last run.
 - Light and dark themes.
 
+## Physical optimization
+
+With a standard LibreLane project open, select **Implement → Flow → Optimization**.
+Preview and authorize a campaign, then review its trial results and differences
+from baseline in the same tab. The local worker stays active when Studio closes.
+Select a trial to rerun it from a clean state and review its configuration diff
+when confirmation finishes. See the [IndieHarness guide](indieharness.md) for
+verification setup, checkpoint reuse, and CLI controls.
+
 ## The AI assistant
 
 You type a question and the assistant answers, showing every tool it calls. When it proposes a

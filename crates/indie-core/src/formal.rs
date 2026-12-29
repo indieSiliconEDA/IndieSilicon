@@ -269,7 +269,7 @@ fn formal_files(ws: &Workspace, section: &FormalSection) -> Result<Vec<PathBuf>>
 }
 
 /// Files under `root` matching any of `patterns`, sorted (skips `runs/`, `.git/`, ...).
-fn glob_in(root: &Path, patterns: &[String]) -> Result<Vec<PathBuf>> {
+pub(crate) fn glob_in(root: &Path, patterns: &[String]) -> Result<Vec<PathBuf>> {
     let mut builder = GlobSetBuilder::new();
     for p in patterns {
         builder.add(
@@ -280,7 +280,7 @@ fn glob_in(root: &Path, patterns: &[String]) -> Result<Vec<PathBuf>> {
     let walker = WalkDir::new(root).into_iter().filter_entry(|e| {
         !(e.file_type().is_dir()
             && e.depth() > 0
-            && ["runs", ".git", "target", "node_modules"]
+            && ["runs", ".git", ".indie", "target", "node_modules"]
                 .contains(&e.file_name().to_string_lossy().as_ref()))
     });
     let mut out = Vec::new();

@@ -19,15 +19,19 @@ fake `librelane` package.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import inspect
 import json
 import logging
 import math
 import os
 import re
 import signal
+import shutil
 import sys
 import threading
 import time
+import types
 from decimal import Decimal
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -81,6 +85,8 @@ class Request:
         self.skip: List[str] = list(raw.get("skip") or [])
         self.resume_from: Optional[str] = raw.get("resume_from") or None
         self.flow: str = raw.get("flow") or FLOW_NAME
+        self.audit_checkpoint: bool = raw.get("audit_checkpoint", False)
+        self.recipe: Optional[Dict[str, Any]] = raw.get("recipe")
 
 
 def load_request(path: str) -> Request:
@@ -166,9 +172,13 @@ def find_flow_class(Flow: Any, name: str) -> Any:
     return cls
 
 
-def state_before(
-    resume_dir: str, step_ids: List[str], from_id: str, State: Any
-) -> Tuple[Any, str]:
+CHECKPOINT_SETTINGS = {
+    "OpenROAD.RepairDesignPostGRT": {"RUN_POST_GRT_DESIGN_REPAIR"},
+    "OpenROAD.ResizerTimingPostGRT": {"RUN_POST_GRT_RESIZER_TIMING", "GRT_RESIZER_HOLD_SLACK_MARGIN"},
+}
+
+
+def checkpoint_before(resume_dir: str, step_ids: List[str], from_id: str) -> Tuple[str, str]:
     """The state the step before `from_id` wrote in the run `resume_dir`.
 
     Walks backwards from `from_id` through the flow order to the nearest step that has a
@@ -188,12 +198,161 @@ def state_before(
     for sid in reversed(step_ids[:index]):
         path = dirs.get(slugify(sid))
         if path:
-            with open(os.path.join(path, "state_out.json"), encoding="utf-8") as f:
-                return State.loads(f.read()), sid
+            return os.path.join(path, "state_out.json"), sid
     raise ShimError(
         f"the earlier run {resume_dir} has no results for any step before '{from_id}'. "
         "Resume from a run that contains those steps (for example the last full run)."
     )
+
+
+def state_before(resume_dir: str, step_ids: List[str], from_id: str, State: Any) -> Tuple[Any, str]:
+    path, sid = checkpoint_before(resume_dir, step_ids, from_id)
+    with open(path, encoding="utf-8") as f:
+        return State.loads(f.read()), sid
+
+
+def file_digest(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def read_json(path: str) -> Dict[str, Any]:
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)
+
+
+def strings(value: Any) -> Iterable[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for child in value.values():
+            yield from strings(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from strings(child)
+
+
+def checkpoint_proof(req: Request, steps: List[str], parent: str, restart: str) -> Dict[str, Any]:
+    from librelane.__version__ import __version__ as version
+
+    state_path, step = checkpoint_before(parent, steps, restart)
+    state = read_json(state_path)
+    state.pop("metrics", None)
+    files = {state_path, os.path.join(parent, "config.json"), os.path.join(parent, "resolved.json")}
+    parent_root = os.path.realpath(parent)
+    for path in strings(state):
+        if not os.path.isabs(path) or os.path.commonpath([parent_root, os.path.realpath(path)]) != parent_root:
+            raise ShimError("checkpoint references an artifact outside its parent run")
+        files.add(path)
+    config = read_json(os.path.join(parent, "resolved.json"))
+    files.update(path for path in strings(config) if os.path.isabs(path) and os.path.isfile(path))
+    for tool in ("openroad", "yosys", "verilator", "python3"):
+        path = shutil.which(tool)
+        if path is None:
+            raise ShimError(f"cannot identify checkpoint tool {tool}")
+        files.add(path)
+    files.add(__file__)
+    return {
+        "schema": 2,
+        "restart": restart,
+        "librelane": version,
+        "steps": steps,
+        "parent_step": step,
+        "pdk": [req.pdk, os.path.realpath(req.pdk_root), req.std_cell_lib],
+        "files": {path if path != __file__ else "shim": file_digest(path) for path in sorted(files)},
+    }
+
+
+def validated_checkpoint(req: Request, steps: List[str]) -> None:
+    if req.recipe is not None or req.from_step not in CHECKPOINT_SETTINGS or not req.resume_from:
+        raise ShimError("restart step is outside the validated checkpoint catalog")
+    parent = req.resume_from
+    if os.path.commonpath([os.path.realpath(req.design_dir), os.path.realpath(parent)]) != os.path.realpath(req.design_dir):
+        raise ShimError("checkpoint is outside its isolated design")
+    old = read_json(os.path.join(parent, "config.json"))
+    new = read_json(req.config)
+    changed = {key for key in old.keys() | new.keys() if old.get(key) != new.get(key)}
+    affected = [step for step, keys in CHECKPOINT_SETTINGS.items() if changed & keys]
+    reviewed = set().union(*CHECKPOINT_SETTINGS.values())
+    if not affected or not changed <= reviewed or any(step not in steps for step in affected):
+        raise ShimError("configuration changed before the checkpoint")
+    restart = min(affected, key=steps.index)
+    if req.from_step != restart:
+        raise ShimError("requested checkpoint follows the first affected step")
+    proof = read_json(os.path.join(parent, "checkpoint-proof.json"))
+    if proof.get(restart) != checkpoint_proof(req, steps, parent, restart):
+        raise ShimError("checkpoint artifacts, physical inputs or tool identity changed")
+
+
+def record_checkpoint(req: Request, value: Dict[str, Any], name: str) -> None:
+    with open(os.path.join(req.run_dir, name), "w", encoding="utf-8") as file:
+        json.dump(value, file, indent=2)
+
+
+def recipe_flow(req: Request) -> Tuple[Any, Any, Any]:
+    if req.recipe is None:
+        Flow, State, Step = import_librelane()
+        return find_flow_class(Flow, req.flow), State, Step
+    design = os.path.realpath(req.design_dir)
+    original_path = sys.path[:]
+    # Only the explicitly pinned module may register project steps on this path.
+    sys.path[:] = [
+        path for path in sys.path
+        if os.path.commonpath([design, os.path.realpath(path)]) != design
+        or os.path.realpath(path) == os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ]
+    try:
+        Flow, State, Step = import_librelane()
+        plugin = req.recipe.get("plugin")
+        if plugin:
+            path = os.path.realpath(plugin["path"])
+            if os.path.commonpath([design, path]) != design:
+                raise ShimError("recipe plugin is outside the project")
+            with open(path, "rb") as file:
+                source = file.read(4 * 1024 * 1024 + 1)
+            if len(source) > 4 * 1024 * 1024 or hashlib.sha256(source).hexdigest() != plugin["sha256"]:
+                raise ShimError("recipe plugin changed after approval")
+            name = "_indie_approved_librelane_plugin"
+            module = types.ModuleType(name)
+            module.__file__ = path
+            sys.modules[name] = module
+            exec(compile(source, path, "exec"), module.__dict__)
+        flow_cls = find_flow_class(Flow, FLOW_NAME)
+        substitutions = req.recipe.get("substitutions") or {}
+        if substitutions:
+            flow_cls = flow_cls.Substitute(substitutions)
+        return flow_cls, State, Step
+    except (OSError, ImportError, KeyError, ValueError, TypeError) as error:
+        raise ShimError(f"cannot load approved LibreLane recipe: {error}") from error
+    finally:
+        sys.path[:] = original_path
+
+
+def recipe_config(req: Request, flow_cls: Any) -> str:
+    """Normalize legacy 0/1 values only where the active flow declares a Boolean."""
+    if req.recipe is None:
+        return req.config
+    config = read_json(req.config)
+    converted = []
+    variables = flow_cls.get_all_config_variables
+    if isinstance(flow_cls, type) and inspect.isfunction(variables):
+        # Older LibreLane versions expose this as an instance method. The
+        # method reads the flow and step class definitions before loading config.
+        variables = object.__new__(flow_cls).get_all_config_variables
+    for variable in variables():
+        value = config.get(variable.name)
+        if variable.type is bool and type(value) is int and value in (0, 1):
+            config[variable.name] = bool(value)
+            converted.append(variable.name)
+    if not converted:
+        return req.config
+    name = "recipe-config.json"
+    record_checkpoint(req, config, name)
+    sys.stderr.write(f"[indie] normalized legacy Boolean settings: {', '.join(sorted(converted))}\n")
+    return os.path.join(req.run_dir, name)
 
 
 # --------------------------------------------------------------------------- observer
@@ -606,8 +765,7 @@ def terminate_children() -> None:
 
 
 def run(req: Request, writer: EventWriter) -> int:
-    Flow, State, Step = import_librelane()
-    flow_cls = find_flow_class(Flow, req.flow)
+    flow_cls, State, Step = recipe_flow(req)
     steps = describe_steps(flow_cls)
     ids = [s["id"] for s in steps]
 
@@ -625,8 +783,20 @@ def run(req: Request, writer: EventWriter) -> int:
     if req.from_step and ids.index(req.from_step) > 0:
         if not req.resume_from:
             raise ShimError(f"starting at '{req.from_step}' needs an earlier run (resume_from)")
-        initial_state, came_from = state_before(req.resume_from, ids, req.from_step, State)
-        sys.stderr.write(f"[indie] resuming with the state of '{came_from}' from {req.resume_from}\n")
+        try:
+            if req.audit_checkpoint:
+                validated_checkpoint(req, ids)
+            initial_state, came_from = state_before(req.resume_from, ids, req.from_step, State)
+        except (ImportError, OSError, ValueError, ShimError) as error:
+            if not req.audit_checkpoint:
+                raise
+            record_checkpoint(req, {"reused": False, "reason": str(error)}, "checkpoint-result.json")
+            req.from_step = None
+            req.resume_from = None
+        else:
+            if req.audit_checkpoint:
+                record_checkpoint(req, {"reused": True, "step": came_from, "parent": req.resume_from}, "checkpoint-result.json")
+            sys.stderr.write(f"[indie] resuming with the state of '{came_from}' from {req.resume_from}\n")
 
     cancelled = threading.Event()
 
@@ -659,7 +829,7 @@ def run(req: Request, writer: EventWriter) -> int:
 
     try:
         flow = flow_cls(
-            req.config,
+            recipe_config(req, flow_cls),
             pdk=req.pdk,
             pdk_root=req.pdk_root,
             scl=req.std_cell_lib,
@@ -697,6 +867,17 @@ def run(req: Request, writer: EventWriter) -> int:
 
     observer.skip_rest()
     if error is None:
+        if req.audit_checkpoint and req.recipe is None and not req.from_step and not req.to_step and not req.skip:
+            proofs = {}
+            for restart in CHECKPOINT_SETTINGS.keys() & set(ids):
+                try:
+                    proofs[restart] = checkpoint_proof(req, ids, req.run_dir, restart)
+                except (ImportError, OSError, ValueError, ShimError) as proof_error:
+                    sys.stderr.write(f"[indie] checkpoint for {restart} unavailable: {proof_error}\n")
+            try:
+                record_checkpoint(req, proofs, "checkpoint-proof.json")
+            except OSError as proof_error:
+                sys.stderr.write(f"[indie] checkpoint unavailable: {proof_error}\n")
         return finish(True, "flow complete")
     if observer.failed is None:
         writer.diagnostic(
