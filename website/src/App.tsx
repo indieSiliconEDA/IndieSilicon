@@ -5,7 +5,7 @@ import { Footer } from "./components/Footer.tsx";
 import { Hero } from "./components/Hero.tsx";
 import { Nav } from "./components/Nav.tsx";
 import { ToolOrbit } from "./components/ToolOrbit.tsx";
-import { Faq, Facts, Features, Gallery, LocalAi, Open, Pdks, Replay, Stages } from "./components/Sections.tsx";
+import { Faq, Facts, Features, Gallery, IndieHarness, LocalAi, Open, Pdks, Replay, Stages } from "./components/Sections.tsx";
 
 export default function App() {
   const { theme, toggle } = useTheme();
@@ -22,6 +22,7 @@ export default function App() {
         <Replay />
         <Stages />
         <Features />
+        <IndieHarness />
         <LocalAi />
         <Pdks />
         <Gallery theme={theme} />

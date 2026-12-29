@@ -31,6 +31,7 @@ export type SiteConfig = {
   links: {
     /** Docs site (the mdBook in site/, on GitHub Pages). Empty: falls back to the repo's site/ folder, or hidden. */
     docs: string;
+    indieharness: string;
     youtube: string;
     discord: string;
     /** Public contact address. */
@@ -46,7 +47,7 @@ export const siteConfig: SiteConfig = {
   tagline: "Chip design for everyone.",
   siteUrl: "https://indiesilicon.netlify.app",
   repo: "indieSiliconEDA/IndieSilicon",
-  version: "0.1.1",
+  version: "0.2.0",
   downloads: [
     {
       id: "windows-x64",
@@ -80,6 +81,7 @@ export const siteConfig: SiteConfig = {
   ],
   links: {
     docs: "https://indiesiliconeda.github.io/IndieSilicon/",
+    indieharness: "https://indiesiliconeda.github.io/IndieSilicon/indieharness.html",
     youtube: "",
     discord: "",
     email: "indiesilicon@gmail.com",

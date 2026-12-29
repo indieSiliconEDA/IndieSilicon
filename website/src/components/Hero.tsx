@@ -73,6 +73,9 @@ export function Hero({ theme }: { theme: Theme }) {
           <p className="lead">
             Write Verilog, and IndieSilicon takes it to a GDS layout with free, open tools on your own laptop. No licence, no account, no chip-design background needed. An optional AI guide helps at each step and asks before it changes a file.
           </p>
+          <p className="mt-4 text-sm">
+            <a href="#indieharness" className="link">New in {siteConfig.version} · IndieHarness physical optimization</a>
+          </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#download" className="btn btn-primary">
               <Download size={18} aria-hidden /> Download

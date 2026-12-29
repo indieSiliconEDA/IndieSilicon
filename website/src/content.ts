@@ -59,11 +59,10 @@ export const features = [
  *  Order is the tool diagram's, clockwise from the top: the longest name sits at index 10 (the left side), where it has room. */
 export const tools = ["Icarus Verilog", "Verilator", "cocotb", "SymbiYosys", "EQY", "Surfer", "Yosys", "OpenROAD", "LibreLane", "KLayout", "OpenROAD-flow-scripts", "Magic", "Netgen"] as const;
 
-/** Counted from the repo on 2026-12-08: site/src/reference/cli.md (commands), site/src/concepts/agent-security.md (agent tools),
- *  site/src/concepts/pdk-classes.md (PDKs). */
+/** CLI count from site/src/reference/cli.md. The agent count covers the default profile. */
 export const facts = [
   { value: 5, label: "workflow stages" },
-  { value: 36, label: "CLI commands, all with --json" },
+  { value: 41, label: "CLI commands" },
   { value: tools.length, label: "open tools wrapped" },
   { value: 21, label: "allowlisted agent tools" },
   { value: 8, label: "PDKs in the catalogue" },

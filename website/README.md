@@ -37,15 +37,14 @@ To change a shot: edit `shots` in `src/content.ts` (id, label, file, alt text, c
 | `links.docs`, `links.youtube`, `links.discord` | Optional. Docs falls back to `<repo>/tree/main/site`. YouTube also needs `showYoutube: true`. |
 | `tapeoutProven` | Keep `false` until a chip made with IndieSilicon has been manufactured. `true` adds one sentence to the FAQ. |
 
-Counts shown in the numbers strip (31 commands, 21 agent tools, 8 PDKs) live in `src/content.ts` with their sources. Update them when the CLI changes.
+Counts in the numbers strip live in `src/content.ts`. Update the CLI count when public commands change.
 
 ## Release downloads (GitHub Releases only)
 
-The download URL is `https://github.com/<repo>/releases/download/v<version>/<file>`. Expected assets:
-`IndieSilicon-<version>-windows-x64-setup.exe`, `IndieSilicon-<version>-linux-x86_64.rpm` and `SHA256SUMS`
-(the release workflow uploads them; check `docs/install.md` when it exists).
+The download URL uses the Windows release tag `app-<version>` under `https://github.com/<repo>/releases/download/`.
+Each enabled download needs the named asset and an entry in the release's `SHA256SUMS`.
 
-1. Publish the release `v<version>` in a **public** repository (a private repo's assets need a login, so the links would not work for visitors).
+1. Publish the release `app-<version>` in a **public** repository so visitors can download its assets without logging in.
 2. Set `repo` and `version` in `src/site.config.ts`.
 3. `npm run sync:release`. It runs on your machine at build time, asks the public GitHub REST API for the release, and writes `src/release.generated.json`
    (sizes from the assets, SHA-256 from `SHA256SUMS`). It fails with a clear message when the release or an asset does not exist.

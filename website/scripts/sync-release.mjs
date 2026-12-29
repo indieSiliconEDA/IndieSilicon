@@ -1,6 +1,6 @@
 // Developer script, run by the site owner at build time (never in a visitor's browser):
 //   npm run sync:release
-// Reads the public GitHub release `v<version>` of `repo` (unauthenticated REST API) and writes sizes and SHA-256 values
+// Reads the public GitHub release `app-<version>` of `repo` and writes sizes and SHA-256 values
 // into src/release.generated.json, which the site imports. SHA-256 values come from the release's SHA256SUMS asset.
 // A private repo's assets need a login, so this (and the download links) work only for a public repo.
 import { writeFileSync } from "node:fs";

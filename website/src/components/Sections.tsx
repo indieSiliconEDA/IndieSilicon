@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Bot, ChevronDown, ChartLine, Circle, Cpu, Crosshair, FileCog, FlaskConical, Layers, MonitorCog, PenLine, Plug, ShieldCheck, SquareTerminal, Workflow } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { facts, faq, features, localAiSteps, pdks, shots, stages } from "../content.ts";
+import { siteConfig } from "../site.config.ts";
 import { useReducedMotion } from "../lib/theme.ts";
 import type { Theme } from "../lib/theme.ts";
 import { Terminal } from "./Terminal.tsx";
@@ -165,6 +166,40 @@ export function LocalAi() {
             <strong className="text-fg">Checked by real tools.</strong> The simulator judges the result, not the model.
           </li>
         </ul>
+      </div>
+    </section>
+  );
+}
+
+export function IndieHarness() {
+  const capabilities = [
+    { icon: Workflow, title: "Run trials in the background", body: "Set a run and time budget. A local worker isolates each trial and keeps running when you close Studio. Reopen the project to review progress." },
+    { icon: ShieldCheck, title: "Check a trial before applying it", body: "Compare timing, power, area and verification against the baseline. Pick a trial, rerun it from a clean start, then review the proposed settings change." },
+    { icon: FileCog, title: "Reuse results and project history", body: "Resume supported physical stages from validated checkpoints. Search past failures by keyword or EDA concept and compare recorded trials through MCP or the CLI." },
+  ];
+
+  return (
+    <section id="indieharness" className="section" aria-labelledby="indieharness-title">
+      <div className="wrap">
+        <SectionHead
+          id="indieharness-title"
+          eyebrow="Physical optimization"
+          title="IndieHarness"
+          lead="Open a standard LibreLane project and choose Implement → Flow → Optimization."
+        />
+        <div className="grid gap-4 md:grid-cols-3">
+          {capabilities.map(({ icon: Icon, title, body }) => (
+            <article key={title} className="box">
+              <Icon size={22} aria-hidden className="text-tealstrong" />
+              <h3 className="mb-0 mt-3 text-base font-semibold">{title}</h3>
+              <p className="mb-0 mt-2 text-sm text-muted">{body}</p>
+            </article>
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-muted">
+          The CLI also runs trusted custom LibreLane recipes and offers RTL tracing, waveform queries and IndieBench.
+          {" "}<a href={siteConfig.links.indieharness} className="link">Read the IndieHarness guide</a>.
+        </p>
       </div>
     </section>
   );
