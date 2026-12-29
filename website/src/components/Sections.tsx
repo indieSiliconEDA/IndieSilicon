@@ -196,10 +196,10 @@ export function IndieHarness() {
             </article>
           ))}
         </div>
-        <p className="mt-6 text-sm text-muted">
+        <p className="mb-2 mt-6 text-sm text-muted">
           The CLI also runs trusted custom LibreLane recipes and offers RTL tracing, waveform queries and IndieBench.
-          {" "}<a href={siteConfig.links.indieharness} className="link">Read the IndieHarness guide</a>.
         </p>
+        <a href={siteConfig.links.indieharness} className="link text-sm !underline underline-offset-4">Read the IndieHarness guide</a>
       </div>
     </section>
   );

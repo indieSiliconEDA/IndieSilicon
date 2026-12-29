@@ -31,7 +31,7 @@ export function Nav({ theme, onToggle }: { theme: Theme; onToggle: () => void })
           <Mark size={32} />
           <Wordmark />
         </a>
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {items.map((i) => (
             <a key={i.href} href={i.href} className={link}>
               {i.label}
@@ -55,13 +55,13 @@ export function Nav({ theme, onToggle }: { theme: Theme; onToggle: () => void })
           <a href="#download" className="btn btn-primary !min-h-10 hidden sm:inline-flex">
             Download
           </a>
-          <button type="button" className="btn !min-h-10 !px-3 md:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close the menu" : "Open the menu"} onClick={() => setOpen(!open)}>
+          <button type="button" className="btn !min-h-10 !px-3 lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close the menu" : "Open the menu"} onClick={() => setOpen(!open)}>
             {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
           </button>
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="wrap flex flex-col gap-1 pb-4 md:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="wrap flex flex-col gap-1 pb-4 lg:hidden">
           {items.map((i) => (
             <a key={i.href} href={i.href} className={link} onClick={() => setOpen(false)}>
               {i.label}
