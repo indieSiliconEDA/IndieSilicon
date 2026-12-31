@@ -119,6 +119,10 @@ cargo test --workspace -- --ignored    # tests that call real tools
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
+## Contributors
+
+- Priyanuj Boruah, creator and maintainer ([@Nukebyt](https://github.com/Nukebyt)).
+
 ## Contact
 
 Questions, bugs and ideas: open an [issue](https://github.com/indieSiliconEDA/IndieSilicon/issues) or [discussion](https://github.com/indieSiliconEDA/IndieSilicon/discussions), or write to indiesilicon@gmail.com.
